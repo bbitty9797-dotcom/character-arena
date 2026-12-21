@@ -1042,34 +1042,34 @@ var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon"
 var CHARACTERS = [
   { id:"mini",  name:"미니", title:"기사단장",
     basic:"miniBasic", active:"bigswing", passive:"stunStrike",
-    color:"#8a94a6", dark:"#475569", accent:"#f5c542", shape:"mini", speed:1.07, maxHp:118, defense:0.07, radius:25 },
+    color:"#a9bcd8", dark:"#26364f", accent:"#ffd23f", shape:"mini", speed:1.07, maxHp:118, defense:0.07, radius:25 },
   { id:"jaehi", name:"재히", title:"엘프 궁수",
     basic:"jaehiBasic", active:"triple", passive:"poisonArrow",
-    color:"#22c55e", dark:"#14532d", accent:"#bbf7d0", shape:"jaehi", speed:1.01, maxHp:99, defense:0.02, radius:25 },
+    color:"#00d95f", dark:"#04502a", accent:"#d8ff7a", shape:"jaehi", speed:1.01, maxHp:99, defense:0.02, radius:25 },
   { id:"ray", name:"레이", title:"악마 추종자",
     basic:"rayBasic", active:"chargeOrb", passive:"empoweredOrb",
-    color:"#7c3aed", dark:"#3b1470", accent:"#e9d5ff", shape:"ray", speed:1, maxHp:104, defense:0.03, radius:25 },
+    color:"#8b2bff", dark:"#2a065e", accent:"#f0abfc", shape:"ray", speed:1, maxHp:104, defense:0.03, radius:25 },
   { id:"titan", name:"타이탄", title:"거인의 후예",
     basic:"titanBasic", active:"slam", passive:"stoneArmor",
-    color:"#78716c", dark:"#44403c", accent:"#fbbf24", shape:"titan", speed:0.90, maxHp:138, defense:0.20, radius:31 },
+    color:"#97836c", dark:"#2c241c", accent:"#ffb020", shape:"titan", speed:0.90, maxHp:138, defense:0.20, radius:31 },
   { id:"khan", name:"칸", title:"성기사",
     basic:"khanBasic", active:"divine", passive:"divineShield",
-    color:"#e8edf5", dark:"#8b98ad", accent:"#facc15", shape:"khan", speed:1.03, maxHp:109, defense:0.08, radius:25 },
+    color:"#f4f8ff", dark:"#54698c", accent:"#ffd60a", shape:"khan", speed:1.03, maxHp:109, defense:0.08, radius:25 },
   { id:"miller", name:"밀러", title:"군체의 머리",
     basic:"millerBasic", active:"bigBugSummon", passive:"swarm",
-    color:"#16a34a", dark:"#052e16", accent:"#a3e635", shape:"miller", speed:1.06, maxHp:101, defense:0.04, radius:23 },
+    color:"#00b84f", dark:"#022c16", accent:"#b6ff2e", shape:"miller", speed:1.06, maxHp:101, defense:0.04, radius:23 },
   { id:"paul", name:"폴", title:"그림자 암살자",
     basic:"paulBasic", active:"paulBlink", passive:"backstab",
-    color:"#1f2430", dark:"#05070c", accent:"#a78bfa", shape:"paul", speed:1.13, maxHp:94, defense:0.02, radius:23 },
+    color:"#252d42", dark:"#02040a", accent:"#b18cff", shape:"paul", speed:1.13, maxHp:94, defense:0.02, radius:23 },
   { id:"beach", name:"비치", title:"원소 마법사",
     basic:"beachBasic", active:"elementSwitch", passive:"grandMagic",
-    color:"#f472b6", dark:"#831843", accent:"#fde68a", shape:"beach", speed:1.02, maxHp:99, defense:0.03, radius:24 },
+    color:"#ff4fa3", dark:"#660c38", accent:"#ffe45e", shape:"beach", speed:1.02, maxHp:99, defense:0.03, radius:24 },
   { id:"jetty", name:"제티", title:"우주 로봇",
     basic:"jettyBasic", active:"scrapBoom", passive:"scrapCollect",
-    color:"#9aa7b4", dark:"#475569", accent:"#fbbf24", shape:"jetty", speed:1.02, maxHp:111, defense:0.09, radius:27 },
+    color:"#b9c9da", dark:"#2b3d52", accent:"#ffb020", shape:"jetty", speed:1.02, maxHp:111, defense:0.09, radius:27 },
   { id:"encore", name:"앵콜", title:"저격수",
     basic:"encoreBasic", active:"oneShot", passive:"eagleEye",
-    color:"#2b2440", dark:"#120e1f", accent:"#f43f5e", shape:"encore", speed:0.99, maxHp:94, defense:0.02, radius:24 }
+    color:"#3a2d6b", dark:"#0a0618", accent:"#ff2e63", shape:"encore", speed:0.99, maxHp:94, defense:0.02, radius:24 }
 ];
 var CHARACTER_BY_ID = {};
 CHARACTERS.forEach(function(c, idx){ c.index = idx; CHARACTER_BY_ID[c.id] = c; });
@@ -1299,8 +1299,8 @@ ALCOVE_YS.forEach(function(cy){
 });
 /* 이동 충돌 대상: 낭떠러지(알코브 제외) + 엄폐물 */
 var COLLIDERS = OBSTACLES.concat(VOID_SEGMENTS);
-var COLORS = [ "#3b82f6", "#ef4444" ];
-var COLORS_DARK = [ "#1d4ed8", "#b91c1c" ];
+var COLORS = [ "#1e7bff", "#ff2e4d" ];
+var COLORS_DARK = [ "#0b3fa8", "#9f0d2c" ];
 
 function $(id){ return document.getElementById(id); }
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
@@ -1405,6 +1405,7 @@ function resetSeries(){
   myReadyLocal = false;
 }
 var shake = 0, hitVignette = 0;
+var shakeDirX = 0, shakeDirY = 0; /* 명중 방향으로 밀리는 화면 흔들림 */
 var impactFlashes = []; /* 명중 순간 번쩍이는 충격 섬광 */
 var hitStopT = 0;       /* 아주 짧은 히트스톱 (시뮬레이션만 잠깐 늦춘다) */
 var renderDt = 1/60;    /* 모션 위상 계산용 프레임 간격 */
@@ -1906,7 +1907,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     /* 피격 모션: 맞은 방향으로 몸이 젖혀졌다가 돌아온다 (강도는 피해 비례) */
     target.hitT = 0.30;
     target.hitAngle = Math.atan2(target.y-hitFromY, target.x-hitFromX);
-    target.hitPower = clamp(0.35 + hpDmg/42, 0.35, 1.35);
+    target.hitPower = clamp(0.5 + hpDmg/32, 0.5, 1.65);
   }
   pushEvent({t:grassTick ? "grassTick"
              : (igniteTick ? "igniteTick"
@@ -4687,7 +4688,7 @@ function spawnFloater(x,y,text,color,size,power){
 function spawnImpactFlash(x,y,color,r,angle,power){
   impactFlashes.push({ x:x, y:y, color:color || "#ffffff",
                        r:r || 34, angle:(angle === undefined ? Math.random()*Math.PI : angle),
-                       power:power || 0.6, life:0.16, maxLife:0.16,
+                       power:power || 0.6, life:0.21, maxLife:0.21,
                        seed:Math.random()*Math.PI });
   if (impactFlashes.length > 18) impactFlashes.splice(0, impactFlashes.length-18);
 }
@@ -4714,8 +4715,7 @@ function impactTier(dmg){
 function triggerHitStop(dmg, involved){
   if (!involved) return;
   var tier = impactTier(dmg);
-  if (tier <= 0) return; /* 약한 공격은 끊지 않고 가볍게 */
-  var dur = tier === 1 ? 0.022 : (tier === 2 ? 0.04 : 0.058);
+  var dur = [0.012, 0.032, 0.055, 0.082][tier];
   hitStopT = Math.max(hitStopT, dur);
 }
 var audioCtx = null, masterGain = null, reverbSend = null, soundLast = {};
@@ -4996,7 +4996,7 @@ function playEventSound(ev){
   } else if (ev.t === "hit" && !ev.divineAbsorbed){
     if (soundThrottled("hit", 65)) return;
     var hTier = impactTier(ev.dmg);
-    var hVol = [0.045,0.062,0.085,0.105][hTier] * (mine ? 1.12 : 1);
+    var hVol = [0.055,0.078,0.105,0.13][hTier] * (mine ? 1.12 : 1);
     /* 공격한 캐릭터에 맞는 명중음: 검은 금속, 주먹은 둔탁, 마법은 지직 */
     if (ev.src === "mini" || ev.src === "khan"){
       clang(hVol*0.85, hTier >= 2 ? 1750 : 2050);
@@ -5025,6 +5025,9 @@ function playEventSound(ev){
     } else {
       thump(hVol, 180, 0.15);
     }
+    /* 타격 트랜지언트 + 낮은 몸통 울림: 강할수록 짧고 묵직하게 */
+    noiseBurst(0.05 + hTier*0.02, hVol*0.55, 5200, 0, "highpass", 3400);
+    if (hTier >= 1) thump(hVol*[0,0.55,0.85,1.15][hTier], 150 - hTier*22, 0.16 + hTier*0.07);
     if (mine) tone(190, 105, 0.12, "sine", 0.045); /* 내가 맞으면 낮은 울림 */
   } else if (ev.t === "heal" && mine){
     if (soundThrottled("heal", 200)) return;
@@ -5325,22 +5328,22 @@ function handleEvent(ev){
     /* 명중 섬광 + 방향성 입자 + 충격 링을 강도에 맞춰 키운다 */
     spawnImpactFlash(ev.x, ev.y,
       tier >= 3 ? "#fde68a" : (tier >= 2 ? "#fef3c7" : "#ffffff"),
-      26 + tier*13, ev.ang, 0.45 + tier*0.28);
+      34 + tier*17, ev.ang, 0.6 + tier*0.34);
     /* 입자는 맞은 면에서 공격 반대쪽·옆쪽으로만 튀어 몸 뒤로 넘어가지 않는다 */
     spawnParticles(ev.x, ev.y, COLORS[ev.who],
-      [6,10,15,20][tier], [240,300,370,440][tier], 0.4, 3.8, "spark",
+      [9,14,20,27][tier], [300,370,450,540][tier], 0.44, 4.2, "spark",
       ev.ang + Math.PI, 2.2, {maxDist:64});
-    spawnParticles(ev.x, ev.y, "#fff7d6", [3,6,10,13][tier], 230, 0.32, 3.4,
+    spawnParticles(ev.x, ev.y, "#fff7d6", [5,8,13,17][tier], 280, 0.36, 3.8,
                    "glow", ev.ang + Math.PI, 2.6, {maxDist:52});
     if (ev.ang !== undefined){
-      spawnParticles(ev.x, ev.y, "#ffffff", [5,8,12,16][tier],
-                     [260,320,400,480][tier], 0.3, 3.6, "spark",
+      spawnParticles(ev.x, ev.y, "#ffffff", [8,12,17,23][tier],
+                     [330,410,500,600][tier], 0.34, 4, "spark",
                      ev.ang + Math.PI, 1.5, {maxDist:72});
       spawnParticles(ev.x, ev.y, "#fde68a", [2,4,6,8][tier], 210,
                      0.26, 3.2, "spark", ev.ang + Math.PI/2, 2.4, {maxDist:56});
     }
     spawnRing(ev.x, ev.y, bigHit ? "#f5c542" : "rgba(255,255,255,.95)",
-              [34,46,64,84][tier], 0.32 + tier*0.05, 3.4 + tier*0.9);
+              [42,58,80,104][tier], 0.36 + tier*0.05, 4 + tier*1.1);
     if (tier >= 1)
       spawnRing(ev.x, ev.y, "rgba(254,240,138,.8)",
                 [24,32,42,54][tier], 0.26, 3);
@@ -5372,12 +5375,17 @@ function handleEvent(ev){
         spawnFloater(ev.x, ev.y + 16, "보호막 파괴!", "#ffffff", 19);
       }
     }
+    if (ev.ang !== undefined && involved){
+      var dirKick = [3,5.5,8.5,12][tier] * (ev.who === myIndex ? 1 : 0.55);
+      shakeDirX += Math.cos(ev.ang)*dirKick;
+      shakeDirY += Math.sin(ev.ang)*dirKick;
+    }
     if (ev.who === myIndex && ev.dmg){
       hitVignette = Math.max(hitVignette, [0.42,0.58,0.78,0.92][tier]);
-      shake = Math.max(shake, [3.5,6,9,12][tier]);
+      shake = Math.max(shake, [4.5,7.5,11,15][tier]);
       if (navigator.vibrate) navigator.vibrate([18,32,52,75][tier]);
     }
-    else if (ev.by === myIndex) shake = Math.max(shake, [1.4,2.6,4.6,6.5][tier]);
+    else if (ev.by === myIndex) shake = Math.max(shake, [2,3.6,6,8.5][tier]);
     else if (bigHit) shake = Math.max(shake, 3.5);
   } else if (ev.t === "death"){
     spawnImpactFlash(ev.x, ev.y, "#f5c542", 72, Math.random()*Math.PI, 1.3);
@@ -6858,7 +6866,15 @@ function rr(g,x,y,w,h,r){
 function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
   g.save();
   g.rotate(angle);
-  g.scale(1.07, 0.93); /* 앞뒤로 길쭉하게: 뭉툭한 찰흙 느낌을 줄인다 */
+  g.scale(1.16, 0.90); /* 앞뒤로 길쭉하고 날렵하게: 머리는 작게, 몸·무기는 크게 */
+  /* 넓어진 몸통 베이스 + 진한 실루엣 그림자: 바닥에서 캐릭터가 튀어 보인다 */
+  var torsoR = c.radius || PLAYER_R;
+  g.fillStyle = "rgba(2,6,16,.42)";
+  g.beginPath(); g.ellipse(5, 7, torsoR*1.12, torsoR*0.94, 0, 0, Math.PI*2); g.fill();
+  g.fillStyle = c.dark;
+  g.beginPath(); g.ellipse(-2, 0, torsoR*1.10, torsoR*1.02, 0, 0, Math.PI*2); g.fill();
+  g.strokeStyle = "rgba(2,6,16,.75)"; g.lineWidth = 3;
+  g.beginPath(); g.ellipse(-2, 0, torsoR*1.10, torsoR*1.02, 0, 0, Math.PI*2); g.stroke();
   if (c.shape === "mini"){
     /* 라이온 기사단장 미니: 평범한 검사 + 황금 왕관, 검과 방패 */
     /* 망토 */
@@ -6938,12 +6954,12 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.beginPath(); g.arc(-3,17,9,0,Math.PI*2); g.stroke();
     /* 얼굴과 갈색 머리 */
     g.fillStyle = "#f2c79b";
-    g.beginPath(); g.arc(3,0,14.5,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(3,0,11.2,0,Math.PI*2); g.fill();
     g.fillStyle = "#6b4423";
-    g.beginPath(); g.arc(0,0,14.5,Math.PI*0.55,Math.PI*1.45); g.closePath(); g.fill();
+    g.beginPath(); g.arc(0,0,11.2,Math.PI*0.55,Math.PI*1.45); g.closePath(); g.fill();
     g.fillStyle = "#1e293b";
-    g.beginPath(); g.arc(11,-5,2.4,0,Math.PI*2); g.fill();
-    g.beginPath(); g.arc(11,5,2.4,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(8.8,-4,2.1,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(8.8,4,2.1,0,Math.PI*2); g.fill();
     /* 황금 왕관 */
     g.fillStyle = "#f5c542";
     [-12,0,12].forEach(function(off){
@@ -6995,16 +7011,16 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.fillStyle = "#4c1d95";
     g.beginPath(); g.arc(0,0,16.5,Math.PI*0.45,Math.PI*1.55); g.closePath(); g.fill();
     g.fillStyle = "#e0524d";
-    g.beginPath(); g.arc(3,0,13.5,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(3,0,10.6,0,Math.PI*2); g.fill();
     g.fillStyle = "#c93a36";
     g.beginPath(); g.arc(-1,0,13.5,Math.PI*0.55,Math.PI*1.45); g.closePath(); g.fill();
     /* 빛나는 눈 */
     g.fillStyle = "#fde047";
-    g.beginPath(); g.arc(11,-5,2.6,0,Math.PI*2); g.fill();
-    g.beginPath(); g.arc(11,5,2.6,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(8.6,-4,2.3,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(8.6,4,2.3,0,Math.PI*2); g.fill();
     g.fillStyle = "#7f1d1d";
-    g.beginPath(); g.arc(12,-5,1.2,0,Math.PI*2); g.fill();
-    g.beginPath(); g.arc(12,5,1.2,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(9.4,-4.6,1.1,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(9.4,3.4,1.1,0,Math.PI*2); g.fill();
     /* 송곳니 */
     g.fillStyle = "#fff7ed";
     g.beginPath(); g.moveTo(14,-3); g.lineTo(18,-1.4); g.lineTo(14,-0.4); g.closePath(); g.fill();
@@ -7105,23 +7121,23 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     });
     /* 머리: 바위 얼굴과 빛나는 눈 */
     g.fillStyle = "#9a928a";
-    g.beginPath(); g.arc(9,0,16.5,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(8,0,13.2,0,Math.PI*2); g.fill();
     g.strokeStyle = "#57534e"; g.lineWidth = 2.4;
-    g.beginPath(); g.arc(9,0,16.5,0,Math.PI*2); g.stroke();
+    g.beginPath(); g.arc(8,0,13.2,0,Math.PI*2); g.stroke();
     g.fillStyle = "#6b6560";
-    g.beginPath(); g.arc(2,0,16.5,Math.PI*0.55,Math.PI*1.45); g.closePath(); g.fill();
+    g.beginPath(); g.arc(1,0,13.2,Math.PI*0.55,Math.PI*1.45); g.closePath(); g.fill();
     /* 눈썹 바위 */
     g.fillStyle = "#57534e";
-    rr(g,13,-13,9,26,4); g.fill();
+    rr(g,11,-10.5,8,21,4); g.fill();
     g.fillStyle = "rgba(251,191,36,.35)";
-    g.beginPath(); g.arc(19,-6,6.4,0,Math.PI*2); g.fill();
-    g.beginPath(); g.arc(19,6,6.4,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(16,-5,5.4,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(16,5,5.4,0,Math.PI*2); g.fill();
     g.fillStyle = "#fbbf24";
-    g.beginPath(); g.arc(19,-6,3.2,0,Math.PI*2); g.fill();
-    g.beginPath(); g.arc(19,6,3.2,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(16,-5,2.9,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(16,5,2.9,0,Math.PI*2); g.fill();
     /* 입 */
     g.strokeStyle = "#292524"; g.lineWidth = 2.6; g.lineCap = "round";
-    g.beginPath(); g.moveTo(23,-5); g.lineTo(25,0); g.lineTo(23,5); g.stroke();
+    g.beginPath(); g.moveTo(19,-4); g.lineTo(21,0); g.lineTo(19,4); g.stroke();
   } else if (c.shape === "khan"){
     /* 성기사 칸: 흰색 갑옷 + 은빛, 금 십자 방패와 긴 검.
        altState(다음 공격이 찌르기)면 검을 앞으로 겨누고, 아니면 옆으로 든다. */
@@ -7192,9 +7208,9 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.fillRect(-7.6,-8,5.2,16);
     /* 투구: 은빛 + 금 볏 */
     g.fillStyle = "#f1f5f9";
-    g.beginPath(); g.arc(3,0,15,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(3,0,11.8,0,Math.PI*2); g.fill();
     g.strokeStyle = "#94a3b8"; g.lineWidth = 2;
-    g.beginPath(); g.arc(3,0,15,0,Math.PI*2); g.stroke();
+    g.beginPath(); g.arc(3,0,11.8,0,Math.PI*2); g.stroke();
     var plumeSway = Math.sin(nowMs()/300)*2;
     g.fillStyle = "#facc15";
     g.beginPath();
@@ -7214,12 +7230,12 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     });
     /* 얼굴 가리개 틈과 빛나는 눈 */
     g.fillStyle = "#334155";
-    rr(g,9,-10,8,20,4); g.fill();
+    rr(g,7,-8,7,16,3.5); g.fill();
     g.fillStyle = "#7dd3fc";
-    g.beginPath(); g.arc(14,-5,2.5,0,Math.PI*2); g.fill();
-    g.beginPath(); g.arc(14,5,2.5,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(11,-4,2.3,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(11,4,2.3,0,Math.PI*2); g.fill();
     g.strokeStyle = "#c8aa6e"; g.lineWidth = 2.2; g.lineCap = "round";
-    g.beginPath(); g.moveTo(3,-13); g.lineTo(3,13); g.stroke();
+    g.beginPath(); g.moveTo(3,-10.5); g.lineTo(3,10.5); g.stroke();
   } else if (c.shape === "miller"){
     /* 군체 주인 밀러: 징그러운 초록+검정 곤충, 낫 같은 앞다리.
        empoweredReady면 앞다리가 금빛으로 빛난다. */
@@ -7307,9 +7323,9 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     });
     /* 머리 */
     g.fillStyle = "#14532d";
-    g.beginPath(); g.arc(17,0,13.5,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(16,0,10.8,0,Math.PI*2); g.fill();
     g.strokeStyle = "#052e16"; g.lineWidth = 2.4;
-    g.beginPath(); g.arc(17,0,13.5,0,Math.PI*2); g.stroke();
+    g.beginPath(); g.arc(16,0,10.8,0,Math.PI*2); g.stroke();
     /* 더듬이 */
     g.strokeStyle = "#111827"; g.lineWidth = 3;
     [-1,1].forEach(function(side){
@@ -7324,11 +7340,11 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     /* 겹눈 */
     [-1,1].forEach(function(side){
       g.fillStyle = "#7f1d1d";
-      g.beginPath(); g.arc(23,side*7,5.6,0,Math.PI*2); g.fill();
+      g.beginPath(); g.arc(21,side*5.6,4.8,0,Math.PI*2); g.fill();
       g.fillStyle = "#ef4444";
-      g.beginPath(); g.arc(24.5,side*7,3.6,0,Math.PI*2); g.fill();
+      g.beginPath(); g.arc(22.4,side*5.6,3.1,0,Math.PI*2); g.fill();
       g.fillStyle = "#fecaca";
-      g.beginPath(); g.arc(26,side*5.6,1.4,0,Math.PI*2); g.fill();
+      g.beginPath(); g.arc(23.8,side*4.5,1.2,0,Math.PI*2); g.fill();
     });
     /* 큰턱 */
     g.strokeStyle = "#111827"; g.lineWidth = 4;
@@ -7398,9 +7414,9 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.beginPath(); g.arc(1,0,17.5,Math.PI*0.62,Math.PI*1.38); g.stroke();
     /* 가면 얼굴과 빛나는 보라 눈 */
     g.fillStyle = "#232936";
-    g.beginPath(); g.arc(4,0,13.5,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(4,0,10.8,0,Math.PI*2); g.fill();
     g.fillStyle = "#05070c";
-    g.beginPath(); g.arc(7,0,12,Math.PI*0.62,Math.PI*1.38); g.closePath(); g.fill();
+    g.beginPath(); g.arc(6,0,9.6,Math.PI*0.62,Math.PI*1.38); g.closePath(); g.fill();
     g.fillStyle = "rgba(167,139,250,.4)";
     g.beginPath(); g.arc(13,-5,5.6,0,Math.PI*2); g.fill();
     g.beginPath(); g.arc(13,5,5.6,0,Math.PI*2); g.fill();
@@ -7465,7 +7481,7 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     });
     /* 얼굴: 장난꾸러기 표정 */
     g.fillStyle = "#ffe3c2";
-    g.beginPath(); g.arc(4,0,14,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(4,0,11,0,Math.PI*2); g.fill();
     /* 앞머리 무지개 */
     rainbow.forEach(function(col4, ci3){
       g.fillStyle = col4;
@@ -7477,8 +7493,8 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
       g.lineTo(1,0); g.closePath(); g.fill();
     });
     g.fillStyle = "#7c2d12";
-    g.beginPath(); g.arc(12,-5,2.7,0,Math.PI*2); g.fill();
-    g.beginPath(); g.arc(12,5,2.7,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(9.6,-4,2.4,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(9.6,4,2.4,0,Math.PI*2); g.fill();
     g.fillStyle = "#ffffff";
     g.beginPath(); g.arc(13,-6,1,0,Math.PI*2); g.fill();
     g.beginPath(); g.arc(13,4,1,0,Math.PI*2); g.fill();
@@ -7609,9 +7625,9 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     domeGrad.addColorStop(0,"#f8fafc"); domeGrad.addColorStop(0.55,"#cbd5e1");
     domeGrad.addColorStop(1,"#7d8fa9");
     g.fillStyle = domeGrad;
-    g.beginPath(); g.arc(9,0,16.5,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(8,0,13.2,0,Math.PI*2); g.fill();
     g.strokeStyle = "#475569"; g.lineWidth = 2.6;
-    g.beginPath(); g.arc(9,0,16.5,0,Math.PI*2); g.stroke();
+    g.beginPath(); g.arc(8,0,13.2,0,Math.PI*2); g.stroke();
     /* 유리창 얼굴과 LED 눈 */
     g.fillStyle = "#0b2536";
     g.beginPath(); g.ellipse(13,0,11,13,0,0,Math.PI*2); g.fill();
@@ -7723,11 +7739,11 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     var hairCols = ["#6d28d9","#be123c","#4c1d95","#e11d48","#6d28d9","#be123c"];
     for (var hi=0; hi<6; hi++){
       var ha = Math.PI*0.62 + hi*(Math.PI*0.76/5);
-      var hx = Math.cos(ha)*13, hy = Math.sin(ha)*13;
+      var hx = Math.cos(ha)*10.5, hy = Math.sin(ha)*10.5;
       g.fillStyle = hairCols[hi];
       g.beginPath();
       g.moveTo(hx-6,hy-6);
-      g.lineTo(Math.cos(ha)*31, Math.sin(ha)*31);
+      g.lineTo(Math.cos(ha)*27, Math.sin(ha)*27);
       g.lineTo(hx+6,hy+6);
       g.closePath(); g.fill();
     }
@@ -7736,9 +7752,9 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     maskGrad.addColorStop(0,"#ffffff"); maskGrad.addColorStop(0.65,"#f5f0e6");
     maskGrad.addColorStop(1,"#d6cdb8");
     g.fillStyle = maskGrad;
-    g.beginPath(); g.ellipse(4,0,16.5,15,0,0,Math.PI*2); g.fill();
+    g.beginPath(); g.ellipse(4,0,13.2,12,0,0,Math.PI*2); g.fill();
     g.strokeStyle = "#57534e"; g.lineWidth = 2.4;
-    g.beginPath(); g.ellipse(4,0,16.5,15,0,0,Math.PI*2); g.stroke();
+    g.beginPath(); g.ellipse(4,0,13.2,12,0,0,Math.PI*2); g.stroke();
     /* 가면 금 */
     g.strokeStyle = "rgba(87,83,78,.8)"; g.lineWidth = 1.7; g.lineCap = "round";
     g.beginPath();
@@ -7840,9 +7856,9 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.beginPath(); g.moveTo(2,12); g.lineTo(-16,30); g.lineTo(-6,8); g.closePath(); g.fill();
     /* 얼굴과 초록 머리 */
     g.fillStyle = "#fde8c8";
-    g.beginPath(); g.arc(3,0,14,0,Math.PI*2); g.fill();
-    g.fillStyle = "#16a34a";
-    g.beginPath(); g.arc(0,0,14,Math.PI*0.5,Math.PI*1.5); g.closePath(); g.fill();
+    g.beginPath(); g.arc(3,0,11,0,Math.PI*2); g.fill();
+    g.fillStyle = "#00a34a";
+    g.beginPath(); g.arc(0,0,11,Math.PI*0.5,Math.PI*1.5); g.closePath(); g.fill();
     g.fillStyle = "#22c55e";
     g.beginPath(); g.arc(-4,-11,6,0,Math.PI*2); g.fill();
     g.beginPath(); g.arc(-4,11,6,0,Math.PI*2); g.fill();
@@ -7864,27 +7880,40 @@ function drawCharacterFinish(g, c, empoweredReady, altState){
   var R = c.radius || PLAYER_R;
   g.save();
   g.beginPath(); g.arc(0, 0, R, 0, Math.PI*2); g.clip();
+  /* 채도 워시: 고유색을 한 번 더 얹어 탁한 찰흙색을 걷어낸다 */
+  g.globalAlpha = 0.12; g.fillStyle = c.color;
+  g.fillRect(-R, -R, R*2, R*2); g.globalAlpha = 1;
   var light = g.createRadialGradient(R*0.45, -R*0.55, R*0.1, 0, 0, R*1.25);
-  light.addColorStop(0, "rgba(255,255,255,.30)");
-  light.addColorStop(0.45, "rgba(255,255,255,.06)");
-  light.addColorStop(0.78, "rgba(0,0,0,.05)");
-  light.addColorStop(1, "rgba(2,6,16,.34)");
+  light.addColorStop(0, "rgba(255,255,255,.42)");
+  light.addColorStop(0.38, "rgba(255,255,255,.08)");
+  light.addColorStop(0.74, "rgba(0,0,0,.10)");
+  light.addColorStop(1, "rgba(2,6,16,.52)");
   g.fillStyle = light;
   g.fillRect(-R, -R, R*2, R*2);
   /* 아래쪽 그림자 띠 */
   var shade = g.createLinearGradient(0, R*0.25, 0, R);
   shade.addColorStop(0, "rgba(0,0,0,0)");
-  shade.addColorStop(1, "rgba(0,0,0,.22)");
+  shade.addColorStop(1, "rgba(0,0,0,.40)");
   g.fillStyle = shade;
   g.fillRect(-R, 0, R*2, R);
   g.restore();
+  /* 넓은 어깨 갑옷: 작아진 머리 대비 몸이 커 보이게 한다 */
+  [-1,1].forEach(function(side){
+    g.fillStyle = c.color;
+    g.beginPath(); g.ellipse(-7, side*(R-4), 11, 8.5, side*0.35, 0, Math.PI*2); g.fill();
+    g.strokeStyle = c.accent; g.globalAlpha = 0.75; g.lineWidth = 2;
+    g.beginPath(); g.ellipse(-7, side*(R-4), 11, 8.5, side*0.35, -1.2, 1.2); g.stroke();
+    g.globalAlpha = 1;
+    g.fillStyle = "rgba(255,255,255,.35)";
+    g.beginPath(); g.ellipse(-10, side*(R-7), 4.5, 2.4, side*0.35, 0, Math.PI*2); g.fill();
+  });
   /* 앞쪽 림 라이트 (캐릭터 고유색) */
-  g.strokeStyle = c.accent; g.globalAlpha = 0.55;
-  g.lineWidth = 2.2; g.lineCap = "round";
+  g.strokeStyle = c.accent; g.globalAlpha = 0.85;
+  g.lineWidth = 3; g.lineCap = "round";
   g.beginPath(); g.arc(0, 0, R-1.2, -1.05, 1.05); g.stroke();
   g.globalAlpha = 1;
   /* 또렷한 외곽선 */
-  g.strokeStyle = "rgba(6,10,20,.62)"; g.lineWidth = 2.4;
+  g.strokeStyle = "rgba(3,6,14,.85)"; g.lineWidth = 3.2;
   g.beginPath(); g.arc(0, 0, R-0.6, 0, Math.PI*2); g.stroke();
   g.strokeStyle = "rgba(255,255,255,.20)"; g.lineWidth = 1.1;
   g.beginPath(); g.arc(0, 0, R-3.4, Math.PI*1.08, Math.PI*1.72); g.stroke();
@@ -8484,7 +8513,7 @@ function drawCharacterPortrait(canvasEl, c){
   g.clearRect(0,0,size,size);
   g.save();
   g.translate(size/2, size/2);
-  var k = size/124;
+  var k = size/142;
   g.scale(k,k);
   drawCharacterShape(g, c, -Math.PI/2, "#c8aa6e");
   g.restore();
@@ -8520,7 +8549,7 @@ function drawPlayer(i, pos, isMe){
   ctx.globalAlpha = (blink ? 0.45 : 1) * stealthAlpha;
   /* 그림자 (높이 뜰수록 작고 옅어진다) */
   var shadowK = 1 - airH/190;
-  ctx.fillStyle = "rgba(0,0,0,"+(0.3*shadowK)+")";
+  ctx.fillStyle = "rgba(0,0,0,"+(0.48*shadowK)+")";
   ctx.beginPath();
   ctx.ellipse(3, pr-2, (pr-3)*shadowK, 8*shadowK, 0, 0, Math.PI*2); ctx.fill();
   if (p.divineSpeedT > 0 && mode !== "lobby"){
@@ -8602,11 +8631,12 @@ function drawPlayer(i, pos, isMe){
   if ((p.hitT || 0) > 0){
     /* 피격: 맞은 방향으로 젖혀지고 눌렸다가 돌아온다 */
     var hitK = Math.pow(clamp(p.hitT/0.30, 0, 1), 0.72) * (p.hitPower || 0.6);
-    mTx += Math.cos(p.hitAngle || 0)*12*hitK;
-    mTy += Math.sin(p.hitAngle || 0)*12*hitK;
-    mRot -= 0.15*hitK;
-    mSqX *= 1 + 0.07*hitK;
-    mSqY *= 1 - 0.06*hitK;
+    /* 방향성 시각 넉백: 실제 위치(판정)는 그대로, 몸만 맞은 방향으로 밀린다 */
+    mTx += Math.cos(p.hitAngle || 0)*20*hitK;
+    mTy += Math.sin(p.hitAngle || 0)*20*hitK;
+    mRot -= 0.24*hitK;
+    mSqX *= 1 + 0.11*hitK;
+    mSqY *= 1 - 0.10*hitK;
   }
   var atkRingProg = -1, atkRingColor = "#fef9c3";
   if (p.atkT > 0 && p.atkDur > 0){
@@ -10266,18 +10296,20 @@ function render(dt){
     return x > viewL-pad && x < viewR+pad && y > viewT-pad && y < viewB+pad;
   }
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-  ctx.fillStyle = "#07130d";
+  ctx.fillStyle = "#040b08";
   ctx.fillRect(0, 0, view.cw, view.ch);
   ctx.translate(view.cw/2, view.ch/2);
   ctx.scale(view.scale, view.scale);
   if (mode === "guest") ctx.rotate(Math.PI); /* 게스트: 자기 진영이 아래쪽 */
   ctx.translate(-cam.x, -cam.y);
-  if (shake > 0.2){
-    ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake);
-    shake *= Math.exp(-dt*9);
-  } else shake = 0;
+  if (shake > 0.2 || Math.abs(shakeDirX) > 0.2 || Math.abs(shakeDirY) > 0.2){
+    ctx.translate((Math.random()-0.5)*shake + shakeDirX,
+                  (Math.random()-0.5)*shake + shakeDirY);
+    shake *= Math.exp(-dt*10);
+    shakeDirX *= Math.exp(-dt*13); shakeDirY *= Math.exp(-dt*13);
+  } else { shake = 0; shakeDirX = 0; shakeDirY = 0; }
   /* 맵 밖 어두운 숲 */
-  ctx.fillStyle = "#0a1f16";
+  ctx.fillStyle = "#06170f";
   ctx.fillRect(viewL-60, viewT-60, (viewR-viewL)+120, (viewB-viewT)+120);
   ctx.fillStyle = "rgba(20,60,38,.32)";
   for (var ftx=Math.floor(viewL/120)*120; ftx<viewR; ftx+=120)
@@ -10288,8 +10320,8 @@ function render(dt){
     }
   /* 바닥: 잔디 · 돌길 · 강 · 수풀 · 진영 크리스털 (판타지 MOBA 톤) */
   var grassGrad = ctx.createLinearGradient(0, WALL, 0, H-WALL);
-  grassGrad.addColorStop(0, "#265134"); grassGrad.addColorStop(0.5, "#21492f");
-  grassGrad.addColorStop(1, "#265134");
+  grassGrad.addColorStop(0, "#17402a"); grassGrad.addColorStop(0.5, "#123524");
+  grassGrad.addColorStop(1, "#17402a");
   ctx.fillStyle = grassGrad;
   ctx.fillRect(WALL, WALL, W-WALL*2, H-WALL*2);
   /* 잔디 체크 무늬 (보이는 부분만) */
@@ -10297,7 +10329,7 @@ function render(dt){
   for (var gy2=Math.max(0,Math.floor((viewT-WALL)/tile)); WALL+gy2*tile<viewB; gy2++)
     for (var gx2=Math.max(0,Math.floor((viewL-WALL)/tile)); WALL+gx2*tile<viewR; gx2++){
       if ((gx2+gy2)%2) continue;
-      ctx.fillStyle = "rgba(255,255,255,.035)";
+      ctx.fillStyle = "rgba(190,255,215,.05)";
       ctx.fillRect(WALL+gx2*tile, WALL+gy2*tile, tile, tile);
     }
   /* 진영 색조 */
@@ -10347,12 +10379,12 @@ function render(dt){
   });
   /* 넓은 다리 라인 (돌바닥) */
   var laneGrad = ctx.createLinearGradient(laneX, 0, laneX+laneW, 0);
-  laneGrad.addColorStop(0, "#5d594c"); laneGrad.addColorStop(0.5, "#767162");
-  laneGrad.addColorStop(1, "#5d594c");
+  laneGrad.addColorStop(0, "#3d4048"); laneGrad.addColorStop(0.5, "#565b66");
+  laneGrad.addColorStop(1, "#3d4048");
   ctx.fillStyle = laneGrad;
   ctx.fillRect(laneX, WALL, laneW, H-WALL*2);
   /* 돌 타일 이음매 */
-  ctx.strokeStyle = "rgba(40,36,28,.38)"; ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(10,12,18,.55)"; ctx.lineWidth = 2.4;
   ctx.beginPath();
   for (var py2=Math.max(WALL+64, Math.floor(viewT/64)*64); py2<H-WALL && py2<viewB+64; py2+=64){
     ctx.moveTo(laneX, py2); ctx.lineTo(laneX+laneW, py2);
@@ -10361,6 +10393,30 @@ function render(dt){
     ctx.moveTo(tx2, Math.max(WALL, viewT)); ctx.lineTo(tx2, Math.min(H-WALL, viewB));
   });
   ctx.stroke();
+  /* 돌바닥 질감: 결정적 반점·균열로 밋밋한 면을 깨고, 중앙에 따뜻한 빛 웅덩이를 깐다 */
+  for (var spx=Math.floor(viewL/54)*54; spx<viewR; spx+=54)
+    for (var spy=Math.floor(viewT/54)*54; spy<viewB; spy+=54){
+      if (spx < laneX+8 || spx > laneX+laneW-8 || spy < WALL+8 || spy > H-WALL-8) continue;
+      var sph = Math.abs(Math.sin(spx*12.9898+spy*78.233));
+      ctx.fillStyle = sph > 0.5 ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.16)";
+      ctx.beginPath();
+      ctx.ellipse(spx+10+sph*30, spy+12+sph*26, 3+sph*6, 2+sph*3.4, sph*3, 0, Math.PI*2);
+      ctx.fill();
+      if (sph > 0.78){
+        ctx.strokeStyle = "rgba(8,10,16,.5)"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(spx+8, spy+30);
+        ctx.lineTo(spx+22+sph*14, spy+22);
+        ctx.lineTo(spx+34+sph*10, spy+34);
+        ctx.stroke();
+      }
+    }
+  var poolGrad = ctx.createRadialGradient(cam.x, cam.y, 60, cam.x, cam.y, 560);
+  poolGrad.addColorStop(0, "rgba(255,214,140,.13)");
+  poolGrad.addColorStop(0.55, "rgba(255,214,140,.045)");
+  poolGrad.addColorStop(1, "rgba(255,214,140,0)");
+  ctx.fillStyle = poolGrad;
+  ctx.fillRect(viewL, viewT, viewR-viewL, viewB-viewT);
   /* 다리 난간: 돌기둥 + 금색 레일. 엄폐 공간 입구 구간은 비워
      성벽 뒤로 돌아 들어가는 길이 그대로 보인다. */
   var railSegs = [];
@@ -11422,8 +11478,8 @@ function render(dt){
     }
     /* 파편 조각: 명중점에서 부채꼴로 튀는 작은 삼각형 */
     ctx.fillStyle = imf.color;
-    for (var shi=0; shi<7; shi++){
-      var sha = imf.angle + Math.PI + (shi-3)*0.34 + imf.seed*0.2;
+    for (var shi=0; shi<10; shi++){
+      var sha = imf.angle + Math.PI + (shi-4.5)*0.3 + imf.seed*0.2;
       var shd = imR*(0.7 + imProg*1.15) * (0.75 + (shi%3)*0.22);
       var shx = Math.cos(sha)*shd, shy = Math.sin(sha)*shd;
       ctx.save(); ctx.translate(shx, shy); ctx.rotate(sha);
@@ -11541,7 +11597,7 @@ function render(dt){
     view.cw/2, view.ch/2, Math.min(view.cw, view.ch)*0.42,
     view.cw/2, view.ch/2, Math.max(view.cw, view.ch)*0.78);
   vig.addColorStop(0, "rgba(2,6,16,0)");
-  vig.addColorStop(1, "rgba(2,6,16,.30)");
+  vig.addColorStop(1, "rgba(2,6,16,.46)");
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, view.cw, view.ch);
   /* 화면 밖 상대 방향 표시 + 피격 비네트는 화면 좌표로 그린다 */
@@ -12241,7 +12297,7 @@ function drawVsPortrait(canvasEl, c, angle, teamColor){
   g.clearRect(0,0,size,size);
   g.save();
   g.translate(size/2, size/2);
-  var k = size/132;
+  var k = size/150;
   g.scale(k,k);
   drawCharacterShape(g, c, angle, teamColor);
   g.restore();
@@ -13271,7 +13327,7 @@ function frame(){
   var simDt = dt;
   if (hitStopT > 0){
     hitStopT = Math.max(0, hitStopT - dt);
-    simDt = dt*0.1;
+    simDt = dt*0.05;
   }
 
   /* 죽음·VS/승패 연출·일시정지 같은 상태 전환에서는 눌려 있던 입력을
