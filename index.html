@@ -232,6 +232,10 @@
   #spellBtn.ready.ignite{ border-color:#fb923c;
     box-shadow:0 6px 18px rgba(0,0,0,.5), 0 0 16px rgba(251,146,60,.65); }
   #spellBtn.cooldown .spellIcon{ opacity:.45; filter:grayscale(.6); }
+  #spellBtn.aiming{ border-color:#5eead4;
+    box-shadow:0 6px 18px rgba(0,0,0,.5), 0 0 20px rgba(45,212,191,.8); }
+  #spellBtn.cancel{ border-color:#f87171;
+    box-shadow:0 6px 18px rgba(0,0,0,.5), 0 0 18px rgba(239,68,68,.7); }
   /* ---------- VS 연출 (게임 시작 때 한 번) ---------- */
   #vsIntro{ position:absolute; inset:0; z-index:9; display:none;
     align-items:center; justify-content:center; overflow:hidden;
@@ -605,68 +609,11 @@
           <button class="primary" id="joinRoomBtn">코드로 참가</button>
         </div>
         <div class="note" id="roomInviteNote" hidden></div>
-        <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드 입력이나 초대 링크로 바로 참가해요.</p>
-        <div class="divider">초대 링크 방식</div>
-        <button class="big" id="createBtn">초대 링크 만들기</button>
-        <p style="margin:10px 0 0">초대 링크 → 응답 링크 → 붙여넣으면 시작<br>
-        넓은 다리 라인에서 <b>기사 웨이브</b>와 함께 대치해요 · 양옆 <b>성벽 뒤 엄폐 공간</b>에 숨을 수 있어요 · <b>타워</b> 뒤가 안전해요 · 중앙 <b>✚ 치료 키트</b>는 체력 +32</p>
-        <div class="divider">초대를 받았나요?</div>
-        <label for="inviteInput">받은 초대 링크 / 코드 붙여넣기</label>
-        <textarea id="inviteInput" rows="3" placeholder="초대 링크 붙여넣기" aria-label="초대 링크 붙여넣기"></textarea>
-        <button class="big primary" id="openInviteBtn">초대 열기</button>
+        <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
+        <p style="margin:10px 0 0">넓은 다리 라인에서 <b>기사 웨이브</b>와 함께 대치해요 · 양옆 <b>성벽 뒤 엄폐 공간</b>에 숨을 수 있어요 · <b>타워</b> 뒤가 안전해요 · 중앙 <b>✚ 치료 키트</b>는 체력 +32</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
         <button class="big" id="botBtn">🤖 봇과 연습하기</button>
-      </div>
-
-      <div id="lobbyHost" hidden>
-        <h2>1단계 · 초대 링크 보내기</h2>
-        <p>초대 링크를 상대에게 보내세요. <b>이 화면은 닫지 마세요.</b></p>
-        <div class="note foeSkill" id="hostSkillNote"></div>
-        <textarea class="linkBox" id="inviteLink" readonly rows="4" aria-label="초대 링크"></textarea>
-        <div class="btnRow">
-          <button class="primary" id="copyInviteBtn">초대 링크 복사</button>
-          <button id="shareInviteBtn" hidden>공유하기</button>
-        </div>
-        <div class="divider">3단계 · 응답 링크 붙여넣기</div>
-        <p>받은 <b>응답 링크</b>를 여기에 붙여넣으세요.</p>
-        <textarea id="answerInput" rows="4" placeholder="응답 링크 붙여넣기" aria-label="응답 링크 붙여넣기"></textarea>
-        <button class="big primary" id="connectAnswerBtn">붙여넣은 응답으로 연결하기</button>
-        <div class="waitDots"><span class="pulse"></span><span id="hostWaitText">초대 링크를 만드는 중…</span></div>
-        <div class="err" id="hostErr"></div>
-        <div class="btnCol">
-          <button id="recreateInviteBtn">새 초대 링크 만들기</button>
-          <button id="cancelHostBtn">취소하고 돌아가기</button>
-        </div>
-      </div>
-
-      <div id="lobbyGuest" hidden>
-        <h2>초대받았어요</h2>
-        <p><b id="guestHostName">상대</b> 님의 초대</p>
-        <div class="note foeSkill" id="guestHostSkill"></div>
-        <label for="guestName">내 이름</label>
-        <input id="guestName" maxlength="8" placeholder="예: 지민" autocomplete="off" />
-        <div class="charPicker" aria-label="캐릭터 선택"></div>
-        <button class="big blue" id="createAnswerBtn">응답 링크 만들기</button>
-                <div class="err" id="guestErr"></div>
-        <div class="btnCol">
-          <button id="cancelGuestBtn">초대 거절하고 로비로</button>
-        </div>
-      </div>
-
-      <div id="lobbyGuestWait" hidden>
-        <h2>2단계 · 응답 링크 보내기</h2>
-        <p>응답 링크를 <b id="guestWaitHostName">상대</b> 님에게 보내세요. <b>이 화면은 닫지 마세요.</b></p>
-        <textarea class="linkBox" id="answerLink" readonly rows="4" aria-label="응답 링크"></textarea>
-        <div class="btnRow">
-          <button class="primary" id="copyAnswerBtn">응답 링크 복사</button>
-          <button id="shareAnswerBtn" hidden>공유하기</button>
-        </div>
-        <div class="waitDots"><span class="pulse"></span><span id="guestWaitText">응답 링크를 만드는 중…</span></div>
-        <div class="err" id="guestWaitErr"></div>
-        <div class="btnCol">
-          <button id="cancelGuestWaitBtn">취소하고 돌아가기</button>
-        </div>
       </div>
 
       <div id="lobbyRoomHost" hidden>
@@ -721,7 +668,7 @@
 <script>
 "use strict";
 /* ============================================================
-   1vs1 캐릭터 아레나 — WebRTC 1대1 (초대·응답 링크 / PeerJS 방 코드), 호스트 authoritative
+   1vs1 캐릭터 아레나 — WebRTC 1대1 (PeerJS 방 코드), 호스트 authoritative
    ============================================================ */
 /* 칼바람 나락식 맵: 920x2240으로 세로로 길고, 가운데 하나의 넓은
    다리 라인(폭 470)이 주 전장이며 양옆은 낭떠러지다. 라인 양옆에는
@@ -776,7 +723,8 @@ var SKILLS = {
    쿨타임은 소모된다. 크게 휘두르기는 사거리 235·37 피해라, 기절타가 준비됐을
    때 맞히면 긴 사거리에서 기절까지 걸 수 있는 대신 액티브 쿨타임 9초를 함께 쓴다.
    재히는 체력 98로 약하지만 영혼 화살 17 피해/0.52초로 거리에서 견제하고,
-   기본 영혼 화살부터 기사를 관통해 웨이브 뒤에서도 위협한다.
+   기본 영혼 화살도 다른 기본 공격과 마찬가지로 기사에게 막혀,
+   웨이브 뒤 상대에게는 닿지 않는다 (액티브 스킬만 기사를 뚫는다).
    패시브 독화살은 기본 공격과
    액티브 화살이 명중할 때마다 3초간 0.5초마다 1(초당 2, 총 6) 독 피해를 주고,
    다시 맞으면 지속시간만 갱신되며 중첩되지 않는다.
@@ -1036,7 +984,8 @@ var TOWER_SHOT_SPEED = 640, TOWER_OUT_RANGE_REDUCTION = 0.7;
 var TOWER_DOWN_HEAL = 30; /* 타워를 부순 캐릭터 회복량 */
 var TOWER_POS = [ {x:W/2, y:H-520}, {x:W/2, y:520} ];
 /* 소환사 스펠: 캐릭터와 별개로 점멸·점화 중 하나를 골라 쓴다.
-   점멸은 이동 방향(없으면 바라보는 방향)으로 짧게 순간이동해 강도 건널 수
+   점멸은 짧게 터치하면 지금 보는 방향으로, 꾹 누른 채 드래그하면
+   미리보기로 고른 방향으로 짧게 순간이동해 강도 건널 수
    있지만 쿨타임이 35초로 길다. 점화는 사거리 안 상대에게 불을 붙여
    4초간 0.5초마다 3(총 24) 지속 피해를 주는 마무리용으로 쿨타임 30초다.
    둘 다 죽어도 쿨타임이 초기화되지 않아 한 판에 몇 번 못 쓴다.
@@ -1046,7 +995,7 @@ var IGNITE_RANGE = 430, IGNITE_TIME = 4, IGNITE_TICK_INTERVAL = 0.5;
 var IGNITE_TICK_DAMAGE = 3, IGNITE_CD = 30; /* 총 24 피해 */
 var SPELLS = {
   flash:{ id:"flash", name:"점멸", icon:"⚡", cd:FLASH_CD,
-          desc:"이동 방향으로 순간이동" },
+          desc:"터치하면 보는 방향, 드래그하면 그 방향으로 순간이동" },
   ignite:{ id:"ignite", name:"점화", icon:"🔥", cd:IGNITE_CD,
            desc:"상대에게 불 붙여 지속 피해" }
 };
@@ -1243,8 +1192,8 @@ function inDivineX(x, y, cx, cy, pad){
          (Math.abs(v) <= hl && Math.abs(u) <= hw);
 }
 /* 로드아웃 {c:캐릭터, s:소환사 스펠}. 기본 공격·액티브·패시브는 캐릭터에
-   고정돼 있고, 스펠만 점멸·점화 중 따로 고른다. 예전 초대 링크처럼
-   스펠 값이 없으면 점멸로 받아준다. */
+   고정돼 있고, 스펠만 점멸·점화 중 따로 고른다. 스펠 값이 없으면
+   점멸로 받아준다. */
 function cleanLoadout(v, fallback){
   var fb = (fallback && fallback.c)
     ? loadoutForCharacter(fallback.c, fallback.s)
@@ -1347,7 +1296,7 @@ function nowMs(){ return performance.now(); }
 function r1(v){ return Math.round(v*10)/10; }
 
 /* ---- 확대·선택·돋보기·스크롤 차단 ----
-   이름 입력칸과 초대/응답 링크 칸만 예외로 둬서 입력·붙여넣기·선택 복사가
+   이름·방 코드 입력칸과 초대 링크 칸만 예외로 둬서 입력·붙여넣기·선택 복사가
    그대로 되고, 복사 버튼은 click으로 동작하므로 아래 차단에 걸리지 않는다. */
 (function(){
   function isTextField(t){
@@ -1418,7 +1367,7 @@ var sim = null;                /* authoritative 상태 (호스트/봇) 또는 �
 var particles = [];
 var visualSwings = [];
 var rings = [];      /* 확장 링 이펙트 (명중·회복·독 등) */
-var floaters = [];   /* 떠오르는 피해/회복 숫자 */
+var floaters = [];   /* 떠오르는 알림 글자 (피해 숫자는 띄우지 않는다) */
 var guestMinions = []; /* 게스트가 스냅샷으로 받는 소환수 표시 상태 */
 var guestStrikes = []; /* 게스트가 스냅샷으로 받는 신벌·운석 예고 표시 상태 */
 var guestZones = [];   /* 게스트가 스냅샷으로 받는 비치 풀밭 표시 상태 */
@@ -1961,8 +1910,10 @@ function applyIgnite(targetIdx, attackerIdx){
   return true;
 }
 /* 소환사 스펠 사용 (호스트/봇 authoritative).
-   점멸: 이동 입력 방향으로, 없으면 바라보는 방향으로 순간이동한다.
-   강을 건널 수 있지만 강·엄폐물 안에 착지하지는 않는다.
+   점멸: 짧게 터치하면 지금 보는 방향으로, 드래그하면 미리보기로 고른
+   방향(input.spellAngle)으로 순간이동한다. 봇은 이동 입력 방향을 쓴다.
+   거리는 FLASH_DIST 그대로이며, 벽·엄폐물·낭떠러지·타워 안에 착지하지
+   않도록 resolveTargetPos가 착지 위치를 보정한다.
    기절·속박 중에는 쓸 수 없고, 시전·충전·기본 공격 준비는 끊긴다.
    점화: 사거리 안 상대에게만 걸리며, 범위 밖·은신·무적·면역이면
    쿨타임을 소모하지 않고 실패를 알려준다. */
@@ -1979,7 +1930,8 @@ function tryUseSpell(i, input){
     }
     var mx = isFinite(input.mx) ? input.mx : 0;
     var my = isFinite(input.my) ? input.my : 0;
-    var angle = len(mx,my) > 0.15 ? Math.atan2(my,mx) : p.angle;
+    var angle = isFinite(input.spellAngle) ? input.spellAngle
+      : (len(mx,my) > 0.15 ? Math.atan2(my,mx) : p.angle);
     var fromX = p.x, fromY = p.y;
     var pos = resolveTargetPos(p.x, p.y, angle, FLASH_DIST, 0, FLASH_DIST,
                                playerRadius(p), false);
@@ -2068,9 +2020,49 @@ function foeMinionOf(i){
   return best;
 }
 function minionRadius(m){ return m.r || (m.kind === "bug" ? BUG_R : MINION_R); }
+/* 미니 기사 몸막기: 모든 기본 공격은 예외 없이 적 미니 기사에게 막힌다.
+   공격자에서 대상 중심까지의 선분을 적 기사의 몸통이 가로막고, 그 기사가
+   대상보다 먼저 닿는 위치에 있으면 대상에게는 닿지 않는다.
+   아군 기사는 막지 않고, 액티브 스킬은 이 판정을 쓰지 않는다. */
+function knightBlocksSegment(i, x1, y1, x2, y2, targetR, exclude){
+  var dx = x2-x1, dy = y2-y1, dist = len(dx,dy);
+  if (dist < 0.001) return false;
+  var ux = dx/dist, uy = dy/dist;
+  var targetEntry = dist - (targetR || 0);
+  for (var mi=0; mi<sim.minions.length; mi++){
+    var m = sim.minions[mi];
+    if (m === exclude || m.owner !== 1-i || m.hp <= 0 || !isCaterpillar(m))
+      continue;
+    var rx = m.x-x1, ry = m.y-y1;
+    var proj = rx*ux + ry*uy;
+    if (proj <= 0) continue;
+    var perp = Math.abs(rx*uy - ry*ux);
+    var kr = minionRadius(m) + 4;
+    if (perp >= kr) continue;
+    var entry = proj - Math.sqrt(kr*kr - perp*perp);
+    if (entry < targetEntry) return true;
+  }
+  return false;
+}
+/* 조준 방향으로 쏠 때 가장 먼저 막는 적 기사 중심까지의 거리 (없으면 Infinity) */
+function knightBlockProj(i, x, y, angle, maxDist, pad){
+  var ux = Math.cos(angle), uy = Math.sin(angle), best = Infinity;
+  for (var mi=0; mi<sim.minions.length; mi++){
+    var m = sim.minions[mi];
+    if (m.owner !== 1-i || m.hp <= 0 || !isCaterpillar(m)) continue;
+    var rx = m.x-x, ry = m.y-y;
+    var proj = rx*ux + ry*uy;
+    if (proj <= 0 || proj > maxDist || proj >= best) continue;
+    var perp = Math.abs(rx*uy - ry*ux);
+    if (perp < minionRadius(m) + (pad || 4)) best = proj;
+  }
+  return best;
+}
 function meleeAttack(i, range, halfArc, dmg, kind, big){
-  /* 근접 공격 공통 판정: 미니 검·타이탄 주먹·칸 베기/찌르기·밀러 앞다리.
-     범위 안의 상대와 상대 소환수 전부를 맞힌다. */
+  /* 근접 공격 공통 판정: 미니 검·타이탄 주먹·칸 베기/찌르기·밀러 앞다리 등.
+     기본 공격은 적 미니 기사에게 막혀 기사 뒤의 상대·소환수·타워를
+     때리지 못한다 (옆에 나란히 있는 대상은 그대로 맞는다).
+     액티브인 크게 휘두르기(bigswing)만 기사 뒤까지 닿는다. */
   var p = sim.players[i], foe = sim.players[1-i];
   var life = kind === "thrust" ? 0.26 : 0.32;
   var stunReadySwing = (kind === "sword" || kind === "bigswing") && stunStrikeReady(p);
@@ -2084,9 +2076,14 @@ function meleeAttack(i, range, halfArc, dmg, kind, big){
     return dist <= range + tr &&
            (Math.abs(diff) <= halfArc || dist < playerRadius(p)*2.2);
   }
-  var foeInArc = foe.alive && foe.airT <= 0 && inArc(foe.x, foe.y, playerRadius(foe));
+  var basicMelee = kind !== "bigswing";
+  var foeInArc = foe.alive && foe.airT <= 0 && inArc(foe.x, foe.y, playerRadius(foe)) &&
+    !(basicMelee && knightBlocksSegment(i, p.x, p.y, foe.x, foe.y,
+                                        playerRadius(foe), null));
   var minsInArc = foeMinionsOf(i).filter(function(m){
-    return inArc(m.x, m.y, minionRadius(m));
+    return inArc(m.x, m.y, minionRadius(m)) &&
+      !(basicMelee && knightBlocksSegment(i, p.x, p.y, m.x, m.y,
+                                          minionRadius(m), m));
   });
   var applied = (foeInArc && foe.prot <= 0) || minsInArc.length > 0;
   /* 폴 패시브 후방 암습: 상대가 바라보는 반대쪽(뒤)에서 맞히면 피해 1.5배 */
@@ -2103,7 +2100,9 @@ function meleeAttack(i, range, halfArc, dmg, kind, big){
              backstab:(foeInArc && foeDmg > dmg) ? 1 : 0});
   var foeTower = sim.towers && sim.towers[1-i];
   var towerInArc = !!(foeTower && foeTower.alive &&
-                      inArc(foeTower.x, foeTower.y, TOWER_R));
+                      inArc(foeTower.x, foeTower.y, TOWER_R) &&
+                      !(basicMelee && knightBlocksSegment(
+                          i, p.x, p.y, foeTower.x, foeTower.y, TOWER_R, null)));
   if (towerInArc) applied = true;
   var playerRes = foeInArc ? damagePlayer(1-i, i, foeDmg, foe.x, foe.y,
                     {backstab:foeDmg > dmg, kind:kind,
@@ -2117,7 +2116,7 @@ function meleeAttack(i, range, halfArc, dmg, kind, big){
                    backstabDmg(minsInArc[mi].x, minsInArc[mi].y, minsInArc[mi].angle),
                    minsInArc[mi].x, minsInArc[mi].y,
                    !playerHit && mi === 0);
-    /* 근접 공격은 기사와 타워를 함께 때릴 수 있다 (근거리 푸시 보상) */
+    /* 타워 앞에 기사가 서 있으면 기본 공격은 기사에게 막혀 타워를 못 때린다 */
     if (towerInArc) damageTower(i, dmg, p.x, p.y, "player");
   }
   /* 적중 여부와 맞은 자리 (제티 고철 드롭 위치로 쓴다) */
@@ -2301,10 +2300,15 @@ function castGrandMagic(i, angle){
     pushEvent({t:"shot", x:bx, y:by, who:i, big:1, angle:angle,
                kind:"wave", element:1});
   } else if (p.element === 0){
-    /* 운석: 조준 방향의 상대 거리 지점에 예고 뒤 떨어진다 */
+    /* 운석: 조준 방향의 상대 거리 지점에 예고 뒤 떨어진다.
+       5번째 기본 공격이라 경로에 적 기사가 있으면 운석이 그 기사
+       자리에서 멈추고, 기사 뒤 상대에게는 닿지 않는다 */
     var dist = foe.alive ? clamp(len(foe.x-p.x, foe.y-p.y), 130, 560) : 380;
+    var meteorBlock = knightBlockProj(i, p.x, p.y, angle, dist, 10);
+    if (meteorBlock < dist) dist = Math.max(60, meteorBlock);
     var pos = resolveTargetPos(p.x, p.y, angle, dist, 60, 620, 10, true);
     sim.strikes.push({ x:pos.x, y:pos.y, owner:i, kind:"meteor",
+                       ox:p.x, oy:p.y,
                        t:METEOR_DELAY, dur:METEOR_DELAY, r:METEOR_RADIUS });
     pushEvent({t:"meteorWarn", x:pos.x, y:pos.y, who:i, element:0});
   } else {
@@ -2312,9 +2316,12 @@ function castGrandMagic(i, angle){
        밖으로 보정하고, 예고 시간이 끝나면 풀이 솟아 활성화된다.
        같은 비치의 이전 풀밭은 새 풀밭으로 교체돼 겹쳐 쌓이지 않는다 */
     var gDist = foe.alive ? clamp(len(foe.x-p.x, foe.y-p.y), 110, 500) : 340;
+    var grassBlock = knightBlockProj(i, p.x, p.y, angle, gDist, 10);
+    if (grassBlock < gDist) gDist = Math.max(50, grassBlock);
     var gPos = resolveTargetPos(p.x, p.y, angle, gDist, 50, 540, 12, false);
     sim.zones = sim.zones.filter(function(z){ return z.owner !== i; });
-    sim.zones.push({ x:gPos.x, y:gPos.y, owner:i, r:GRASS_FIELD_RADIUS,
+    sim.zones.push({ x:gPos.x, y:gPos.y, owner:i, ox:p.x, oy:p.y,
+                     r:GRASS_FIELD_RADIUS,
                      t:GRASS_FIELD_DELAY + GRASS_FIELD_DURATION,
                      tickT:GRASS_FIELD_TICK_INTERVAL,
                      seed:Math.random()*1000 });
@@ -2340,7 +2347,11 @@ function stepGrassFields(dt){
     if (grassFieldActive(zone)){
       var foe = sim.players[1-zone.owner];
       var foeInside = foe.alive && foe.airT <= 0 &&
-                      inGrassField(foe.x, foe.y, zone);
+                      inGrassField(foe.x, foe.y, zone) &&
+                      !knightBlocksSegment(zone.owner,
+                          zone.ox !== undefined ? zone.ox : zone.x,
+                          zone.oy !== undefined ? zone.oy : zone.y,
+                          foe.x, foe.y, playerRadius(foe), null);
       var minsInside = foeMinionsOf(zone.owner).filter(function(m){
         return len(m.x-zone.x, m.y-zone.y) <=
                (zone.r || GRASS_FIELD_RADIUS) + minionRadius(m)*0.35;
@@ -2717,7 +2728,11 @@ function stepStrikes(dt){
       pushEvent({t:"meteor", x:st.x, y:st.y, who:st.owner, radius:sR,
                  element:0});
       if (foe.alive && foe.airT <= 0 &&
-          len(foe.x-st.x, foe.y-st.y) <= sR + playerRadius(foe)*0.5){
+          len(foe.x-st.x, foe.y-st.y) <= sR + playerRadius(foe)*0.5 &&
+          !knightBlocksSegment(st.owner,
+              st.ox !== undefined ? st.ox : st.x,
+              st.oy !== undefined ? st.oy : st.y,
+              foe.x, foe.y, playerRadius(foe), null)){
         var sRes = damagePlayer(1-st.owner, st.owner, METEOR_DAMAGE, foe.x, foe.y,
                      {fromX:st.x, fromY:st.y, knock:1.35});
         if (sRes === 2){ sim.strikes = kept; return true; }
@@ -3376,7 +3391,7 @@ function executeBasic(i){
     shootSniper(i, p.atkAngle);
   } else {
     var spread = (Math.random()-0.5)*0.03;
-    shootArrow(i, p.angle + spread, true, ARROW_DAMAGE, false); /* 영혼 화살: 기사 관통 */
+    shootArrow(i, p.angle + spread, false, ARROW_DAMAGE, false); /* 영혼 화살: 기본 공격이라 기사에게 막힌다 */
   }
 }
 function stepSim(dt){
@@ -3761,10 +3776,10 @@ function stepSim(dt){
       var blMins = foeMinionsOf(bl.owner);
       for (var bmi=0; bmi<blMins.length; bmi++){
         if (len(bl.x-blMins[bmi].x, bl.y-blMins[bmi].y) < minionRadius(blMins[bmi])+blR){
-          /* 관통 탄환(모든 액티브 투사체 + 재히 영혼 화살 같은 관통 기본
-             공격)은 기사에 막히지 않고 피해를 주며 뚫고 지나가
-             뒤의 캐릭터까지 닿는다. 같은 기사를 두 번 때리지는 않는다.
-             관통이 아닌 기본 공격 투사체는 기사에게 막힌다. */
+          /* 관통 탄환(액티브 투사체만)은 기사에 막히지 않고 피해를 주며
+             뚫고 지나가 뒤의 캐릭터까지 닿는다. 같은 기사를 두 번
+             때리지는 않는다. 모든 기본 공격 투사체는 예외 없이
+             기사에게 막혀 그 기사만 맞고 사라진다. */
           if (bl.pierce){
             if (!bl.hitRefs) bl.hitRefs = [];
             if (bl.hitRefs.indexOf(blMins[bmi]) >= 0) continue;
@@ -4270,8 +4285,8 @@ function botInput(dt){
       bot.burst -= dt;
       if (bot.burst <= 0){ bot.burst = 0.8+Math.random()*0.55; bot.pause = 0.5+Math.random()*0.45; }
       else if (aimDist < 640){
-        /* 영혼 화살은 벽을 관통하므로 엄폐물 뒤 상대에게도 쏜다.
-           화살 비행 시간만큼 살짝 앞을 노린다 */
+        /* 영혼 화살도 기사에게 막히므로, 기사가 앞을 막으면 위에서
+           기사부터 노린다. 화살 비행 시간만큼 살짝 앞을 노린다 */
         var lead = aimDist/ARROW_SPEED*0.55;
         inp.aim = Math.atan2(aimTy+aimVy*lead-me.y, aimTx+aimVx*lead-me.x) + bot.aimErr;
         inp.fire = true;
@@ -5095,10 +5110,6 @@ function handleEvent(ev){
       spawnParticles(ev.x, ev.y, "#78716c", 5, 170, 0.45, 4.6, "dot");
       spawnRing(ev.x, ev.y, "rgba(214,211,209,.85)", 44, 0.3, 3.5);
     }
-    if (ev.dmg) spawnFloater(ev.x, ev.y, "-" + ev.dmg,
-      ev.backstab ? "#c4b5fd"
-        : ev.armor ? "#d6d3d1" : (ev.who === myIndex ? "#fca5a5" : "#fde68a"),
-      ev.backstab ? 31 : [22,26,32,38][tier], tier);
     if (ev.backstab){
       spawnParticles(ev.x, ev.y, "#a78bfa", 14, 320, 0.45, 4.2, "spark");
       spawnRing(ev.x, ev.y, "rgba(167,139,250,.95)", 56, 0.4, 4.5);
@@ -5109,7 +5120,6 @@ function handleEvent(ev){
       spawnParticles(ev.x, ev.y, "#facc15", 10, 230, 0.42, 4, "glow");
       spawnParticles(ev.x, ev.y, "#ffffff", 7, 170, 0.36, 3.6, "spark");
       spawnRing(ev.x, ev.y, "rgba(250,204,21,.95)", 52, 0.36, 4.5);
-      spawnFloater(ev.x, ev.y - 20, "🛡 -" + ev.divineAbsorbed, "#fde68a", 21);
       if (ev.divineShieldBroken){
         spawnParticles(ev.x, ev.y, "#fef9c3", 16, 330, 0.55, 4.2, "spark");
         spawnRing(ev.x, ev.y, "rgba(255,255,255,.95)", 74, 0.45, 5);
@@ -5307,13 +5317,11 @@ function handleEvent(ev){
       spawnFloater(ev.x, ev.y - 6, "독!", "#a3e635", 21);
     }
   } else if (ev.t === "poisonTick"){
-    /* 독 틱: 초록 방울과 작은 피해 숫자 */
+    /* 독 틱: 초록 방울만 튄다 (피해 숫자는 띄우지 않는다) */
     spawnParticles(ev.x, ev.y - 8, "#84cc16", 5, 80, 0.45, 3.6, "glow");
-    if (ev.dmg) spawnFloater(ev.x, ev.y, "-" + ev.dmg, "#a3e635", 17);
     if (ev.divineAbsorbed){
       spawnParticles(ev.x, ev.y, "#facc15", 6, 150, 0.4, 3.6, "glow");
       spawnRing(ev.x, ev.y, "rgba(250,204,21,.9)", 44, 0.34, 4);
-      spawnFloater(ev.x, ev.y - 18, "🛡 -" + ev.divineAbsorbed, "#fde68a", 18);
       if (ev.divineShieldBroken)
         spawnFloater(ev.x, ev.y + 14, "보호막 파괴!", "#ffffff", 18);
     }
@@ -5372,8 +5380,6 @@ function handleEvent(ev){
     spawnParticles(ev.x + (Math.random()-0.5)*50,
                    ev.y + (Math.random()-0.5)*50,
                    "#a8a29e", 6, 240, 0.4, 4, "spark");
-    if (ev.dmg) spawnFloater(ev.x, ev.y - 40, "-" + ev.dmg,
-      ev.reduced ? "#a9b6cc" : "#fde68a", ev.reduced ? 16 : 20);
   } else if (ev.t === "towerDown"){
     spawnImpactFlash(ev.x, ev.y, "#fde68a", 110, Math.random()*Math.PI, 1.4);
     spawnParticles(ev.x, ev.y, "#78716c", 36, 460, 0.9, 6, "dot");
@@ -5402,10 +5408,6 @@ function handleEvent(ev){
                      ev.kind === "bug" || catHit ? 26 : 36, ev.ang, 0.55);
     spawnParticles(ev.x, ev.y, "#a3e635",
                    ev.kind === "bug" || catHit ? 7 : 11, 260, 0.38, 3.8, "spark");
-    if (ev.dmg) spawnFloater(ev.x, ev.y,
-      (ev.shield ? "대신 -" : "-") + ev.dmg,
-      "#bef264",
-      ev.shield ? 17 : (catHit ? 16 : (ev.kind === "bug" ? 19 : 22)));
   } else if (ev.t === "minionDeath"){
     if (ev.kind === "tankCat" || ev.kind === "spitCat"){
       spawnParticles(ev.x, ev.y, "#84cc16", 13, 260, 0.5, 4.2, "dot");
@@ -5432,8 +5434,6 @@ function handleEvent(ev){
     spawnParticles(ev.x, ev.y, "#fef08a", 10, 320, 0.45, 3.8, "glow");
     spawnRing(ev.x, ev.y, "rgba(163,230,53,.95)", exR+12, 0.44, 6.5);
     spawnRing(ev.x, ev.y, "rgba(254,240,138,.9)", exR*0.62, 0.38, 4.5);
-    if (ev.hit) spawnFloater(ev.x, ev.y - 10, "폭발 -" + (ev.dmg || BUG_EXPLODE_DAMAGE),
-                             "#bef264", 23);
     shake = Math.max(shake, ev.who === myIndex ? 4.5 : 8);
     if (ev.who !== myIndex) hitVignette = Math.max(hitVignette, 0.4);
   } else if (ev.t === "minionExpire"){
@@ -5540,10 +5540,8 @@ function handleEvent(ev){
   } else if (ev.t === "igniteTick"){
     spawnParticles(ev.x, ev.y - 8, "#fb923c", 6, 95, 0.45, 4, "glow");
     spawnParticles(ev.x, ev.y - 4, "#ef4444", 3, 70, 0.4, 3.6, "spark");
-    if (ev.dmg) spawnFloater(ev.x, ev.y, "-" + ev.dmg, "#fdba74", 18);
     if (ev.divineAbsorbed){
       spawnParticles(ev.x, ev.y, "#facc15", 6, 150, 0.4, 3.6, "glow");
-      spawnFloater(ev.x, ev.y - 18, "🛡 -" + ev.divineAbsorbed, "#fde68a", 18);
       if (ev.divineShieldBroken)
         spawnFloater(ev.x, ev.y + 14, "보호막 파괴!", "#ffffff", 18);
     }
@@ -5588,10 +5586,8 @@ function handleEvent(ev){
     }
   } else if (ev.t === "burnTick"){
     spawnParticles(ev.x, ev.y - 8, "#fb923c", 5, 85, 0.45, 3.8, "glow");
-    if (ev.dmg) spawnFloater(ev.x, ev.y, "-" + ev.dmg, "#fdba74", 17);
     if (ev.divineAbsorbed){
       spawnParticles(ev.x, ev.y, "#facc15", 6, 150, 0.4, 3.6, "glow");
-      spawnFloater(ev.x, ev.y - 18, "🛡 -" + ev.divineAbsorbed, "#fde68a", 18);
       if (ev.divineShieldBroken)
         spawnFloater(ev.x, ev.y + 14, "보호막 파괴!", "#ffffff", 18);
     }
@@ -5625,10 +5621,8 @@ function handleEvent(ev){
     if (ev.who !== myIndex) hitVignette = Math.max(hitVignette, 0.4);
   } else if (ev.t === "grassTick"){
     spawnParticles(ev.x, ev.y - 8, "#4ade80", 6, 90, 0.45, 3.8, "leaf");
-    if (ev.dmg) spawnFloater(ev.x, ev.y, "-" + ev.dmg, "#86efac", 18);
     if (ev.divineAbsorbed){
       spawnParticles(ev.x, ev.y, "#facc15", 6, 150, 0.4, 3.6, "glow");
-      spawnFloater(ev.x, ev.y - 18, "🛡 -" + ev.divineAbsorbed, "#fde68a", 18);
       if (ev.divineShieldBroken)
         spawnFloater(ev.x, ev.y + 14, "보호막 파괴!", "#ffffff", 18);
     }
@@ -5658,7 +5652,6 @@ function handleEvent(ev){
     shake = Math.max(shake, ev.who === myIndex ? 9 : 12);
     if (ev.who !== myIndex) hitVignette = Math.max(hitVignette, 0.6);
   } else if (ev.t === "selfBoom"){
-    if (ev.dmg) spawnFloater(ev.x, ev.y + 18, "-" + ev.dmg, "#fca5a5", 19);
   } else if (ev.t === "scrapDrop"){
     spawnParticles(ev.x, ev.y, "#fbbf24", 12, 260, 0.5, 4.2, "spark");
     spawnParticles(ev.x, ev.y, "#9aa7b4", 9, 200, 0.55, 4.4, "dot");
@@ -6029,6 +6022,8 @@ var inputCancelUntil = 0, inputCancelMask = 0; /* 게스트 취소 신호(cx: 1=
 var guestInputSeq = 0, lastGuestSeq = -1; /* 게스트 입력 패킷 순서 (역전 방지) */
 var skillDragEnd = null; /* 스킬 버튼 쪽에서 등록하는 종료 함수 (id, fire) */
 var skillDragMove = null; /* 스킬 버튼 쪽에서 등록하는 이동 함수 (e) */
+var spellDragEnd = null; /* 점멸 드래그 종료 함수 (id, fire) */
+var spellDragMove = null; /* 점멸 드래그 이동 함수 (e) */
 
 function markDeadPointer(id){
   if (id !== null && id !== undefined && activePointers[id]) deadPointers[id] = true;
@@ -6068,6 +6063,12 @@ function cancelSkillHold(){
 }
 function cancelSpellHold(){
   spellFirePending = null;
+  if (spellDrag){
+    markDeadPointer(spellDrag.id);
+    spellDrag = null;
+    var sbtn = $("spellBtn");
+    if (sbtn) sbtn.style.transform = "";
+  }
   if (mode === "guest"){
     inputCancelMask |= 4; inputCancelUntil = nowMs() + 200;
   } else if (sim && sim.players[myIndex]){
@@ -6084,7 +6085,7 @@ function resetAllInputs(){
     var btn = $("skillBtn");
     if (btn) btn.style.transform = "";
   }
-  cancelHoldInputs();
+  cancelHoldInputs(); /* 점멸 드래그도 cancelSpellHold가 함께 지운다 */
   for (var k in downKeys) blockedKeys[k] = true;
   keys = {};
   mouse.down = false;
@@ -6121,6 +6122,7 @@ function setupJoystick(el, state){
     var other = state === joyState.L ? joyState.R : joyState.L;
     if (other.id === e.pointerId) return; /* 한 손가락이 두 스틱을 잡지 않게 */
     if (skillDrag && skillDrag.id === e.pointerId) return;
+    if (spellDrag && spellDrag.id === e.pointerId) return;
     if (state.id !== null){
       if (state.id === e.pointerId) return;
       /* 이미 다른 손가락이 잡고 있으면 섞지 않는다. 다만 해제 통지를
@@ -6174,6 +6176,8 @@ function finishPointer(id, cancelled){
   releaseJoystick(joyState.R, id, cancelled);
   if (skillDrag && skillDrag.id === id && skillDragEnd)
     skillDragEnd(id, !cancelled);
+  if (spellDrag && spellDrag.id === id && spellDragEnd)
+    spellDragEnd(id, !cancelled);
 }
 window.addEventListener("pointerdown", function(e){
   activePointers[e.pointerId] = { type:e.pointerType || "touch",
@@ -6191,6 +6195,8 @@ window.addEventListener("pointermove", function(e){
   });
   if (skillDrag && skillDrag.id === e.pointerId && skillDragMove)
     skillDragMove(e);
+  if (spellDrag && spellDrag.id === e.pointerId && spellDragMove)
+    spellDragMove(e);
   if (e.pointerType === "mouse" && mouse.down){
     var mp = canvasScreenPos(e);
     mouse.sx = mp.x; mouse.sy = mp.y; mouse.active = true;
@@ -6221,6 +6227,9 @@ function reconcileTouches(e, cancelled){
   if (skillDrag && skillDrag.type === "touch")
     items.push({ kind:"skill", id:skillDrag.id,
                  x:skillDrag.lastX, y:skillDrag.lastY });
+  if (spellDrag && spellDrag.type === "touch")
+    items.push({ kind:"spell", id:spellDrag.id,
+                 x:spellDrag.lastX, y:spellDrag.lastY });
   for (var id in deadPointers){
     var rec = activePointers[id];
     if (rec && rec.type === "touch")
@@ -6244,6 +6253,8 @@ function reconcileTouches(e, cancelled){
     if (item.kind === "joy") releaseJoystick(item.state, item.id, cancelled);
     else if (item.kind === "skill" && skillDragEnd)
       skillDragEnd(item.id, !cancelled);
+    else if (item.kind === "spell" && spellDragEnd)
+      spellDragEnd(item.id, !cancelled);
     else if (item.kind === "dead"){
       delete deadPointers[item.id];
       delete activePointers[item.id];
@@ -6275,7 +6286,11 @@ window.addEventListener("keydown", function(e){
       startSkillHold(lastAim, false);
     else pressSkill();
   }
-  if (!e.repeat && k === "f") pressSpell(); /* F: 소환사 스펠 */
+  if (!e.repeat && k === "f"){
+    /* F: 점멸은 지금 보는 방향으로, 점화는 그대로 발동한다 */
+    var fMe = sim.players[myIndex];
+    pressSpell(fMe && fMe.spell === "flash" ? fMe.angle : undefined);
+  }
   if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k) >= 0) e.preventDefault();
 });
 window.addEventListener("keyup", function(e){
@@ -6370,6 +6385,7 @@ var encoreAimLatch = null; /* 앵콜 조준 홀드: 짧게 눌러도 시작 신�
    호스트/봇은 다음 프레임에 바로 소비한다. */
 var skillFirePending = null;
 var skillDrag = null; /* {id,cx,cy,active,cancel,angle,dist} 월드 각도/거리 */
+var spellDrag = null; /* 점멸 드래그 {id,cx,cy,active,cancel,angle} 월드 각도 */
 /* 레이 홀드 충전 입력: 누르는 동안 skill=true를 계속 보내고 놓으면 false.
    아주 짧게 눌러도 시작 신호가 한 번은 전달되게 startSent로 보장한다 */
 var skillHoldState = null; /* {angle,auto,released,startSent} */
@@ -6415,7 +6431,7 @@ function pressSkillManual(angle, dist){
    전송하고 호스트는 눌림 가장자리에서 한 번만 발동한다. */
 var spellFirePending = null;
 var lastSpellToastAt = 0;
-function pressSpell(){
+function pressSpell(angle){
   if (!canUseSkillInput()) return;
   var me = sim.players[myIndex];
   if ((me.spellCd || 0) > 0){
@@ -6426,7 +6442,8 @@ function pressSpell(){
     }
     return;
   }
-  spellFirePending = { sentAt:0 };
+  spellFirePending = { sentAt:0,
+                       angle:isFinite(angle) ? angle : null };
 }
 /* 드래그 미리보기의 자동 조준 값 (짧게 터치했을 때 나갈 방향·위치) */
 function skillPreviewAim(positions){
@@ -6495,7 +6512,11 @@ function localInput(myPos){
     inp.skillDist = skillFirePending.auto ? tapSkillDist(myCharacter)
                                           : skillFirePending.dist;
   }
-  if (spellFirePending) inp.spell = true;
+  if (spellFirePending){
+    inp.spell = true;
+    if (isFinite(spellFirePending.angle))
+      inp.spellAngle = spellFirePending.angle;
+  }
   if (skillHoldState){
     /* 레이 충전: 드래그했으면 드래그 방향, 아니면 현재 조준 방향.
        놓는 프레임에도 마지막 방향을 그대로 실어 보낸다 */
@@ -9493,7 +9514,7 @@ function drawSkillPreview(positions){
     ctx.moveTo(osEx, osEy-29); ctx.lineTo(osEx, osEy-9);
     ctx.moveTo(osEx, osEy+9); ctx.lineTo(osEx, osEy+29);
     ctx.stroke();
-    /* 상대가 조준선 위에 있으면 예상 피해 표시 */
+    /* 상대가 조준선 위에 있으면 금빛 링으로만 표시한다 */
     var osFoe = sim.players[1-myIndex], osFoePos = positions[1-myIndex];
     if (osFoe.alive && osFoe.stealthT <= 0){
       var osdx = osFoePos.x-mp.x, osdy = osFoePos.y-mp.y;
@@ -9520,18 +9541,78 @@ function drawSkillPreview(positions){
   else if (me.char === "jetty")
     label("떼면 자폭! 고철 6개", "#fdba74");
   else if (me.char === "encore")
-    label(aim.auto ? "자동 조준 · 떼면 딱 한발! 피해 " + ONE_SHOT_DAMAGE
-                   : "놓으면 딱 한발! 피해 " + ONE_SHOT_DAMAGE + " · 기사 관통",
+    label(aim.auto ? "자동 조준 · 떼면 딱 한발!"
+                   : "놓으면 딱 한발! · 기사 관통",
           "#fda4af");
   else if (me.char === "ray"){
     var rayLabelStats = orbChargeStats(orbChargeFrac(me));
     label((orbChargeFrac(me) >= 1 ? "최대 충전! " : "충전 중 · ") +
-          "놓으면 발사 · 피해 " + rayLabelStats.dmg,
+          "놓으면 발사",
           orbChargeFrac(me) >= 1 ? "#fde68a" : "#e9d5ff");
   }
   else
     label(aim.auto ? "자동 조준 · 떼면 발동" : "놓으면 발동",
           aim.auto ? "#fde68a" : "#99f6e4");
+  ctx.restore();
+}
+/* 점멸 미리보기: 누르고 있는 동안 착지 지점을 보여준다. 드래그 전에는
+   지금 보는 방향, 드래그하면 고른 방향이며, 벽·막힌 곳에 닿으면 실제
+   착지 위치로 보정된 링이 보인다. 버튼 쪽으로 되돌리면 취소 구역이다. */
+function drawFlashPreview(positions){
+  var me = sim.players[myIndex], mp = positions[myIndex];
+  var upSign = mode === "guest" ? 1 : -1;
+  var pulse = 0.5 + 0.5*Math.sin(nowMs()/110);
+  ctx.save();
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  function flashLabel(text, color){
+    ctx.save();
+    ctx.translate(mp.x, mp.y + upSign*(playerRadius(me)+46));
+    if (mode === "guest") ctx.rotate(Math.PI);
+    ctx.font = "800 19px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,20,40,.8)";
+    ctx.strokeText(text, 0, 0);
+    ctx.fillStyle = color;
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+  if (spellDrag.cancel){
+    ctx.strokeStyle = "rgba(248,113,113,.95)"; ctx.lineWidth = 6;
+    var cr = playerRadius(me)+16;
+    ctx.beginPath();
+    ctx.moveTo(mp.x-cr*0.6, mp.y-cr*0.6); ctx.lineTo(mp.x+cr*0.6, mp.y+cr*0.6);
+    ctx.moveTo(mp.x+cr*0.6, mp.y-cr*0.6); ctx.lineTo(mp.x-cr*0.6, mp.y+cr*0.6);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(248,113,113,.6)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(mp.x, mp.y, cr, 0, Math.PI*2); ctx.stroke();
+    flashLabel("놓으면 취소", "#fca5a5");
+    ctx.restore();
+    return;
+  }
+  var angle = spellDrag.active ? spellDrag.angle : me.angle;
+  var pos = resolveTargetPos(mp.x, mp.y, angle, FLASH_DIST, 0, FLASH_DIST,
+                             playerRadius(me), false);
+  var col = spellDrag.active ? "45,212,191" : "245,215,138";
+  ctx.strokeStyle = "rgba("+col+",.30)"; ctx.lineWidth = 13;
+  ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(pos.x, pos.y); ctx.stroke();
+  ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 3.5;
+  ctx.setLineDash([11,9]); ctx.lineDashOffset = -nowMs()/16;
+  ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(pos.x, pos.y); ctx.stroke();
+  ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  /* 착지 자리 고스트 + 링 */
+  ctx.fillStyle = "rgba("+col+",.28)";
+  ctx.beginPath(); ctx.arc(pos.x, pos.y, playerRadius(me), 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "rgba("+col+","+(0.75+0.25*pulse)+")"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(pos.x, pos.y, playerRadius(me)+8, 0, Math.PI*2); ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,.95)";
+  ctx.font = "900 22px system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.save();
+  ctx.translate(pos.x, pos.y);
+  if (mode === "guest") ctx.rotate(Math.PI);
+  ctx.fillText("⚡", 0, 8);
+  ctx.restore();
+  flashLabel(spellDrag.active ? "놓으면 그 방향으로 점멸" : "놓으면 보는 방향으로 점멸",
+             spellDrag.active ? "#99f6e4" : "#fde68a");
   ctx.restore();
 }
 /* 시전 준비 동작 예고: 발동 전에 실제 범위·착지 위치를 양쪽 화면에 보여줘
@@ -10193,6 +10274,9 @@ function render(dt){
   /* 스킬 드래그 미리보기 (범위·착지 위치를 확실히 보여준다) */
   if (mode !== "lobby" && me.alive && sim.phase === "playing" && skillDrag)
     drawSkillPreview(positions);
+  /* 점멸 미리보기: 착지 위치를 벽 보정까지 포함해 그대로 보여준다 */
+  if (mode !== "lobby" && me.alive && sim.phase === "playing" && spellDrag)
+    drawFlashPreview(positions);
   /* 신벌 예고 X (호스트는 sim, 게스트는 스냅샷) */
   if (mode !== "lobby"){
     var renderStrikes = mode === "guest" ? guestStrikes : sim.strikes;
@@ -10281,7 +10365,8 @@ function render(dt){
      게스트 화면은 180도 회전 렌더링이라 월드 방향으로 그려도 화면에서는
      스틱을 민 방향과 정확히 일치한다.
      미니 검은 엄폐물을 관통하므로 사거리 150까지, 화살·마법구는
-     엄폐물/외벽에 막히는 지점까지만 보인다. */
+     엄폐물/외벽에 막히는 지점까지만 보인다. 모든 기본 공격은 적
+     미니 기사에게 막히므로 조준선도 기사 몸통에서 멈춘다. */
   if (mode !== "lobby" && me.alive && sim.phase === "playing" &&
       (len(joyState.R.x,joyState.R.y) > 0.32 ||
        (me.char === "encore" ? mouse.down : mouse.active))){
@@ -10322,8 +10407,20 @@ function render(dt){
             (sim.towers && sim.towers[1-myIndex].alive &&
              len(ax-sim.towers[1-myIndex].x,
                  ay-sim.towers[1-myIndex].y) < TOWER_R)){
-          endDist = Math.max(0, ad-stepD); break; } /* 조준선은 성벽에서 멈춘다 (기사는 관통) */
+          endDist = Math.max(0, ad-stepD); break; } /* 조준선은 성벽에서 멈춘다 */
       }
+    }
+    for (var kmi=0; kmi<sim.minions.length; kmi++){
+      var km = sim.minions[kmi];
+      if (km.owner === myIndex || km.hp <= 0 || !isCaterpillar(km)) continue;
+      var krx = km.x-mp.x, kry = km.y-mp.y;
+      var kProj = krx*Math.cos(lastAim) + kry*Math.sin(lastAim);
+      if (kProj <= 0) continue;
+      var kPerp = Math.abs(-krx*Math.sin(lastAim) + kry*Math.cos(lastAim));
+      var kR = minionRadius(km);
+      if (kPerp >= kR) continue;
+      var kEntry = kProj - Math.sqrt(kR*kR - kPerp*kPerp);
+      if (kEntry > 0 && kEntry < endDist) endDist = kEntry;
     }
     var ex2 = mp.x+Math.cos(lastAim)*endDist, ey2 = mp.y+Math.sin(lastAim)*endDist;
     ctx.save();
@@ -10368,7 +10465,7 @@ function render(dt){
                ey2+Math.sin(lastAim-2.75)*(empoweredAim?16:12));
     ctx.stroke();
     if (me.char === "encore"){
-      /* 조준경 십자선 + 상대가 선 위에 있으면 거리별 예상 피해 표시 */
+      /* 조준경 십자선 (피해 숫자는 표시하지 않는다) */
       ctx.strokeStyle = aimColor; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(ex2, ey2, 17, 0, Math.PI*2); ctx.stroke();
       ctx.beginPath();
@@ -10377,28 +10474,6 @@ function render(dt){
       ctx.moveTo(ex2, ey2-26); ctx.lineTo(ex2, ey2-8);
       ctx.moveTo(ex2, ey2+8); ctx.lineTo(ex2, ey2+26);
       ctx.stroke();
-      var aimFoe = sim.players[1-myIndex], aimFoePos = positions[1-myIndex];
-      if (aimFoe.alive && aimFoe.stealthT <= 0){
-        var afdx = aimFoePos.x-mp.x, afdy = aimFoePos.y-mp.y;
-        var afDist = len(afdx, afdy);
-        var afProj = afdx*Math.cos(lastAim) + afdy*Math.sin(lastAim);
-        var afPerp = Math.abs(-afdx*Math.sin(lastAim) + afdy*Math.cos(lastAim));
-        if (afProj > 0 && afProj <= endDist + playerRadius(aimFoe) &&
-            afPerp <= playerRadius(aimFoe) + 8){
-          var dmgLabel = "예상 피해 " + sniperDamage(afDist);
-          ctx.save();
-          ctx.translate(aimFoePos.x,
-                        aimFoePos.y + (mode === "guest" ? 1 : -1)*52);
-          if (mode === "guest") ctx.rotate(Math.PI);
-          ctx.font = "900 21px system-ui, sans-serif"; ctx.textAlign = "center";
-          ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.88)";
-          ctx.lineJoin = "round";
-          ctx.strokeText(dmgLabel, 0, 0);
-          ctx.fillStyle = afDist >= SNIPER_FAR_DIST ? "#fde68a" : "#fda4af";
-          ctx.fillText(dmgLabel, 0, 0);
-          ctx.restore();
-        }
-      }
       ctx.save();
       ctx.translate(mp.x, mp.y + (mode === "guest" ? 1 : -1)*52);
       if (mode === "guest") ctx.rotate(Math.PI);
@@ -11190,7 +11265,7 @@ function updateSkillButton(){
     cls = "aiming";
     cdCover = (1 - orbChargeFrac(me)) * 100; /* 충전될수록 밝게 차오른다 */
     ariaState = "충전 중 " + Math.round(orbChargeFrac(me)*100) +
-      "% · 피해 " + orbChargeStats(orbChargeFrac(me)).dmg + " · 놓으면 발사";
+      "% · 놓으면 발사";
   }
   if (skillDrag){
     if (skillDrag.cancel && me.char !== "ray"){
@@ -11232,9 +11307,13 @@ function updateSpellButton(){
   var def = spellById(me.spell);
   var cdLeft = me.spellCd || 0;
   var cls = (cdLeft > 0 ? "cooldown" : "ready") + " " + def.id;
+  if (spellDrag) cls += spellDrag.cancel ? " cancel" : " aiming";
   var num = cdLeft > 0 ? String(Math.ceil(cdLeft)) : "";
   var aria = "소환사 스펠 " + def.name + " · " +
-    (cdLeft > 0 ? "쿨타임 " + num + "초" : "준비 완료");
+    (spellDrag ? (spellDrag.cancel ? "놓으면 취소"
+                   : (spellDrag.active ? "놓으면 그 방향으로 점멸"
+                                       : "놓으면 보는 방향으로 점멸"))
+     : (cdLeft > 0 ? "쿨타임 " + num + "초" : "준비 완료"));
   var key = def.id + "|" + cls + "|" + num;
   if (key !== spellBtnCache){
     spellBtnCache = key;
@@ -11339,17 +11418,17 @@ function syncCharacterPickers(){
 function skillInfo(key){
   switch (key){
     case "miniBasic": return { short:"앞쪽 적을 검으로 베어요",
-      desc:"앞쪽 적을 검으로 베어요.",
+      desc:"앞쪽 적을 검으로 베어요. 앞에 미니 기사가 있으면 기사에게 막혀 기사 뒤 적은 맞지 않아요.",
       stats:[["피해", MINI_BASIC_DAMAGE]] };
     case "bigswing": return { short:"크게 휘둘러 강하게 베어요",
-      desc:"검을 크게 휘둘러 앞쪽 적을 강하게 베어요. 기절타가 준비됐을 때 맞히면 기절도 함께 걸려요.",
+      desc:"검을 크게 휘둘러 앞쪽 적을 강하게 베어요. 액티브라 미니 기사 뒤 적도 맞힐 수 있어요. 기절타가 준비됐을 때 맞히면 기절도 함께 걸려요.",
       stats:[["피해", BIG_SWING_DAMAGE], ["쿨타임", SKILLS.bigswing.cd + "초"]] };
     case "stunStrike": return { short:"5초마다 검 공격이 기절시켜요",
       desc:"5초마다 기절타가 준비돼요. 준비되면 검과 머리 위에 금빛 표시가 보여요. 그때 기본 공격이나 크게 휘두르기가 맞으면 적이 0.8초 기절해요. 빗나가면 준비 상태가 그대로 남아요.",
       stats:[["기절", MINI_STUN_TIME + "초"], ["쿨타임", MINI_STUN_CD + "초"]] };
-    case "jaehiBasic": return { short:"기사를 뚫는 영혼 화살을 쏴요",
-      desc:"반투명한 푸른빛 영혼 화살을 쏴요. 기사를 뚫고 지나가서 웨이브 뒤 적도 맞힐 수 있어요.",
-      stats:[["피해", ARROW_DAMAGE], ["관통", "기사"]] };
+    case "jaehiBasic": return { short:"영혼 화살을 쏴요",
+      desc:"반투명한 푸른빛 영혼 화살을 쏴요. 미니 기사에게 막혀서 기사 뒤 적은 맞지 않아요.",
+      stats:[["피해", ARROW_DAMAGE]] };
     case "triple": return { short:"기사를 뚫는 화살 3발을 쏴요",
       desc:"기사를 뚫고 지나가 뒤의 적까지 닿는 화살 3발을 한 번에 쏴요.",
       stats:[["발당 피해", TRIPLE_DAMAGE], ["쿨타임", SKILLS.triple.cd + "초"]] };
@@ -11358,7 +11437,7 @@ function skillInfo(key){
       stats:[["독 피해", "총 " + (POISON_TICK_DAMAGE*(POISON_TIME/POISON_TICK_INTERVAL))],
              ["지속", POISON_TIME + "초"]] };
     case "rayBasic": return { short:"마법구를 날려요",
-      desc:"마법구를 날려 적을 맞혀요.",
+      desc:"마법구를 날려 적을 맞혀요. 미니 기사에게 막혀서 기사 뒤 적은 맞지 않아요.",
       stats:[["피해", ORB_DAMAGE]] };
     case "chargeOrb": return { short:"누르고 있으면 커지고, 놓으면 쏴요",
       desc:"버튼을 누르고 있는 동안 마법구가 점점 커지고, 손을 놓으면 바로 쏴요. 자동 조준은 없어요. 드래그한 방향으로 쏘고, 드래그하지 않으면 지금 조준하고 있는 방향으로 쏴요. 기사를 뚫고 지나가 뒤의 적에게 닿으면 폭발해요. 오래 충전할수록 크고 강해져요.",
@@ -11366,10 +11445,10 @@ function skillInfo(key){
              ["최대 충전", ORB_CHARGE_MAX_TIME + "초"],
              ["쿨타임", SKILLS.chargeOrb.cd + "초"]] };
     case "empoweredOrb": return { short:"3번째 마법구가 기절시켜요",
-      desc:"3번째로 쏘는 마법구는 더 크고 강하며, 맞으면 적을 잠깐 기절시켜요.",
+      desc:"3번째로 쏘는 마법구는 더 크고 강하며, 맞으면 적을 잠깐 기절시켜요. 강화 마법구도 미니 기사에게 막혀요.",
       stats:[["피해", ORB_BIG_DAMAGE], ["기절", ORB_STUN_TIME + "초"]] };
     case "titanBasic": return { short:"돌주먹으로 세게 쳐요",
-      desc:"돌주먹으로 앞쪽 적을 세게 쳐요. 조금 느려요.",
+      desc:"돌주먹으로 앞쪽 적을 세게 쳐요. 조금 느려요. 앞에 미니 기사가 있으면 기사 뒤 적은 맞지 않아요.",
       stats:[["피해", TITAN_BASIC_DAMAGE]] };
     case "slam": return { short:"점프해서 내려찍어요",
       desc:"점프해서 착지한 곳을 내려찍어요.",
@@ -11379,7 +11458,7 @@ function skillInfo(key){
       stats:[["방어력", Math.round(characterById("titan").defense*100) + "%"],
              ["상태이상", "전부 무시"]] };
     case "khanBasic": return { short:"약하게 4번 베고, 5번째 강하게 찔러요",
-      desc:"약한 베기를 빠르게 4번 휘두른 뒤, 5번째에는 빛이 길게 뻗어 평소보다 긴 사거리로 강하게 찔러요. 콤보 횟수는 머리 위에 작게 보여요. 죽으면 콤보가 초기화돼요.",
+      desc:"약한 베기를 빠르게 4번 휘두른 뒤, 5번째에는 빛이 길게 뻗어 평소보다 긴 사거리로 강하게 찔러요. 베기와 5번째 찌르기 모두 미니 기사에게 막혀 기사 뒤 적은 맞지 않아요. 콤보 횟수는 머리 위에 작게 보여요. 죽으면 콤보가 초기화돼요.",
       stats:[["베기 피해", KHAN_SLASH_DAMAGE + " ×4"],
              ["5번째 찌르기", KHAN_THRUST_DAMAGE]] };
     case "divine": return { short:"X자 자리에 빛을 떨어뜨려요",
@@ -11390,7 +11469,7 @@ function skillInfo(key){
       stats:[["보호막", DIVINE_SHIELD_AMOUNT], ["지속", DIVINE_SHIELD_TIME + "초"],
              ["속도", DIVINE_SPEED_MULT + "배 · " + DIVINE_SPEED_TIME + "초"]] };
     case "millerBasic": return { short:"베면서 살짝 달려들어요",
-      desc:"앞다리로 베면서 적 쪽으로 살짝 달려들어요.",
+      desc:"앞다리로 베면서 적 쪽으로 살짝 달려들어요. 앞에 미니 기사가 있으면 기사 뒤 적은 맞지 않아요.",
       stats:[["피해", MILLER_BASIC_DAMAGE]] };
     case "bigBugSummon": return { short:"큰 곤충을 불러요",
       desc:"큰 곤충을 불러서 적을 쫓게 해요. 작은 곤충들도 함께 달려들어요.",
@@ -11402,7 +11481,7 @@ function skillInfo(key){
              ["대신 받기", Math.round(BUG_SHIELD_RATIO*100) + "%"],
              ["폭발 피해", BUG_EXPLODE_DAMAGE], ["회복", "+" + BUG_DEATH_HEAL]] };
     case "paulBasic": return { short:"단검을 가장 빠르게 휘둘러요",
-      desc:"가까이 붙어서 단검을 가장 빠르게 휘둘러요.",
+      desc:"가까이 붙어서 단검을 가장 빠르게 휘둘러요. 앞에 미니 기사가 있으면 기사 뒤 적은 맞지 않아요.",
       stats:[["피해", PAUL_BASIC_DAMAGE]] };
     case "paulBlink": return { short:"톡 누르면 상대 뒤로 순간이동해요",
       desc:"그냥 톡 누르면 상대 바로 뒤로 순간이동해서 상대 쪽을 바라봐요. 드래그하면 원하는 곳으로 이동해요. 이동 후 잠깐 숨어요. 최대 " + PAUL_BLINK_MAX + "번까지 모아둘 수 있어요.",
@@ -11413,19 +11492,19 @@ function skillInfo(key){
       stats:[["피해", PAUL_BASIC_DAMAGE],
              ["뒤에서 피해", Math.round(PAUL_BASIC_DAMAGE*PAUL_BACKSTAB_MULT)]] };
     case "beachBasic": return { short:"불·물·풀 탄환을 쏴요",
-      desc:"불·물·풀 중 지금 원소의 탄환을 쏴요. 처음에는 불 원소예요. 불은 계속 아프게, 물은 느리게, 풀은 못 움직이게 해요.",
+      desc:"불·물·풀 중 지금 원소의 탄환을 쏴요. 처음에는 불 원소예요. 불은 계속 아프게, 물은 느리게, 풀은 못 움직이게 해요. 미니 기사에게 막혀서 기사 뒤 적은 맞지 않아요.",
       stats:[["피해", BEACH_BASIC_DAMAGE]] };
     case "elementSwitch": return { short:"불→물→풀 순서로 바꿔요",
       desc:"원소를 🔥 불 → 💧 물 → 🌿 풀 → 🔥 불 순서로 바꿔요.",
       stats:[] };
     case "grandMagic": return { short:"5번째 공격에 대마법이 나가요",
-      desc:"5번째 공격마다 지금 원소의 대마법이 나가요. 불 운석은 큰 피해와 화상을 주고, 물 파도는 강하게 둔화시켜요. 풀 대마법은 넓은 풀밭을 깔아요. 내가 풀밭 안에 있으면 숨어요. 공격하면 잠깐 드러나고, 상대는 풀밭 안에 있는 동안 계속 피해를 받아요.",
+      desc:"5번째 공격마다 지금 원소의 대마법이 나가요. 대마법도 미니 기사에게 막혀 기사 뒤 적은 맞지 않아요. 불 운석은 큰 피해와 화상을 주고, 물 파도는 강하게 둔화시켜요. 풀 대마법은 넓은 풀밭을 깔아요. 내가 풀밭 안에 있으면 숨어요. 공격하면 잠깐 드러나고, 상대는 풀밭 안에 있는 동안 계속 피해를 받아요.",
       stats:[["🔥 운석", METEOR_DAMAGE + "·화상"], ["💧 파도", WAVE_DAMAGE + "·둔화"],
              ["🌿 풀밭", GRASS_FIELD_INITIAL_DAMAGE + "+초당 " +
               (GRASS_FIELD_TICK_DAMAGE/GRASS_FIELD_TICK_INTERVAL) + "·은신"],
              ["풀밭 지속", GRASS_FIELD_DURATION + "초"]] };
     case "jettyBasic": return { short:"묵직하게 치고 고철이 떨어져요",
-      desc:"고철 주먹으로 앞쪽 적을 묵직하게 쳐요. 맞히면 바닥에 고철 " + SCRAP_DROP_ON_HIT + "개가 떨어져요.",
+      desc:"고철 주먹으로 앞쪽 적을 묵직하게 쳐요. 앞에 미니 기사가 있으면 기사 뒤 적은 맞지 않아요. 맞히면 바닥에 고철 " + SCRAP_DROP_ON_HIT + "개가 떨어져요.",
       stats:[["피해", JETTY_BASIC_DAMAGE], ["고철", SCRAP_DROP_ON_HIT + "개"]] };
     case "scrapBoom": return { short:"터지면서 고철을 남겨요",
       desc:"자폭해서 주변 적을 밀쳐내고 고철 " + SCRAP_COUNT + "개를 남겨요. 나도 조금 아프지만 죽지는 않아요.",
@@ -11569,14 +11648,10 @@ function scrollSelectedCards(){
 function applyMySelection(){
   syncCharacterPickers();
   scrollSelectedCards();
-  if (mode === "lobby" && !guestInvite){
+  if (mode === "lobby"){
     loadouts[0] = myLoadout();
     applyMyLoadoutToSim(0);
     sim.players[0].hp = maxHpForChar(myCharacter);
-  } else if (mode === "lobby" && guestInvite){
-    loadouts[1] = myLoadout();
-    applyMyLoadoutToSim(1);
-    sim.players[1].hp = maxHpForChar(myCharacter);
   } else {
     loadouts[myIndex] = myLoadout();
     applyMyLoadoutToSim(myIndex);
@@ -11616,7 +11691,7 @@ function cleanName(v, fallback){
   v = String(v||"").trim().slice(0,8);
   return v || fallback;
 }
-var hostWaiting = false, guestWelcomed = false, guestWaiting = false, guestInvite = null;
+var hostWaiting = false, guestWelcomed = false, guestWaiting = false;
 function inGame(){
   if (mode === "bot") return true;
   if (mode === "host") return !hostWaiting;
@@ -11629,12 +11704,9 @@ function refreshChrome(){
   $("stage").classList.toggle("playing", playing);
   $("exitBtn").hidden = !playing;
   $("lobby").hidden = playing;
-  $("lobbyHost").hidden = !(hostWaiting && connKind !== "room");
-  $("lobbyRoomHost").hidden = !(hostWaiting && connKind === "room");
-  $("lobbyGuestWait").hidden = !(guestWaiting && connKind !== "room");
-  $("lobbyRoomGuest").hidden = !(guestWaiting && connKind === "room");
-  $("lobbyGuest").hidden = !(guestInvite && !guestWaiting && !hostWaiting);
-  $("lobbyMain").hidden = hostWaiting || guestWaiting || !!guestInvite;
+  $("lobbyRoomHost").hidden = !hostWaiting;
+  $("lobbyRoomGuest").hidden = !guestWaiting;
+  $("lobbyMain").hidden = hostWaiting || guestWaiting;
   armHistoryGuard();
 }
 
@@ -11910,17 +11982,15 @@ function requestRematch(){
   }
 }
 
-/* ---------------- 네트워크 (WebRTC 수동 링크 교환) ----------------
-   서버 없이 브라우저 내장 RTCPeerConnection + RTCDataChannel만 사용한다.
-   호스트가 offer를 담은 초대 링크를 만들고, 게스트가 answer를 담은
-   응답 링크를 만들어 돌려주면, 호스트가 그 링크를 붙여넣어 연결한다. */
-var pc = null, dc = null, conn = null;
-var peer = null, peerSession = 0, connKind = "link"; /* "link"=초대·응답 링크, "room"=방 코드(PeerJS) */
+/* ---------------- 네트워크 (방 코드 · PeerJS) ----------------
+   호스트가 6자리 방 코드를 열고, 상대는 코드 입력이나 ?room=CODE
+   초대 링크로 바로 붙는다. PeerJS 클라우드가 시그널링만 중개하고
+   게임 데이터는 WebRTC 데이터 채널로 오간다. */
+var dc = null, conn = null;
+var peer = null, peerSession = 0;
 var roomCode = "", roomInviteLinkValue = "";
 var snapSeq = 0, lastSnapSeq = -1;
-var inviteId = "", answerApplied = false;
-var GAME_BASE_URL = "https://muse.ai/s/tabdaun-2d-congssaum-xbw6x0fq2xh4axp/NIrhdZLHtx-qzLbzyNOiqfWlipfBTJSVl75mLedI6c8";
-var inviteLinkValue = "", answerLinkValue = "";
+var ROOM_INVITE_BASE = "https://bbitty9797-dotcom.github.io/character-arena/";
 var intentionalLeave = false, connectTimeout = null, hiResendAt = 0;
 var lastSnapAt = 0, lastGuestInputAt = 0, pingMs = null;
 var guestLeftShown = false;
@@ -11928,214 +11998,12 @@ var guestLeftShown = false;
 function lobbyError(msg){
   var el = $("lobbyErr"); el.textContent = msg || ""; el.classList.toggle("show", !!msg);
 }
-function hostError(msg){
-  var el = $("hostErr"); el.textContent = msg || ""; el.classList.toggle("show", !!msg);
-}
-function guestError(msg){
-  var el = $("guestErr"); el.textContent = msg || ""; el.classList.toggle("show", !!msg);
-}
-function guestWaitError(msg){
-  var el = $("guestWaitErr"); el.textContent = msg || ""; el.classList.toggle("show", !!msg);
-}
 function clearFragment(){
   try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch(e){}
 }
-function makeSessionId(){
-  var bytes = new Uint8Array(9);
-  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
-  else for (var i=0;i<bytes.length;i++) bytes[i] = Math.floor(Math.random()*256);
-  return bytesToB64url(bytes);
-}
-
-/* ---- SDP 페이로드 인코딩 (gzip 압축 + base64url, 미지원 시 무압축) ---- */
-function bytesToB64url(bytes){
-  var bin = "";
-  for (var i=0;i<bytes.length;i+=8192){
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i+8192));
-  }
-  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-}
-function b64urlToBytes(str){
-  var b64 = str.replace(/-/g,"+").replace(/_/g,"/");
-  while (b64.length % 4) b64 += "=";
-  var bin = atob(b64);
-  var bytes = new Uint8Array(bin.length);
-  for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
-  return bytes;
-}
-function streamToBytes(stream){
-  var reader = stream.getReader(), chunks = [], total = 0;
-  function pump(){
-    return reader.read().then(function(r){
-      if (r.done){
-        var out = new Uint8Array(total), off = 0;
-        chunks.forEach(function(c){ out.set(c, off); off += c.length; });
-        return out;
-      }
-      chunks.push(r.value); total += r.value.length;
-      return pump();
-    });
-  }
-  return pump();
-}
-function encodePayload(payload){
-  var json = JSON.stringify(payload);
-  var bytes = new TextEncoder().encode(json);
-  if (typeof CompressionStream !== "undefined"){
-    try {
-      var stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"));
-      return streamToBytes(stream).then(function(zipped){
-        return "g." + bytesToB64url(zipped);
-      }).catch(function(){ return "p." + bytesToB64url(bytes); });
-    } catch(e){ /* 아래 무압축 폴백 */ }
-  }
-  return Promise.resolve("p." + bytesToB64url(bytes));
-}
-function decodePayload(code){
-  code = String(code||"").replace(/\s+/g,"");
-  var prefix = code.slice(0,2), body = code.slice(2);
-  if ((prefix !== "g." && prefix !== "p.") || !body) return Promise.reject(new Error("bad-code"));
-  var bytes;
-  try { bytes = b64urlToBytes(body); } catch(e){ return Promise.reject(new Error("bad-code")); }
-  var jsonPromise;
-  if (prefix === "g."){
-    if (typeof DecompressionStream === "undefined") return Promise.reject(new Error("no-decompress"));
-    try {
-      var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-      jsonPromise = streamToBytes(stream).then(function(raw){ return new TextDecoder().decode(raw); });
-    } catch(e){ return Promise.reject(new Error("bad-code")); }
-  } else {
-    jsonPromise = Promise.resolve(new TextDecoder().decode(bytes));
-  }
-  return jsonPromise.then(function(json){
-    var payload = JSON.parse(json);
-    if (!payload || payload.v !== 1 || !payload.id || !payload.sdp ||
-        (payload.kind !== "offer" && payload.kind !== "answer") ||
-        payload.sdp.type !== payload.kind ||
-        typeof payload.sdp.sdp !== "string" || payload.sdp.sdp.indexOf("v=0") !== 0){
-      throw new Error("bad-payload");
-    }
-    return payload;
-  });
-}
-function extractCode(text, kind){
-  text = String(text||"").trim();
-  if (!text) return "";
-  var marker = kind + "=";
-  var idx = text.indexOf(marker);
-  var code = idx >= 0 ? text.slice(idx + marker.length) : text;
-  code = code.split(/[\s&#]/)[0];
-  try { code = decodeURIComponent(code); } catch(e){}
-  return code.replace(/\s+/g,"");
-}
-
 /* ---- 연결 공통 ---- */
 function webrtcSupported(){
   return typeof window.RTCPeerConnection !== "undefined";
-}
-function createPeerConnection(role){
-  var pcObj = new RTCPeerConnection({
-    iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
-  });
-  pcObj.onconnectionstatechange = function(){
-    if (pc !== pcObj) return;
-    var st = pcObj.connectionState;
-    if (st === "failed"){
-      if (inGame()){
-        if (role === "host") opponentLeft(false); else guestDisconnected(false);
-      } else if (role === "host" && hostWaiting){
-        clearTimeout(connectTimeout);
-        hostError("연결에 실패했어요. 상대와 네트워크 환경이 맞지 않을 수 있어요. 새 초대 링크를 만들어 다시 주고받아 보세요. 와이파이가 막혀 있으면 모바일 데이터로 바꿔보는 것도 방법이에요.");
-        $("hostWaitText").textContent = "연결 실패 — 새 초대 링크를 만들어 주세요";
-        $("connectAnswerBtn").disabled = true;
-      } else if (role === "guest" && guestWaiting){
-        guestWaitError("연결에 실패했어요. 초대 링크가 오래됐거나 네트워크가 막혔을 수 있어요. 상대에게 새 초대 링크를 받아 다시 시도해 주세요.");
-        $("guestWaitText").textContent = "연결 실패 — 새 초대 링크가 필요해요";
-      }
-    } else if (st === "disconnected" && inGame()){
-      statusOverride = "연결이 불안정해요…";
-    } else if (st === "connected" && statusOverride === "연결이 불안정해요…"){
-      statusOverride = "";
-    }
-  };
-  return pcObj;
-}
-function waitIceGathering(pcObj, timeoutMs){
-  if (pcObj.iceGatheringState === "complete") return Promise.resolve();
-  return new Promise(function(resolve){
-    var done = false, graceTimer = null;
-    function finish(){
-      if (done) return; done = true;
-      clearTimeout(graceTimer);
-      pcObj.removeEventListener("icegatheringstatechange", check);
-      pcObj.removeEventListener("icecandidate", onCandidate);
-      resolve();
-    }
-    function check(){ if (pcObj.iceGatheringState === "complete") finish(); }
-    function onCandidate(e){
-      /* 공인 주소(srflx) 후보가 모이면 나머지 후보를 잠깐만 더 기다리고 끝낸다.
-         STUN 응답이 느린 네트워크에서 초대 링크 생성이 오래 걸리지 않게 하기 위함. */
-      if (e.candidate && e.candidate.type === "srflx" && !graceTimer){
-        graceTimer = setTimeout(finish, 700);
-      }
-    }
-    pcObj.addEventListener("icegatheringstatechange", check);
-    pcObj.addEventListener("icecandidate", onCandidate);
-    setTimeout(finish, timeoutMs);
-  });
-}
-function hasIceCandidates(pcObj){
-  return !!(pcObj.localDescription &&
-            pcObj.localDescription.sdp.indexOf("a=candidate:") >= 0);
-}
-function attachChannel(channel, role){
-  dc = channel;
-  var wrapper = {
-    open: false, _welcomed: false,
-    send: function(obj){
-      if (channel.readyState === "open"){
-        try { channel.send(JSON.stringify(obj)); } catch(e){}
-      }
-    },
-    close: function(){ try { channel.close(); } catch(e){} }
-  };
-  conn = wrapper;
-  channel.onopen = function(){
-    wrapper.open = true;
-    clearTimeout(connectTimeout);
-    if (role === "guest"){
-      wrapper.send({k:"hi", name:names[1], skill:myLoadout()});
-      hiResendAt = nowMs() + 800;
-      if (guestWaiting) $("guestWaitText").textContent = "연결됐어요. 대결을 시작합니다…";
-    } else if (hostWaiting){
-      $("hostWaitText").textContent = "연결됐어요. 상대 입장 확인 중…";
-    }
-  };
-  channel.onmessage = function(ev){
-    var msg;
-    try { msg = JSON.parse(ev.data); } catch(e){ return; }
-    if (role === "host") handleHostData(wrapper, msg);
-    else handleGuestData(msg);
-  };
-  channel.onclose = function(){
-    wrapper.open = false;
-    if (conn !== wrapper || intentionalLeave) return;
-    if (role === "host"){
-      if (inGame()) opponentLeft(false);
-      else if (hostWaiting && answerApplied){
-        hostError("연결이 끊겼어요. 새 초대 링크를 만들어 다시 주고받아 주세요.");
-        $("hostWaitText").textContent = "연결이 끊겼어요 — 새 초대 링크를 만들어 주세요";
-      }
-    } else {
-      if (guestWelcomed) guestDisconnected(false);
-      else if (guestWaiting){
-        guestWaitError("연결이 끊겼어요. 상대에게 새 초대 링크를 받아 다시 시도해 주세요.");
-        $("guestWaitText").textContent = "연결이 끊겼어요";
-      }
-    }
-  };
-  channel.onerror = function(){ /* onclose/connectionstate에서 안내 */ };
-  return wrapper;
 }
 function cleanupConnection(){
   resetAllInputs();
@@ -12143,10 +12011,8 @@ function cleanupConnection(){
   peerSession++; /* 진행 중이던 PeerJS 콜백을 무효화한다 */
   if (conn){ try { conn.close(); } catch(e){} conn = null; }
   dc = null;
-  if (pc){ try { pc.close(); } catch(e){} pc = null; }
   if (peer){ var oldPeer = peer; peer = null; try { oldPeer.destroy(); } catch(e){} }
   guestWelcomed = false; hostWaiting = false; guestWaiting = false; pingMs = null;
-  answerApplied = false;
 }
 function leaveToLobby(msg){
   disarmHistoryGuard();
@@ -12154,24 +12020,22 @@ function leaveToLobby(msg){
   intentionalLeave = true;
   peerSession++;
   if (conn && conn.open){ try { conn.send({k:"bye"}); } catch(e){} }
-  var c = conn, p = pc, pr = peer; conn = null; dc = null; pc = null; peer = null;
+  var c = conn, pr = peer; conn = null; dc = null; peer = null;
   setTimeout(function(){
     if (c) try { c.close(); } catch(e){}
-    if (p) try { p.close(); } catch(e){}
     if (pr) try { pr.destroy(); } catch(e){}
   }, 80);
-  connKind = "link"; roomCode = ""; roomInviteLinkValue = "";
+  roomCode = ""; roomInviteLinkValue = "";
   clearTimeout(connectTimeout);
   mode = "lobby"; myIndex = 0;
   hostWaiting = false; guestWelcomed = false; guestWaiting = false;
-  guestInvite = null; answerApplied = false; guestLeftShown = false;
+  guestLeftShown = false;
   statusOverride = ""; endOverlayShown = false;
   resetSeries();
   loadouts = [myLoadout(), otherLoadout(myCharacter)];
   sim = freshSim(); syncSimCharacters(); visualSwings = [];
   names = [myName("나"), "상대"];
   syncCharacterPickers();
-  $("answerInput").value = "";
   clearFragment();
   clearRoomParam();
   hideResultBanner();
@@ -12212,135 +12076,6 @@ setInterval(function(){
   }
 }, 1000);
 
-/* ---- 호스트: 초대 링크 만들기 ---- */
-function createInvite(){
-  ensureAudio();
-  if (!webrtcSupported()){
-    lobbyError("이 브라우저에서는 실시간 연결(WebRTC)을 쓸 수 없어요. 최신 브라우저로 열어 주세요.");
-    return;
-  }
-  cleanupConnection();
-  lobbyError(""); hostError("");
-  guestInvite = null; connKind = "link";
-  mode = "host"; myIndex = 0; hostWaiting = true;
-  inviteId = makeSessionId();
-  inviteLinkValue = "";
-  names = [myName("나"), "상대"];
-  loadouts = [myLoadout(), otherLoadout(myCharacter)];
-  sim = freshSim(); syncSimCharacters(); visualSwings = [];
-  resetSeries();
-  endOverlayShown = false; statusOverride = "";
-  $("hostSkillNote").textContent = "내 캐릭터: " + loadoutFullLabel(myLoadout());
-  $("inviteLink").value = "초대 링크를 만드는 중…";
-  $("answerInput").value = "";
-  $("copyInviteBtn").disabled = true;
-  $("shareInviteBtn").disabled = true;
-  $("connectAnswerBtn").disabled = true;
-  $("connectAnswerBtn").textContent = "붙여넣은 응답으로 연결하기";
-  $("hostWaitText").textContent = "초대 링크를 만드는 중…";
-  hideOverlay(); refreshChrome();
-  var pcObj = createPeerConnection("host");
-  pc = pcObj;
-  attachChannel(pcObj.createDataChannel("game", { ordered:false, maxRetransmits:0 }), "host");
-  pcObj.createOffer()
-    .then(function(offer){ return pcObj.setLocalDescription(offer); })
-    .then(function(){ return waitIceGathering(pcObj, 8000); })
-    .then(function(){
-      if (pc !== pcObj) return null;
-      if (!hasIceCandidates(pcObj)) throw new Error("no-candidates");
-      return encodePayload({
-        v:1, kind:"offer", id:inviteId, name:names[0], skill:myLoadout(), ts:Date.now(),
-        sdp:{ type:pcObj.localDescription.type, sdp:pcObj.localDescription.sdp }
-      });
-    })
-    .then(function(code){
-      if (!code || pc !== pcObj) return;
-      inviteLinkValue = GAME_BASE_URL + "#offer=" + code;
-      $("inviteLink").value = inviteLinkValue;
-      $("copyInviteBtn").disabled = false;
-      $("shareInviteBtn").disabled = false;
-      $("connectAnswerBtn").disabled = false;
-      $("hostWaitText").textContent = "초대 링크 준비 완료 — 상대의 응답 링크를 기다리는 중…";
-    })
-    .catch(function(err){
-      if (pc !== pcObj) return;
-      if (err && err.message === "no-candidates"){
-        hostError("이 네트워크에서는 연결 정보를 만들지 못했어요. 와이파이와 모바일 데이터를 바꿔서 새 초대 링크를 만들어 보세요.");
-      } else {
-        hostError("초대 링크를 만들지 못했어요. 인터넷 연결을 확인하고 새 초대 링크를 만들어 주세요.");
-      }
-      $("inviteLink").value = "";
-      $("hostWaitText").textContent = "초대 링크 만들기에 실패했어요";
-    });
-}
-
-/* ---- 호스트: 응답 링크 적용 ---- */
-function applyAnswer(){
-  ensureAudio();
-  if (!pc || mode !== "host" || !hostWaiting) return;
-  if (answerApplied){
-    hostError("이미 응답 링크를 적용했어요. 같은 응답을 또 붙여넣을 필요는 없어요. 연결이 안 되면 새 초대 링크를 만들어 다시 주고받아 주세요.");
-    return;
-  }
-  var rawAnswer = $("answerInput").value;
-  if (rawAnswer.indexOf("offer=") >= 0 && rawAnswer.indexOf("answer=") < 0){
-    hostError("초대 링크를 붙여넣으셨어요. 상대가 초대를 열고 만들어준 응답 링크가 필요해요.");
-    return;
-  }
-  var code = extractCode(rawAnswer, "answer");
-  if (!code){
-    hostError("응답 링크를 먼저 붙여넣어 주세요.");
-    return;
-  }
-  hostError("");
-  $("connectAnswerBtn").disabled = true;
-  $("connectAnswerBtn").textContent = "응답 확인 중…";
-  decodePayload(code).then(function(payload){
-    if (payload.kind !== "answer"){
-      throw new Error("not-answer");
-    }
-    if (payload.id !== inviteId){
-      throw new Error("wrong-session");
-    }
-    if (!pc || pc.signalingState !== "have-local-offer"){
-      throw new Error("already-used");
-    }
-    answerApplied = true;
-    names[1] = cleanName(payload.name, "상대");
-    loadouts[1] = cleanLoadout(payload.skill, loadouts[1]);
-    syncSimCharacters();
-    $("hostWaitText").textContent = "응답을 적용했어요. 연결 중…";
-    $("connectAnswerBtn").textContent = "연결 중…";
-    return pc.setRemoteDescription(payload.sdp);
-  }).then(function(){
-    clearTimeout(connectTimeout);
-    connectTimeout = setTimeout(function(){
-      if (hostWaiting && !(conn && conn.open)){
-        hostError("연결이 오래 걸리고 있어요. 상대가 응답 링크를 만든 화면을 열어두고 있는지 확인해 주세요. 계속 안 되면 새 초대 링크를 만들어 다시 주고받아 주세요.");
-        $("hostWaitText").textContent = "연결 대기 중… 응답이 오래됐을 수 있어요";
-      }
-    }, 20000);
-  }).catch(function(err){
-    var m = err && err.message;
-    if (m === "not-answer"){
-      hostError("초대 링크를 붙여넣으셨어요. 상대가 초대를 열고 만들어준 응답 링크가 필요해요.");
-    } else if (m === "wrong-session"){
-      hostError("이 초대에 대한 응답이 아니에요. 가장 최근에 보낸 초대 링크로 만든 응답 링크인지 확인해 주세요.");
-    } else if (m === "already-used"){
-      hostError("이미 사용된 초대예요. 새 초대 링크를 만들어 다시 주고받아 주세요.");
-    } else if (m === "no-decompress"){
-      hostError("이 브라우저에서는 상대의 응답 링크를 풀 수 없어요. 최신 브라우저로 열어 주세요.");
-    } else if (!answerApplied){
-      hostError("응답 링크가 올바르지 않거나 중간에 잘렸어요. 상대에게 응답 링크 전체를 다시 받아 붙여넣어 주세요.");
-    } else {
-      hostError("응답을 적용하지 못했어요. 새 초대 링크를 만들어 다시 주고받아 주세요.");
-    }
-    if (!answerApplied){
-      $("connectAnswerBtn").disabled = false;
-      $("connectAnswerBtn").textContent = "붙여넣은 응답으로 연결하기";
-    }
-  });
-}
 function handleHostData(c, msg){
   if (!msg || typeof msg !== "object") return;
   if (msg.k === "hi"){
@@ -12372,6 +12107,7 @@ function handleHostData(c, msg){
                   aim:+msg.aim||0, aimActive:!!msg.aa, fire:!!msg.f, skill:!!msg.sk,
                   skillAim:+msg.ska||0, skillAimActive:!!msg.skaa,
                   skillAuto:!!msg.skauto, spell:!!msg.sp,
+                  spellAngle:typeof msg.spa === "number" ? msg.spa : undefined,
                   skillDist:clamp(+msg.skd||tapSkillDist(sim.players[1].char), 40, DIVINE_MAX_DIST) };
     if (msg.cx){
       /* 게스트 쪽 취소(터치 취소·죽음·연출 등): 발사 없이 홀드만 끊는다 */
@@ -12433,141 +12169,18 @@ function opponentLeft(byChoice){
     byChoice ? "상대가 나갔어요" : "연결이 끊겼어요",
     byChoice ? "상대가 나갔어요."
              : "연결이 끊겼어요.",
-    connKind === "room" ? "새 방 만들기" : "새 초대 링크 만들기",
-    function(){ if (connKind === "room") createRoom(); else createInvite(); },
+    "새 방 만들기",
+    function(){ createRoom(); },
     "로비로 나가기", function(){ leaveToLobby(); }
   );
 }
 
-/* ---- 게스트: 초대 링크 열기 / 응답 링크 만들기 ---- */
-function acceptInvitePayload(payload){
-  if (mode !== "lobby" || hostWaiting || guestWaiting) return;
-  guestInvite = payload;
-  names = [cleanName(payload.name, "상대"), "나"];
-  loadouts = [cleanLoadout(payload.skill), myLoadout()];
-  syncSimCharacters();
-  $("guestHostName").textContent = names[0];
-  $("guestWaitHostName").textContent = names[0];
-  $("guestHostSkill").textContent = "상대 캐릭터: " + loadoutFullLabel(loadouts[0]);
-  guestError("");
-  lobbyError("");
-  if (payload.ts && Date.now() - payload.ts > 15*60*1000){
-    guestError("초대가 만들어진 지 오래됐어요. 연결이 안 되면 상대에게 새 초대 링크를 받아 주세요.");
-  }
-  refreshChrome();
-  scrollSelectedCards();
-  toast(names[0] + " 님의 초대를 열었어요");
-}
-function openInviteFromText(text){
-  var roomMatch = String(text).match(/[?&#]room=([A-Za-z0-9]{6})\b/);
-  var bareText = String(text).trim();
-  if (roomMatch || /^[A-Za-z0-9]{6}$/.test(bareText)){
-    var pastedCode = cleanRoomCode(roomMatch ? roomMatch[1] : bareText);
-    if (pastedCode){
-      $("roomCodeInput").value = pastedCode;
-      joinRoom(pastedCode);
-      return;
-    }
-  }
-  if (String(text).indexOf("answer=") >= 0 && String(text).indexOf("offer=") < 0){
-    lobbyError("이건 응답 링크예요. 초대 링크를 만든 원래 화면에 붙여넣어야 연결돼요. 초대를 받은 쪽이라면 초대 링크를 붙여넣어 주세요.");
-    return;
-  }
-  var code = extractCode(text, "offer");
-  if (!code){
-    lobbyError("초대 링크나 코드를 먼저 붙여넣어 주세요.");
-    return;
-  }
-  decodePayload(code).then(function(payload){
-    if (payload.kind !== "offer") throw new Error("not-offer");
-    acceptInvitePayload(payload);
-  }).catch(function(err){
-    guestInvite = null;
-    refreshChrome();
-    if (err && err.message === "no-decompress"){
-      lobbyError("이 브라우저에서는 초대 링크를 풀 수 없어요. 최신 브라우저로 열어 주세요.");
-    } else {
-      lobbyError("초대 링크/코드가 올바르지 않거나 중간에 잘렸어요. 전체를 다시 받아 붙여넣어 주세요.");
-    }
-  });
-}
-function initFromFragment(){
-  var hash = window.location.hash || "";
-  if (/room=/.test(hash) && hash.indexOf("offer=") < 0){
-    initFromRoomParam();
-  } else if (hash.indexOf("offer=") >= 0){
-    openInviteFromText(hash);
-  } else if (hash.indexOf("answer=") >= 0){
-    lobbyError("응답 링크는 여는 링크가 아니에요. 초대 링크를 만든 원래 화면에 이 응답 링크를 붙여넣어야 연결돼요.");
-    refreshChrome();
-  }
-}
-function createAnswer(){
-  ensureAudio();
-  if (!guestInvite) return;
-  if (!webrtcSupported()){
-    guestError("이 브라우저에서는 실시간 연결(WebRTC)을 쓸 수 없어요. 최신 브라우저로 열어 주세요.");
-    return;
-  }
-  var invite = guestInvite;
-  var myGuestName = $("guestName").value.trim().slice(0,8) || "나";
-  cleanupConnection();
-  guestError(""); guestWaitError("");
-  connKind = "link";
-  mode = "guest"; myIndex = 1; guestWaiting = true; guestWelcomed = false;
-  answerLinkValue = "";
-  names = [cleanName(invite.name, "상대"), myGuestName];
-  loadouts = [cleanLoadout(invite.skill), myLoadout()];
-  sim = freshSim(); syncSimCharacters(); visualSwings = [];
-  endOverlayShown = false; statusOverride = "연결 중…";
-  lastAim = Math.PI/2;
-  $("answerLink").value = "응답 링크를 만드는 중…";
-  $("copyAnswerBtn").disabled = true;
-  $("shareAnswerBtn").disabled = true;
-  $("guestWaitText").textContent = "응답 링크를 만드는 중…";
-  hideOverlay(); refreshChrome();
-  var pcObj = createPeerConnection("guest");
-  pc = pcObj;
-  pcObj.ondatachannel = function(ev){ attachChannel(ev.channel, "guest"); };
-  pcObj.setRemoteDescription(invite.sdp)
-    .then(function(){ return pcObj.createAnswer(); })
-    .then(function(answer){ return pcObj.setLocalDescription(answer); })
-    .then(function(){ return waitIceGathering(pcObj, 8000); })
-    .then(function(){
-      if (pc !== pcObj) return null;
-      if (!hasIceCandidates(pcObj)) throw new Error("no-candidates");
-      return encodePayload({
-        v:1, kind:"answer", id:invite.id, name:names[1], skill:myLoadout(), ts:Date.now(),
-        sdp:{ type:pcObj.localDescription.type, sdp:pcObj.localDescription.sdp }
-      });
-    })
-    .then(function(code){
-      if (!code || pc !== pcObj) return;
-      answerLinkValue = GAME_BASE_URL + "#answer=" + code;
-      $("answerLink").value = answerLinkValue;
-      $("copyAnswerBtn").disabled = false;
-      $("shareAnswerBtn").disabled = false;
-      $("guestWaitText").textContent = "응답 링크 준비 완료 — 상대가 붙여넣으면 연결돼요";
-    })
-    .catch(function(err){
-      if (pc !== pcObj) return;
-      cleanupConnection();
-      mode = "lobby"; myIndex = 0; statusOverride = "";
-      if (err && err.message === "no-candidates"){
-        guestError("이 네트워크에서는 연결 정보를 만들지 못했어요. 와이파이와 모바일 데이터를 바꿔서 다시 시도해 주세요.");
-      } else {
-        guestError("응답 링크를 만들지 못했어요. 초대가 오래됐을 수 있어요. 상대에게 새 초대 링크를 받아 다시 시도해 주세요.");
-      }
-      refreshChrome();
-    });
-}
 function handleGuestData(msg){
   if (!msg || typeof msg !== "object") return;
   if (msg.k === "welcome"){
     if (!guestWelcomed){
       guestWelcomed = true;
       guestWaiting = false;
-      guestInvite = null;
       names = [cleanName(msg.names && msg.names[0], names[0]), cleanName(msg.names && msg.names[1], names[1])];
       if (msg.skills){
         loadouts = [cleanLoadout(msg.skills[0], loadouts[0]),
@@ -12613,14 +12226,10 @@ function guestDisconnected(byChoice){
   );
 }
 
-/* ---- 방 코드 모드 (PeerJS 무료 시그널링) ----
-   일반 웹사이트(GitHub Pages 등)에서는 초대·응답 링크를 주고받을 필요 없이
+/* ---- 방 코드 (PeerJS 무료 시그널링) ----
    호스트가 6자리 방 코드를 열고, 상대는 코드 입력이나 ?room=CODE 초대
-   링크로 바로 붙는다. PeerJS 클라우드가 시그널링만 중개하고 게임 데이터는
-   기존과 같은 WebRTC 데이터 채널로 오가며, conn 래퍼({open,send,close})와
-   handleHostData/handleGuestData를 링크 방식과 그대로 공유한다.
-   PeerJS 라이브러리는 방 모드를 쓸 때만 CDN에서 불러오므로, Muse 안에서
-   기존 초대·응답 링크 방식은 전혀 영향을 받지 않는다. */
+   링크로 바로 붙는다. PeerJS 라이브러리는 방을 만들거나 참가할 때만
+   CDN에서 불러온다. */
 var ROOM_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; /* 헷갈리는 I·L·O·0·1 제외 */
 var PEERJS_CDN = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
 function roomHostError(msg){
@@ -12647,17 +12256,10 @@ function roomPeerId(code){
   return "jaejae-arena-1v1-" + code.toLowerCase();
 }
 function roomInviteUrl(code){
-  /* GitHub Pages 같은 공개 웹사이트에서는 지금 주소에 ?room=CODE를 붙인
-     링크가 초대 링크다. Muse 안(내부 게이트웨이 주소 포함)에서는 내부
-     주소를 공유하지 않게 기존 공개 공유 주소에 #room=을 붙인다. 어느
-     쪽으로 들어와도 방 코드는 같아서 서로 연결된다. */
-  var host = (window.location.hostname || "").toLowerCase();
-  var onPublicSite = /(^|\.)github\.io$/.test(host) ||
-                     host === "localhost" || host === "127.0.0.1";
-  if (onPublicSite &&
-      (window.location.protocol === "http:" || window.location.protocol === "https:"))
-    return window.location.origin + window.location.pathname + "?room=" + code;
-  return GAME_BASE_URL + "#room=" + code;
+  /* 초대 링크는 공개 웹사이트 주소에 ?room=CODE를 붙인 형태다.
+     어디서 방을 만들든 상대는 이 링크를 열어 바로 참가하고,
+     방 코드는 같아서 서로 연결된다. */
+  return ROOM_INVITE_BASE + "?room=" + code;
 }
 function clearRoomParam(){
   try {
@@ -12719,7 +12321,7 @@ function roomPeerErrorText(type){
     return "이 브라우저에서는 실시간 연결(WebRTC)을 쓸 수 없어요. 최신 브라우저로 열어 주세요.";
   if (type === "unavailable-id" || type === "invalid-id")
     return "방 코드를 만들지 못했어요. ‘새 방 코드 만들기’를 눌러 다시 시도해 주세요.";
-  return "방 코드 연결 서버에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요. 계속 안 되면 로비의 초대 링크 방식을 이용해 주세요.";
+  return "방 코드 연결 서버에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.";
 }
 /* PeerJS 데이터 연결을 기존 conn 래퍼 모양으로 감싼다 */
 function attachPeerConn(pconn, role){
@@ -12743,7 +12345,7 @@ function attachPeerConn(pconn, role){
       if (guestWaiting) $("roomGuestWaitText").textContent = "연결됐어요. 대결을 시작합니다…";
       connectTimeout = setTimeout(function(){
         if (guestWaiting && !guestWelcomed && conn === wrapper){
-          roomGuestError("상대 화면에서 응답이 없어요. 상대가 방 화면을 열어두고 있는지 확인하고 다시 시도해 주세요.");
+          roomGuestError("상대 화면에서 연결 확인이 안 돼요. 상대가 방 화면을 열어두고 있는지 확인하고 다시 시도해 주세요.");
           $("roomGuestWaitText").textContent = "연결 대기 중…";
           $("retryRoomJoinBtn").hidden = false;
         }
@@ -12802,7 +12404,6 @@ function createRoom(){
   }
   cleanupConnection();
   lobbyError(""); roomHostError("");
-  guestInvite = null; connKind = "room";
   mode = "host"; myIndex = 0; hostWaiting = true;
   guestWaiting = false; guestWelcomed = false;
   roomCode = ""; roomInviteLinkValue = "";
@@ -12825,7 +12426,7 @@ function createRoom(){
     openRoomPeer(PeerCtor, session, 0);
   }).catch(function(){
     if (session !== peerSession) return;
-    roomHostError("방 코드 연결 서버(PeerJS)에 닿지 못했어요. 인터넷 연결을 확인하거나, 로비의 초대 링크 방식을 이용해 주세요.");
+    roomHostError("방 코드 연결 서버(PeerJS)에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
     $("roomHostWaitText").textContent = "방 만들기에 실패했어요";
     $("roomInviteLink").value = "";
   });
@@ -12895,7 +12496,7 @@ function joinRoom(rawCode){
   }
   cleanupConnection();
   lobbyError(""); roomGuestError("");
-  guestInvite = null; connKind = "room"; roomCode = code;
+  roomCode = code;
   mode = "guest"; myIndex = 1; guestWaiting = true; guestWelcomed = false;
   hostWaiting = false;
   names = ["상대", myName("나")];
@@ -12944,7 +12545,7 @@ function joinRoom(rawCode){
     });
   }).catch(function(){
     if (session !== peerSession) return;
-    roomGuestError("방 코드 연결 서버(PeerJS)에 닿지 못했어요. 인터넷 연결을 확인하거나, 로비의 초대 링크 방식을 이용해 주세요.");
+    roomGuestError("방 코드 연결 서버(PeerJS)에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
     $("roomGuestWaitText").textContent = "연결에 실패했어요";
     $("retryRoomJoinBtn").hidden = false;
   });
@@ -12978,7 +12579,7 @@ function startBot(){
   ensureAudio();
   cleanupConnection();
   lobbyError("");
-  mode = "bot"; myIndex = 0; hostWaiting = false; guestWelcomed = false; guestWaiting = false; guestInvite = null; statusOverride = "";
+  mode = "bot"; myIndex = 0; hostWaiting = false; guestWelcomed = false; guestWaiting = false; statusOverride = "";
   names = [myName("나"), "봇"];
   loadouts = [myLoadout(), otherLoadout(myCharacter)];
   lastAim = -Math.PI/2;
@@ -13013,40 +12614,15 @@ $("shareRoomBtn").addEventListener("click", function(){
   shareLink(roomInviteLinkValue,
     "1vs1 캐릭터 아레나 방 코드 " + roomCode + " 예요. 링크를 열거나 코드를 입력해 참가해 주세요.");
 });
-$("createBtn").addEventListener("click", function(){ createInvite(); });
 $("botBtn").addEventListener("click", startBot);
-$("connectAnswerBtn").addEventListener("click", applyAnswer);
-$("recreateInviteBtn").addEventListener("click", function(){ createInvite(); });
-$("cancelHostBtn").addEventListener("click", function(){ leaveToLobby(); });
-$("createAnswerBtn").addEventListener("click", createAnswer);
-$("openInviteBtn").addEventListener("click", function(){ openInviteFromText($("inviteInput").value); });
-$("cancelGuestBtn").addEventListener("click", function(){ leaveToLobby(); });
-$("cancelGuestWaitBtn").addEventListener("click", function(){ leaveToLobby(); });
-$("copyInviteBtn").addEventListener("click", function(){
-  copyLink(inviteLinkValue, "초대 링크 복사 완료! 상대에게 보내주세요.");
-});
-$("shareInviteBtn").addEventListener("click", function(){
-  shareLink(inviteLinkValue, "1vs1 캐릭터 아레나 초대 링크예요. 링크를 열고 응답 링크를 만들어 저에게 다시 보내주세요.");
-});
-$("copyAnswerBtn").addEventListener("click", function(){
-  copyLink(answerLinkValue, "응답 링크 복사 완료! 초대한 상대에게 보내주세요.");
-});
-$("shareAnswerBtn").addEventListener("click", function(){
-  shareLink(answerLinkValue, "1vs1 캐릭터 아레나 응답 링크예요. 초대 링크를 만든 원래 화면에 이 링크를 붙여넣어 주세요.");
-});
-if (navigator.share){
-  $("shareInviteBtn").hidden = false;
-  $("shareAnswerBtn").hidden = false;
-  $("shareRoomBtn").hidden = false;
-}
-["inviteLink","answerLink","roomInviteLink"].forEach(function(id){
-  $(id).addEventListener("click", function(){ this.select(); });
-});
+if (navigator.share) $("shareRoomBtn").hidden = false;
+$("roomInviteLink").addEventListener("click", function(){ this.select(); });
 $("myName").addEventListener("input", function(){
-  if (mode === "lobby" && !guestInvite) names[0] = myName("나");
+  if (mode === "lobby") names[0] = myName("나");
 });
 window.addEventListener("hashchange", function(){
-  if (mode === "lobby" && !hostWaiting && !guestWaiting && window.location.hash) initFromFragment();
+  if (mode === "lobby" && !hostWaiting && !guestWaiting && window.location.hash)
+    initFromRoomParam();
 });
 $("soundBtn").addEventListener("click", function(){
   soundOn = !soundOn;
@@ -13088,6 +12664,7 @@ document.addEventListener("pointerdown", ensureAudio, { once:true });
     e.preventDefault(); ensureAudio();
     if (deadPointers[e.pointerId]) return;
     if (joyState.L.id === e.pointerId || joyState.R.id === e.pointerId) return;
+    if (spellDrag && spellDrag.id === e.pointerId) return;
     if (skillDrag){
       if (skillDrag.id === e.pointerId) return;
       var stale = !activePointers[skillDrag.id] ||
@@ -13167,12 +12744,87 @@ document.addEventListener("pointerdown", ensureAudio, { once:true });
 
 (function(){
   var btn = $("spellBtn");
+  /* 점멸 조작: 짧게 터치하면 지금 보는 방향으로, 꾹 누른 채 드래그하면
+     미리보기로 고른 방향으로 손을 뗄 때 이동한다. 드래그하다 버튼 쪽으로
+     되돌리면 취소 구역이 되어 떼도 발동하지 않는다. 점화는 누르는 순간
+     그대로 발동한다. */
+  var AIM_PX = 20, CANCEL_PX = 15;
+  function endSpellDrag(id, fire){
+    if (!spellDrag || spellDrag.id !== id) return;
+    var drag = spellDrag;
+    spellDrag = null;
+    btn.style.transform = "";
+    if (!fire) return;
+    if (drag.cancel){
+      tone(320, 200, 0.09, "sine", 0.03);
+      return;
+    }
+    var me = sim.players[myIndex];
+    pressSpell(drag.active ? drag.angle : me.angle);
+  }
+  spellDragEnd = endSpellDrag;
   btn.addEventListener("pointerdown", function(e){
     e.preventDefault(); ensureAudio();
     if (deadPointers[e.pointerId]) return;
     if (joyState.L.id === e.pointerId || joyState.R.id === e.pointerId) return;
     if (skillDrag && skillDrag.id === e.pointerId) return;
-    pressSpell();
+    var me = sim.players[myIndex];
+    if (!me || me.spell !== "flash"){ pressSpell(); return; }
+    if (spellDrag){
+      if (spellDrag.id === e.pointerId) return;
+      var stale = !activePointers[spellDrag.id] ||
+                  deadPointers[spellDrag.id] ||
+                  nowMs() - spellDrag.lastAt > 2500;
+      if (!stale) return;
+      markDeadPointer(spellDrag.id);
+      endSpellDrag(spellDrag.id, false);
+    }
+    if (!canUseSkillInput() || (me.spellCd || 0) > 0){
+      pressSpell(me.angle); /* 쿨타임 안내 등 기존 피드백 유지 */
+      return;
+    }
+    var rect = btn.getBoundingClientRect();
+    spellDrag = { id:e.pointerId, type:e.pointerType || "touch",
+                  cx:rect.left+rect.width/2, cy:rect.top+rect.height/2,
+                  active:false, everActive:false, cancel:false,
+                  angle:me.angle,
+                  lastX:e.clientX, lastY:e.clientY, lastAt:nowMs() };
+    try { btn.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  function onSpellDragMove(e){
+    if (!spellDrag || spellDrag.id !== e.pointerId) return;
+    e.preventDefault();
+    if (e.buttons === 0){ endSpellDrag(e.pointerId, true); return; }
+    spellDrag.lastX = e.clientX; spellDrag.lastY = e.clientY;
+    spellDrag.lastAt = nowMs();
+    var dx = e.clientX-spellDrag.cx, dy = e.clientY-spellDrag.cy;
+    var d = len(dx, dy);
+    if (d > AIM_PX){
+      spellDrag.active = true;
+      spellDrag.everActive = true;
+      spellDrag.cancel = false;
+      spellDrag.angle = Math.atan2(dy, dx) + (mode === "guest" ? Math.PI : 0);
+    } else if (spellDrag.active && d < CANCEL_PX){
+      spellDrag.cancel = true;
+    }
+    var knobD = Math.min(d, 8);
+    btn.style.transform = d > 1
+      ? "translate("+(dx/d*knobD)+"px,"+(dy/d*knobD)+"px)" : "";
+  }
+  spellDragMove = onSpellDragMove;
+  btn.addEventListener("pointermove", onSpellDragMove);
+  btn.addEventListener("pointerup", function(e){
+    if (!spellDrag || spellDrag.id !== e.pointerId) return;
+    e.preventDefault();
+    endSpellDrag(e.pointerId, true);
+  });
+  btn.addEventListener("pointercancel", function(e){
+    endSpellDrag(e.pointerId, false);
+  });
+  btn.addEventListener("lostpointercapture", function(e){
+    if (spellDrag && spellDrag.id === e.pointerId &&
+        activePointers[e.pointerId])
+      endSpellDrag(e.pointerId, false);
   });
   btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 })();
@@ -13288,6 +12940,8 @@ function frame(){
                   ska:inp.skillAimActive ? r1(inp.skillAim*1000)/1000 : 0,
                   skaa:inp.skillAimActive?1:0, skauto:inp.skillAuto?1:0,
                   sp:inp.spell?1:0,
+                  spa:inp.spell && isFinite(inp.spellAngle)
+                      ? r1(inp.spellAngle*1000)/1000 : null,
                   skd:inp.skillAimActive ? Math.round(inp.skillDist||tapSkillDist(myCharacter)) : 0 });
       if (skillHoldState && inp.skill) skillHoldState.startSent++;
       if (encoreAimLatch && inp.fire) encoreAimLatch.startSent++;
@@ -13333,7 +12987,7 @@ buildCharacterPickers();
 syncSimCharacters();
 resize();
 refreshChrome();
-if (!initFromRoomParam()) initFromFragment();
+initFromRoomParam();
 requestAnimationFrame(frame);
 </script>
 </body>
