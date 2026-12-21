@@ -459,13 +459,10 @@
     background:rgba(255,255,255,.05); border:1px solid var(--line); }
   .tipClose:hover{ color:var(--ink); border-color:#8a744a; }
   .tipDesc{ margin:9px 0 0; font-size:13.5px; line-height:1.55; color:#c9d4e6; word-break:keep-all; }
-  .tipStats{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-  .tipStat{ display:flex; align-items:baseline; gap:5px;
-    background:rgba(255,255,255,.045); border:1px solid rgba(200,170,110,.22);
-    border-radius:99px; padding:4px 10px 5px; }
-  .tipStat .tLabel{ font-size:11px; font-weight:700; color:#93a5c0; line-height:1.3; white-space:nowrap; }
-  .tipStat .tValue{ font-size:13px; font-weight:800; color:#f0e6d2;
-    line-height:1.3; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .tipCd{ margin-top:10px; padding-top:9px;
+    border-top:1px solid rgba(200,170,110,.22);
+    font-size:12.5px; font-weight:700; color:#93a5c0; line-height:1.4;
+    font-variant-numeric:tabular-nums; }
   .foeSkill{ margin-top:10px; }
   .waitDots{ text-align:center; color:var(--muted); font-weight:600; font-size:14px; margin:14px 0 4px; }
   .waitDots .pulse{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--blue);
@@ -606,7 +603,7 @@
         </div>
         <div class="note" id="roomInviteNote" hidden></div>
         <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
-        <p style="margin:10px 0 0">넓은 다리 라인에서 <b>기사 웨이브</b>와 함께 대치해요 · 양옆 <b>성벽 뒤 엄폐 공간</b>에 숨을 수 있어요 · <b>타워</b> 뒤가 안전해요 · 중앙 <b>✚ 치료 키트</b>는 체력 +32</p>
+        <p style="margin:10px 0 0">넓은 다리 라인에서 <b>기사 웨이브</b>와 함께 대치해요 · 양옆 <b>성벽 뒤 엄폐 공간</b>에 숨을 수 있어요 · <b>타워</b>는 부술 수 없고 공격이 관통해요 · 중앙 <b>✚ 치료 키트</b>는 체력 +32</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
         <button class="big" id="botBtn">🤖 봇과 연습하기</button>
@@ -666,7 +663,7 @@
 /* ============================================================
    1vs1 캐릭터 아레나 — WebRTC 1대1 (PeerJS 방 코드), 호스트 authoritative
    ============================================================ */
-/* 칼바람 나락식 맵: 920x2240으로 세로로 길고, 가운데 하나의 넓은
+/* 칼바람 나락식 맵: 920x1800으로 세로로 길고, 가운데 하나의 넓은
    다리 라인(폭 510)이 주 전장이며 양옆은 낭떠러지다. 라인 양옆에는
    성벽·기둥·부서진 벽·수풀·횃불이 대칭으로 서 있고, 성벽 뒤에는
    숨거나 돌아갈 수 있는 작은 엄폐 공간(알코브)이 낭떠러지 쪽으로
@@ -674,7 +671,7 @@
    있고, 일정 시간마다 양쪽에서 작은 기사 웨이브(앞줄 방패 기사 3명
    + 뒷줄 석궁 기사 3명)가 ㅁㅁㅁ/ㅁㅁㅁ 대열을 유지한 채 행진해
    라인에서 대치한다. 카메라는 내 캐릭터를 따라 움직인다. */
-var W = 920, H = 2240, WALL = 30;
+var W = 920, H = 1800, WALL = 30; /* 타워 뒤 공간을 줄여 맵 끝까지 타워 사거리(345) 안에 들어간다 */
 var LANE_X = 205, LANE_W = 510; /* 다리 라인: x 205~715 (중앙에서 움직일 공간을 조금 넓혔다) */
 var PLAYER_R = 25, SPEED = 221, WIN_KILLS = 2, RESPAWN_TIME = 2.0; /* 기본 이동속도(240에서 약 8% 감소): 캐릭터별 speed 배율과 봇도 이 값을 공유한다 */
 /* 한 게임 안에서 먼저 2킬하면 최종 승리. 죽으면 리스폰해 같은 게임에서
@@ -742,7 +739,7 @@ var SKILLS = {
      떨어져 개당 6 회복. 자폭 30 피해(자신 10)·쿨타임 12초, 고철 7개를
      먹으면 대폭발 52 피해(자신 15, 죽지는 않는다).
    - 앵콜: 체력 94·속도 -1%, 저격총 1.9초에 한 발, 거리 180 이하 18에서
-     900 이상 58까지 강해지고 기사·타워에 막힌다. 딱 한발 68 피해·
+     900 이상 58까지 강해지고 기사에게 막히지만 타워는 관통한다. 딱 한발 68 피해·
      쿨타임 12초로 기사를 관통하고, 매의 눈으로 맵 전체가 보인다.
    방어력은 받는 직접 피해를 줄이는 실제 수치다(타이탄 20%·제티 9%·
    칸 8%·미니 7%·밀러 4%·레이/비치 3%·재히/폴/앵콜 2%). 캐릭터 선택
@@ -874,7 +871,7 @@ var ONE_SHOT_RECOIL = 540;
    회복량은 기본 공격 한두 방을 되돌리는 수준이라 중앙 쟁탈 가치가 있고,
    재생이 길어 한 번 먹은 쪽이 계속 버티지는 못한다. */
 var HEAL_KIT_HEAL = 32, HEAL_KIT_RESPAWN = 20, HEAL_KIT_PICKUP_DIST = 54;
-var HEAL_KIT_X = 460, HEAL_KIT_Y = 1120; /* 라인 정중앙 (맵 정중앙) */
+var HEAL_KIT_X = 460, HEAL_KIT_Y = 900; /* 라인 정중앙 (맵 정중앙) */
 /* ---- 작은 기사 웨이브 + 타워 (라인전 밸런스) ----
    앞줄 방패 기사는 체력이 높아 투사체를 몸으로 막아주고, 뒷줄
    석궁 기사는 뒤에서 석궁 볼트를 쏜다. 웨이브는 ㅁㅁㅁ/ㅁㅁㅁ
@@ -882,19 +879,18 @@ var HEAL_KIT_X = 460, HEAL_KIT_Y = 1120; /* 라인 정중앙 (맵 정중앙) */
    그 자리에서 대열을 유지하며 싸운다. 어그로가 끌려도 대열째로
    움직여 흩어지지 않는다. 캐릭터에게 주는 피해는 낮게 잡아
    웨이브 자체가 킬을 내기보다 대치 구도를 만들게 했다.
-   타워는 사거리 안 적을 강한 포탄으로 공격하되 기사가 있으면
-   기사를 먼저 때리고, 기사 없이 캐릭터가 들어오거나 타워
-   안에서 아군 캐릭터를 때리면 캐릭터를 공격한다. 타워 사거리
-   밖에서 쏘는 캐릭터 공격은 피해가 70% 줄어 원거리 캐릭터가
-   안전하게 타워만 깎지 못하고, 근거리 캐릭터는 기사 뒤에서
-   접근하거나 타워 보호를 받으며 싸울 수 있다. */
+   타워는 공격할 수 없고 파괴되지 않으며, 기본 공격·액티브·소환수·
+   기사 공격이 모두 타워를 관통한다. 타워는 사거리 안 적을 강한
+   포탄으로 공격하되 기사가 있으면 기사를 먼저 때리고, 기사 없이
+   캐릭터가 들어오거나 타워 안에서 아군 캐릭터를 때리면 캐릭터를
+   공격한다. 타워 뒤 공간은 좁아 맵 끝까지 사거리 안에 들어간다. */
 var WAVE_INTERVAL = 24, WAVE_FIRST_DELAY = 0.6, WAVE_CAP_PER_SIDE = 18;
 var TANK_CAT_HP = 245, TANK_CAT_R = 23, TANK_CAT_SPEED = 106;
 var TANK_CAT_RANGE = 60, TANK_CAT_CD = 1.15;
-var TANK_CAT_DMG_PLAYER = 5, TANK_CAT_DMG_UNIT = 11, TANK_CAT_DMG_TOWER = 7;
+var TANK_CAT_DMG_PLAYER = 5, TANK_CAT_DMG_UNIT = 11;
 var SPIT_CAT_HP = 118, SPIT_CAT_R = 18, SPIT_CAT_SPEED = 112;
 var SPIT_CAT_RANGE = 292, SPIT_CAT_CD = 1.35;
-var SPIT_CAT_DMG_PLAYER = 4, SPIT_CAT_DMG_UNIT = 9, SPIT_CAT_DMG_TOWER = 6;
+var SPIT_CAT_DMG_PLAYER = 4, SPIT_CAT_DMG_UNIT = 9;
 var SPIT_SPEED = 580, SPIT_R = 7;
 /* 기사 대열: 열 간격 104, 앞뒤 줄은 앵커에서 ±46. 대열 속도는
    방패 기사보다 살짝 느리게 잡아 슬롯 복귀 여유를 둔다. 적 대열과
@@ -902,11 +898,14 @@ var SPIT_SPEED = 580, SPIT_R = 7;
 var FORM_COL_GAP = 104, FORM_ROW_GAP = 46, FORM_SPEED = 102;
 var FORM_ENGAGE_GAP = 88;
 var CAT_SIGHT = 440, CAT_PLAYER_SIGHT = 400;
-var TOWER_HP = 740, TOWER_R = 46, TOWER_RANGE = 345, TOWER_CD = 1.05; /* 사거리는 중심 거리 기준이라 링과 실제 공격 범위가 같다 */
+/* 타워는 공격할 수 없고 파괴되지 않는다. 모든 공격이 타워를 관통하고,
+   타워는 사거리 안 적을 공격하는 역할만 한다. 사거리는 중심 거리
+   기준이라 링과 실제 공격 범위가 같다. 타워 뒤 맵 끝(모서리 포함)이
+   사거리 안에 들어오도록 타워를 맵 끝에서 300 떨어진 곳에 둔다. */
+var TOWER_R = 46, TOWER_RANGE = 345, TOWER_CD = 1.05;
 var TOWER_DMG_PLAYER = 34, TOWER_DMG_MINION = 66;
-var TOWER_SHOT_SPEED = 640, TOWER_OUT_RANGE_REDUCTION = 0.7;
-var TOWER_DOWN_HEAL = 30; /* 타워를 부순 캐릭터 회복량 */
-var TOWER_POS = [ {x:W/2, y:H-520}, {x:W/2, y:520} ];
+var TOWER_SHOT_SPEED = 640;
+var TOWER_POS = [ {x:W/2, y:H-300}, {x:W/2, y:300} ];
 /* 소환사 스펠: 캐릭터와 별개로 점멸·점화 중 하나를 골라 쓴다.
    점멸은 짧게 터치하면 지금 보는 방향으로, 꾹 누른 채 드래그하면
    미리보기로 고른 방향으로 짧게 순간이동해 강도 건널 수
@@ -919,9 +918,10 @@ var IGNITE_RANGE = 430, IGNITE_TIME = 4, IGNITE_TICK_INTERVAL = 0.5;
 var IGNITE_TICK_DAMAGE = 3, IGNITE_CD = 30; /* 총 24 피해 */
 var SPELLS = {
   flash:{ id:"flash", name:"점멸", icon:"⚡", cd:FLASH_CD,
-          desc:"터치하면 보는 방향, 드래그하면 그 방향으로 순간이동" },
+          desc:"짧게 누르면 보는 방향으로, 드래그하면 원하는 방향으로 순간이동해요" },
   ignite:{ id:"ignite", name:"점화", icon:"🔥", cd:IGNITE_CD,
-           desc:"상대에게 불 붙여 지속 피해" }
+           desc:"상대에게 불을 붙여 " + IGNITE_TIME + "초 동안 총 " +
+           (IGNITE_TICK_DAMAGE*(IGNITE_TIME/IGNITE_TICK_INTERVAL)) + "의 피해를 입혀요" }
 };
 var SPELL_IDS = ["flash", "ignite"];
 function spellById(id){ return SPELLS[id] || SPELLS.flash; }
@@ -1159,10 +1159,10 @@ function loadoutFullLabel(lo){
   var c = characterById(lo && lo.c), sp = spellById(lo && lo.s);
   return c.name + " · " + c.title + " · " + sp.icon + " " + sp.name;
 }
-var SPAWNS = [ {x:W/2,y:H-210}, {x:W/2,y:210} ]; /* 반대편 진영 (타워 뒤) */
+var SPAWNS = [ {x:W/2,y:H-118}, {x:W/2,y:118} ]; /* 반대편 진영 (타워 뒤, 사거리 안) */
 var SPAWN_ANGLES = [ -Math.PI/2, Math.PI/2 ];
 /* 양옆 낭떠러지와 엄폐 공간(알코브):
-   라인 양옆 세 곳(y=760·1120·1480)에 성벽이 서 있고, 성벽 뒤
+   라인 양옆 세 곳(y=540·900·1260)에 성벽이 서 있고, 성벽 뒤
    낭떠러지 쪽으로 작은 방이 파여 있어 벽 뒤에 숨거나 벽 끝으로
    돌아 들어갈 수 있다. 알코브 바닥은 왼쪽 x140~205, 오른쪽
    x715~780이고 세로 범위는 중심 ±130이다. 성벽(x248~290 /
@@ -1171,7 +1171,7 @@ var SPAWN_ANGLES = [ -Math.PI/2, Math.PI/2 ];
    모든 구조물은 좌우 대칭이자 180도 회전 대칭이라 어느 진영도
    유리하지 않다. 중앙 라인(기사 대열이 지나는 x325~595)은
    어떤 구조물도 막지 않는다. */
-var ALCOVE_YS = [760, 1120, 1480], ALCOVE_HALF = 130;
+var ALCOVE_YS = [540, 900, 1260], ALCOVE_HALF = 130;
 var ALCOVE_L = 140, ALCOVE_R = 780; /* 알코브 바닥 바깥 경계 x */
 var VOID_SEGMENTS = (function(){
   var segs = [
@@ -1202,11 +1202,11 @@ var OBSTACLES = (function(){
     obs.push({x:152, y:cy-15, w:30, h:30, kind:"pillar"});
     obs.push({x:W-152-30, y:cy-15, w:30, h:30, kind:"pillar"});
   });
-  [940, 1300].forEach(function(cy){
+  [720, 1080].forEach(function(cy){
     obs.push({x:LANE_X, y:cy-28, w:54, h:56, kind:"broken"});
     obs.push({x:LANE_X+LANE_W-54, y:cy-28, w:54, h:56, kind:"broken"});
   });
-  [520, H-520].forEach(function(cy){
+  [300, H-300].forEach(function(cy){
     obs.push({x:285, y:cy-15, w:30, h:30, kind:"pillar"});
     obs.push({x:W-285-30, y:cy-15, w:30, h:30, kind:"pillar"});
   });
@@ -1214,8 +1214,8 @@ var OBSTACLES = (function(){
 })();
 /* 수풀: 진영 근처 4곳 + 알코브 안쪽 모서리 6곳 (장식·은폐 분위기) */
 var BUSHES = [
-  {x:300,y:1960,s:0.9}, {x:620,y:280,s:0.9},
-  {x:620,y:1960,s:0.9}, {x:300,y:280,s:0.9}
+  {x:300,y:H-170,s:0.9}, {x:620,y:170,s:0.9},
+  {x:620,y:H-170,s:0.9}, {x:300,y:170,s:0.9}
 ];
 ALCOVE_YS.forEach(function(cy){
   BUSHES.push({x:182, y:cy+84, s:0.72});
@@ -1227,7 +1227,7 @@ ALCOVE_YS.forEach(function(cy){
   TORCHES.push({x:269, y:cy-56}, {x:269, y:cy+56});
   TORCHES.push({x:W-269, y:cy-56}, {x:W-269, y:cy+56});
 });
-[940, 1300].forEach(function(cy){
+[720, 1080].forEach(function(cy){
   TORCHES.push({x:LANE_X+27, y:cy}, {x:LANE_X+LANE_W-27, y:cy});
 });
 /* 이동 충돌 대상: 낭떠러지(알코브 제외) + 엄폐물 */
@@ -1403,8 +1403,7 @@ function resetSkillState(p){
 function makeTowers(){
   return TOWER_POS.map(function(pos, owner){
     return { owner:owner, x:pos.x, y:pos.y, r:TOWER_R,
-             hp:TOWER_HP, maxHp:TOWER_HP, alive:true,
-             attackCd:0.6, flash:0, aggroT:0, targetPlayer:-1 };
+             attackCd:0.6, aggroT:0, targetPlayer:-1 };
   });
 }
 function freshSim(){
@@ -1492,11 +1491,11 @@ function collideWalls(p, radius){
       }
     }
   }
-  /* 살아 있는 타워는 원형 건물이라 캐릭터·기사가 통과할 수 없다 */
+  /* 타워는 원형 건물이라 캐릭터·기사가 몸으로는 통과할 수 없다
+     (공격만 관통한다) */
   if (sim && sim.towers){
     for (var ti=0; ti<sim.towers.length; ti++){
       var tw = sim.towers[ti];
-      if (!tw.alive) continue;
       var tdx = p.x-tw.x, tdy = p.y-tw.y, td = len(tdx,tdy);
       var want = TOWER_R + R;
       if (td < want){
@@ -1578,7 +1577,7 @@ function pointInTower(x, y, pad){
   if (!sim || !sim.towers) return false;
   for (var i=0;i<sim.towers.length;i++){
     var tw = sim.towers[i];
-    if (tw.alive && len(x-tw.x, y-tw.y) < TOWER_R + (pad || 0)) return true;
+    if (len(x-tw.x, y-tw.y) < TOWER_R + (pad || 0)) return true;
   }
   return false;
 }
@@ -1742,7 +1741,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
       }
     }
     var agTower = sim.towers && sim.towers[targetIdx];
-    if (agTower && agTower.alive &&
+    if (agTower &&
         len(attacker.x-agTower.x, attacker.y-agTower.y) <= TOWER_RANGE)
       agTower.aggroT = 2.5;
   }
@@ -2011,8 +2010,9 @@ function knightBlockProj(i, x, y, angle, maxDist, pad){
 }
 function meleeAttack(i, range, halfArc, dmg, kind, big){
   /* 근접 공격 공통 판정: 미니 검·타이탄 주먹·칸 베기/찌르기·밀러 앞다리 등.
-     기본 공격은 적 미니 기사에게 막혀 기사 뒤의 상대·소환수·타워를
-     때리지 못한다 (옆에 나란히 있는 대상은 그대로 맞는다).
+     기본 공격은 적 미니 기사에게 막혀 기사 뒤의 상대를 때리지
+     못한다 (옆에 나란히 있는 대상은 그대로 맞는다). 타워는
+     공격 대상이 아니라 모든 공격이 그대로 관통한다.
      액티브인 크게 휘두르기(bigswing)만 기사 뒤까지 닿는다. */
   var p = sim.players[i], foe = sim.players[1-i];
   var life = kind === "thrust" ? 0.26 : 0.32;
@@ -2049,12 +2049,6 @@ function meleeAttack(i, range, halfArc, dmg, kind, big){
              range:range, halfArc:halfArc, hit:applied?1:0,
              stunReady:stunReadySwing?1:0,
              backstab:(foeInArc && foeDmg > dmg) ? 1 : 0});
-  var foeTower = sim.towers && sim.towers[1-i];
-  var towerInArc = !!(foeTower && foeTower.alive &&
-                      inArc(foeTower.x, foeTower.y, TOWER_R) &&
-                      !(basicMelee && knightBlocksSegment(
-                          i, p.x, p.y, foeTower.x, foeTower.y, TOWER_R, null)));
-  if (towerInArc) applied = true;
   var playerRes = foeInArc ? damagePlayer(1-i, i, foeDmg, foe.x, foe.y,
                     {backstab:foeDmg > dmg, kind:kind,
                      knock:kind === "punch" ? 1.3
@@ -2067,8 +2061,6 @@ function meleeAttack(i, range, halfArc, dmg, kind, big){
                    backstabDmg(minsInArc[mi].x, minsInArc[mi].y, minsInArc[mi].angle),
                    minsInArc[mi].x, minsInArc[mi].y,
                    !playerHit && mi === 0);
-    /* 타워 앞에 기사가 서 있으면 기본 공격은 기사에게 막혀 타워를 못 때린다 */
-    if (towerInArc) damageTower(i, dmg, p.x, p.y, "player");
   }
   /* 적중 여부와 맞은 자리 (제티 고철 드롭 위치로 쓴다) */
   var hitX = playerHit ? foe.x : (minsInArc.length ? minsInArc[0].x : p.x);
@@ -2114,7 +2106,6 @@ function explodeMegaScrap(i){
     if (damagePlayer(1-i, i, SCRAP_MEGA_DAMAGE, foe.x, foe.y,
                      {fromX:p.x, fromY:p.y, knock:2.3}) === 2) return true;
   }
-  towerInRadius(i, p.x, p.y, SCRAP_MEGA_RADIUS, SCRAP_MEGA_DAMAGE);
   var mins = foeMinionsOf(i).filter(function(m){
     return len(m.x-p.x, m.y-p.y) <= SCRAP_MEGA_RADIUS + minionRadius(m);
   });
@@ -2215,7 +2206,7 @@ function shootElement(i, angle){
              kind:"elem"+el.id, element:p.element});
 }
 /* 앵콜 저격총: 매우 빠른 탄환 한 발. 피해는 명중 지점까지의 거리로 정해지며,
-   발사 반동으로 몸이 뒤로 밀린다. 기사와 타워에 막힌다 */
+   발사 반동으로 몸이 뒤로 밀린다. 기사에게 막히지만 타워는 관통한다 */
 function shootSniper(i, angle){
   var p = sim.players[i];
   var bx = p.x + Math.cos(angle)*52;
@@ -2230,7 +2221,7 @@ function shootSniper(i, angle){
   pushEvent({t:"shot", x:bx, y:by, who:i, big:1, angle:angle, kind:"sniper"});
 }
 /* 딱 한발: 평타와 같은 저격 자세로 쏘는 강한 탄환 한 발.
-   pierce라 기사를 뚫고 지나가고(타워·맵 외벽에서는 멈춘다),
+   pierce라 기사와 타워를 뚫고 지나가고(맵 외벽에서는 멈춘다),
    피해는 거리와 무관하게 68 고정이며 반동이 평타보다 훨씬 세다 */
 function shootOneShot(i, angle){
   var p = sim.players[i];
@@ -2331,8 +2322,6 @@ function stepGrassFields(dt){
             return true;
           }
         }
-        towerInRadius(zone.owner, zone.x, zone.y,
-                      zone.r || GRASS_FIELD_RADIUS, GRASS_FIELD_INITIAL_DAMAGE);
         for (var imi=0; imi<minsInside.length; imi++)
           damageMinion(minsInside[imi], zone.owner,
                        GRASS_FIELD_INITIAL_DAMAGE,
@@ -2397,7 +2386,6 @@ function explodeChargedOrb(bl, directPlayer, directMinion){
                      foe.x, foe.y, {fromX:bl.x, fromY:bl.y, knock:1.2}) === 2)
       return true;
   }
-  towerInRadius(bl.owner, bl.x, bl.y, explodeR, splashDmg);
   var mins = foeMinionsOf(bl.owner);
   for (var mi=0; mi<mins.length; mi++){
     if (mins[mi] === directMinion) continue;
@@ -2465,7 +2453,6 @@ function landAir(i){
         collideWalls(foe, playerRadius(foe));
       }
     }
-    towerInRadius(i, p.x, p.y, SLAM_RADIUS, SLAM_DAMAGE);
     var mins = foeMinionsOf(i).filter(function(m){
       return len(m.x-p.x, m.y-p.y) <= SLAM_RADIUS + minionRadius(m);
     });
@@ -2629,7 +2616,6 @@ function executeSkill(i){
       if (damagePlayer(1-i, i, SCRAP_BOOM_DAMAGE, boomFoe.x, boomFoe.y,
                        {fromX:p.x, fromY:p.y, knock:1.5}) === 2) return;
     }
-    towerInRadius(i, p.x, p.y, SCRAP_BOOM_RADIUS, SCRAP_BOOM_DAMAGE);
     var boomMins = foeMinionsOf(i).filter(function(m){
       return len(m.x-p.x, m.y-p.y) <= SCRAP_BOOM_RADIUS + minionRadius(m);
     });
@@ -2675,11 +2661,6 @@ function stepStrikes(dt){
           return true;
         }
       }
-      var dTower = sim.towers && sim.towers[1-st.owner];
-      if (dTower && dTower.alive &&
-          inDivineX(dTower.x, dTower.y, st.x, st.y, TOWER_R*0.45))
-        damageTower(st.owner, DIVINE_DAMAGE,
-                    sim.players[st.owner].x, sim.players[st.owner].y, "player");
       var dmins = foeMinionsOf(st.owner).filter(function(m){
         return inDivineX(m.x, m.y, st.x, st.y, minionRadius(m)*0.45);
       });
@@ -2702,7 +2683,6 @@ function stepStrikes(dt){
         if (sRes === 1)
           applyElementEffect(1-st.owner, st.owner, 0, foe.x, foe.y, true);
       }
-      towerInRadius(st.owner, st.x, st.y, sR, METEOR_DAMAGE);
       var smins = foeMinionsOf(st.owner).filter(function(m){
         return len(m.x-st.x, m.y-st.y) <= sR + minionRadius(m)*0.5;
       });
@@ -2731,41 +2711,6 @@ function caterpillarsOf(owner){
     return m.owner === owner && isCaterpillar(m) && m.hp > 0;
   });
 }
-/* 타워 피해: 캐릭터가 타워 사거리 밖에서 쏘면 피해가 크게 줄어
-   원거리 캐릭터가 안전하게 타워만 깎지 못한다. 기사 피해는 그대로다. */
-function damageTower(attackerIdx, dmg, fromX, fromY, source){
-  var tower = sim.towers && sim.towers[1-attackerIdx];
-  if (!tower || !tower.alive || sim.phase === "ended") return false;
-  var applied = dmg;
-  if (source === "player" &&
-      len(fromX-tower.x, fromY-tower.y) > TOWER_RANGE)
-    applied = Math.max(1, Math.round(dmg * (1 - TOWER_OUT_RANGE_REDUCTION)));
-  tower.hp -= applied;
-  tower.flash = 0.18;
-  pushEvent({t:"towerHit", x:tower.x, y:tower.y, who:tower.owner,
-             by:attackerIdx, dmg:applied, reduced:applied < dmg ? 1 : 0});
-  if (tower.hp <= 0){
-    tower.hp = 0; tower.alive = false; tower.targetPlayer = -1;
-    pushEvent({t:"towerDown", x:tower.x, y:tower.y, who:tower.owner,
-               by:attackerIdx});
-    var breaker = sim.players[attackerIdx];
-    if (breaker.alive && sim.phase === "playing" &&
-        breaker.hp < maxHpForChar(breaker.char)){
-      var healAmt = Math.min(TOWER_DOWN_HEAL,
-                             maxHpForChar(breaker.char) - breaker.hp);
-      breaker.hp += healAmt;
-      pushEvent({t:"heal", x:breaker.x, y:breaker.y, who:attackerIdx,
-                 amt:Math.round(healAmt), kind:"towerDown"});
-    }
-  }
-  return true;
-}
-function towerInRadius(i, cx, cy, rad, dmg){
-  var tower = sim.towers && sim.towers[1-i];
-  if (!tower || !tower.alive) return;
-  if (len(tower.x-cx, tower.y-cy) <= rad + TOWER_R*0.55)
-    damageTower(i, dmg, sim.players[i].x, sim.players[i].y, "player");
-}
 /* 작은 기사 웨이브: 앞줄 방패 기사 3명, 뒷줄 석궁 기사 3명.
    ㅁㅁㅁ / ㅁㅁㅁ 대열의 앵커(anchorX/Y)와 각자의 슬롯(col/row)을
    들고 나와, 행진·전투·어그로 내내 대열을 유지한다.
@@ -2773,7 +2718,7 @@ function towerInRadius(i, cx, cy, rad, dmg){
 function spawnWave(owner){
   if (caterpillarsOf(owner).length > WAVE_CAP_PER_SIDE - 6) return;
   var dir = owner === 0 ? -1 : 1;
-  var gateY = owner === 0 ? H-360 : 360;
+  var gateY = owner === 0 ? H-430 : 430; /* 타워 앞쪽에서 출발한다 (타워 뒤는 리스폰 공간만 남겼다) */
   var scale = 1 + Math.min(0.6, (sim.waveCount || 0) * 0.03);
   var waveId = ++sim.waveSeq;
   [-FORM_COL_GAP, 0, FORM_COL_GAP].forEach(function(off, idx){
@@ -2819,10 +2764,8 @@ function stepTowers(dt){
   if (!sim.towers) return;
   for (var ti=0; ti<2; ti++){
     var tower = sim.towers[ti];
-    tower.flash = Math.max(0, tower.flash - dt);
     tower.aggroT = Math.max(0, (tower.aggroT || 0) - dt);
     tower.attackCd -= dt;
-    if (!tower.alive){ tower.targetPlayer = -1; continue; }
     var foe = sim.players[1-ti];
     /* 사거리는 중심 거리 기준: 링 안에 중심이 들어와야 공격받는다 */
     var foeInRange = foe.alive && foe.airT <= 0 &&
@@ -2866,7 +2809,8 @@ function stepTowers(dt){
    - 어그로: 아군 캐릭터를 때린 적이 있으면 대열째로 그쪽으로
      이동하되(적 웨이브와 대치 중이면 자리 유지), 슬롯은 그대로라
      formation이 흩어지지 않는다. 공격은 슬롯에서 닿는 대상만 한다.
-   - 타워 앞에서는 앞줄이 닿는 거리에서 멈춰 대열째로 타워를 친다.
+   - 적 타워 앞에서는 앞줄이 타워에 닿지 않는 거리에서 멈춰 서서
+     타워 공격을 받으며 버틴다 (타워는 공격 대상이 아니다).
    - 캐릭터는 기사 사이를 지나갈 수 있다(몸으로 막지 않고 기사가
      살짝 비켜난 뒤 슬롯으로 돌아온다). 투사체 차단은 그대로다. */
 function stepCaterpillars(dt){
@@ -2928,22 +2872,15 @@ function stepCaterpillars(dt){
         if (ahead > 0 && ahead < 208 && vy*w.dir > 0) vy = 0;
       });
     }
-    /* 아군 타워는 라인 한가운데 있어 대열 가운데 열이 걸린다.
-       타워를 지날 때는 앵커가 옆으로 비켜 대열째로 돌아가고,
-       지나면 다시 중앙으로 돌아온다. (180도 대칭 방향) */
-    var ownTower = sim.towers[w.owner];
-    if (!engaged && ownTower.alive &&
-        Math.abs(w.anchorY-ownTower.y) < 235){
-      var shiftX = W/2 + (w.owner === 0 ? 48 : -48);
-      vx = clamp((shiftX-w.anchorX)*2.2, -FORM_SPEED, FORM_SPEED);
-    }
+    /* 웨이브는 아군 타워 앞쪽에서 출발하므로 타워를 돌아갈 일이 없다 */
     var prevAX = w.anchorX, prevAY = w.anchorY;
     w.anchorX = clamp(w.anchorX + vx*dt, W/2-64, W/2+64);
     w.anchorY = clamp(w.anchorY + vy*dt, 330, H-330);
-    /* 살아 있는 적 타워 앞에서는 앞줄이 닿는 거리에서 멈춘다 */
+    /* 적 타워 앞에서는 앞줄이 타워 몸통에 닿지 않는 거리에서 멈춘다.
+       타워를 때리지는 않고, 닿는 적 캐릭터·소환수만 공격한다 */
     var foeTower = sim.towers[1-w.owner];
-    if (foeTower.alive && !engaged){
-      var stopY = foeTower.y - w.dir*(44 + w.frontOff);
+    if (!engaged){
+      var stopY = foeTower.y - w.dir*(75 + w.frontOff);
       if (w.dir < 0) w.anchorY = Math.max(w.anchorY, stopY);
       else w.anchorY = Math.min(w.anchorY, stopY);
     }
@@ -2983,12 +2920,12 @@ function stepCaterpillars(dt){
       }
     }
     var foe = sim.players[1-m.owner];
-    var foeTower2 = sim.towers[1-m.owner];
     /* 어그로 해제: 공격자가 죽었거나 너무 멀어지면 원래 대상으로 */
     if (m.aggroT > 0 && (!foe.alive ||
         len(foe.x-m.x, foe.y-m.y) > 640)) m.aggroT = 0;
     /* 대상 선택: 슬롯에서 닿는 대상만. 어그로 캐릭터 > 같은 열의
-       적 기사 > 적 기사 > 적 소환수 > 캐릭터 > 타워 순이다. */
+       적 기사 > 적 기사 > 적 소환수 > 캐릭터 순이다. 타워는
+       공격 대상이 아니다. */
     var target = null, targetType = "", targetR = 0;
     function distTo(e){ return len(e.x-m.x, e.y-m.y); }
     if (m.aggroT > 0 && foe.alive && foe.airT <= 0 &&
@@ -3016,9 +2953,6 @@ function stepCaterpillars(dt){
       } else if (foe.alive && foe.airT <= 0 && foe.stealthT <= 0 &&
                  distTo(foe) <= atkRange + playerRadius(foe) + 10){
         target = foe; targetType = "player"; targetR = playerRadius(foe);
-      } else if (foeTower2.alive &&
-                 distTo(foeTower2) <= atkRange + TOWER_R + 10){
-        target = foeTower2; targetType = "tower"; targetR = TOWER_R;
       }
     }
     /* 슬롯으로 이동: 앵커 속도를 더해 행진 중에도 자리가 밀리지 않고,
@@ -3063,8 +2997,6 @@ function stepCaterpillars(dt){
                            {fromX:m.x, fromY:m.y, knock:0.45,
                             source:"knight", kind:"tankCat"}) === 2)
             return true;
-        } else if (targetType === "tower"){
-          damageTower(m.owner, TANK_CAT_DMG_TOWER, m.x, m.y, "knight");
         } else {
           damageMinion(target, m.owner, TANK_CAT_DMG_UNIT,
                        target.x, target.y, false);
@@ -3080,7 +3012,7 @@ function stepCaterpillars(dt){
           vx:Math.cos(sa)*SPIT_SPEED, vy:Math.sin(sa)*SPIT_SPEED,
           owner:m.owner, life:(SPIT_CAT_RANGE+150)/SPIT_SPEED,
           pierce:false, big:false, dmg:SPIT_CAT_DMG_UNIT,
-          dmgPlayer:SPIT_CAT_DMG_PLAYER, dmgTower:SPIT_CAT_DMG_TOWER,
+          dmgPlayer:SPIT_CAT_DMG_PLAYER,
           kind:"spit", r:SPIT_R });
         pushEvent({t:"shot", x:sbx, y:sby, who:m.owner, big:0,
                    angle:sa, kind:"spit"});
@@ -3782,23 +3714,7 @@ function stepSim(dt){
         }
       }
       if (dead) break;
-      var eTower = sim.towers && sim.towers[1-bl.owner];
-      if (eTower && eTower.alive &&
-          len(bl.x-eTower.x, bl.y-eTower.y) < TOWER_R + blR){
-        dead = true;
-        if (bl.kind === "sniper")
-          bl.dmg = sniperDamage(len(bl.x-(bl.ox||bl.x), bl.y-(bl.oy||bl.y)));
-        var shooter = sim.players[bl.owner];
-        damageTower(bl.owner,
-                    bl.dmgTower !== undefined ? bl.dmgTower
-                                               : (bl.dmg || ARROW_DAMAGE),
-                    bl.kind === "spit" ? bl.x : shooter.x,
-                    bl.kind === "spit" ? bl.y : shooter.y,
-                    bl.kind === "spit" ? "knight" : "player");
-        if (bl.kind === "orbCharge" &&
-            explodeChargedOrb(bl, false, null)) return;
-        break;
-      }
+      /* 타워는 공격 대상이 아니라 모든 투사체가 그대로 관통한다 */
       var target = sim.players[1-bl.owner];
       if (target.alive && target.airT <= 0 &&
           len(bl.x-target.x, bl.y-target.y) < playerRadius(target)+blR){
@@ -4137,7 +4053,7 @@ function botInput(dt){
   });
   var botTowerDist = botETower ? len(me.x-botETower.x, me.y-botETower.y) : 1e9;
   var botDiveOk = foe.hp <= 30 && me.hp > 55;
-  if (botETower && botETower.alive && botTowerDist < TOWER_RANGE + 85 &&
+  if (botETower && botTowerDist < TOWER_RANGE + 85 &&
       (!botCatsInTower || botETower.targetPlayer === 1 ||
        !isMeleeChar(me.char) || me.hp < 55) &&
       !botDiveOk && !kitTarget){
@@ -4177,16 +4093,12 @@ function botInput(dt){
     /* 기사가 앞을 막고 있으면 웨이브부터 정리한다 */
     (foeMinIsCat && minDist < (isMeleeChar(me.char) ? 190 : 600) &&
      (realDist > minDist + 50 || foeHidden)));
-  /* 아군 기사가 적 타워 안에 있고 상대가 멀면 타워를 때린다 */
-  var botTowerTarget = !targetMinion && botETower && botETower.alive &&
-    botCatsInTower && (realDist > 450 || foeHidden) &&
-    botTowerDist < (isMeleeChar(me.char) ? 190 : basicRangeFor(me.char) - 20);
-  var aimTx = targetMinion ? foeMin.x : (botTowerTarget ? botETower.x : foe.x);
-  var aimTy = targetMinion ? foeMin.y : (botTowerTarget ? botETower.y : foe.y);
-  var aimDist = targetMinion ? minDist
-    : (botTowerTarget ? botTowerDist : realDist);
-  var aimVx = targetMinion ? foeMin.vx : (botTowerTarget ? 0 : foe.vx);
-  var aimVy = targetMinion ? foeMin.vy : (botTowerTarget ? 0 : foe.vy);
+  /* 타워는 공격 대상이 아니라 봇도 타워를 노리지 않는다 */
+  var aimTx = targetMinion ? foeMin.x : foe.x;
+  var aimTy = targetMinion ? foeMin.y : foe.y;
+  var aimDist = targetMinion ? minDist : realDist;
+  var aimVx = targetMinion ? foeMin.vx : foe.vx;
+  var aimVy = targetMinion ? foeMin.vy : foe.vy;
   if ((foe.stunT || 0) > 0) bot.pause = 0; /* 상대가 기절하면 쉬지 않고 몰아친다 */
   if (me.char === "beach" && me.stealthT > 0 && me.hp < 45)
     bot.pause = Math.max(bot.pause, 0.3); /* 체력이 낮으면 풀밭 은신 중에는 쏘지 않고 자리를 바꾼다 */
@@ -4253,9 +4165,9 @@ function botInput(dt){
       }
     }
   }
-  if (foeHidden && !targetMinion && !botTowerTarget) inp.fire = false;
+  if (foeHidden && !targetMinion) inp.fire = false;
   /* 상대가 자기 타워 아래 있으면 때려서 타워 어그로를 끌지 않는다 */
-  if (!targetMinion && !botTowerTarget && botETower && botETower.alive &&
+  if (!targetMinion && botETower &&
       !botDiveOk && botTowerDist < TOWER_RANGE + 40 &&
       len(foe.x-botETower.x, foe.y-botETower.y) <= TOWER_RANGE)
     inp.fire = false;
@@ -4821,15 +4733,6 @@ function playEventSound(ev){
     if (soundThrottled("towerShot", 180)) return;
     tone(1180, 420, 0.2, "sawtooth", mine?0.03:0.05, 0, 3200);
     if (ev.targetPlayer && !mine && navigator.vibrate) navigator.vibrate(40);
-  } else if (ev.t === "towerHit"){
-    if (soundThrottled("towerHit", 160)) return;
-    clang(mine?0.035:0.05, 900);
-    thump(0.04, 130, 0.16);
-  } else if (ev.t === "towerDown"){
-    noiseBurst(0.8, 0.11, 1500, 0, "lowpass", 90);
-    tone(90, 28, 0.85, "triangle", 0.11);
-    clang(0.07, 700, 0.05); clang(0.06, 1100, 0.18);
-    if (navigator.vibrate) navigator.vibrate(mine ? [60,50,60] : 120);
   } else if (ev.t === "minionAttack"){
     if (soundThrottled("minionAttack", ev.kind === "bug" ? 220 : 160)) return;
     if (ev.kind === "bug") tone(980, 620, 0.07, "sine", mine?0.018:0.03);
@@ -5336,21 +5239,6 @@ function handleEvent(ev){
     spawnRing(ev.x, ev.y, COLORS[ev.who], 46, 0.35, 4);
     if (ev.targetPlayer && ev.who !== myIndex)
       spawnFloater(ev.x, ev.y - 30, "⚠ 타워가 나를 노린다!", "#fca5a5", 20, 1);
-  } else if (ev.t === "towerHit"){
-    spawnParticles(ev.x + (Math.random()-0.5)*50,
-                   ev.y + (Math.random()-0.5)*50,
-                   "#a8a29e", 6, 240, 0.4, 4, "spark");
-  } else if (ev.t === "towerDown"){
-    spawnImpactFlash(ev.x, ev.y, "#fde68a", 110, Math.random()*Math.PI, 1.4);
-    spawnParticles(ev.x, ev.y, "#78716c", 36, 460, 0.9, 6, "dot");
-    spawnParticles(ev.x, ev.y, "#fbbf24", 24, 380, 0.7, 5, "spark");
-    spawnParticles(ev.x, ev.y, COLORS[ev.who], 20, 300, 0.8, 5, "glow");
-    spawnRing(ev.x, ev.y, "rgba(251,191,36,.98)", 170, 0.7, 8);
-    spawnFloater(ev.x, ev.y - 30,
-      ev.who === myIndex ? "우리 타워 파괴됨!" : "적 타워 파괴!",
-      ev.who === myIndex ? "#fca5a5" : "#fde68a", 30, 2);
-    shake = Math.max(shake, 12);
-    if (ev.who === myIndex) hitVignette = Math.max(hitVignette, 0.6);
   } else if (ev.t === "minionAttack"){
     if (ev.kind === "tankCat"){
       spawnParticles(ev.x + Math.cos(ev.angle)*34, ev.y + Math.sin(ev.angle)*34,
@@ -5747,7 +5635,7 @@ function snapshotData(){
                                                Math.round(sc.life*10)/10,
                                                Math.round(sc.seed*100)/100]; }),
     tw: (sim.towers || []).map(function(t){
-          return [r1(t.hp), t.alive?1:0, r1(t.flash), t.targetPlayer,
+          return [t.targetPlayer,
                   Math.round((t.attackCd || 0)*100)/100,
                   Math.round((t.aggroT || 0)*100)/100];
         }),
@@ -5889,12 +5777,9 @@ function applySnapshot(snap){
                     spawnT:snap.hk[2] || 0 };
   if (snap.tw && sim.towers){
     for (var twi=0; twi<2 && twi<snap.tw.length; twi++){
-      sim.towers[twi].hp = snap.tw[twi][0];
-      sim.towers[twi].alive = !!snap.tw[twi][1];
-      sim.towers[twi].flash = snap.tw[twi][2] || 0;
-      sim.towers[twi].targetPlayer = snap.tw[twi][3];
-      sim.towers[twi].attackCd = snap.tw[twi][4] || 0;
-      sim.towers[twi].aggroT = snap.tw[twi][5] || 0;
+      sim.towers[twi].targetPlayer = snap.tw[twi][0];
+      sim.towers[twi].attackCd = snap.tw[twi][1] || 0;
+      sim.towers[twi].aggroT = snap.tw[twi][2] || 0;
     }
   }
   if (snap.wv !== undefined) sim.waveT = snap.wv;
@@ -7830,7 +7715,6 @@ function drawCaterpillar(m, pos){
 /* 타워 사거리 링 (바닥에 먼저 그린다). 내가 적 타워 사거리 안에
    있으면 붉게 맥동하고, 타워가 나를 노리면 더 강하게 표시한다. */
 function drawTowerRange(tower){
-  if (!tower.alive) return;
   var meP = sim.players[myIndex];
   var iAmIn = tower.owner !== myIndex && meP && meP.alive &&
     len(meP.x-tower.x, meP.y-tower.y) <= TOWER_RANGE;
@@ -7853,7 +7737,7 @@ function drawTowerRange(tower){
   ctx.setLineDash([]); ctx.lineDashOffset = 0;
   ctx.restore();
 }
-/* 타워 본체: 돌탑 + 진영 크리스털 + 체력바. 파괴되면 잔해가 남는다. */
+/* 타워 본체: 돌탑 + 진영 크리스털. 공격할 수 없어 체력바는 없다. */
 function drawTower(tower){
   var mine = tower.owner === myIndex;
   var team = COLORS[tower.owner], teamDark = COLORS_DARK[tower.owner];
@@ -7869,35 +7753,6 @@ function drawTower(tower){
   ctx.beginPath(); ctx.arc(0, 0, TOWER_R+12, 0, Math.PI*2); ctx.stroke();
   ctx.strokeStyle = team; ctx.lineWidth = 3.4;
   ctx.beginPath(); ctx.arc(0, 0, TOWER_R+5, 0, Math.PI*2); ctx.stroke();
-  if (!tower.alive){
-    /* 잔해 */
-    ctx.fillStyle = "#46536a";
-    [[-30,14,22],[-6,22,26],[22,12,20],[2,2,18],[-20,-4,15],[18,-8,14]]
-      .forEach(function(rk){
-        ctx.beginPath();
-        ctx.ellipse(rk[0], rk[1], rk[2], rk[2]*0.62, rk[0]*0.05, 0, Math.PI*2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(15,25,40,.55)"; ctx.lineWidth = 2;
-        ctx.stroke();
-      });
-    ctx.fillStyle = "rgba(120,113,108,.5)";
-    ctx.beginPath(); ctx.ellipse(0, -6, 30, 13, 0, 0, Math.PI*2); ctx.fill();
-    if (Math.random() < 0.3)
-      spawnParticles(tower.x + (Math.random()-0.5)*46, tower.y - 14,
-                     "rgba(168,162,158,.8)", 1, 26, 1.1, 5, "dot");
-    ctx.save();
-    if (mode === "guest") ctx.rotate(Math.PI);
-    ctx.font = "900 19px system-ui, sans-serif"; ctx.textAlign = "center";
-    ctx.lineWidth = 4.5; ctx.strokeStyle = "rgba(0,0,0,.88)";
-    ctx.lineJoin = "round";
-    var downLabel = mine ? "우리 타워 파괴됨" : "적 타워 파괴됨";
-    ctx.strokeText(downLabel, 0, -TOWER_R-22);
-    ctx.fillStyle = mine ? "#fca5a5" : "#fde68a";
-    ctx.fillText(downLabel, 0, -TOWER_R-22);
-    ctx.restore();
-    ctx.restore();
-    return;
-  }
   /* 돌탑 몸통 (위에서 본 원형 탑 + 높이감) */
   var bodyGrad = ctx.createRadialGradient(-14,-16,6,0,0,TOWER_R+4);
   bodyGrad.addColorStop(0, "#8fa3bd"); bodyGrad.addColorStop(0.55, "#5b6f8a");
@@ -7930,21 +7785,6 @@ function drawTower(tower){
     roundRect(-6, -9, 12, 18, 3); ctx.stroke();
     ctx.restore();
   }
-  /* 체력이 낮으면 금이 간다 */
-  var hpFrac = tower.hp / tower.maxHp;
-  if (hpFrac < 0.55){
-    ctx.strokeStyle = "rgba(20,16,12,.75)"; ctx.lineWidth = 2.6;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-26,-30); ctx.lineTo(-14,-12); ctx.lineTo(-24,4);
-    ctx.lineTo(-10,22);
-    ctx.moveTo(28,-18); ctx.lineTo(16,-2); ctx.lineTo(26,16);
-    if (hpFrac < 0.28){ ctx.moveTo(-4,-38); ctx.lineTo(2,-18); ctx.lineTo(-6,2); }
-    ctx.stroke();
-    if (Math.random() < 0.35)
-      spawnParticles(tower.x + (Math.random()-0.5)*40, tower.y - 26,
-                     "rgba(120,113,108,.85)", 1, 30, 0.9, 4.4, "dot");
-  }
   /* 중앙 크리스털 (진영 색, 공격 쿨타임이 차면 밝아진다) */
   var readyPulse = tower.attackCd <= 0
     ? 0.75 + 0.25*Math.sin(nowMs()/160) : 0.45;
@@ -7974,21 +7814,16 @@ function drawTower(tower){
   ctx.moveTo(0,-30); ctx.lineTo(15,-4); ctx.lineTo(8,18);
   ctx.lineTo(-8,18); ctx.lineTo(-15,-4); ctx.closePath(); ctx.stroke();
   ctx.restore();
-  if (tower.flash > 0){
-    ctx.globalAlpha = Math.min(0.65, tower.flash/0.18);
-    ctx.fillStyle = "#fff";
-    ctx.beginPath(); ctx.arc(0, 0, TOWER_R, 0, Math.PI*2); ctx.fill();
-    ctx.globalAlpha = 1;
-  }
   ctx.restore();
-  /* 체력바 + 이름 */
+  /* 이름만 작게 (체력바 없음) */
   ctx.save(); ctx.translate(tower.x, tower.y);
   if (mode === "guest") ctx.rotate(Math.PI);
-  var bw = 118;
-  drawHealthBar(-bw/2, -TOWER_R-34, bw, 15, hpFrac,
-    mine ? ["#93c5fd","#3b82f6","#1d4ed8"] : ["#fca5a5","#ef4444","#991b1b"],
-    "타워 " + Math.ceil(Math.max(0,tower.hp)) + "/" + tower.maxHp, 12.5,
-    { maxHp:tower.maxHp, ghostKey:"tower"+tower.owner });
+  ctx.font = "900 15px system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.lineWidth = 4.5; ctx.strokeStyle = "rgba(0,0,0,.88)"; ctx.lineJoin = "round";
+  var towerLabel = mine ? "우리 타워" : "적 타워";
+  ctx.strokeText(towerLabel, 0, -TOWER_R-16);
+  ctx.fillStyle = mine ? "#bfdbfe" : "#fecaca";
+  ctx.fillText(towerLabel, 0, -TOWER_R-16);
   ctx.restore();
 }
 function drawMinion(m, pos){
@@ -8651,7 +8486,7 @@ function drawPlayer(i, pos, isMe){
                 : (isMe ? "#bbf7d0" : "#fecaca");
   ctx.fillText(displayName, 0, nameY);
   /* 체력바: 내 체력 초록, 상대 체력 빨강, 보호막은 흰·금색으로 겹침.
-     독이면 테두리가 연두로 빛나고 체력이 낮으면 맥동. 흰 눈금은 자연회복 상한 */
+     독이면 테두리가 연두로 빛나고 체력이 낮으면 맥동한다 */
   var lowHp = hpFrac > 0 && hpFrac <= 0.3;
   var lowPulse = lowHp ? 0.5 + 0.5*Math.sin(nowMs()/110) : 0;
   var hpColors = isMe
@@ -8669,10 +8504,6 @@ function drawPlayer(i, pos, isMe){
         : (p.poisonT > 0 ? "rgba(163,230,53,.95)"
         : (p.char === "beach" ? elementOf(p).color
         : (lowHp ? "rgba(255,255,255,"+(0.55+0.45*lowPulse)+")" : null))) });
-  var capFrac = regenCapFor(p)/maxHp;
-  var capX = mode === "guest" ? bw/2 - bw*capFrac : -bw/2 + bw*capFrac;
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(capX-1.2, barY-1, 2.4, barH+2);
   if (p.char === "mini" && mode !== "lobby"){
     /* 기절타: 준비되면 머리 위에 금빛으로 크게, 쿨타임 중에는 남은 시간 */
     var stunReadyNow = stunStrikeReady(p);
@@ -8804,10 +8635,11 @@ function drawPlayer(i, pos, isMe){
   }
   ctx.restore();
 }
-/* 롤식 체력바: 어두운 배경 + 금색·검은 테두리 + 10단위 칸 눈금(50단위 금색) +
-   부드러운 그라데이션 + 피해 후 늦게 따라 줄어드는 잔상 바 + 흰·금색 보호막 겹침.
+/* 부드러운 체력바: 칸 눈금 없이 매끈한 그라데이션으로 채우고,
+   피해 잔상은 옅게 남았다가 늦게 줄어들며, 보호막은 체력 끝에
+   흰·금색 구간으로 겹쳐 보인다.
    colors=[밝은색, 본색, 어두운색]
-   opts: { maxHp, ghostKey, shieldFrac, border, plain } */
+   opts: { ghostKey, shieldFrac, border, plain } */
 var ghostBars = {};
 function ghostFracFor(key, frac){
   var now = performance.now();
@@ -8824,19 +8656,18 @@ function drawHealthBar(x, y, w, h, frac, colors, text, fontSize, opts){
   opts = opts || {};
   frac = clamp(frac, 0, 1);
   var guest = mode === "guest";
-  var r = Math.min(3.5, h/2);
-  /* 금색 바깥 테두리 + 검은 안쪽 테두리 */
-  var frame = ctx.createLinearGradient(0, y-3, 0, y+h+3);
-  frame.addColorStop(0, "#e8c476"); frame.addColorStop(0.5, "#a9823f");
-  frame.addColorStop(1, "#6e5526");
-  ctx.fillStyle = opts.plain ? "rgba(0,0,0,.8)" : frame;
-  roundRect(x-3, y-3, w+6, h+6, r+2); ctx.fill();
-  ctx.fillStyle = "#000";
-  roundRect(x-1.6, y-1.6, w+3.2, h+3.2, r+1); ctx.fill();
+  var r = Math.min(4, h/2);
+  /* 얇은 어두운 테두리 + 은은한 금색 외곽선 */
+  ctx.fillStyle = "rgba(5,8,15,.92)";
+  roundRect(x-2, y-2, w+4, h+4, r+1.5); ctx.fill();
+  if (!opts.plain){
+    ctx.strokeStyle = "rgba(200,170,110,.55)"; ctx.lineWidth = 1.2;
+    roundRect(x-2, y-2, w+4, h+4, r+1.5); ctx.stroke();
+  }
   /* 어두운 배경 */
   var bg = ctx.createLinearGradient(0, y, 0, y+h);
-  bg.addColorStop(0, "#1b2432"); bg.addColorStop(0.5, "#0a0f18");
-  bg.addColorStop(1, "#05080f");
+  bg.addColorStop(0, "#232f42"); bg.addColorStop(0.5, "#101826");
+  bg.addColorStop(1, "#070c15");
   ctx.fillStyle = bg;
   roundRect(x, y, w, h, r); ctx.fill();
   ctx.save();
@@ -8847,55 +8678,43 @@ function drawHealthBar(x, y, w, h, frac, colors, text, fontSize, opts){
     if (guest) ctx.fillRect(x+w-w*to, y, w*(to-from), h);
     else ctx.fillRect(x+w*from, y, w*(to-from), h);
   };
-  /* 잔상 바: 피해 입은 만큼이 옅은 금빛으로 남았다가 늦게 줄어든다 */
+  /* 잔상 바: 피해 입은 만큼이 옅은 빛으로 남았다가 늦게 줄어든다 */
   if (opts.ghostKey){
     var gf = ghostFracFor(opts.ghostKey, frac);
-    if (gf > frac) seg(frac, gf, "rgba(245,230,184,.88)");
+    if (gf > frac){
+      var ghostGrad = ctx.createLinearGradient(0, y, 0, y+h);
+      ghostGrad.addColorStop(0, "rgba(254,243,199,.85)");
+      ghostGrad.addColorStop(1, "rgba(217,180,106,.7)");
+      seg(frac, gf, ghostGrad);
+    }
   }
-  /* 보호막: 체력 끝에 흰·금색 구간으로 겹쳐 보인다 */
+  /* 보호막: 체력 끝에 흰·금색 구간으로 부드럽게 겹쳐 보인다 */
   if (opts.shieldFrac > 0){
     var shTo = Math.min(1, frac + opts.shieldFrac);
     var shGrad = ctx.createLinearGradient(0, y, 0, y+h);
-    shGrad.addColorStop(0, "#ffffff"); shGrad.addColorStop(0.5, "#fde68a");
-    shGrad.addColorStop(1, "#d97706");
+    shGrad.addColorStop(0, "#ffffff"); shGrad.addColorStop(0.55, "#fef3c7");
+    shGrad.addColorStop(1, "#f59e0b");
     seg(frac, shTo, shGrad);
-    ctx.save();
-    ctx.beginPath();
-    if (guest) ctx.rect(x+w-w*shTo, y, w*(shTo-frac), h);
-    else ctx.rect(x+w*frac, y, w*(shTo-frac), h);
-    ctx.clip();
-    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (var sx=x-h; sx<x+w+h; sx+=7){ ctx.moveTo(sx, y+h); ctx.lineTo(sx+h, y); }
-    ctx.stroke();
-    ctx.restore();
   }
-  /* 체력 채우기: 부드러운 세로 그라데이션 + 윗면 광택 */
+  /* 체력 채우기: 매끈한 세로 그라데이션 + 부드럽게 사라지는 광택 */
   if (frac > 0){
     var grad = ctx.createLinearGradient(0, y, 0, y+h);
-    grad.addColorStop(0, colors[0]); grad.addColorStop(0.45, colors[1]);
-    grad.addColorStop(1, colors[2]);
+    grad.addColorStop(0, colors[0]); grad.addColorStop(0.38, colors[1]);
+    grad.addColorStop(0.78, colors[1]); grad.addColorStop(1, colors[2]);
     seg(0, frac, grad);
-    ctx.fillStyle = "rgba(255,255,255,.30)";
-    if (guest) ctx.fillRect(x+w-w*frac, y, w*frac, h*0.36);
-    else ctx.fillRect(x, y, w*frac, h*0.36);
-    ctx.fillStyle = "rgba(0,0,0,.22)";
-    if (guest) ctx.fillRect(x+w-w*frac, y+h*0.78, w*frac, h*0.22);
-    else ctx.fillRect(x, y+h*0.78, w*frac, h*0.22);
-  }
-  /* 칸칸이 눈금: 10체력마다 어두운 선, 50체력마다 금색 선 */
-  if (opts.maxHp){
-    for (var tv=10; tv<opts.maxHp; tv+=10){
-      var major = tv % 50 === 0;
-      var tx = guest ? x+w-w*tv/opts.maxHp : x+w*tv/opts.maxHp;
-      ctx.fillStyle = major ? "rgba(232,196,118,.85)" : "rgba(0,0,0,.55)";
-      ctx.fillRect(tx-(major?1:0.5), y, major?2:1, h);
-    }
+    var gloss = ctx.createLinearGradient(0, y, 0, y+h*0.62);
+    gloss.addColorStop(0, "rgba(255,255,255,.34)");
+    gloss.addColorStop(1, "rgba(255,255,255,0)");
+    seg(0, frac, gloss);
+    var shade = ctx.createLinearGradient(0, y+h*0.55, 0, y+h);
+    shade.addColorStop(0, "rgba(0,0,0,0)");
+    shade.addColorStop(1, "rgba(0,0,0,.20)");
+    seg(0, frac, shade);
   }
   ctx.restore();
   if (opts.border){
-    ctx.strokeStyle = opts.border; ctx.lineWidth = 2;
-    roundRect(x-3, y-3, w+6, h+6, r+2); ctx.stroke();
+    ctx.strokeStyle = opts.border; ctx.lineWidth = 1.8;
+    roundRect(x-2, y-2, w+4, h+4, r+1.5); ctx.stroke();
   }
   if (text){
     ctx.font = "900 " + fontSize + "px system-ui, sans-serif";
@@ -9145,7 +8964,7 @@ function drawAlcove(side, cy){
   });
 }
 /* 낭떠러지 위 폐허: 부서진 기둥·성벽 토막이 바위섬 위에 대칭으로 */
-var SIDE_RUINS = [300, 620, 940, 1300, 1620, 1940];
+var SIDE_RUINS = [80, 400, 720, 1080, 1400, 1720];
 function drawSideRuins(inView){
   SIDE_RUINS.forEach(function(cy, idx){
     [-1, 1].forEach(function(side){
@@ -10356,10 +10175,7 @@ function render(dt){
       for (var ad=stepD; ad<=aimRange; ad+=stepD){
         var ax = mp.x+Math.cos(lastAim)*ad, ay = mp.y+Math.sin(lastAim)*ad;
         if (ax<WALL+3 || ax>W-WALL-3 || ay<WALL+3 || ay>H-WALL-3 ||
-            pointInObstacle(ax, ay, 3) ||
-            (sim.towers && sim.towers[1-myIndex].alive &&
-             len(ax-sim.towers[1-myIndex].x,
-                 ay-sim.towers[1-myIndex].y) < TOWER_R)){
+            pointInObstacle(ax, ay, 3)){ /* 조준선은 타워를 관통한다 */
           endDist = Math.max(0, ad-stepD); break; } /* 조준선은 성벽에서 멈춘다 */
       }
     }
@@ -11364,123 +11180,116 @@ function syncCharacterPickers(){
   for (var d=0;d<details.length;d++) details[d].innerHTML = html;
 }
 /* ---------------- 스킬 설명 ----------------
-   버튼에는 이름과 한 줄 설명만, 눌렀을 때도 핵심 효과 한두 줄과
-   꼭 필요한 수치(피해·회복·보호막·지속시간·쿨타임)만 보여준다.
-   사거리·범위·각도·내부 쿨타임 같은 정보는 보여주지 않는다.
-   모든 문장은 쉬운 ~해요체로 통일한다. */
+   카드에는 한 줄 요약만, 눌렀을 때는 행동 → 피해 → 상태 순서의
+   부드러운 한 문장과, 쿨타임이 있으면 아래에 한 줄로만 보여준다.
+   수치 알약은 붙이지 않는다. 모든 문장은 쉬운 ~해요체로 통일한다. */
 function skillInfo(key){
   switch (key){
-    case "miniBasic": return { short:"앞쪽 적을 검으로 베어요",
-      desc:"앞쪽 적을 검으로 베어요. 앞에 미니 기사가 있으면 기사에게 막혀 기사 뒤 적은 맞지 않아요.",
-      stats:[["피해", MINI_BASIC_DAMAGE]] };
-    case "bigswing": return { short:"크게 휘둘러 강하게 베어요",
-      desc:"검을 크게 휘둘러 앞쪽 적을 강하게 베어요. 액티브라 미니 기사 뒤 적도 맞힐 수 있어요. 기절타가 준비됐을 때 맞히면 기절도 함께 걸려요.",
-      stats:[["피해", BIG_SWING_DAMAGE], ["쿨타임", SKILLS.bigswing.cd + "초"]] };
-    case "stunStrike": return { short:MINI_STUN_CD + "초마다 검 공격이 기절시켜요",
-      desc:MINI_STUN_CD + "초마다 기절타가 준비돼요. 준비되면 검과 머리 위에 금빛 표시가 보여요. 그때 기본 공격이나 크게 휘두르기가 맞으면 적이 " + MINI_STUN_TIME + "초 기절해요. 빗나가면 준비 상태가 그대로 남아요.",
-      stats:[["기절", MINI_STUN_TIME + "초"], ["쿨타임", MINI_STUN_CD + "초"]] };
-    case "jaehiBasic": return { short:"영혼 화살을 쏴요",
-      desc:"반투명한 푸른빛 영혼 화살을 쏴요. 미니 기사에게 막혀서 기사 뒤 적은 맞지 않아요.",
-      stats:[["피해", ARROW_DAMAGE]] };
-    case "triple": return { short:"기사를 뚫는 화살 3발을 쏴요",
-      desc:"기사를 뚫고 지나가 뒤의 적까지 닿는 화살 3발을 한 번에 쏴요.",
-      stats:[["발당 피해", TRIPLE_DAMAGE], ["쿨타임", SKILLS.triple.cd + "초"]] };
-    case "poisonArrow": return { short:"맞힌 적에게 독을 걸어요",
-      desc:"화살이 맞으면 적이 잠시 독 피해를 받아요.",
-      stats:[["독 피해", "총 " + (POISON_TICK_DAMAGE*(POISON_TIME/POISON_TICK_INTERVAL))],
-             ["지속", POISON_TIME + "초"]] };
-    case "rayBasic": return { short:"마법구를 날려요",
-      desc:"마법구를 날려 적을 맞혀요. 미니 기사에게 막혀서 기사 뒤 적은 맞지 않아요.",
-      stats:[["피해", ORB_DAMAGE]] };
-    case "chargeOrb": return { short:"누르고 있으면 커지고, 놓으면 쏴요",
-      desc:"버튼을 누르고 있는 동안 마법구가 점점 커지고, 손을 놓으면 바로 쏴요. 자동 조준은 없어요. 드래그한 방향으로 쏘고, 드래그하지 않으면 지금 조준하고 있는 방향으로 쏴요. 기사를 뚫고 지나가 뒤의 적에게 닿으면 폭발해요. 오래 충전할수록 크고 강해져요.",
-      stats:[["피해", ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE],
-             ["최대 충전", ORB_CHARGE_MAX_TIME + "초"],
-             ["쿨타임", SKILLS.chargeOrb.cd + "초"]] };
-    case "empoweredOrb": return { short:"3번째 마법구가 기절시켜요",
-      desc:"3번째로 쏘는 마법구는 더 크고 강하며, 맞으면 적을 잠깐 기절시켜요. 강화 마법구도 미니 기사에게 막혀요.",
-      stats:[["피해", ORB_BIG_DAMAGE], ["기절", ORB_STUN_TIME + "초"]] };
-    case "titanBasic": return { short:"돌주먹으로 세게 쳐요",
-      desc:"돌주먹으로 앞쪽 적을 세게 쳐요. 조금 느려요. 앞에 미니 기사가 있으면 기사 뒤 적은 맞지 않아요.",
-      stats:[["피해", TITAN_BASIC_DAMAGE]] };
-    case "slam": return { short:"점프해서 내려찍어요",
-      desc:"점프해서 착지한 곳을 내려찍어요.",
-      stats:[["피해", SLAM_DAMAGE], ["쿨타임", SKILLS.slam.cd + "초"]] };
-    case "stoneArmor": return { short:"피해 감소·상태이상 면역",
-      desc:"돌갑옷 덕분에 받는 피해가 줄고, 기절·독·둔화 같은 상태이상을 전부 무시해요.",
-      stats:[["방어력", Math.round(characterById("titan").defense*100) + "%"],
-             ["상태이상", "전부 무시"]] };
-    case "khanBasic": return { short:"약하게 4번 베고, 5번째 강하게 찔러요",
-      desc:"약한 베기를 빠르게 4번 휘두른 뒤, 5번째에는 빛이 길게 뻗어 평소보다 긴 사거리로 강하게 찔러요. 베기와 5번째 찌르기 모두 미니 기사에게 막혀 기사 뒤 적은 맞지 않아요. 콤보 횟수는 머리 위에 작게 보여요. 죽으면 콤보가 초기화돼요.",
-      stats:[["베기 피해", KHAN_SLASH_DAMAGE + " ×4"],
-             ["5번째 찌르기", KHAN_THRUST_DAMAGE]] };
-    case "divine": return { short:"X자 자리에 빛을 떨어뜨려요",
-      desc:"X자 표시가 뜬 자리에 빛이 떨어져요. 표시 밖으로 피할 수 있어요.",
-      stats:[["피해", DIVINE_DAMAGE], ["쿨타임", SKILLS.divine.cd + "초"]] };
-    case "divineShield": return { short:"보호막이 사라지면 빨라져요",
-      desc:"맞으면 잠시 작은 보호막이 생겨서 다음 피해를 막아줘요. 보호막이 깨지거나 끝나면 잠깐 이동속도가 " + DIVINE_SPEED_MULT + "배가 돼요.",
-      stats:[["보호막", DIVINE_SHIELD_AMOUNT], ["지속", DIVINE_SHIELD_TIME + "초"],
-             ["속도", DIVINE_SPEED_MULT + "배 · " + DIVINE_SPEED_TIME + "초"]] };
-    case "millerBasic": return { short:"베면서 살짝 달려들어요",
-      desc:"앞다리로 베면서 적 쪽으로 살짝 달려들어요. 앞에 미니 기사가 있으면 기사 뒤 적은 맞지 않아요.",
-      stats:[["피해", MILLER_BASIC_DAMAGE]] };
-    case "bigBugSummon": return { short:"큰 곤충을 불러요",
-      desc:"큰 곤충을 불러서 적을 쫓게 해요. 작은 곤충들도 함께 달려들어요.",
-      stats:[["피해", MINION_DAMAGE], ["지속", MINION_DURATION + "초"],
-             ["쿨타임", SKILLS.bigBugSummon.cd + "초"]] };
-    case "swarm": return { short:"작은 곤충 4마리가 함께 싸워요",
-      desc:"작은 곤충 최대 4마리가 곁에서 함께 싸우고, 피해를 대신 받아줘요. 죽으면 터지면서 체력을 회복해줘요.",
-      stats:[["곤충", "최대 " + BUG_MAX + "마리"],
-             ["대신 받기", Math.round(BUG_SHIELD_RATIO*100) + "%"],
-             ["폭발 피해", BUG_EXPLODE_DAMAGE], ["회복", "+" + BUG_DEATH_HEAL]] };
-    case "paulBasic": return { short:"단검을 가장 빠르게 휘둘러요",
-      desc:"가까이 붙어서 단검을 가장 빠르게 휘둘러요. 앞에 미니 기사가 있으면 기사 뒤 적은 맞지 않아요.",
-      stats:[["피해", PAUL_BASIC_DAMAGE]] };
-    case "paulBlink": return { short:"톡 누르면 상대 뒤로 순간이동해요",
-      desc:"그냥 톡 누르면 상대 바로 뒤로 순간이동해서 상대 쪽을 바라봐요. 드래그하면 원하는 곳으로 이동해요. 이동 후 잠깐 숨어요. 최대 " + PAUL_BLINK_MAX + "번까지 모아둘 수 있어요.",
-      stats:[["은신", PAUL_STEALTH_TIME + "초"],
-             ["충전", PAUL_BLINK_MAX + "회 · " + PAUL_BLINK_RECHARGE + "초"]] };
-    case "backstab": return { short:"뒤에서 맞히면 " + PAUL_BACKSTAB_MULT + "배",
-      desc:"적 뒤에서 단검으로 맞히면 피해가 " + PAUL_BACKSTAB_MULT + "배예요. 자동공격은 없어서 직접 조준해서 찔러야 해요.",
-      stats:[["피해", PAUL_BASIC_DAMAGE],
-             ["뒤에서 피해", Math.round(PAUL_BASIC_DAMAGE*PAUL_BACKSTAB_MULT)]] };
-    case "beachBasic": return { short:"불·물·풀 탄환을 쏴요",
-      desc:"불·물·풀 중 지금 원소의 탄환을 쏴요. 처음에는 불 원소예요. 불은 계속 아프게, 물은 느리게, 풀은 못 움직이게 해요. 미니 기사에게 막혀서 기사 뒤 적은 맞지 않아요.",
-      stats:[["피해", BEACH_BASIC_DAMAGE]] };
-    case "elementSwitch": return { short:"불→물→풀 순서로 바꿔요",
-      desc:"원소를 🔥 불 → 💧 물 → 🌿 풀 → 🔥 불 순서로 바꿔요.",
-      stats:[["쿨타임", SKILLS.elementSwitch.cd + "초"]] };
-    case "grandMagic": return { short:"5번째 공격에 대마법이 나가요",
-      desc:"5번째 공격마다 지금 원소의 대마법이 나가요. 대마법도 미니 기사에게 막혀 기사 뒤 적은 맞지 않아요. 불 운석은 큰 피해와 화상을 주고, 물 파도는 강하게 둔화시켜요. 풀 대마법은 넓은 풀밭을 깔아요. 내가 풀밭 안에 있으면 숨어요. 공격하면 잠깐 드러나고, 상대는 풀밭 안에 있는 동안 계속 피해를 받아요.",
-      stats:[["🔥 운석", METEOR_DAMAGE + "·화상"], ["💧 파도", WAVE_DAMAGE + "·둔화"],
-             ["🌿 풀밭", GRASS_FIELD_INITIAL_DAMAGE + "+초당 " +
-              (GRASS_FIELD_TICK_DAMAGE/GRASS_FIELD_TICK_INTERVAL) + "·은신"],
-             ["풀밭 지속", GRASS_FIELD_DURATION + "초"]] };
-    case "jettyBasic": return { short:"묵직하게 치고 고철이 떨어져요",
-      desc:"고철 주먹으로 앞쪽 적을 묵직하게 쳐요. 앞에 미니 기사가 있으면 기사 뒤 적은 맞지 않아요. 맞히면 바닥에 고철 " + SCRAP_DROP_ON_HIT + "개가 떨어져요.",
-      stats:[["피해", JETTY_BASIC_DAMAGE], ["고철", SCRAP_DROP_ON_HIT + "개"]] };
-    case "scrapBoom": return { short:"터지면서 고철을 남겨요",
-      desc:"자폭해서 주변 적을 밀쳐내고 고철 " + SCRAP_COUNT + "개를 남겨요. 나도 조금 아프지만 죽지는 않아요.",
-      stats:[["피해", SCRAP_BOOM_DAMAGE], ["내 피해", SCRAP_BOOM_SELF_DAMAGE],
-             ["쿨타임", SKILLS.scrapBoom.cd + "초"]] };
-    case "encoreBasic": return { short:SNIPER_INTERVAL + "초에 한 발, 멀수록 강해요",
-      desc:"조준 스틱을 누르고 있으면 조준선이 보이며 조준하고, 손을 놓으면 그 방향으로 발사해요. " + SNIPER_INTERVAL + "초에 한 발씩 쏘며, 가까우면 약하지만 멀리서 맞힐수록 엄청 강해져요. 기사와 타워에는 막혀요.",
-      stats:[["피해", SNIPER_MIN_DAMAGE + "~" + SNIPER_MAX_DAMAGE],
-             ["재장전", SNIPER_INTERVAL + "초"]] };
-    case "oneShot": return { short:"기사를 뚫는 강한 탄환 한 발",
-      desc:"스킬 버튼을 누른 채 드래그하면 긴 조준선이 보이고, 손을 놓으면 그 방향으로 강한 저격 탄환 한 발을 쏴요. 짧게 톡 누르면 상대 현재 위치로 자동 조준해요. 기사를 뚫고 지나가 뒤의 적까지 닿아요.",
-      stats:[["피해", ONE_SHOT_DAMAGE], ["관통", "기사"],
-             ["쿨타임", SKILLS.oneShot.cd + "초"]] };
-    case "eagleEye": return { short:"맵 전체가 보이고 멀수록 강해요",
-      desc:"맵 전체가 한눈에 들어와요. 저격총 피해는 거리가 멀수록 커져요. 내 조준선은 보이지만 상대 조준선은 보이지 않아요.",
-      stats:[["시야", "맵 전체"],
-             ["피해", SNIPER_MIN_DAMAGE + "~" + SNIPER_MAX_DAMAGE]] };
-    case "scrapCollect": return { short:"고철 먹고 회복, 7개면 대폭발",
-      desc:"바닥의 고철을 먹으면 체력을 회복해요. 고철을 " + SCRAP_MEGA_NEED + "개 먹으면 엄청 크게 자폭해요.",
-      stats:[["회복", "+" + SCRAP_HEAL], ["대폭발 피해", SCRAP_MEGA_DAMAGE],
-             ["필요한 고철", SCRAP_MEGA_NEED + "개"]] };
+    case "miniBasic": return {
+      short:"검을 휘둘러 " + MINI_BASIC_DAMAGE + "의 피해를 입혀요",
+      desc:"앞쪽으로 검을 휘둘러 " + MINI_BASIC_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀 뒤의 적은 맞지 않아요." };
+    case "bigswing": return {
+      short:"크게 휘둘러 " + BIG_SWING_DAMAGE + "의 피해를 입혀요",
+      desc:"검을 크게 휘둘러 앞쪽 적에게 " + BIG_SWING_DAMAGE + "의 피해를 입히고 미니 기사 뒤의 적까지 함께 베어 넘기며, 기절타가 준비됐을 때 맞히면 적을 " + MINI_STUN_TIME + "초 동안 기절시켜요.",
+      cd:"쿨타임 " + SKILLS.bigswing.cd + "초" };
+    case "stunStrike": return {
+      short:"준비된 검 공격이 적을 기절시켜요",
+      desc:"기절타가 준비된 상태에서 검 공격이 맞으면 적을 " + MINI_STUN_TIME + "초 동안 기절시키고, 빗나가면 준비 상태가 그대로 남아요.",
+      cd:"준비 주기 " + MINI_STUN_CD + "초" };
+    case "jaehiBasic": return {
+      short:"영혼 화살을 쏘아 " + ARROW_DAMAGE + "의 피해를 입혀요",
+      desc:"푸른빛 영혼 화살을 쏘아 " + ARROW_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀 뒤의 적은 맞지 않아요." };
+    case "triple": return {
+      short:"기사를 뚫는 화살 3발을 쏴요",
+      desc:"미니 기사를 뚫고 지나가는 화살 3발을 한 번에 쏘아, 맞은 적에게 발당 " + TRIPLE_DAMAGE + "의 피해를 입히고 독을 걸어요.",
+      cd:"쿨타임 " + SKILLS.triple.cd + "초" };
+    case "poisonArrow": return {
+      short:"화살이 맞으면 독 피해를 입혀요",
+      desc:"화살이 맞은 적은 " + POISON_TIME + "초 동안 독에 걸려 총 " +
+        (POISON_TICK_DAMAGE*(POISON_TIME/POISON_TICK_INTERVAL)) + "의 피해를 입어요." };
+    case "rayBasic": return {
+      short:"마법구를 날려 " + ORB_DAMAGE + "의 피해를 입혀요",
+      desc:"마법구를 날려 " + ORB_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀 뒤의 적은 맞지 않아요." };
+    case "chargeOrb": return {
+      short:"충전한 마법구로 최대 " + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요",
+      desc:"버튼을 누르고 있는 동안 마법구가 점점 커지고, 손을 놓으면 드래그한 방향으로 날아가 폭발하며 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요.",
+      cd:"쿨타임 " + SKILLS.chargeOrb.cd + "초 · 최대 충전 " + ORB_CHARGE_MAX_TIME + "초" };
+    case "empoweredOrb": return {
+      short:"3번째 마법구가 기절시켜요",
+      desc:"3번째로 쏘는 마법구는 더 크고 강해져 " + ORB_BIG_DAMAGE + "의 피해를 입히고, 맞은 적을 " + ORB_STUN_TIME + "초 동안 기절시켜요." };
+    case "titanBasic": return {
+      short:"돌주먹으로 " + TITAN_BASIC_DAMAGE + "의 피해를 입혀요",
+      desc:"돌주먹을 내질러 앞쪽 적에게 " + TITAN_BASIC_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀 뒤의 적은 맞지 않아요." };
+    case "slam": return {
+      short:"뛰어올라 내려찍어 " + SLAM_DAMAGE + "의 피해를 입혀요",
+      desc:"높이 뛰어올라 착지한 자리를 내려찍어 주변 적에게 " + SLAM_DAMAGE + "의 피해를 입히고 멀리 밀쳐내요.",
+      cd:"쿨타임 " + SKILLS.slam.cd + "초" };
+    case "stoneArmor": return {
+      short:"받는 피해가 줄고 상태이상을 무시해요",
+      desc:"돌갑옷이 받는 피해를 " + Math.round(characterById("titan").defense*100) + "% 줄여 주고, 기절·독·둔화 같은 상태이상을 모두 무시해요." };
+    case "khanBasic": return {
+      short:"4번 베고 5번째에 강하게 찔러요",
+      desc:"빠르게 4번 베어 한 번에 " + KHAN_SLASH_DAMAGE + "의 피해를 입힌 뒤, 5번째에는 빛이 길게 뻗어 " + KHAN_THRUST_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀요." };
+    case "divine": return {
+      short:"X자 자리에 빛을 떨어뜨려 " + DIVINE_DAMAGE + "의 피해를 입혀요",
+      desc:"표시된 X자 자리에 빛을 떨어뜨려 그 안에 있는 적에게 " + DIVINE_DAMAGE + "의 피해를 입히므로, 표시 밖으로 피하면 맞지 않아요.",
+      cd:"쿨타임 " + SKILLS.divine.cd + "초" };
+    case "divineShield": return {
+      short:"맞으면 보호막이 생기고, 사라지면 빨라져요",
+      desc:"피해를 입으면 " + DIVINE_SHIELD_AMOUNT + "의 피해를 막아 주는 보호막이 " + DIVINE_SHIELD_TIME + "초 동안 생기고, 보호막이 사라지면 이동속도가 " + DIVINE_SPEED_TIME + "초 동안 " + DIVINE_SPEED_MULT + "배가 돼요." };
+    case "millerBasic": return {
+      short:"앞다리로 베며 달려들어 " + MILLER_BASIC_DAMAGE + "의 피해를 입혀요",
+      desc:"앞다리로 베면서 적 쪽으로 살짝 달려들어 " + MILLER_BASIC_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀 뒤의 적은 맞지 않아요." };
+    case "bigBugSummon": return {
+      short:"큰 곤충을 불러 함께 공격해요",
+      desc:"큰 군체 곤충을 불러 " + MINION_DURATION + "초 동안 적을 쫓으며 한 번에 " + MINION_DAMAGE + "의 피해를 입히게 하고, 작은 곤충들도 함께 달려들어요.",
+      cd:"쿨타임 " + SKILLS.bigBugSummon.cd + "초" };
+    case "swarm": return {
+      short:"작은 곤충 " + BUG_MAX + "마리가 함께 싸워요",
+      desc:"작은 곤충 최대 " + BUG_MAX + "마리가 곁에서 함께 싸우며 받는 직접 피해의 " + Math.round(BUG_SHIELD_RATIO*100) + "%를 대신 받고, 죽으면 터져 " + BUG_EXPLODE_DAMAGE + "의 피해를 입히면서 체력을 " + BUG_DEATH_HEAL + " 회복해 줘요." };
+    case "paulBasic": return {
+      short:"단검을 빠르게 휘둘러 " + PAUL_BASIC_DAMAGE + "의 피해를 입혀요",
+      desc:"가까이 붙어 단검을 빠르게 휘둘러 " + PAUL_BASIC_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀 뒤의 적은 맞지 않아요." };
+    case "paulBlink": return {
+      short:"순간이동한 뒤 잠시 숨어요",
+      desc:"톡 누르면 상대 바로 뒤로, 드래그하면 원하는 곳으로 순간이동한 뒤 " + PAUL_STEALTH_TIME + "초 동안 숨어요.",
+      cd:"최대 " + PAUL_BLINK_MAX + "회까지 모아둘 수 있어요 · 충전 " + PAUL_BLINK_RECHARGE + "초" };
+    case "backstab": return {
+      short:"뒤에서 맞히면 피해가 " + PAUL_BACKSTAB_MULT + "배가 돼요",
+      desc:"적의 뒤에서 단검으로 맞히면 " + PAUL_BASIC_DAMAGE + "의 피해가 " + PAUL_BACKSTAB_MULT + "배인 " + Math.round(PAUL_BASIC_DAMAGE*PAUL_BACKSTAB_MULT) + "로 커져요." };
+    case "beachBasic": return {
+      short:"원소 탄환으로 " + BEACH_BASIC_DAMAGE + "의 피해를 입혀요",
+      desc:"지금 원소의 탄환을 쏘아 " + BEACH_BASIC_DAMAGE + "의 피해를 입히고, 불은 화상을, 물은 둔화를, 풀은 속박을 걸며, 앞에 미니 기사가 있으면 그 기사에게 막혀요." };
+    case "elementSwitch": return {
+      short:"불·물·풀 순서로 원소를 바꿔요",
+      desc:"원소를 불에서 물로, 물에서 풀로, 풀에서 다시 불로 바꿔 다음 탄환의 효과를 바꿔요.",
+      cd:"쿨타임 " + SKILLS.elementSwitch.cd + "초" };
+    case "grandMagic": return {
+      short:"5번째 공격마다 대마법이 나가요",
+      desc:"5번째 공격마다 지금 원소의 대마법이 나가, 불은 운석으로 " + METEOR_DAMAGE + "의 피해와 화상을 입히고, 물은 파도로 " + WAVE_DAMAGE + "의 피해를 입히며 강하게 둔화시키고, 풀은 넓은 풀밭을 깔아 안에 있는 적에게 계속 피해를 입히면서 비치를 숨겨 줘요." };
+    case "jettyBasic": return {
+      short:"고철 펀치로 " + JETTY_BASIC_DAMAGE + "의 피해를 입혀요",
+      desc:"고철 주먹으로 앞쪽 적을 쳐 " + JETTY_BASIC_DAMAGE + "의 피해를 입히고 바닥에 고철 " + SCRAP_DROP_ON_HIT + "개를 떨어뜨리며, 앞에 미니 기사가 있으면 그 기사에게 막혀요." };
+    case "scrapBoom": return {
+      short:"자폭해 " + SCRAP_BOOM_DAMAGE + "의 피해를 입히고 고철을 남겨요",
+      desc:"자폭해 주변 적에게 " + SCRAP_BOOM_DAMAGE + "의 피해를 입히고 밀쳐내며 고철 " + SCRAP_COUNT + "개를 남기고, 자신도 " + SCRAP_BOOM_SELF_DAMAGE + "의 피해를 입지만 죽지는 않아요.",
+      cd:"쿨타임 " + SKILLS.scrapBoom.cd + "초" };
+    case "encoreBasic": return {
+      short:"멀리서 맞힐수록 강한 저격탄을 쏴요",
+      desc:"조준을 유지하다 손을 놓으면 저격탄을 쏘아 거리에 따라 " + SNIPER_MIN_DAMAGE + "~" + SNIPER_MAX_DAMAGE + "의 피해를 입히며, 미니 기사에게는 막히지만 타워는 관통해요.",
+      cd:"재장전 " + SNIPER_INTERVAL + "초" };
+    case "oneShot": return {
+      short:"기사를 뚫는 탄환으로 " + ONE_SHOT_DAMAGE + "의 피해를 입혀요",
+      desc:"드래그해 조준한 방향으로, 짧게 톡 누르면 상대 쪽으로 강한 탄환 한 발을 쏘아 미니 기사와 타워를 뚫고 " + ONE_SHOT_DAMAGE + "의 피해를 입혀요.",
+      cd:"쿨타임 " + SKILLS.oneShot.cd + "초" };
+    case "eagleEye": return {
+      short:"맵 전체가 보이고 멀수록 강해져요",
+      desc:"맵 전체가 한눈에 들어오고, 저격총은 멀리 있는 적을 맞힐수록 더 큰 피해를 입혀요." };
+    case "scrapCollect": return {
+      short:"고철을 먹어 회복하고, " + SCRAP_MEGA_NEED + "개면 대폭발해요",
+      desc:"바닥의 고철을 먹을 때마다 체력을 " + SCRAP_HEAL + " 회복하고, 고철을 " + SCRAP_MEGA_NEED + "개 먹으면 크게 폭발해 주변 적에게 " + SCRAP_MEGA_DAMAGE + "의 피해를 입혀요." };
   }
-  return { short:"", desc:"", stats:[] };
+  return { short:"", desc:"" };
 }
 var skillTipState = { key: null, anchor: null };
 function closeSkillTip(){
@@ -11520,17 +11329,13 @@ function openSkillTip(charId, kind, anchor){
     closeSkillTip(); return; /* 같은 스킬을 다시 누르면 닫힌다 */
   }
   var def = SKILLS[key], info = skillInfo(key), tip = $("skillTip");
-  var statsHtml = info.stats.map(function(s){
-    return '<div class="tipStat"><span class="tLabel">' + s[0] +
-      '</span><span class="tValue">' + s[1] + '</span></div>';
-  }).join("");
+  var cdHtml = info.cd ? '<div class="tipCd">' + info.cd + '</div>' : '';
   tip.innerHTML =
     '<div class="tipHead"><span class="tipIcon">' + def.icon + '</span>' +
     '<span class="tipTitles"><span class="tipNameRow"><span class="tipName">' + def.name + '</span>' +
     '<span class="sType ' + kind + '">' + skillKindLabel(kind) + '</span></span></span>' +
     '<button type="button" class="tipClose" aria-label="설명 닫기">✕</button></div>' +
-    '<p class="tipDesc">' + info.desc + '</p>' +
-    (statsHtml ? '<div class="tipStats">' + statsHtml + '</div>' : '');
+    '<p class="tipDesc">' + info.desc + '</p>' + cdHtml;
   tip.setAttribute("aria-label", def.name + " 설명");
   tip.querySelector(".tipClose").addEventListener("click", closeSkillTip);
   var open = document.querySelectorAll('.skillCard[aria-expanded="true"]');
