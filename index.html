@@ -357,7 +357,7 @@
     width:19px; height:19px; border-radius:50%; display:flex; align-items:center; justify-content:center;
     background:#e8c476; color:#241a05; font-size:12.5px; font-weight:900; line-height:1;
     box-shadow:0 1px 6px rgba(0,0,0,.45); }
-  /* 선택한 캐릭터의 스킬 세 줄만 아래에 보여준다: 이름 + 한 줄 설명 (누르면 핵심만) */
+  /* 선택한 캐릭터의 스킬 세 줄만 아래에 보여준다: 이름 + 종류만 (설명·수치는 눌렀을 때) */
   .charDetail{ display:flex; flex-direction:column; gap:6px; }
   /* 선택한 캐릭터 기본 스탯: 체력·공격력·공격 속도·방어력 네 칸 */
   .charStats{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
@@ -387,8 +387,6 @@
   .sType.basic{ color:#f1f5f9; background:rgba(226,232,240,.12); border:1px solid rgba(226,232,240,.4); }
   .sType.active{ color:#93c5fd; background:rgba(59,130,246,.16); border:1px solid rgba(96,165,250,.45); }
   .sType.passive{ color:#e8c476; background:rgba(200,170,110,.14); border:1px solid rgba(200,170,110,.45); }
-  .skillCard .sDesc{ display:block; margin-top:1px; font-size:12.5px; font-weight:600;
-    line-height:1.35; color:#a9b8cf; word-break:keep-all; }
   .skillCard .sInfo{ flex:none; font-size:17px; line-height:1; color:#8a744a; }
   .skillCard[aria-expanded="true"]{ border-color:#c8aa6e;
     box-shadow:inset 0 0 0 1px #c8aa6e, 0 0 14px rgba(200,170,110,.28); }
@@ -401,7 +399,7 @@
     box-shadow:inset 0 0 0 1px #c8aa6e, 0 0 14px rgba(200,170,110,.28); }
   .skillCard.selected .sIcon{ border-color:#e8c476; }
   .skillCard.selected .sCheck{ background:#c8aa6e; border-color:#c8aa6e; color:#1a2434; }
-  /* 소환사 스펠 선택: 스킬 설명 아래에서 점멸·점화 중 하나를 고른다 */
+  /* 소환사 스펠 선택: 이름만 보여주고, 누르면 선택되면서 설명·수치가 뜬다 */
   .spellPickLabel{ margin-top:5px; font-size:12.5px; font-weight:800;
     color:var(--gold-bright); letter-spacing:.01em; }
   .spellPick{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
@@ -417,8 +415,9 @@
     border:1.5px solid #8a744a; }
   .spellCard .spBody{ flex:1; min-width:0; }
   .spellCard .spName{ display:block; font-size:15px; font-weight:900; color:#f8fafc; }
-  .spellCard .spDesc{ display:block; margin-top:1px; font-size:11.5px; font-weight:600;
-    line-height:1.35; color:#a9b8cf; word-break:keep-all; }
+  .spellCard .spInfo{ flex:none; font-size:17px; line-height:1; color:#8a744a; }
+  .spellCard.selected .spInfo{ visibility:hidden; }
+  .sType.spell{ color:#fda4af; background:rgba(244,63,94,.14); border:1px solid rgba(251,113,133,.45); }
   .spellCard.selected{ border-color:#f5d78a;
     background:linear-gradient(180deg,#3d4f6e,#263650);
     box-shadow:inset 0 0 0 2px #e8c476, 0 0 16px rgba(232,196,118,.5); }
@@ -459,10 +458,10 @@
     background:rgba(255,255,255,.05); border:1px solid var(--line); }
   .tipClose:hover{ color:var(--ink); border-color:#8a744a; }
   .tipDesc{ margin:9px 0 0; font-size:13.5px; line-height:1.55; color:#c9d4e6; word-break:keep-all; }
-  .tipCd{ margin-top:10px; padding-top:9px;
+  .tipStats{ margin-top:10px; padding-top:9px;
     border-top:1px solid rgba(200,170,110,.22);
-    font-size:12.5px; font-weight:700; color:#93a5c0; line-height:1.4;
-    font-variant-numeric:tabular-nums; }
+    font-size:12.5px; font-weight:800; color:#e8c476; line-height:1.55;
+    word-break:keep-all; font-variant-numeric:tabular-nums; }
   .foeSkill{ margin-top:10px; }
   .waitDots{ text-align:center; color:var(--muted); font-weight:600; font-size:14px; margin:14px 0 4px; }
   .waitDots .pulse{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--blue);
@@ -710,7 +709,7 @@ var SKILLS = {
 };
 /* 밸런스 (2026-12-22 조정): 중앙 라인 폭 510·타워 사거리 345(중심 거리
    기준, 링과 동일)·기본 공격 시 잠깐 멈춤을 기준으로 10명을 맞췄다.
-   근접은 붙으면 초당 피해가 높고 기사 대열을 부채꼴로 함께 베는 대신
+   근접은 붙으면 초당 피해가 높고 조준 방향 일자로 기사 대열을 함께 찌르는 대신
    접근해야 하고, 원거리는 기사에게 막혀 웨이브 뒤를 못 때리는 대신
    거리에서 견제한다. 일반 원거리 사거리는 재히 650·비치 620·레이 600으로
    비슷하게 두고 개성만 살짝 갈랐으며, 앵콜만 저격수라 1900을 유지한다.
@@ -746,7 +745,7 @@ var SKILLS = {
    화면의 체력·공격력·공격 속도·방어력과 스킬 설명 수치는 아래 실제
    상수와 같은 값을 쓴다. 맵 정중앙 치료 키트는 체력 +32·20초 재생성. */
 var MINI_BASIC_DAMAGE = 21, MINI_BASIC_INTERVAL = 0.72;
-var MINI_BASIC_RANGE = 150, MINI_BASIC_HALF_ARC = 0.95;
+var MINI_BASIC_RANGE = 150, MINI_BASIC_LINE_HALF_W = 32; /* 기본 공격은 부채꼴이 아니라 조준 방향 일자 판정(반폭, 조준이 살짝 빗나가도 맞는 너비) */
 var BIG_SWING_DAMAGE = 35, BIG_SWING_RANGE = 230, BIG_SWING_HALF_ARC = 1.35;
 var MINI_STUN_CD = 5.5, MINI_STUN_TIME = 0.75; /* 기절타: 5.5초마다 준비, 명중 시 0.75초 기절 */
 var ARROW_DAMAGE = 16, ARROW_INTERVAL = 0.54, ARROW_SPEED = 860, ARROW_R = 5, ARROW_RANGE = 650; /* 일반 원거리 중 가장 길다 */
@@ -786,7 +785,7 @@ var MINION_SPEED = 258, MINION_ATTACK_RANGE = 86, MINION_ATTACK_CD = 1.05;
 var SUMMON_MIN_DIST = 80, SUMMON_MAX_DIST = 270, SUMMON_TAP_DIST = 155;
 /* 타이탄 */
 var TITAN_BASIC_DAMAGE = 26, TITAN_BASIC_INTERVAL = 0.92;
-var TITAN_BASIC_RANGE = 144, TITAN_BASIC_HALF_ARC = 0.78;
+var TITAN_BASIC_RANGE = 144, TITAN_BASIC_LINE_HALF_W = 42;
 var SLAM_DAMAGE = 34, SLAM_RADIUS = 128, SLAM_TIME = 0.48;
 var SLAM_MIN_DIST = 90, SLAM_MAX_DIST = 260, SLAM_TAP_DIST = 180;
 /* 타이탄 방어력 20%는 CHARACTERS의 defense 값이며, 상태이상은 전부 무시한다 */
@@ -795,9 +794,9 @@ var SLAM_MIN_DIST = 90, SLAM_MAX_DIST = 260, SLAM_TAP_DIST = 180;
    죽으면 resetSkillState가 attackCount를 0으로 돌려 콤보가 초기화된다 */
 var KHAN_COMBO = 5;
 var KHAN_SLASH_DAMAGE = 11, KHAN_SLASH_INTERVAL = 0.45;
-var KHAN_SLASH_RANGE = 155, KHAN_SLASH_HALF_ARC = 1.05;
+var KHAN_SLASH_RANGE = 155, KHAN_SLASH_LINE_HALF_W = 30;
 var KHAN_THRUST_DAMAGE = 44, KHAN_THRUST_INTERVAL = 0.90;
-var KHAN_THRUST_RANGE = 295, KHAN_THRUST_HALF_ARC = 0.30;
+var KHAN_THRUST_RANGE = 295, KHAN_THRUST_LINE_HALF_W = 26;
 var DIVINE_DAMAGE = 36, DIVINE_DELAY = 0.62;
 var DIVINE_ARM_HALF_LEN = 82, DIVINE_ARM_HALF_WIDTH = 38;
 var DIVINE_MIN_DIST = 70, DIVINE_MAX_DIST = 340, DIVINE_TAP_DIST = 215;
@@ -805,7 +804,7 @@ var DIVINE_SHIELD_AMOUNT = 15, DIVINE_SHIELD_TIME = 3, DIVINE_SHIELD_INTERNAL_CD
 var DIVINE_SPEED_MULT = 1.45, DIVINE_SPEED_TIME = 1.4; /* 보호막이 사라지면 속도 1.45배 */
 /* 밀러 */
 var MILLER_BASIC_DAMAGE = 19, MILLER_BASIC_INTERVAL = 0.80;
-var MILLER_BASIC_RANGE = 152, MILLER_BASIC_HALF_ARC = 0.85;
+var MILLER_BASIC_RANGE = 152, MILLER_BASIC_LINE_HALF_W = 34;
 var MILLER_DASH_SPEED = 320, MILLER_DASH_TIME = 0.16, MILLER_ATK_SLOW_TIME = 0.22;
 var BUG_INTERVAL = 5, BUG_MAX = 4;
 var BUG_HP = 32, BUG_DAMAGE = 6, BUG_R = 16;
@@ -817,7 +816,7 @@ var BUG_CHARGE_TIME = 1.8, BUG_CHARGE_SPEED = 545;    /* 큰 곤충 소환 시 �
 var BUG_AGGRO_OWNER_DIST = 540, BUG_AGGRO_SELF_DIST = 380; /* 평소에는 밀러 곁을 지킨다 */
 /* 폴: 매우 짧은 사거리의 아주 빠른 쌍단검 + 충전식 순간이동·은신 + 후방 1.5배 */
 var PAUL_BASIC_DAMAGE = 11, PAUL_BASIC_INTERVAL = 0.35;
-var PAUL_BASIC_RANGE = 98, PAUL_BASIC_HALF_ARC = 0.82;
+var PAUL_BASIC_RANGE = 98, PAUL_BASIC_LINE_HALF_W = 28;
 var PAUL_BACKSTAB_MULT = 1.5;               /* 뒤에서 공격하면 피해 1.5배 */
 var PAUL_BLINK_MAX = 3, PAUL_BLINK_RECHARGE = 2.6; /* 최대 3회 */
 var PAUL_BLINK_MIN_DIST = 39, PAUL_BLINK_MAX_DIST = 210, PAUL_BLINK_TAP_DIST = 158; /* 기존 거리의 70% */
@@ -848,7 +847,7 @@ var GRASS_FIELD_TICK_INTERVAL = 0.5, GRASS_FIELD_TICK_DAMAGE = 3;
 var GRASS_FIELD_REVEAL_TIME = 0.9;
 /* 제티: 고철 펀치 + 고철 자폭(고철 6개) + 고철 수집 회복 */
 var JETTY_BASIC_DAMAGE = 16, JETTY_BASIC_INTERVAL = 0.62;
-var JETTY_BASIC_RANGE = 136, JETTY_BASIC_HALF_ARC = 0.8;
+var JETTY_BASIC_RANGE = 136, JETTY_BASIC_LINE_HALF_W = 36;
 var SCRAP_BOOM_DAMAGE = 30, SCRAP_BOOM_RADIUS = 152, SCRAP_BOOM_SELF_DAMAGE = 10;
 var SCRAP_COUNT = 6, SCRAP_HEAL = 6, SCRAP_LIFE = 9, SCRAP_PICKUP_DIST = 44;
 var SCRAP_DROP_ON_HIT = 1;        /* 기본 공격 적중 시 바닥에 떨어지는 고철 수 */
@@ -1054,6 +1053,18 @@ function basicRangeFor(charId){
     case "jetty": return JETTY_BASIC_RANGE;
     case "encore": return SNIPER_RANGE;
     default: return ARROW_RANGE;
+  }
+}
+/* 근접 기본 공격 일자 판정의 반폭 (조준 표시 밴드 폭과 실제 판정이 공유) */
+function basicLineHalfWFor(charId, thrust){
+  switch (charId){
+    case "mini": return MINI_BASIC_LINE_HALF_W;
+    case "titan": return TITAN_BASIC_LINE_HALF_W;
+    case "khan": return thrust ? KHAN_THRUST_LINE_HALF_W : KHAN_SLASH_LINE_HALF_W;
+    case "miller": return MILLER_BASIC_LINE_HALF_W;
+    case "paul": return PAUL_BASIC_LINE_HALF_W;
+    case "jetty": return JETTY_BASIC_LINE_HALF_W;
+    default: return 0;
   }
 }
 function elementOf(p){ return ELEMENTS[((p && p.element) || 0) % 3]; }
@@ -2008,31 +2019,38 @@ function knightBlockProj(i, x, y, angle, maxDist, pad){
   }
   return best;
 }
-function meleeAttack(i, range, halfArc, dmg, kind, big){
-  /* 근접 공격 공통 판정: 미니 검·타이탄 주먹·칸 베기/찌르기·밀러 앞다리 등.
-     기본 공격은 적 미니 기사에게 막혀 기사 뒤의 상대를 때리지
-     못한다 (옆에 나란히 있는 대상은 그대로 맞는다). 타워는
-     공격 대상이 아니라 모든 공격이 그대로 관통한다.
-     액티브인 크게 휘두르기(bigswing)만 기사 뒤까지 닿는다. */
+function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW){
+  /* 근접 공격 공통 판정.
+     기본 공격(lineHalfW 지정): 부채꼴이 아니라 조준 방향으로 일자로
+     뻗는 캡슐 판정이다. 선에서 반폭+대상 반지름 일부만큼 벗어난
+     대상만 맞고, 적 미니 기사에게 막혀 기사 뒤의 상대는 때리지 못한다.
+     액티브인 크게 휘두르기(bigswing)만 기존 부채꼴 판정으로 기사
+     뒤까지 닿는다. 타워는 공격 대상이 아니라 모든 공격이 관통한다. */
   var p = sim.players[i], foe = sim.players[1-i];
   var life = kind === "thrust" ? 0.26 : 0.32;
   var stunReadySwing = (kind === "sword" || kind === "bigswing") && stunStrikeReady(p);
   visualSwings.push({ x:p.x, y:p.y, angle:p.angle, owner:i, big:!!big, kind:kind,
-                      range:range, halfArc:halfArc, life:life, maxLife:life,
-                      stunReady:stunReadySwing });
-  function inArc(tx, ty, tr){
+                      range:range, halfArc:halfArc || 0, line:lineHalfW || 0,
+                      life:life, maxLife:life, stunReady:stunReadySwing });
+  var ux = Math.cos(p.angle), uy = Math.sin(p.angle);
+  function inShape(tx, ty, tr){
     var dx = tx-p.x, dy = ty-p.y, dist = len(dx,dy);
+    if (dist > range + tr) return false;
+    if (lineHalfW){
+      var proj = dx*ux + dy*uy;
+      var perp = Math.abs(dx*uy - dy*ux);
+      return proj >= -tr*0.5 && perp <= lineHalfW + tr*0.65;
+    }
     var diff = Math.atan2(Math.sin(Math.atan2(dy,dx)-p.angle),
                           Math.cos(Math.atan2(dy,dx)-p.angle));
-    return dist <= range + tr &&
-           (Math.abs(diff) <= halfArc || dist < playerRadius(p)*2.2);
+    return Math.abs(diff) <= halfArc || dist < playerRadius(p)*2.2;
   }
   var basicMelee = kind !== "bigswing";
-  var foeInArc = foe.alive && foe.airT <= 0 && inArc(foe.x, foe.y, playerRadius(foe)) &&
+  var foeInArc = foe.alive && foe.airT <= 0 && inShape(foe.x, foe.y, playerRadius(foe)) &&
     !(basicMelee && knightBlocksSegment(i, p.x, p.y, foe.x, foe.y,
                                         playerRadius(foe), null));
   var minsInArc = foeMinionsOf(i).filter(function(m){
-    return inArc(m.x, m.y, minionRadius(m)) &&
+    return inShape(m.x, m.y, minionRadius(m)) &&
       !(basicMelee && knightBlocksSegment(i, p.x, p.y, m.x, m.y,
                                           minionRadius(m), m));
   });
@@ -2046,7 +2064,7 @@ function meleeAttack(i, range, halfArc, dmg, kind, big){
   }
   var foeDmg = backstabDmg(foe.x, foe.y, foe.angle);
   pushEvent({t:"swing", x:p.x, y:p.y, angle:p.angle, who:i, big:big?1:0, kind:kind,
-             range:range, halfArc:halfArc, hit:applied?1:0,
+             range:range, halfArc:halfArc || 0, line:lineHalfW || 0, hit:applied?1:0,
              stunReady:stunReadySwing?1:0,
              backstab:(foeInArc && foeDmg > dmg) ? 1 : 0});
   var playerRes = foeInArc ? damagePlayer(1-i, i, foeDmg, foe.x, foe.y,
@@ -2123,9 +2141,10 @@ function explodeMegaScrap(i){
 function swingSword(i, big){
   /* 미니 기본 공격(검 휘두르기)과 액티브(크게 휘두르기) */
   return meleeAttack(i, big ? BIG_SWING_RANGE : MINI_BASIC_RANGE,
-              big ? BIG_SWING_HALF_ARC : MINI_BASIC_HALF_ARC,
+              big ? BIG_SWING_HALF_ARC : 0,
               big ? BIG_SWING_DAMAGE : MINI_BASIC_DAMAGE,
-              big ? "bigswing" : "sword", big);
+              big ? "bigswing" : "sword", big,
+              big ? 0 : MINI_BASIC_LINE_HALF_W);
 }
 /* 미니 패시브 기절타: 준비된 기본 공격이나 크게 휘두르기가 상대에게
    체력 피해를 입히면 0.75초 기절시키고 5.5초 쿨타임이 다시 돈다.
@@ -3252,31 +3271,31 @@ function executeBasic(i){
   if (kind === "sword"){
     consumeStunStrike(i, swingSword(i, false));
   } else if (kind === "punch"){
-    meleeAttack(i, TITAN_BASIC_RANGE, TITAN_BASIC_HALF_ARC,
-                TITAN_BASIC_DAMAGE, "punch", false);
+    meleeAttack(i, TITAN_BASIC_RANGE, 0,
+                TITAN_BASIC_DAMAGE, "punch", false, TITAN_BASIC_LINE_HALF_W);
   } else if (kind === "slash" || kind === "thrust" || kind === "thrustBig"){
     p.attackCount += 1; /* 콤보 진행 (죽으면 resetSkillState에서 초기화) */
     if (kind === "thrust" || kind === "thrustBig")
-      meleeAttack(i, KHAN_THRUST_RANGE, KHAN_THRUST_HALF_ARC,
-                  KHAN_THRUST_DAMAGE, "thrust", true);
+      meleeAttack(i, KHAN_THRUST_RANGE, 0,
+                  KHAN_THRUST_DAMAGE, "thrust", true, KHAN_THRUST_LINE_HALF_W);
     else
-      meleeAttack(i, KHAN_SLASH_RANGE, KHAN_SLASH_HALF_ARC,
-                  KHAN_SLASH_DAMAGE, "slash", false);
+      meleeAttack(i, KHAN_SLASH_RANGE, 0,
+                  KHAN_SLASH_DAMAGE, "slash", false, KHAN_SLASH_LINE_HALF_W);
   } else if (kind === "claw"){
     p.dashT = MILLER_DASH_TIME;
     p.dashVx = Math.cos(p.angle)*MILLER_DASH_SPEED;
     p.dashVy = Math.sin(p.angle)*MILLER_DASH_SPEED;
-    meleeAttack(i, MILLER_BASIC_RANGE, MILLER_BASIC_HALF_ARC,
-                MILLER_BASIC_DAMAGE, "claw", false);
+    meleeAttack(i, MILLER_BASIC_RANGE, 0,
+                MILLER_BASIC_DAMAGE, "claw", false, MILLER_BASIC_LINE_HALF_W);
   } else if (kind === "orb" || kind === "orbBig"){
     p.attackCount += 1;
     shootOrb(i, p.angle, kind === "orbBig");
   } else if (kind === "dagger"){
-    meleeAttack(i, PAUL_BASIC_RANGE, PAUL_BASIC_HALF_ARC,
-                PAUL_BASIC_DAMAGE, "dagger", false);
+    meleeAttack(i, PAUL_BASIC_RANGE, 0,
+                PAUL_BASIC_DAMAGE, "dagger", false, PAUL_BASIC_LINE_HALF_W);
   } else if (kind === "scrapPunch"){
-    var punchRes = meleeAttack(i, JETTY_BASIC_RANGE, JETTY_BASIC_HALF_ARC,
-                JETTY_BASIC_DAMAGE, "scrapPunch", false);
+    var punchRes = meleeAttack(i, JETTY_BASIC_RANGE, 0,
+                JETTY_BASIC_DAMAGE, "scrapPunch", false, JETTY_BASIC_LINE_HALF_W);
     if (sim.phase === "playing" && punchRes && punchRes.hit && p.alive)
       dropScraps(i, punchRes.x, punchRes.y, SCRAP_DROP_ON_HIT);
   } else if (kind === "elem" || kind === "grand"){
@@ -5124,9 +5143,9 @@ function handleEvent(ev){
     spawnParticles(ev.x, ev.y, "#f8fafc", 6, 210, 0.3, 3, "spark");
     spawnRing(ev.x, ev.y, "rgba(248,250,252,.9)", 36, 0.3, 3);
   } else if (ev.t === "swing"){
-    /* 궤적 가장자리를 따라 공격 종류에 맞는 입자를 흩뿌린다 */
+    /* 기본 공격은 일자 궤적을 따라, 크게 휘두르기는 부채꼴 가장자리를 따라 입자를 흩뿌린다 */
     var swRange = ev.range || MINI_BASIC_RANGE;
-    var swHalf = ev.halfArc || (ev.big ? BIG_SWING_HALF_ARC : MINI_BASIC_HALF_ARC);
+    var swHalf = ev.halfArc || BIG_SWING_HALF_ARC;
     var swColor = ev.kind === "punch" ? "#d6d3d1"
       : ev.kind === "dagger" ? (ev.backstab ? "#c4b5fd" : "#e2e8f0")
       : ev.kind === "scrapPunch" ? "#fbbf24"
@@ -5134,13 +5153,22 @@ function handleEvent(ev){
       : (ev.kind === "slash" || ev.kind === "thrust") ? "#fef9c3"
       : ev.stunReady ? "#fde047"
       : (ev.big ? "#f5c542" : "#eef2f7");
-    var n = ev.big ? 20 : 11;
+    var n = ev.big && !ev.line ? 20 : 11;
     for (var si=0; si<n; si++){
-      var sa = ev.angle - swHalf + Math.random()*swHalf*2;
-      var sr = swRange*(0.55 + Math.random()*0.45);
-      spawnParticles(ev.x + Math.cos(sa)*sr, ev.y + Math.sin(sa)*sr,
-                     swColor, 1, 130, 0.38, ev.big?4:3.2,
-                     ev.kind === "punch" ? "spark" : "glow", sa + Math.PI/2, 0.7);
+      if (ev.line){
+        var lr = swRange*(0.3 + Math.random()*0.7);
+        var lo = (Math.random()*2 - 1)*ev.line;
+        spawnParticles(ev.x + Math.cos(ev.angle)*lr - Math.sin(ev.angle)*lo,
+                       ev.y + Math.sin(ev.angle)*lr + Math.cos(ev.angle)*lo,
+                       swColor, 1, 130, 0.38, 3.2,
+                       ev.kind === "punch" ? "spark" : "glow", ev.angle, 0.7);
+      } else {
+        var sa = ev.angle - swHalf + Math.random()*swHalf*2;
+        var sr = swRange*(0.55 + Math.random()*0.45);
+        spawnParticles(ev.x + Math.cos(sa)*sr, ev.y + Math.sin(sa)*sr,
+                       swColor, 1, 130, 0.38, ev.big?4:3.2,
+                       ev.kind === "punch" ? "spark" : "glow", sa + Math.PI/2, 0.7);
+      }
     }
     if (ev.kind === "punch"){
       var fx = ev.x + Math.cos(ev.angle)*swRange*0.8;
@@ -5644,9 +5672,9 @@ function snapshotData(){
                        Math.round((sim.healKit.t || 0)*10)/10,
                        Math.round((sim.healKit.spawnT || 0)*100)/100]
                     : [1,0,0],
-    sw: visualSwings.map(function(sw){ return [r1(sw.x), r1(sw.y), r1(sw.angle*1000)/1000, sw.owner, r1(sw.life), sw.range, r1(sw.halfArc*100)/100, sw.big?1:0, sw.minion?1:0,
+    sw: visualSwings.map(function(sw){ return [r1(sw.x), r1(sw.y), r1(sw.angle*1000)/1000, sw.owner, r1(sw.life), sw.range, r1((sw.halfArc || 0)*100)/100, sw.big?1:0, sw.minion?1:0,
                                                 Math.max(0, SWING_KINDS.indexOf(sw.kind || "sword")),
-                                                sw.stunReady?1:0]; }),
+                                                sw.stunReady?1:0, sw.line || 0]; }),
     ev: sim.events
   };
 }
@@ -5741,8 +5769,9 @@ function applySnapshot(snap){
     var kind = SWING_KINDS[sw[9]] || "sword";
     return { x:sw[0], y:sw[1], angle:sw[2], owner:sw[3], life:sw[4],
              maxLife:kind === "thrust" ? 0.26 : (sw[8] ? 0.24 : 0.32),
-             range:sw[5] || MINI_BASIC_RANGE, halfArc:sw[6] || MINI_BASIC_HALF_ARC,
-             big:!!sw[7], minion:!!sw[8], kind:kind, stunReady:!!sw[10] };
+             range:sw[5] || MINI_BASIC_RANGE, halfArc:sw[6] || 0,
+             big:!!sw[7], minion:!!sw[8], kind:kind, stunReady:!!sw[10],
+             line:sw[11] || 0 };
   });
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
@@ -10192,13 +10221,18 @@ function render(dt){
       if (kEntry > 0 && kEntry < endDist) endDist = kEntry;
     }
     var ex2 = mp.x+Math.cos(lastAim)*endDist, ey2 = mp.y+Math.sin(lastAim)*endDist;
+    var meleeLineHalfW = basicLineHalfWFor(me.char, khanThrust);
     ctx.save();
     ctx.lineCap = "round";
     ctx.strokeStyle = empoweredAim
       ? ((me.char === "mini" || me.char === "khan")
           ? "rgba(250,204,21,.42)" : "rgba(232,121,249,.4)")
       : "rgba(255,255,255,.2)";
-    ctx.lineWidth = empoweredAim ? 13 : 10;
+    /* 근접 기본 공격은 일자 판정 폭 그대로 밴드로 보여준다 */
+    if (meleeLineHalfW){
+      ctx.strokeStyle = empoweredAim ? "rgba(250,204,21,.20)" : "rgba(255,255,255,.13)";
+      ctx.lineWidth = meleeLineHalfW*2;
+    } else ctx.lineWidth = empoweredAim ? 13 : 10;
     ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(ex2, ey2); ctx.stroke();
     ctx.strokeStyle = aimColor; ctx.lineWidth = empoweredAim ? 4.2 : 3.4;
     ctx.setLineDash([10,8]); ctx.lineDashOffset = -nowMs()/18;
@@ -10208,18 +10242,7 @@ function render(dt){
     ctx.fillStyle = aimColor;
     ctx.beginPath(); ctx.arc(mp.x, mp.y, 4, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = aimColor; ctx.lineWidth = 3;
-    if (me.char === "paul" || me.char === "jetty"){
-      /* 단검·고철 펀치: 짧은 부채꼴 호로 사거리를 보여준다 */
-      var meleeHalf = me.char === "paul" ? PAUL_BASIC_HALF_ARC : JETTY_BASIC_HALF_ARC;
-      ctx.beginPath();
-      ctx.arc(mp.x, mp.y, aimRange, lastAim-meleeHalf, lastAim+meleeHalf);
-      ctx.stroke();
-    } else if (me.char === "khan" && !khanThrust){
-      /* 베기: 사거리 끝의 부채꼴 호 */
-      ctx.beginPath();
-      ctx.arc(mp.x, mp.y, aimRange, lastAim-KHAN_SLASH_HALF_ARC, lastAim+KHAN_SLASH_HALF_ARC);
-      ctx.stroke();
-    } else if (me.char === "titan"){
+    if (me.char === "titan"){
       ctx.beginPath(); ctx.arc(ex2, ey2, 15, 0, Math.PI*2); ctx.stroke();
       ctx.beginPath(); ctx.arc(ex2, ey2, 7, 0, Math.PI*2); ctx.stroke();
     } else {
@@ -10265,7 +10288,8 @@ function render(dt){
     var swA = clamp(sw.life/sw.maxLife, 0, 1);
     var progress = 1 - swA;
     var swRange = sw.range || MINI_BASIC_RANGE;
-    var swHalf = sw.halfArc || MINI_BASIC_HALF_ARC;
+    var swHalf = sw.halfArc || BIG_SWING_HALF_ARC;
+    var swLine = sw.line || 0; /* 근접 기본 공격: 일자 판정 반폭 */
     var swKind = sw.kind || (sw.minion ? "bigBug" : (sw.big ? "bigswing" : "sword"));
     /* 종류별 색: 주먹=돌, 베기=은빛, 찌르기=금빛, 앞다리·큰 곤충=초록 */
     var swRgb = swKind === "punch" ? "214,211,209"
@@ -10280,44 +10304,73 @@ function render(dt){
       : sw.stunReady ? "250,204,21"
       : sw.big ? "245,197,66"
       : (sw.owner === 0 ? "147,197,253" : "252,165,165");
-    var swGrad = ctx.createRadialGradient(sw.x, sw.y, 16, sw.x, sw.y, swRange);
-    swGrad.addColorStop(0, "rgba("+swRgb+","+(0.42*swA)+")");
-    swGrad.addColorStop(1, "rgba("+swRgb+","+(0.10*swA)+")");
-    ctx.fillStyle = swGrad;
-    ctx.beginPath();
-    ctx.moveTo(sw.x, sw.y);
-    ctx.arc(sw.x, sw.y, swRange, sw.angle-swHalf, sw.angle+swHalf);
-    ctx.closePath(); ctx.fill();
-    /* 바깥쪽 잔광 궤적 */
-    ctx.strokeStyle = "rgba("+swRgb+","+(0.34*swA)+")";
-    ctx.lineWidth = sw.big ? 17 : 12; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.arc(sw.x, sw.y, swRange*0.92, sw.angle-swHalf, sw.angle+swHalf);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba("+swRgb+","+(0.95*swA)+")";
-    ctx.lineWidth = sw.big ? 6 : 4.2; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.arc(sw.x, sw.y, swRange, sw.angle-swHalf, sw.angle+swHalf);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,"+(0.75*swA)+")";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(sw.x, sw.y, swRange*0.78, sw.angle-swHalf*0.92, sw.angle+swHalf*0.92);
-    ctx.stroke();
-    var sweepA = sw.angle - swHalf + swHalf*2*(progress*progress*(3-2*progress));
-    if (swKind === "dagger"){
-      /* 쌍단검: 짧은 궤적 두 줄이 번개처럼 번쩍인다 */
-      [-0.32,0.32].forEach(function(offA){
-        var da = sw.angle + offA + (progress-0.5)*0.9;
-        ctx.strokeStyle = "rgba(255,255,255,"+(0.98*swA)+")"; ctx.lineWidth = 4.5;
+    var swUx = Math.cos(sw.angle), swUy = Math.sin(sw.angle);
+    var swExt = swRange*Math.min(1, 0.3 + progress*1.7); /* 일자 궤적이 쭉 뻗는 길이 */
+    if (swLine){
+      /* 일자 찌르기/내지르기: 판정 폭 그대로 곧은 밴드가 앞으로 뻗는다 */
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba("+swRgb+","+(0.16*swA)+")";
+      ctx.lineWidth = swLine*2;
+      ctx.beginPath();
+      ctx.moveTo(sw.x + swUx*16, sw.y + swUy*16);
+      ctx.lineTo(sw.x + swUx*swExt, sw.y + swUy*swExt);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba("+swRgb+","+(0.30*swA)+")";
+      ctx.lineWidth = Math.max(10, swLine*1.05);
+      ctx.beginPath();
+      ctx.moveTo(sw.x + swUx*16, sw.y + swUy*16);
+      ctx.lineTo(sw.x + swUx*swExt, sw.y + swUy*swExt);
+      ctx.stroke();
+      /* 밴드 양쪽 가장자리선 */
+      ctx.strokeStyle = "rgba("+swRgb+","+(0.55*swA)+")";
+      ctx.lineWidth = 2;
+      [-swLine, swLine].forEach(function(off){
         ctx.beginPath();
-        ctx.moveTo(sw.x + Math.cos(da)*26, sw.y + Math.sin(da)*26);
-        ctx.lineTo(sw.x + Math.cos(da)*swRange, sw.y + Math.sin(da)*swRange);
+        ctx.moveTo(sw.x + swUx*20 - swUy*off, sw.y + swUy*20 + swUx*off);
+        ctx.lineTo(sw.x + swUx*swExt - swUy*off, sw.y + swUy*swExt + swUx*off);
         ctx.stroke();
+      });
+    } else {
+      var swGrad = ctx.createRadialGradient(sw.x, sw.y, 16, sw.x, sw.y, swRange);
+      swGrad.addColorStop(0, "rgba("+swRgb+","+(0.42*swA)+")");
+      swGrad.addColorStop(1, "rgba("+swRgb+","+(0.10*swA)+")");
+      ctx.fillStyle = swGrad;
+      ctx.beginPath();
+      ctx.moveTo(sw.x, sw.y);
+      ctx.arc(sw.x, sw.y, swRange, sw.angle-swHalf, sw.angle+swHalf);
+      ctx.closePath(); ctx.fill();
+      /* 바깥쪽 잔광 궤적 */
+      ctx.strokeStyle = "rgba("+swRgb+","+(0.34*swA)+")";
+      ctx.lineWidth = sw.big ? 17 : 12; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, swRange*0.92, sw.angle-swHalf, sw.angle+swHalf);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba("+swRgb+","+(0.95*swA)+")";
+      ctx.lineWidth = sw.big ? 6 : 4.2; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, swRange, sw.angle-swHalf, sw.angle+swHalf);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,"+(0.75*swA)+")";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, swRange*0.78, sw.angle-swHalf*0.92, sw.angle+swHalf*0.92);
+      ctx.stroke();
+    }
+    var sweepA = swLine ? sw.angle
+      : sw.angle - swHalf + swHalf*2*(progress*progress*(3-2*progress));
+    if (swKind === "dagger"){
+      /* 쌍단검: 평행한 두 줄이 조준 방향으로 곧게 찔러 나간다 */
+      [-10,10].forEach(function(off){
+        var ox = -swUy*off, oy = swUx*off;
         ctx.strokeStyle = "rgba(167,139,250,"+(0.75*swA)+")"; ctx.lineWidth = 9;
         ctx.beginPath();
-        ctx.moveTo(sw.x + Math.cos(da)*26, sw.y + Math.sin(da)*26);
-        ctx.lineTo(sw.x + Math.cos(da)*swRange, sw.y + Math.sin(da)*swRange);
+        ctx.moveTo(sw.x + swUx*24 + ox, sw.y + swUy*24 + oy);
+        ctx.lineTo(sw.x + swUx*swExt + ox, sw.y + swUy*swExt + oy);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,"+(0.98*swA)+")"; ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(sw.x + swUx*24 + ox, sw.y + swUy*24 + oy);
+        ctx.lineTo(sw.x + swUx*swExt + ox, sw.y + swUy*swExt + oy);
         ctx.stroke();
       });
     } else if (swKind === "scrapPunch"){
@@ -10401,22 +10454,54 @@ function render(dt){
                  tipY+Math.sin(sw.angle-2.6)*(sw.big ? 18 : 13));
       ctx.closePath(); ctx.fill();
     } else if (swKind === "claw" || swKind === "bug" || swKind === "bigBug"){
-      /* 앞다리·큰턱 베기: 평행한 발톱 자국 3줄이 쓸고 지나간다 */
+      /* 밀러 앞다리: 발톱 자국 3줄이 조준 방향으로 곧게 뻗는다.
+         소환수(곤충) 공격은 기존처럼 쓸고 지나간다 */
       var clawLines = swKind === "bug" ? [-13,0,13]
-        : (swKind === "bigBug" ? [-28,0,28] : [-20,0,20]);
+        : (swKind === "bigBug" ? [-28,0,28] : [-16,0,16]);
       clawLines.forEach(function(off, li){
-        var la = sweepA + off/swRange;
         ctx.strokeStyle = li === 1
           ? "rgba(255,255,255,"+(0.95*swA)+")"
           : "rgba("+swRgb+","+(0.85*swA)+")";
         ctx.lineWidth = swKind === "bigBug" ? 7 : 4.5;
         ctx.beginPath();
-        ctx.moveTo(sw.x + Math.cos(la)*30, sw.y + Math.sin(la)*30);
-        ctx.lineTo(sw.x + Math.cos(la)*swRange, sw.y + Math.sin(la)*swRange);
+        if (swLine){
+          ctx.moveTo(sw.x + swUx*26 - swUy*off, sw.y + swUy*26 + swUx*off);
+          ctx.lineTo(sw.x + swUx*swExt - swUy*off, sw.y + swUy*swExt + swUx*off);
+        } else {
+          var la = sweepA + off/swRange;
+          ctx.moveTo(sw.x + Math.cos(la)*30, sw.y + Math.sin(la)*30);
+          ctx.lineTo(sw.x + Math.cos(la)*swRange, sw.y + Math.sin(la)*swRange);
+        }
         ctx.stroke();
       });
+    } else if (swLine){
+      /* 검·베기 기본 공격: 곧은 날이 조준 방향으로 찔러 나간다 */
+      [-0.55, 0.55].forEach(function(f){
+        var off = swLine*f;
+        ctx.strokeStyle = "rgba("+swRgb+","+(0.45*swA)+")";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(sw.x + swUx*30 - swUy*off, sw.y + swUy*30 + swUx*off);
+        ctx.lineTo(sw.x + swUx*swExt*0.94 - swUy*off,
+                   sw.y + swUy*swExt*0.94 + swUx*off);
+        ctx.stroke();
+      });
+      ctx.strokeStyle = "rgba(255,255,255,"+(0.97*swA)+")";
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.moveTo(sw.x + swUx*30, sw.y + swUy*30);
+      ctx.lineTo(sw.x + swUx*swExt, sw.y + swUy*swExt);
+      ctx.stroke();
+      /* 날끝 */
+      var tipBx = sw.x + swUx*swExt, tipBy = sw.y + swUy*swExt;
+      ctx.fillStyle = "rgba(255,255,255,"+(0.95*swA)+")";
+      ctx.beginPath();
+      ctx.moveTo(tipBx + swUx*16, tipBy + swUy*16);
+      ctx.lineTo(tipBx - swUy*8, tipBy + swUx*8);
+      ctx.lineTo(tipBx + swUy*8, tipBy - swUx*8);
+      ctx.closePath(); ctx.fill();
     } else {
-      /* 검·베기: 지나간 궤적 잔상 + 밝은 날 */
+      /* 크게 휘두르기: 지나간 궤적 잔상 + 밝은 날 */
       for (var gh=2; gh>=1; gh--){
         var gp = progress - gh*0.16;
         if (gp <= 0) continue;
@@ -10435,15 +10520,17 @@ function render(dt){
       ctx.lineTo(sw.x + Math.cos(sweepA)*swRange, sw.y + Math.sin(sweepA)*swRange);
       ctx.stroke();
     }
-    /* 궤적을 따라 흩날리는 입자 */
+    /* 궤적을 따라 흩날리는 입자 (일자 공격은 앞으로, 휘두르기는 접선 방향으로) */
     if (Math.random() < 0.85){
       var tr = swRange*(0.6 + Math.random()*0.4);
-      spawnParticles(sw.x + Math.cos(sweepA)*tr, sw.y + Math.sin(sweepA)*tr,
+      var trOff = swLine ? (Math.random()*2 - 1)*swLine : 0;
+      spawnParticles(sw.x + Math.cos(sweepA)*tr - Math.sin(sweepA)*trOff,
+                     sw.y + Math.sin(sweepA)*tr + Math.cos(sweepA)*trOff,
                      "rgb("+swRgb+")", 2, 95, 0.34,
-                     sw.big ? 4 : 3,
+                     sw.big && !swLine ? 4 : 3,
                      (swKind === "punch" || swKind === "scrapPunch" ||
                       swKind === "dagger") ? "spark" : "glow",
-                     sweepA + Math.PI/2, 0.55);
+                     swLine ? sweepA : sweepA + Math.PI/2, 0.55);
     }
   }
   /* 화살·마법구 */
@@ -11102,13 +11189,12 @@ function skillKindLabel(kind){
   return kind === "basic" ? "기본 공격" : (kind === "active" ? "액티브" : "패시브");
 }
 function skillRowHtml(key, kind, charId){
-  var def = SKILLS[key], info = skillInfo(key);
+  var def = SKILLS[key];
   return '<button type="button" class="skillCard" data-skill="' + key + '" data-kind="' + kind +
     '" data-character="' + charId + '" aria-haspopup="dialog" aria-expanded="false" aria-label="' +
-    def.name + ', ' + info.short + '"><span class="sIcon">' + def.icon + '</span>' +
+    def.name + ', ' + skillKindLabel(kind) + ', 설명 보기"><span class="sIcon">' + def.icon + '</span>' +
     '<span class="sBody"><span class="sHead"><span class="sName">' + def.name + '</span>' +
-    '<span class="sType ' + kind + '">' + skillKindLabel(kind) + '</span></span>' +
-    '<span class="sDesc">' + info.short + '</span></span>' +
+    '<span class="sType ' + kind + '">' + skillKindLabel(kind) + '</span></span></span>' +
     '<span class="sInfo" aria-hidden="true">›</span></button>';
 }
 function buildCharacterPickers(){
@@ -11170,126 +11256,162 @@ function syncCharacterPickers(){
       var on = sid === mySpell;
       return '<button type="button" class="spellCard' + (on ? " selected" : "") +
         '" data-spell="' + sid + '" aria-pressed="' + (on ? "true" : "false") +
-        '" aria-label="' + sp.name + ', ' + sp.desc + ', 쿨타임 ' + sp.cd + '초">' +
+        '" aria-haspopup="dialog" aria-expanded="false" aria-label="' + sp.name +
+        ', 소환사 스펠, 눌러서 선택하고 설명 보기">' +
         '<span class="spIcon">' + sp.icon + '</span>' +
-        '<span class="spBody"><span class="spName">' + sp.name + '</span>' +
-        '<span class="spDesc">' + sp.desc + '<br>쿨타임 ' + sp.cd + '초</span>' +
-        '</span></button>';
+        '<span class="spBody"><span class="spName">' + sp.name + '</span></span>' +
+        '<span class="spInfo" aria-hidden="true">›</span></button>';
     }).join("") + '</div>';
   var details = document.querySelectorAll(".charDetail");
   for (var d=0;d<details.length;d++) details[d].innerHTML = html;
 }
 /* ---------------- 스킬 설명 ----------------
-   카드에는 한 줄 요약만, 눌렀을 때는 행동 → 피해 → 상태 순서의
-   부드러운 한 문장과, 쿨타임이 있으면 아래에 한 줄로만 보여준다.
-   수치 알약은 붙이지 않는다. 모든 문장은 쉬운 ~해요체로 통일한다. */
+   목록에는 이름과 종류만 보여주고, 눌렀을 때만 부드러운 한 문장 설명과
+   핵심 수치 한 줄(공격력 | 사정거리 | 쿨타임 | 관통 여부 등)을 보여준다.
+   해당 없는 항목은 빼고, 관통은 미니 기사를 뚫는 스킬에만 표시한다.
+   수치는 전부 실제 상수를 그대로 쓴다. */
 function skillInfo(key){
   switch (key){
     case "miniBasic": return {
-      short:"검을 휘둘러 " + MINI_BASIC_DAMAGE + "의 피해를 입혀요",
-      desc:"앞쪽으로 검을 휘둘러 " + MINI_BASIC_DAMAGE + "의 피해를 입혀요." };
+      desc:"조준 방향으로 검을 일자로 찔러 " + MINI_BASIC_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + MINI_BASIC_DAMAGE + " | 사정거리 " + MINI_BASIC_RANGE +
+        " | 공격 간격 " + MINI_BASIC_INTERVAL + "초" };
     case "bigswing": return {
-      short:"크게 휘둘러 " + BIG_SWING_DAMAGE + "의 피해를 입혀요",
       desc:"검을 크게 휘둘러 미니 기사를 관통해 앞쪽 적에게 " + BIG_SWING_DAMAGE + "의 피해를 입히고, 기절타가 준비됐을 때 맞히면 적을 " + MINI_STUN_TIME + "초 동안 기절시켜요.",
-      cd:"쿨타임 " + SKILLS.bigswing.cd + "초" };
+      stats:"공격력 " + BIG_SWING_DAMAGE + " | 사정거리 " + BIG_SWING_RANGE +
+        " | 쿨타임 " + SKILLS.bigswing.cd + "초 | 관통 ○ | 기절 " + MINI_STUN_TIME + "초(기절타 준비 시)" };
     case "stunStrike": return {
-      short:"준비된 검 공격이 적을 기절시켜요",
       desc:"기절타가 준비된 상태에서 검 공격이 맞으면 적을 " + MINI_STUN_TIME + "초 동안 기절시키고, 빗나가면 준비 상태가 그대로 남아요.",
-      cd:"준비 주기 " + MINI_STUN_CD + "초" };
+      stats:"기절 " + MINI_STUN_TIME + "초 | 준비 주기 " + MINI_STUN_CD + "초" };
     case "jaehiBasic": return {
-      short:"영혼 화살을 쏘아 " + ARROW_DAMAGE + "의 피해를 입혀요",
-      desc:"푸른빛 영혼 화살을 쏘아 " + ARROW_DAMAGE + "의 피해를 입혀요." };
+      desc:"푸른빛 영혼 화살을 쏘아 " + ARROW_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + ARROW_DAMAGE + " | 사정거리 " + ARROW_RANGE +
+        " | 공격 간격 " + ARROW_INTERVAL + "초" };
     case "triple": return {
-      short:"기사를 뚫는 화살 3발을 쏴요",
       desc:"미니 기사를 관통하는 화살 3발을 한 번에 쏘아, 맞은 적에게 발당 " + TRIPLE_DAMAGE + "의 피해를 입히고 독을 걸어요.",
-      cd:"쿨타임 " + SKILLS.triple.cd + "초" };
+      stats:"공격력 " + TRIPLE_DAMAGE + "×3발 | 사정거리 " + TRIPLE_RANGE +
+        " | 쿨타임 " + SKILLS.triple.cd + "초 | 관통 ○" };
     case "poisonArrow": return {
-      short:"화살이 맞으면 독 피해를 입혀요",
       desc:"화살이 맞은 적은 " + POISON_TIME + "초 동안 독에 걸려 총 " +
-        (POISON_TICK_DAMAGE*(POISON_TIME/POISON_TICK_INTERVAL)) + "의 피해를 입어요." };
+        (POISON_TICK_DAMAGE*(POISON_TIME/POISON_TICK_INTERVAL)) + "의 피해를 입어요.",
+      stats:"독 피해 총 " + (POISON_TICK_DAMAGE*(POISON_TIME/POISON_TICK_INTERVAL)) +
+        " | 지속시간 " + POISON_TIME + "초" };
     case "rayBasic": return {
-      short:"마법구를 날려 " + ORB_DAMAGE + "의 피해를 입혀요",
-      desc:"마법구를 날려 " + ORB_DAMAGE + "의 피해를 입혀요." };
+      desc:"마법구를 날려 " + ORB_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + ORB_DAMAGE + " | 사정거리 " + ORB_RANGE +
+        " | 공격 간격 " + ORB_INTERVAL + "초" };
     case "chargeOrb": return {
-      short:"충전한 마법구로 최대 " + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요",
       desc:"버튼을 누르고 있는 동안 마법구가 점점 커지고, 손을 놓으면 드래그한 방향으로 미니 기사를 관통해 날아가 폭발하며 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요.",
-      cd:"쿨타임 " + SKILLS.chargeOrb.cd + "초 · 최대 충전 " + ORB_CHARGE_MAX_TIME + "초" };
+      stats:"공격력 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE +
+        " | 사정거리 " + ORB_CHARGE_RANGE + " | 쿨타임 " + SKILLS.chargeOrb.cd +
+        "초 | 관통 ○ | 폭발 범위 " + ORB_CHARGE_MIN_EXPLODE + "~" + ORB_CHARGE_MAX_EXPLODE +
+        " | 최대 충전 " + ORB_CHARGE_MAX_TIME + "초" };
     case "empoweredOrb": return {
-      short:"3번째 마법구가 기절시켜요",
-      desc:"3번째로 쏘는 마법구는 더 크고 강해져 " + ORB_BIG_DAMAGE + "의 피해를 입히고, 맞은 적을 " + ORB_STUN_TIME + "초 동안 기절시켜요." };
+      desc:"3번째로 쏘는 마법구는 더 크고 강해져 " + ORB_BIG_DAMAGE + "의 피해를 입히고, 맞은 적을 " + ORB_STUN_TIME + "초 동안 기절시켜요.",
+      stats:"공격력 " + ORB_BIG_DAMAGE + " | 사정거리 " + ORB_RANGE +
+        " | 기절 " + ORB_STUN_TIME + "초 | 3번째 공격마다" };
     case "titanBasic": return {
-      short:"돌주먹으로 " + TITAN_BASIC_DAMAGE + "의 피해를 입혀요",
-      desc:"돌주먹을 내질러 앞쪽 적에게 " + TITAN_BASIC_DAMAGE + "의 피해를 입혀요." };
+      desc:"돌주먹을 조준 방향으로 일자로 내질러 " + TITAN_BASIC_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + TITAN_BASIC_DAMAGE + " | 사정거리 " + TITAN_BASIC_RANGE +
+        " | 공격 간격 " + TITAN_BASIC_INTERVAL + "초" };
     case "slam": return {
-      short:"뛰어올라 내려찍어 " + SLAM_DAMAGE + "의 피해를 입혀요",
       desc:"높이 뛰어올라 착지한 자리를 내려찍어 주변 적에게 " + SLAM_DAMAGE + "의 피해를 입히고 멀리 밀쳐내요.",
-      cd:"쿨타임 " + SKILLS.slam.cd + "초" };
+      stats:"공격력 " + SLAM_DAMAGE + " | 이동 거리 " + SLAM_MIN_DIST + "~" + SLAM_MAX_DIST +
+        " | 착지 범위 " + SLAM_RADIUS + " | 쿨타임 " + SKILLS.slam.cd + "초" };
     case "stoneArmor": return {
-      short:"받는 피해가 줄고 상태이상을 무시해요",
-      desc:"돌갑옷이 받는 피해를 " + Math.round(characterById("titan").defense*100) + "% 줄여 주고, 기절·독·둔화 같은 상태이상을 모두 무시해요." };
+      desc:"돌갑옷이 받는 피해를 " + Math.round(characterById("titan").defense*100) + "% 줄여 주고, 기절·독·둔화 같은 상태이상을 모두 무시해요.",
+      stats:"피해 감소 " + Math.round(characterById("titan").defense*100) + "% | 상태이상 면역" };
     case "khanBasic": return {
-      short:"4번 베고 5번째에 강하게 찔러요",
-      desc:"빠르게 4번 베어 한 번에 " + KHAN_SLASH_DAMAGE + "의 피해를 입힌 뒤, 5번째에는 빛이 길게 뻗어 " + KHAN_THRUST_DAMAGE + "의 피해를 입혀요." };
+      desc:"조준 방향으로 빠르게 4번 찔러 한 번에 " + KHAN_SLASH_DAMAGE + "의 피해를 입힌 뒤, 5번째에는 빛이 길게 뻗어 " + KHAN_THRUST_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + KHAN_SLASH_DAMAGE + "×4 → " + KHAN_THRUST_DAMAGE +
+        " | 사정거리 " + KHAN_SLASH_RANGE + " → " + KHAN_THRUST_RANGE +
+        " | 공격 간격 " + KHAN_SLASH_INTERVAL + " → " + KHAN_THRUST_INTERVAL + "초" };
     case "divine": return {
-      short:"X자 자리에 빛을 떨어뜨려 " + DIVINE_DAMAGE + "의 피해를 입혀요",
       desc:"표시된 X자 자리에 빛을 떨어뜨려 그 안에 있는 적에게 " + DIVINE_DAMAGE + "의 피해를 입히므로, 표시 밖으로 피하면 맞지 않아요.",
-      cd:"쿨타임 " + SKILLS.divine.cd + "초" };
+      stats:"공격력 " + DIVINE_DAMAGE + " | 시전 거리 " + DIVINE_MIN_DIST + "~" + DIVINE_MAX_DIST +
+        " | 쿨타임 " + SKILLS.divine.cd + "초 | 발동 지연 " + DIVINE_DELAY + "초" };
     case "divineShield": return {
-      short:"맞으면 보호막이 생기고, 사라지면 빨라져요",
-      desc:"피해를 입으면 " + DIVINE_SHIELD_AMOUNT + "의 피해를 막아 주는 보호막이 " + DIVINE_SHIELD_TIME + "초 동안 생기고, 보호막이 사라지면 이동속도가 " + DIVINE_SPEED_TIME + "초 동안 " + DIVINE_SPEED_MULT + "배가 돼요." };
+      desc:"피해를 입으면 " + DIVINE_SHIELD_AMOUNT + "의 피해를 막아 주는 보호막이 " + DIVINE_SHIELD_TIME + "초 동안 생기고, 보호막이 사라지면 이동속도가 " + DIVINE_SPEED_TIME + "초 동안 " + DIVINE_SPEED_MULT + "배가 돼요.",
+      stats:"보호막 " + DIVINE_SHIELD_AMOUNT + " | 지속시간 " + DIVINE_SHIELD_TIME +
+        "초 | 재발동 대기 " + DIVINE_SHIELD_INTERNAL_CD + "초 | 이동속도 " +
+        DIVINE_SPEED_MULT + "배(" + DIVINE_SPEED_TIME + "초)" };
     case "millerBasic": return {
-      short:"앞다리로 베며 달려들어 " + MILLER_BASIC_DAMAGE + "의 피해를 입혀요",
-      desc:"앞다리로 베면서 적 쪽으로 살짝 달려들어 " + MILLER_BASIC_DAMAGE + "의 피해를 입혀요." };
+      desc:"앞다리를 조준 방향으로 내지르며 살짝 달려들어 " + MILLER_BASIC_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + MILLER_BASIC_DAMAGE + " | 사정거리 " + MILLER_BASIC_RANGE +
+        " | 공격 간격 " + MILLER_BASIC_INTERVAL + "초" };
     case "bigBugSummon": return {
-      short:"큰 곤충을 불러 함께 공격해요",
       desc:"큰 군체 곤충을 불러 " + MINION_DURATION + "초 동안 적을 쫓으며 한 번에 " + MINION_DAMAGE + "의 피해를 입히게 하고, 작은 곤충들도 함께 달려들어요.",
-      cd:"쿨타임 " + SKILLS.bigBugSummon.cd + "초" };
+      stats:"소환수 공격력 " + MINION_DAMAGE + " | 체력 " + MINION_HP +
+        " | 지속시간 " + MINION_DURATION + "초 | 소환 거리 " + SUMMON_MIN_DIST + "~" + SUMMON_MAX_DIST +
+        " | 쿨타임 " + SKILLS.bigBugSummon.cd + "초" };
     case "swarm": return {
-      short:"작은 곤충 " + BUG_MAX + "마리가 함께 싸워요",
-      desc:"작은 곤충 최대 " + BUG_MAX + "마리가 곁에서 함께 싸우며 받는 직접 피해의 " + Math.round(BUG_SHIELD_RATIO*100) + "%를 대신 받고, 죽으면 터져 " + BUG_EXPLODE_DAMAGE + "의 피해를 입히면서 체력을 " + BUG_DEATH_HEAL + " 회복해 줘요." };
+      desc:"작은 곤충 최대 " + BUG_MAX + "마리가 곁에서 함께 싸우며 받는 직접 피해의 " + Math.round(BUG_SHIELD_RATIO*100) + "%를 대신 받고, 죽으면 터져 " + BUG_EXPLODE_DAMAGE + "의 피해를 입히면서 체력을 " + BUG_DEATH_HEAL + " 회복해 줘요.",
+      stats:"최대 " + BUG_MAX + "마리 | 곤충 공격력 " + BUG_DAMAGE +
+        " | 피해 대신받기 " + Math.round(BUG_SHIELD_RATIO*100) + "% | 폭발 피해 " +
+        BUG_EXPLODE_DAMAGE + " | 회복 " + BUG_DEATH_HEAL };
     case "paulBasic": return {
-      short:"단검을 빠르게 휘둘러 " + PAUL_BASIC_DAMAGE + "의 피해를 입혀요",
-      desc:"가까이 붙어 단검을 빠르게 휘둘러 " + PAUL_BASIC_DAMAGE + "의 피해를 입혀요." };
+      desc:"가까이 붙어 단검을 조준 방향으로 빠르게 찔러 " + PAUL_BASIC_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + PAUL_BASIC_DAMAGE + " | 사정거리 " + PAUL_BASIC_RANGE +
+        " | 공격 간격 " + PAUL_BASIC_INTERVAL + "초" };
     case "paulBlink": return {
-      short:"순간이동한 뒤 잠시 숨어요",
       desc:"톡 누르면 상대 바로 뒤로, 드래그하면 원하는 곳으로 순간이동한 뒤 " + PAUL_STEALTH_TIME + "초 동안 숨어요.",
-      cd:"최대 " + PAUL_BLINK_MAX + "회까지 모아둘 수 있어요 · 충전 " + PAUL_BLINK_RECHARGE + "초" };
+      stats:"이동 거리 " + PAUL_BLINK_MIN_DIST + "~" + PAUL_BLINK_MAX_DIST +
+        " | 충전 " + PAUL_BLINK_RECHARGE + "초 | 최대 " + PAUL_BLINK_MAX +
+        "회 | 은신 " + PAUL_STEALTH_TIME + "초" };
     case "backstab": return {
-      short:"뒤에서 맞히면 피해가 " + PAUL_BACKSTAB_MULT + "배가 돼요",
-      desc:"적의 뒤에서 단검으로 맞히면 " + PAUL_BASIC_DAMAGE + "의 피해가 " + PAUL_BACKSTAB_MULT + "배인 " + Math.round(PAUL_BASIC_DAMAGE*PAUL_BACKSTAB_MULT) + "로 커져요." };
+      desc:"적의 뒤에서 단검으로 맞히면 " + PAUL_BASIC_DAMAGE + "의 피해가 " + PAUL_BACKSTAB_MULT + "배인 " + Math.round(PAUL_BASIC_DAMAGE*PAUL_BACKSTAB_MULT) + "로 커져요.",
+      stats:"공격력 " + PAUL_BASIC_DAMAGE + " → " + Math.round(PAUL_BASIC_DAMAGE*PAUL_BACKSTAB_MULT) +
+        " | 피해 " + PAUL_BACKSTAB_MULT + "배(뒤에서 공격 시)" };
     case "beachBasic": return {
-      short:"원소 탄환으로 " + BEACH_BASIC_DAMAGE + "의 피해를 입혀요",
-      desc:"지금 원소의 탄환을 쏘아 " + BEACH_BASIC_DAMAGE + "의 피해를 입히고, 불은 화상을, 물은 둔화를, 풀은 속박을 걸어요." };
+      desc:"지금 원소의 탄환을 쏘아 " + BEACH_BASIC_DAMAGE + "의 피해를 입히고, 불은 화상을, 물은 둔화를, 풀은 속박을 걸어요.",
+      stats:"공격력 " + BEACH_BASIC_DAMAGE + " | 사정거리 " + BEACH_BOLT_RANGE +
+        " | 공격 간격 " + BEACH_BASIC_INTERVAL + "초 | 화상 총 " +
+        (FIRE_BURN_TICK_DAMAGE*(FIRE_BURN_TIME/FIRE_BURN_TICK_INTERVAL)) +
+        " · 둔화 " + Math.round(WATER_SLOW_AMT*100) + "%(" + WATER_SLOW_TIME +
+        "초) · 속박 " + GRASS_ROOT_TIME + "초" };
     case "elementSwitch": return {
-      short:"불·물·풀 순서로 원소를 바꿔요",
       desc:"원소를 불에서 물로, 물에서 풀로, 풀에서 다시 불로 바꿔 다음 탄환의 효과를 바꿔요.",
-      cd:"쿨타임 " + SKILLS.elementSwitch.cd + "초" };
+      stats:"쿨타임 " + SKILLS.elementSwitch.cd + "초 | 불 → 물 → 풀" };
     case "grandMagic": return {
-      short:"5번째 공격마다 대마법이 나가요",
-      desc:"5번째 공격마다 지금 원소의 대마법이 나가, 불은 운석으로 " + METEOR_DAMAGE + "의 피해와 화상을 입히고, 물은 파도로 " + WAVE_DAMAGE + "의 피해를 입히며 강하게 둔화시키고, 풀은 넓은 풀밭을 깔아 안에 있는 적에게 계속 피해를 입히면서 비치를 숨겨 줘요." };
+      desc:"5번째 공격마다 지금 원소의 대마법이 나가, 불은 운석으로 " + METEOR_DAMAGE + "의 피해와 화상을 입히고, 물은 파도로 " + WAVE_DAMAGE + "의 피해를 입히며 강하게 둔화시키고, 풀은 넓은 풀밭을 깔아 안에 있는 적에게 계속 피해를 입히면서 비치를 숨겨 줘요.",
+      stats:"5번째 공격마다 | 운석 피해 " + METEOR_DAMAGE + " | 파도 피해 " + WAVE_DAMAGE +
+        " | 풀밭 초기 피해 " + GRASS_FIELD_INITIAL_DAMAGE + " · 지속 " + GRASS_FIELD_DURATION + "초" };
     case "jettyBasic": return {
-      short:"고철 펀치로 " + JETTY_BASIC_DAMAGE + "의 피해를 입혀요",
-      desc:"고철 주먹으로 앞쪽 적을 쳐 " + JETTY_BASIC_DAMAGE + "의 피해를 입히고 바닥에 고철 " + SCRAP_DROP_ON_HIT + "개를 떨어뜨려요." };
+      desc:"고철 주먹을 조준 방향으로 일자로 내질러 " + JETTY_BASIC_DAMAGE + "의 피해를 입히고 바닥에 고철 " + SCRAP_DROP_ON_HIT + "개를 떨어뜨려요.",
+      stats:"공격력 " + JETTY_BASIC_DAMAGE + " | 사정거리 " + JETTY_BASIC_RANGE +
+        " | 공격 간격 " + JETTY_BASIC_INTERVAL + "초 | 고철 " + SCRAP_DROP_ON_HIT + "개" };
     case "scrapBoom": return {
-      short:"자폭해 " + SCRAP_BOOM_DAMAGE + "의 피해를 입히고 고철을 남겨요",
       desc:"자폭해 주변 적에게 " + SCRAP_BOOM_DAMAGE + "의 피해를 입히고 밀쳐내며 고철 " + SCRAP_COUNT + "개를 남기고, 자신도 " + SCRAP_BOOM_SELF_DAMAGE + "의 피해를 입지만 죽지는 않아요.",
-      cd:"쿨타임 " + SKILLS.scrapBoom.cd + "초" };
+      stats:"공격력 " + SCRAP_BOOM_DAMAGE + " | 범위 " + SCRAP_BOOM_RADIUS +
+        " | 쿨타임 " + SKILLS.scrapBoom.cd + "초 | 고철 " + SCRAP_COUNT +
+        "개 | 자해 " + SCRAP_BOOM_SELF_DAMAGE };
     case "encoreBasic": return {
-      short:"멀리서 맞힐수록 강한 저격탄을 쏴요",
       desc:"조준을 유지하다 손을 놓으면 저격탄을 쏘아 거리에 따라 " + SNIPER_MIN_DAMAGE + "~" + SNIPER_MAX_DAMAGE + "의 피해를 입혀요.",
-      cd:"재장전 " + SNIPER_INTERVAL + "초" };
+      stats:"공격력 " + SNIPER_MIN_DAMAGE + "~" + SNIPER_MAX_DAMAGE +
+        " | 사정거리 " + SNIPER_RANGE + " | 재장전 " + SNIPER_INTERVAL + "초" };
     case "oneShot": return {
-      short:"기사를 뚫는 탄환으로 " + ONE_SHOT_DAMAGE + "의 피해를 입혀요",
       desc:"드래그해 조준한 방향으로, 짧게 톡 누르면 상대 쪽으로 미니 기사를 관통하는 강한 탄환 한 발을 쏘아 " + ONE_SHOT_DAMAGE + "의 피해를 입혀요.",
-      cd:"쿨타임 " + SKILLS.oneShot.cd + "초" };
+      stats:"공격력 " + ONE_SHOT_DAMAGE + " | 사정거리 " + ONE_SHOT_RANGE +
+        " | 쿨타임 " + SKILLS.oneShot.cd + "초 | 관통 ○" };
     case "eagleEye": return {
-      short:"맵 전체가 보이고 멀수록 강해져요",
-      desc:"맵 전체가 한눈에 들어오고, 저격총은 멀리 있는 적을 맞힐수록 더 큰 피해를 입혀요." };
+      desc:"맵 전체가 한눈에 들어오고, 저격총은 멀리 있는 적을 맞힐수록 더 큰 피해를 입혀요.",
+      stats:"시야 맵 전체 | 피해 " + SNIPER_MIN_DAMAGE + "~" + SNIPER_MAX_DAMAGE + "(거리 비례)" };
     case "scrapCollect": return {
-      short:"고철을 먹어 회복하고, " + SCRAP_MEGA_NEED + "개면 대폭발해요",
-      desc:"바닥의 고철을 먹을 때마다 체력을 " + SCRAP_HEAL + " 회복하고, 고철을 " + SCRAP_MEGA_NEED + "개 먹으면 크게 폭발해 주변 적에게 " + SCRAP_MEGA_DAMAGE + "의 피해를 입혀요." };
+      desc:"바닥의 고철을 먹을 때마다 체력을 " + SCRAP_HEAL + " 회복하고, 고철을 " + SCRAP_MEGA_NEED + "개 먹으면 크게 폭발해 주변 적에게 " + SCRAP_MEGA_DAMAGE + "의 피해를 입혀요.",
+      stats:"회복 " + SCRAP_HEAL + "/개 | 대폭발 피해 " + SCRAP_MEGA_DAMAGE +
+        " | 필요 고철 " + SCRAP_MEGA_NEED + "개 | 범위 " + SCRAP_MEGA_RADIUS +
+        " | 자해 " + SCRAP_MEGA_SELF_DAMAGE };
   }
-  return { short:"", desc:"" };
+  return { desc:"", stats:"" };
+}
+function spellInfo(id){
+  var sp = SPELLS[id];
+  if (id === "flash") return { desc:sp.desc + ".",
+    stats:"이동 거리 " + FLASH_DIST + " | 쿨타임 " + sp.cd + "초" };
+  return { desc:sp.desc + ".",
+    stats:"피해 총 " + (IGNITE_TICK_DAMAGE*(IGNITE_TIME/IGNITE_TICK_INTERVAL)) +
+      " | 사정거리 " + IGNITE_RANGE + " | 지속시간 " + IGNITE_TIME +
+      "초 | 쿨타임 " + sp.cd + "초" };
 }
 var skillTipState = { key: null, anchor: null };
 function closeSkillTip(){
@@ -11299,7 +11421,7 @@ function closeSkillTip(){
   tip.classList.remove("show");
   skillTipState.key = null;
   skillTipState.anchor = null;
-  var open = document.querySelectorAll('.skillCard[aria-expanded="true"]');
+  var open = document.querySelectorAll('.skillCard[aria-expanded="true"], .spellCard[aria-expanded="true"]');
   for (var i=0;i<open.length;i++) open[i].setAttribute("aria-expanded", "false");
 }
 function positionSkillTip(){
@@ -11322,26 +11444,20 @@ function positionSkillTip(){
   tip.classList.remove("tip-below", "tip-above");
   tip.classList.add(placement);
 }
-function openSkillTip(charId, kind, anchor){
-  var c = characterById(charId);
-  var key = kind === "basic" ? c.basic : (kind === "active" ? c.active : c.passive);
-  if (skillTipState.key === key && skillTipState.anchor === anchor){
-    closeSkillTip(); return; /* 같은 스킬을 다시 누르면 닫힌다 */
-  }
-  var def = SKILLS[key], info = skillInfo(key), tip = $("skillTip");
-  var cdHtml = info.cd ? '<div class="tipCd">' + info.cd + '</div>' : '';
+function showSkillTip(key, icon, name, typeHtml, info, anchor){
+  var tip = $("skillTip");
+  var statsHtml = info.stats ? '<div class="tipStats">' + info.stats + '</div>' : '';
   tip.innerHTML =
-    '<div class="tipHead"><span class="tipIcon">' + def.icon + '</span>' +
-    '<span class="tipTitles"><span class="tipNameRow"><span class="tipName">' + def.name + '</span>' +
-    '<span class="sType ' + kind + '">' + skillKindLabel(kind) + '</span></span></span>' +
+    '<div class="tipHead"><span class="tipIcon">' + icon + '</span>' +
+    '<span class="tipTitles"><span class="tipNameRow"><span class="tipName">' + name + '</span>' +
+    typeHtml + '</span></span>' +
     '<button type="button" class="tipClose" aria-label="설명 닫기">✕</button></div>' +
-    '<p class="tipDesc">' + info.desc + '</p>' + cdHtml;
-  tip.setAttribute("aria-label", def.name + " 설명");
+    '<p class="tipDesc">' + info.desc + '</p>' + statsHtml;
+  tip.setAttribute("aria-label", name + " 설명");
   tip.querySelector(".tipClose").addEventListener("click", closeSkillTip);
-  var open = document.querySelectorAll('.skillCard[aria-expanded="true"]');
+  var open = document.querySelectorAll('.skillCard[aria-expanded="true"], .spellCard[aria-expanded="true"]');
   for (var i=0;i<open.length;i++) open[i].setAttribute("aria-expanded", "false");
-  if (anchor.classList.contains("skillCard"))
-    anchor.setAttribute("aria-expanded", "true");
+  if (anchor && anchor.setAttribute) anchor.setAttribute("aria-expanded", "true");
   skillTipState.key = key;
   skillTipState.anchor = anchor;
   tip.hidden = false;
@@ -11351,6 +11467,22 @@ function openSkillTip(charId, kind, anchor){
   tip.classList.remove("show");
   void tip.offsetWidth;
   tip.classList.add("show");
+}
+function openSkillTip(charId, kind, anchor){
+  var c = characterById(charId);
+  var key = kind === "basic" ? c.basic : (kind === "active" ? c.active : c.passive);
+  if (skillTipState.key === key && skillTipState.anchor === anchor){
+    closeSkillTip(); return; /* 같은 스킬을 다시 누르면 닫힌다 */
+  }
+  var def = SKILLS[key];
+  showSkillTip(key, def.icon, def.name,
+    '<span class="sType ' + kind + '">' + skillKindLabel(kind) + '</span>',
+    skillInfo(key), anchor);
+}
+function openSpellTip(id, anchor){
+  var sp = SPELLS[id];
+  showSkillTip("spell:" + id, sp.icon, sp.name,
+    '<span class="sType spell">소환사 스펠</span>', spellInfo(id), anchor);
 }
 /* 캡처 단계에서 잡아야 카드 칩을 눌러도 캐릭터 선택이 같이 일어나지 않는다.
    가로 스크롤 드래그 뒤에는 click이 발생하지 않아 스크롤도 방해하지 않는다. */
@@ -11368,12 +11500,20 @@ document.addEventListener("click", function(e){
   e.preventDefault();
   e.stopPropagation();
   ensureAudio();
-  selectSpell(trigger.dataset.spell);
+  var sid = trigger.dataset.spell;
+  var wasOpen = skillTipState.key === "spell:" + sid;
+  var same = document.querySelectorAll('.spellCard[data-spell="' + sid + '"]');
+  var idx = Array.prototype.indexOf.call(same, trigger);
+  selectSpell(sid); /* 설명을 닫고 카드가 새로 그려진다 */
+  if (wasOpen) return; /* 같은 스펠을 다시 누르면 설명만 닫힌다 */
+  var cards = document.querySelectorAll('.spellCard[data-spell="' + sid + '"]');
+  if (cards.length)
+    openSpellTip(sid, cards[Math.min(Math.max(idx, 0), cards.length - 1)]);
 }, true);
 document.addEventListener("pointerdown", function(e){
   var tip = $("skillTip");
   if (!tip || tip.hidden) return;
-  if (e.target.closest && e.target.closest("#skillTip, .skillCard[data-skill]"))
+  if (e.target.closest && e.target.closest("#skillTip, .skillCard[data-skill], .spellCard[data-spell]"))
     return;
   closeSkillTip(); /* 바깥을 누르면 닫히고, 그 누름 자체는 그대로 동작한다 */
 }, true);
