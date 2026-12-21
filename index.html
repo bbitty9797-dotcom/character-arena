@@ -727,6 +727,7 @@
 var W = 920, H = 1800, WALL = 30; /* 타워 사거리는 260으로 짧다. 타워 뒤 모서리 쪽은 사거리 밖이라 숨을 수 있다 */
 var LANE_X = 205, LANE_W = 510; /* 다리 라인: x 205~715 (중앙에서 움직일 공간을 조금 넓혔다) */
 var PLAYER_R = 25, SPEED = 190, WIN_KILLS = 2, RESPAWN_TIME = 2.0; /* 기본 이동속도: 템포를 늦추려 221에서 190으로. 캐릭터별 speed 배율과 봇도 이 값을 공유한다 */
+var KILL_HEAL_FRAC = 0.8, KILL_INVINCIBLE_TIME = 2.0; /* 처치 보상: 체력을 최대의 80%까지 회복(이상이면 그대로) + 2초 무적(prot) */
 /* 한 게임 안에서 먼저 2킬하면 최종 승리. 죽으면 리스폰해 같은 게임에서
    킬 스코어가 누적되고, 2킬을 먼저 달성하면 바로 승·패가 확정된다. */
 var SKILLS = {
@@ -2006,7 +2007,23 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     return !(m.owner === targetIdx && m.kind === "bug");
   });
   attacker.score += 1;
-  pushEvent({t:"death", x:target.x, y:target.y, who:targetIdx, by:attackerIdx});
+  /* 처치 보상: 죽인 쪽이 살아 있으면 체력을 최대 체력의 80%까지
+     회복하고(이미 그 이상이면 그대로) 2초 무적을 건다. 무적은 기존
+     prot를 써서 피해·점화 차단, 반투명 표시, 스냅샷 동기화가 그대로
+     적용된다. 호스트 시뮬레이션에서 처리하므로 봇전·온라인 공통이다.
+     독 등으로 죽인 쪽이 이미 죽어 있으면 보상은 주지 않는다. */
+  var killHealAmt = 0;
+  if (attacker.alive && attackerIdx !== targetIdx){
+    var killHealTo = maxHpForChar(attacker.char) * KILL_HEAL_FRAC;
+    if (attacker.hp < killHealTo){
+      killHealAmt = killHealTo - attacker.hp;
+      attacker.hp = killHealTo;
+    }
+    attacker.prot = Math.max(attacker.prot || 0, KILL_INVINCIBLE_TIME);
+  }
+  pushEvent({t:"death", x:target.x, y:target.y, who:targetIdx, by:attackerIdx,
+             heal:Math.round(killHealAmt),
+             kx:attacker.x, ky:attacker.y});
   if (attacker.score >= WIN_KILLS){
     sim.phase = "ended"; sim.winner = attackerIdx; sim.bullets = []; sim.minions = []; sim.strikes = []; sim.zones = []; sim.scraps = [];
     /* 먼저 2킬 달성: 그 즉시 최종 승·패 확정, 재게임 동의 초기화 */
@@ -4541,6 +4558,11 @@ function botInput(dt){
     inp.fire = false;
   /* 봇 액티브 사용 */
   bot.skillTimer -= dt;
+  if ((foe.prot || 0) > 0.45 && me.char !== "paul" && me.char !== "beach" &&
+      me.char !== "miller")
+    bot.skillTimer = Math.max(bot.skillTimer, foe.prot - 0.35);
+    /* 상대가 처치 보상·리스폰 무적 중이면 공격 스킬을 아낀다.
+       순간이동·원소 전환·소환처럼 무적과 무관한 스킬은 그대로 쓴다 */
   if (botWp && me.char !== "paul" && me.char !== "titan")
     bot.skillTimer = Math.max(bot.skillTimer, 0.4); /* 건너는 중엔 스킬 아낀다 */
   if ((foe.stunT || 0) > 0)
@@ -4787,17 +4809,29 @@ var voiceEnds = [];   /* 각 보이스의 종료 시각. onended가 안 와도 �
 var soundPrio = 1;    /* 2=중요 타격음(절대 안 자름) 1=보통 0=잔소리(먼저 생략) */
 var bgmGain = null, bgmFilter = null, bgmTimer = null, bgmNoiseBuf = null;
 var bgmStep = 0, bgmNextTime = 0, bgmBaseVol = 0, bgmLastDuckAt = 0;
-function ensureAudio(){
-  /* 닫힌 컨텍스트는 버리고 새로 만든다 (백그라운드 복귀 뒤 무음 방지) */
-  if (audioCtx && audioCtx.state === "closed"){
-    audioCtx = null; masterGain = null; reverbSend = null; voiceEnds = [];
-    bgmGain = null; bgmFilter = null; bgmNoiseBuf = null; bgmNextTime = 0;
+var audioUnlocked = false; /* 이 컨텍스트가 실제로 running까지 간 적 있는지 */
+var audioClock = { ctxTime:-1, wallAt:0, lastRebuildAt:0, rebuilding:false };
+function dropAudioContext(){
+  var old = audioCtx;
+  audioCtx = null; masterGain = null; reverbSend = null; voiceEnds = [];
+  bgmGain = null; bgmFilter = null; bgmNoiseBuf = null; bgmNextTime = 0;
+  bgmBaseVol = 0; audioUnlocked = false;
+  audioClock.ctxTime = -1; audioClock.wallAt = 0;
+  if (old && old.state !== "closed"){
+    try { var cp = old.close(); if (cp && cp.catch) cp.catch(function(){}); }
+    catch(e){}
   }
+}
+function ensureAudio(){
+  /* 닫힌 컨텍스트, 또는 만들다 실패해 출력 경로가 없는 컨텍스트는
+     버리고 새로 만든다 (백그라운드 복귀 뒤 무음 방지) */
+  if (audioCtx && (audioCtx.state === "closed" || !masterGain))
+    dropAudioContext();
   if (!audioCtx){
     try {
       audioCtx = new (window.AudioContext||window.webkitAudioContext)();
       masterGain = audioCtx.createGain();
-      masterGain.gain.value = 0.6;
+      masterGain.gain.value = 0.85;
       /* 컴프레서로 큰 소리가 겹쳐도 찢어지거나 갑자기 커지지 않게 한다 */
       var comp = audioCtx.createDynamicsCompressor();
       comp.threshold.value = -18; comp.knee.value = 18;
@@ -4820,33 +4854,75 @@ function ensureAudio(){
         reverbSend.connect(verb); verb.connect(verbGain);
         verbGain.connect(comp);
       } catch(e2){ reverbSend = null; }
-    } catch(e){ audioCtx = null; }
+    } catch(e){ dropAudioContext(); }
     if (audioCtx){
-      /* 전화·백그라운드로 중단(interrupted)되면 화면이 보일 때 다시 깨운다 */
-      audioCtx.onstatechange = function(){
-        if (audioCtx && audioCtx.state !== "running" &&
-            audioCtx.state !== "closed" && !document.hidden)
-          wakeAudio();
+      var createdCtx = audioCtx;
+      /* 전화·백그라운드로 중단(interrupted)되면 화면이 보일 때 다시 깨운다.
+         running으로 돌아오면 BGM 게인부터 복원한다 */
+      createdCtx.onstatechange = function(){
+        if (audioCtx !== createdCtx) return;
+        if (createdCtx.state === "running"){
+          audioUnlocked = true;
+          try { startBgm(); if (soundOn && !document.hidden) bgmApplyGain(0.25); }
+          catch(e4){}
+        } else if (createdCtx.state !== "closed" && !document.hidden){
+          wakeAudio(true);
+        }
       };
     }
   }
-  /* suspended뿐 아니라 iOS의 interrupted 상태도 깨운다 */
-  if (audioCtx && audioCtx.state !== "running" &&
-      audioCtx.state !== "closed"){
+  if (!audioCtx) return;
+  if (audioCtx.state === "running") audioUnlocked = true;
+  /* suspended뿐 아니라 iOS의 interrupted 상태도 깨운다. resume만으로는
+     안 열리는 웹뷰가 있어, 제스처 안에서 무음 버퍼도 함께 재생해
+     출력 경로를 확실히 연다 */
+  if (audioCtx.state !== "running" && audioCtx.state !== "closed"){
     try {
       var resumeP = audioCtx.resume();
-      if (resumeP && resumeP.catch) resumeP.catch(function(){});
+      if (resumeP && resumeP.then)
+        resumeP.then(function(){
+          if (audioCtx && audioCtx.state === "running"){
+            audioUnlocked = true;
+            try { startBgm();
+                  if (soundOn && !document.hidden) bgmApplyGain(0.25); }
+            catch(e5){}
+          }
+        }, function(){});
     } catch(e3){}
+    if (!audioUnlocked){
+      try {
+        var unlockBuf = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+        var unlockSrc = audioCtx.createBufferSource();
+        unlockSrc.buffer = unlockBuf;
+        unlockSrc.connect(audioCtx.destination);
+        unlockSrc.start(0);
+      } catch(e6){}
+    }
   }
-  startBgm(); /* 첫 터치로 오디오가 열리면 로비 BGM부터 흐른다 */
+  /* BGM 쪽에서 예외가 나도 효과음 경로는 살아 있어야 한다 */
+  try { startBgm(); } catch(e7){} /* 첫 터치로 오디오가 열리면 로비 BGM부터 */
+  if (soundOn && !document.hidden){
+    try { bgmApplyGain(0.25); } catch(e8){}
+    /* 음소거·백그라운드 때 0으로 눌린 BGM 게인을 여기서 되돌린다 */
+  }
 }
-/* 사용자 터치·복귀 때마다 오디오를 깨운다 (스로틀로 과호출 방지) */
+/* 사용자 터치·복귀 때마다 오디오를 깨운다. 제스처(force)는 스로틀을
+   타지 않는다: pointerdown 직후의 touchend/click이 iOS에서 실제로
+   오디오를 여는 제스처인데, 스로틀에 걸리면 영영 잠긴 채 남는다.
+   이벤트 핸들러에서 온 비제스처 호출만 스로틀한다 */
 var lastAudioWakeAt = 0;
-function wakeAudio(){
+function wakeAudio(force){
   var t = nowMs();
-  if (t - lastAudioWakeAt < 250) return;
+  if (!force && t - lastAudioWakeAt < 250) return;
   lastAudioWakeAt = t;
   ensureAudio();
+}
+/* 소리 버튼 표시를 실제 soundOn 상태와 항상 맞춘다 */
+function syncSoundBtn(){
+  var btn = $("soundBtn");
+  if (!btn) return;
+  btn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  btn.textContent = soundOn ? "🔊" : "🔇";
 }
 function connectVoiceOut(g){
   var dest = masterGain || audioCtx.destination;
@@ -4964,7 +5040,7 @@ function bgmBattle(){
 }
 function bgmTargetVol(){
   if (!soundOn || document.hidden) return 0;
-  return bgmBattle() ? 0.08 : 0.055; /* 효과음보다 낮게 */
+  return bgmBattle() ? 0.105 : 0.075; /* 효과음보다 낮게, 폰 스피커에서도 들리게 */
 }
 function bgmApplyGain(tau){
   if (!bgmGain || !audioCtx) return;
@@ -5059,17 +5135,37 @@ function bgmScheduleStep(step, time, battle){
 function bgmTick(){
   if (!audioCtx || !bgmGain) return;
   if (!soundOn || document.hidden || audioCtx.state !== "running"){
-    bgmNextTime = 0; return; /* 꺼짐·백그라운드·잠김 상태에선 예약하지 않는다 */
+    bgmNextTime = 0; audioClock.ctxTime = -1;
+    return; /* 꺼짐·백그라운드·잠김 상태에선 예약하지 않는다 */
   }
-  if (Math.abs(bgmTargetVol() - bgmBaseVol) > 0.002) bgmApplyGain(0.9);
-  if (!bgmNextTime || bgmNextTime < audioCtx.currentTime)
-    bgmNextTime = audioCtx.currentTime + 0.06;
-  while (bgmNextTime < audioCtx.currentTime + 0.32){
-    var battle = bgmBattle();
-    bgmScheduleStep(bgmStep, bgmNextTime, battle);
-    bgmNextTime += battle ? 60/118/2 : 60/76/2;
-    bgmStep = (bgmStep + 1)%32;
+  audioUnlocked = true;
+  /* running인데 오디오 시계가 멈춰 있으면(전화·백그라운드 복귀 뒤
+     iOS에서 생기는 무음 상태) 컨텍스트를 버리고 새로 만든다.
+     새 컨텍스트는 다음 터치에서 다시 열린다 */
+  var wallNow = nowMs();
+  if (audioClock.ctxTime !== audioCtx.currentTime){
+    audioClock.ctxTime = audioCtx.currentTime;
+    audioClock.wallAt = wallNow;
+  } else if (!audioClock.rebuilding && audioClock.wallAt &&
+             wallNow - audioClock.wallAt > 900 &&
+             wallNow - audioClock.lastRebuildAt > 4000){
+    audioClock.rebuilding = true;
+    audioClock.lastRebuildAt = wallNow;
+    try { dropAudioContext(); ensureAudio(); }
+    catch(e){} finally { audioClock.rebuilding = false; }
+    return;
   }
+  try {
+    if (Math.abs(bgmTargetVol() - bgmBaseVol) > 0.002) bgmApplyGain(0.9);
+    if (!bgmNextTime || bgmNextTime < audioCtx.currentTime)
+      bgmNextTime = audioCtx.currentTime + 0.06;
+    while (bgmNextTime < audioCtx.currentTime + 0.32){
+      var battle = bgmBattle();
+      bgmScheduleStep(bgmStep, bgmNextTime, battle);
+      bgmNextTime += battle ? 60/118/2 : 60/76/2;
+      bgmStep = (bgmStep + 1)%32;
+    }
+  } catch(e2){ bgmNextTime = 0; } /* BGM 예약 실패가 효과음을 막지 않게 */
 }
 function startBgm(){
   if (!audioCtx || !masterGain) return;
@@ -5525,12 +5621,18 @@ function playEventSound(ev){
     tone(pickPitch, pickPitch*1.55, 0.12, "triangle", 0.04);
     tone(pickPitch*1.55, pickPitch*2.05, 0.1, "sine", 0.03, 0.05);
   } else if (ev.t === "death"){
-    thump(mine?0.11:0.085, 95, 0.42);
-    tone(340, 62, 0.45, "triangle", mine?0.07:0.055, 0.02);
-    noiseBurst(0.34, 0.05, 1600, 0, "bandpass", 300);
-    if (!mine){ /* 처치 성공: 짧은 상승음 */
-      tone(784, 784, 0.12, "sine", 0.042, 0.1);
-      tone(1046, 1046, 0.18, "sine", 0.045, 0.2);
+    /* 펑: 짧은 파열음 + 낮은 몸통 울림 + 연기처럼 퍼지는 노이즈 */
+    noiseBurst(0.10, mine?0.16:0.13, 3400, 0, "bandpass", 900);
+    noiseBurst(0.42, mine?0.13:0.105, 780, 0.01, "lowpass", 130);
+    thump(mine?0.14:0.11, 105, 0.5);
+    tone(300, 54, 0.42, "triangle", mine?0.065:0.05, 0.015);
+    if (!mine){ /* 처치 성공: 짧은 상승음 + 회복 차임 */
+      tone(784, 784, 0.12, "sine", 0.042, 0.12);
+      tone(1046, 1046, 0.18, "sine", 0.045, 0.22);
+      if (ev.heal > 0){
+        tone(659, 988, 0.2, "sine", 0.04, 0.3);
+        tone(988, 1318, 0.22, "triangle", 0.032, 0.4);
+      }
     }
   } else if (ev.t === "respawn"){
     tone(440, 660, 0.16, "sine", mine?0.045:0.028);
@@ -5648,17 +5750,31 @@ function handleEvent(ev){
     }
     else if (bigHit) shake = Math.max(shake, 3.5);
   } else if (ev.t === "death"){
-    spawnImpactFlash(ev.x, ev.y, "#f5c542", 72, Math.random()*Math.PI, 1.3);
+    /* 죽은 자리에서 펑: 섬광 + 연기 구름 + 캐릭터 색 파편 + 충격 링 */
+    spawnImpactFlash(ev.x, ev.y, "#fff7d6", 92, Math.random()*Math.PI, 1.5);
     if (ev.who === myIndex || ev.by === myIndex)
       hitStopT = Math.max(hitStopT, 0.11);
-    spawnParticles(ev.x, ev.y, COLORS[ev.who], 26, 380, 0.75, 5, "spark");
-    spawnParticles(ev.x, ev.y, "#f8fafc", 12, 260, 0.55, 3.5, "glow");
-    spawnParticles(ev.x, ev.y, "#f5c542", 10, 300, 0.6, 3.5, "glow");
-    spawnRing(ev.x, ev.y, COLORS[ev.who], 92, 0.55, 5);
-    spawnRing(ev.x, ev.y, "#f5c542", 58, 0.45, 3.5);
+    spawnParticles(ev.x, ev.y, "rgba(203,213,225,.85)", 20, 150, 0.95, 10, "dot");
+    spawnParticles(ev.x, ev.y, "rgba(100,116,139,.8)", 14, 105, 1.05, 12, "dot");
+    spawnParticles(ev.x, ev.y, COLORS[ev.who], 26, 400, 0.75, 5, "spark");
+    spawnParticles(ev.x, ev.y, "#f8fafc", 12, 270, 0.55, 3.5, "glow");
+    spawnParticles(ev.x, ev.y, "#f5c542", 10, 310, 0.6, 3.5, "glow");
+    spawnRing(ev.x, ev.y, "rgba(255,255,255,.95)", 112, 0.5, 6);
+    spawnRing(ev.x, ev.y, COLORS[ev.who], 88, 0.58, 5);
+    spawnRing(ev.x, ev.y, "#f5c542", 56, 0.45, 3.5);
+    /* 죽인 쪽 보상 표시: 금빛 무적 링 + 회복 십자(회복했을 때만) */
+    if (isFinite(ev.kx) && isFinite(ev.ky)){
+      spawnRing(ev.kx, ev.ky, "rgba(253,224,71,.95)", 68, 0.55, 5);
+      spawnParticles(ev.kx, ev.ky, "#fde68a", 14, 190, 0.6, 4, "glow");
+      if (ev.heal > 0){
+        spawnParticles(ev.kx, ev.ky - 8, "#4ade80", 14, 95, 0.85, 4.6, "plus");
+        spawnParticles(ev.kx, ev.ky, "#bbf7d0", 8, 140, 0.55, 3.6, "glow");
+      }
+    }
     if (ev.who === myIndex){ hitVignette = 0.9; shake = 11;
       if (navigator.vibrate) navigator.vibrate([70,40,90]); }
-    else if (navigator.vibrate) navigator.vibrate(25);
+    else { shake = Math.max(shake, 6);
+      if (navigator.vibrate) navigator.vibrate(35); }
   } else if (ev.t === "spark"){
     endTracer(ev.who, ev.kind, ev.x, ev.y);
     spawnParticles(ev.x, ev.y, "#c7d0da", 9, 240, 0.26, 2.8, "spark",
@@ -9387,10 +9503,30 @@ function drawPlayer(i, pos, isMe){
     ctx.stroke();
   }
   if (p.prot > 0){
-    ctx.globalAlpha = 0.7; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2;
-    ctx.setLineDash([5,6]);
-    ctx.beginPath(); ctx.arc(0,0,pr+6,0,Math.PI*2); ctx.stroke();
-    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    /* 무적 표시: 몸은 반투명하게 깜빡이고(위 blink), 금빛으로 빛나는
+       링과 남은 시간 호가 둘러싼다. 처치 보상 무적(2초)과 리스폰
+       보호(1.2초) 모두 같은 표시를 쓴다 */
+    var protPulse = 0.5 + 0.5*Math.sin(nowMs()/85);
+    var protFrac = clamp(p.prot/KILL_INVINCIBLE_TIME, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = 0.30 + 0.18*protPulse;
+    ctx.fillStyle = "#fde68a";
+    ctx.beginPath(); ctx.arc(0,0,pr+7,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 0.85 + 0.15*protPulse;
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.shadowColor = "rgba(250,204,21,.95)"; ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.arc(0,0,pr+7,0,Math.PI*2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 2.5;
+    ctx.setLineDash([6,7]); ctx.lineDashOffset = -nowMs()/9;
+    ctx.beginPath(); ctx.arc(0,0,pr+12,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    /* 남은 무적 시간 호 */
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0,0,pr+17,-Math.PI/2,-Math.PI/2 + Math.PI*2*protFrac);
+    ctx.stroke();
+    ctx.restore();
   }
   if (poisoned){
     /* 독 남은 시간을 초록 링으로 보여준다 */
@@ -13610,22 +13746,36 @@ window.addEventListener("hashchange", function(){
 });
 $("soundBtn").addEventListener("click", function(){
   soundOn = !soundOn;
-  this.setAttribute("aria-pressed", soundOn ? "true" : "false");
-  this.textContent = soundOn ? "🔊" : "🔇";
-  if (soundOn){ ensureAudio(); tone(660, 820, 0.09, "sine", 0.035); }
-  else bgmApplyGain(0.06); /* BGM도 함께 꺼진다 */
+  syncSoundBtn();
+  if (soundOn){
+    ensureAudio(); /* 클릭 제스처 안에서 컨텍스트를 만들고 깨운다 */
+    soundPrio = 2;
+    tone(660, 820, 0.09, "sine", 0.05);
+    tone(990, 990, 0.12, "triangle", 0.035, 0.08);
+  } else {
+    bgmApplyGain(0.06); /* BGM도 함께 꺼진다 */
+  }
 });
+syncSoundBtn(); /* 버튼 표시와 실제 상태 일치 */
 $("exitBtn").addEventListener("click", showExitConfirm);
 /* 한 번만 깨우지 않는다: 전화·백그라운드 뒤 중단된 컨텍스트를
-   다음 터치·키 입력·화면 복귀 때마다 다시 깨운다 */
-document.addEventListener("pointerdown", wakeAudio, { passive:true });
-document.addEventListener("touchend", wakeAudio, { passive:true });
-document.addEventListener("keydown", wakeAudio);
-window.addEventListener("focus", wakeAudio);
-window.addEventListener("pageshow", wakeAudio);
+   다음 터치·키 입력·화면 복귀 때마다 다시 깨운다. 제스처는 전부
+   force로 깨워 pointerdown 직후 touchend/click이 스로틀에 씹히지
+   않게 한다 (iOS는 touchend/click에서 확실히 열린다) */
+document.addEventListener("pointerdown", function(){ wakeAudio(true); },
+                          { passive:true });
+document.addEventListener("touchstart", function(){ wakeAudio(true); },
+                          { passive:true });
+document.addEventListener("touchend", function(){ wakeAudio(true); },
+                          { passive:true });
+document.addEventListener("click", function(){ wakeAudio(true); },
+                          { passive:true });
+document.addEventListener("keydown", function(){ wakeAudio(true); });
+window.addEventListener("focus", function(){ wakeAudio(true); });
+window.addEventListener("pageshow", function(){ wakeAudio(true); });
 document.addEventListener("visibilitychange", function(){
   if (document.hidden) bgmApplyGain(0.08);
-  else wakeAudio();
+  else wakeAudio(true); /* 복귀하면 BGM 게인까지 복원된다 */
 });
 (function(){
   var btn = $("skillBtn");
