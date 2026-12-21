@@ -735,8 +735,8 @@ var SKILLS = {
    - 비치: 체력 99, 원소 탄환 15/0.66초·사거리 620. 불 화상 총 5·물
      둔화 30%·1.4초·풀 속박 0.40초, 5번째마다 대마법(운석 33+화상·
      파도 29+둔화·풀밭 초기 11+지속 피해와 은신). 원소 전환 쿨타임 0.6초.
-   - 제티: 체력 111·방어 9%, 고철 펀치 16/0.62초, 맞히면 고철 2개가
-     떨어져 개당 6 회복. 자폭 30 피해(자신 10)·쿨타임 12초, 고철 7개를
+   - 제티: 체력 111·방어 9%, 고철 펀치 16/0.62초, 맞히면 고철 1개가
+     떨어져 개당 6 회복. 자폭 30 피해(자신 10)·쿨타임 12초, 고철 8개를
      먹으면 대폭발 52 피해(자신 15, 죽지는 않는다).
    - 앵콜: 체력 94·속도 -1%, 저격총 1.9초에 한 발, 거리 180 이하 18에서
      900 이상 58까지 강해지고 기사에게 막히지만 타워는 관통한다. 딱 한발 68 피해·
@@ -851,8 +851,8 @@ var JETTY_BASIC_DAMAGE = 16, JETTY_BASIC_INTERVAL = 0.62;
 var JETTY_BASIC_RANGE = 136, JETTY_BASIC_HALF_ARC = 0.8;
 var SCRAP_BOOM_DAMAGE = 30, SCRAP_BOOM_RADIUS = 152, SCRAP_BOOM_SELF_DAMAGE = 10;
 var SCRAP_COUNT = 6, SCRAP_HEAL = 6, SCRAP_LIFE = 9, SCRAP_PICKUP_DIST = 44;
-var SCRAP_DROP_ON_HIT = 2;        /* 기본 공격 적중 시 바닥에 떨어지는 고철 수 */
-var SCRAP_MEGA_NEED = 7;         /* 누적 이만큼 먹으면 대폭발 */
+var SCRAP_DROP_ON_HIT = 1;        /* 기본 공격 적중 시 바닥에 떨어지는 고철 수 */
+var SCRAP_MEGA_NEED = 8;         /* 누적 이만큼 먹으면 대폭발 */
 var SCRAP_MEGA_DAMAGE = 52, SCRAP_MEGA_RADIUS = 270, SCRAP_MEGA_SELF_DAMAGE = 15;
 var SCRAP_MAX_ON_FLOOR = 16;      /* 한 명 몫 바닥 고철 상한 (오래된 것부터 정리) */
 /* 앵콜: 1.9초에 한 발, 멀수록 강한 저격총 + 딱 한발 + 맵 전체 시야.
@@ -2093,7 +2093,7 @@ function dropScraps(owner, cx, cy, count){
   }
   pushEvent({t:"scrapDrop", x:cx, y:cy, who:owner, count:count});
 }
-/* 제티 대폭발: 고철을 누적 7개 먹는 즉시 엄청 크게 터진다.
+/* 제티 대폭발: 고철을 누적 8개 먹는 즉시 엄청 크게 터진다.
    자신도 피해를 입지만 체력이 1 밑으로 내려가지는 않는다. */
 function explodeMegaScrap(i){
   var p = sim.players[i];
@@ -3571,8 +3571,8 @@ function stepSim(dt){
     }
   }
   /* 제티 고철: 주인이 밟으면 체력을 회복하고 누적 수가 오르며,
-     누적 7개가 되는 즉시 엄청 큰 대폭발이 일어나고 누적은 0으로 돌아간다.
-     6개가 되면 대폭발 임박을 예고한다. 시간이 지나면 사라진다 */
+     누적 8개가 되는 즉시 엄청 큰 대폭발이 일어나고 누적은 0으로 돌아간다.
+     7개가 되면 대폭발 임박을 예고한다. 시간이 지나면 사라진다 */
   if (sim.scraps.length){
     var keptScraps = [];
     for (var sci2=0; sci2<sim.scraps.length; sci2++){
@@ -3783,7 +3783,7 @@ function botInput(dt){
   var tx = foeHidden ? bot.lastSeenX : foe.x;
   var ty = foeHidden ? bot.lastSeenY : foe.y;
   /* 제티 봇은 체력이 낮거나 고철 누적이 쌓이면 떨어진 고철부터 주우러 간다.
-     6개일 때는 상대가 대폭발 범위 근처에 있을 때만 마지막 고철을 먹어
+     7개일 때는 상대가 대폭발 범위 근처에 있을 때만 마지막 고철을 먹어
      대폭발을 헛쓰지 않으려 한다 (체력이 아주 낮으면 회복을 우선한다) */
   var scrapTarget = null;
   var foeDist0 = len(foe.x-me.x, foe.y-me.y);
@@ -4031,7 +4031,7 @@ function botInput(dt){
     mx = -ux*0.9 - uy*bot.strafeDir*0.55;
     my = -uy*0.9 + ux*bot.strafeDir*0.55;
   }
-  /* 상대 제티가 고철 6개면 대폭발 범위 밖으로 빠진다.
+  /* 상대 제티가 고철 7개면 대폭발 범위 밖으로 빠진다.
      한 방에 처치할 수 있으면 그대로 공격해 대폭발을 막는다 */
   if (foe.char === "jetty" && (foe.scrapCount || 0) >= SCRAP_MEGA_NEED - 1 &&
       dist < SCRAP_MEGA_RADIUS + 55 && foe.hp > botOneHit){
@@ -8581,7 +8581,7 @@ function drawPlayer(i, pos, isMe){
     ctx.textAlign = "center";
   }
   if (p.char === "jetty" && mode !== "lobby"){
-    /* 먹은 고철 누적 수: 머리 위에 항상 작게, 6개면 대폭발 임박으로 크게 맥동 */
+    /* 먹은 고철 누적 수: 머리 위에 항상 작게, 7개면 대폭발 임박으로 크게 맥동 */
     var scrapCnt = p.scrapCount || 0;
     var scrapImminent = scrapCnt >= SCRAP_MEGA_NEED - 1;
     var scrapPulse = scrapImminent ? 0.5 + 0.5*Math.sin(nowMs()/90) : 0;
@@ -9531,7 +9531,7 @@ function drawCastTelegraphs(positions){
     ctx.restore();
   }
 }
-/* 제티 대폭발 범위 예고: 고철 5개부터 옅게, 6개면 붉게 맥동하는
+/* 제티 대폭발 범위 예고: 고철 6개부터 옅게, 7개면 붉게 맥동하는
    대폭발 범위 링이 제티 둘레에 떠서 양쪽 모두 피할 수 있게 보여준다 */
 function drawJettyMegaTelegraphs(positions){
   if (mode === "lobby" || sim.phase !== "playing") return;
@@ -10117,7 +10117,7 @@ function render(dt){
   }
   /* 시전 준비 동작 예고 (범위·착지 위치) */
   drawCastTelegraphs(positions);
-  /* 제티 대폭발 범위 예고 (고철 5~6개) */
+  /* 제티 대폭발 범위 예고 (고철 6~7개) */
   drawJettyMegaTelegraphs(positions);
   /* 상대 조준선은 내 화면에 그리지 않는다. 내 기본 공격·스킬 조준선과
      범위·시전 예고 표시는 그대로 유지한다 */
@@ -11187,10 +11187,10 @@ function skillInfo(key){
   switch (key){
     case "miniBasic": return {
       short:"검을 휘둘러 " + MINI_BASIC_DAMAGE + "의 피해를 입혀요",
-      desc:"앞쪽으로 검을 휘둘러 " + MINI_BASIC_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀 뒤의 적은 맞지 않아요." };
+      desc:"앞쪽으로 검을 휘둘러 " + MINI_BASIC_DAMAGE + "의 피해를 입혀요." };
     case "bigswing": return {
       short:"크게 휘둘러 " + BIG_SWING_DAMAGE + "의 피해를 입혀요",
-      desc:"검을 크게 휘둘러 앞쪽 적에게 " + BIG_SWING_DAMAGE + "의 피해를 입히고 미니 기사 뒤의 적까지 함께 베어 넘기며, 기절타가 준비됐을 때 맞히면 적을 " + MINI_STUN_TIME + "초 동안 기절시켜요.",
+      desc:"검을 크게 휘둘러 미니 기사를 관통해 앞쪽 적에게 " + BIG_SWING_DAMAGE + "의 피해를 입히고, 기절타가 준비됐을 때 맞히면 적을 " + MINI_STUN_TIME + "초 동안 기절시켜요.",
       cd:"쿨타임 " + SKILLS.bigswing.cd + "초" };
     case "stunStrike": return {
       short:"준비된 검 공격이 적을 기절시켜요",
@@ -11198,10 +11198,10 @@ function skillInfo(key){
       cd:"준비 주기 " + MINI_STUN_CD + "초" };
     case "jaehiBasic": return {
       short:"영혼 화살을 쏘아 " + ARROW_DAMAGE + "의 피해를 입혀요",
-      desc:"푸른빛 영혼 화살을 쏘아 " + ARROW_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀 뒤의 적은 맞지 않아요." };
+      desc:"푸른빛 영혼 화살을 쏘아 " + ARROW_DAMAGE + "의 피해를 입혀요." };
     case "triple": return {
       short:"기사를 뚫는 화살 3발을 쏴요",
-      desc:"미니 기사를 뚫고 지나가는 화살 3발을 한 번에 쏘아, 맞은 적에게 발당 " + TRIPLE_DAMAGE + "의 피해를 입히고 독을 걸어요.",
+      desc:"미니 기사를 관통하는 화살 3발을 한 번에 쏘아, 맞은 적에게 발당 " + TRIPLE_DAMAGE + "의 피해를 입히고 독을 걸어요.",
       cd:"쿨타임 " + SKILLS.triple.cd + "초" };
     case "poisonArrow": return {
       short:"화살이 맞으면 독 피해를 입혀요",
@@ -11209,17 +11209,17 @@ function skillInfo(key){
         (POISON_TICK_DAMAGE*(POISON_TIME/POISON_TICK_INTERVAL)) + "의 피해를 입어요." };
     case "rayBasic": return {
       short:"마법구를 날려 " + ORB_DAMAGE + "의 피해를 입혀요",
-      desc:"마법구를 날려 " + ORB_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀 뒤의 적은 맞지 않아요." };
+      desc:"마법구를 날려 " + ORB_DAMAGE + "의 피해를 입혀요." };
     case "chargeOrb": return {
       short:"충전한 마법구로 최대 " + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요",
-      desc:"버튼을 누르고 있는 동안 마법구가 점점 커지고, 손을 놓으면 드래그한 방향으로 날아가 폭발하며 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요.",
+      desc:"버튼을 누르고 있는 동안 마법구가 점점 커지고, 손을 놓으면 드래그한 방향으로 미니 기사를 관통해 날아가 폭발하며 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요.",
       cd:"쿨타임 " + SKILLS.chargeOrb.cd + "초 · 최대 충전 " + ORB_CHARGE_MAX_TIME + "초" };
     case "empoweredOrb": return {
       short:"3번째 마법구가 기절시켜요",
       desc:"3번째로 쏘는 마법구는 더 크고 강해져 " + ORB_BIG_DAMAGE + "의 피해를 입히고, 맞은 적을 " + ORB_STUN_TIME + "초 동안 기절시켜요." };
     case "titanBasic": return {
       short:"돌주먹으로 " + TITAN_BASIC_DAMAGE + "의 피해를 입혀요",
-      desc:"돌주먹을 내질러 앞쪽 적에게 " + TITAN_BASIC_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀 뒤의 적은 맞지 않아요." };
+      desc:"돌주먹을 내질러 앞쪽 적에게 " + TITAN_BASIC_DAMAGE + "의 피해를 입혀요." };
     case "slam": return {
       short:"뛰어올라 내려찍어 " + SLAM_DAMAGE + "의 피해를 입혀요",
       desc:"높이 뛰어올라 착지한 자리를 내려찍어 주변 적에게 " + SLAM_DAMAGE + "의 피해를 입히고 멀리 밀쳐내요.",
@@ -11229,7 +11229,7 @@ function skillInfo(key){
       desc:"돌갑옷이 받는 피해를 " + Math.round(characterById("titan").defense*100) + "% 줄여 주고, 기절·독·둔화 같은 상태이상을 모두 무시해요." };
     case "khanBasic": return {
       short:"4번 베고 5번째에 강하게 찔러요",
-      desc:"빠르게 4번 베어 한 번에 " + KHAN_SLASH_DAMAGE + "의 피해를 입힌 뒤, 5번째에는 빛이 길게 뻗어 " + KHAN_THRUST_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀요." };
+      desc:"빠르게 4번 베어 한 번에 " + KHAN_SLASH_DAMAGE + "의 피해를 입힌 뒤, 5번째에는 빛이 길게 뻗어 " + KHAN_THRUST_DAMAGE + "의 피해를 입혀요." };
     case "divine": return {
       short:"X자 자리에 빛을 떨어뜨려 " + DIVINE_DAMAGE + "의 피해를 입혀요",
       desc:"표시된 X자 자리에 빛을 떨어뜨려 그 안에 있는 적에게 " + DIVINE_DAMAGE + "의 피해를 입히므로, 표시 밖으로 피하면 맞지 않아요.",
@@ -11239,7 +11239,7 @@ function skillInfo(key){
       desc:"피해를 입으면 " + DIVINE_SHIELD_AMOUNT + "의 피해를 막아 주는 보호막이 " + DIVINE_SHIELD_TIME + "초 동안 생기고, 보호막이 사라지면 이동속도가 " + DIVINE_SPEED_TIME + "초 동안 " + DIVINE_SPEED_MULT + "배가 돼요." };
     case "millerBasic": return {
       short:"앞다리로 베며 달려들어 " + MILLER_BASIC_DAMAGE + "의 피해를 입혀요",
-      desc:"앞다리로 베면서 적 쪽으로 살짝 달려들어 " + MILLER_BASIC_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀 뒤의 적은 맞지 않아요." };
+      desc:"앞다리로 베면서 적 쪽으로 살짝 달려들어 " + MILLER_BASIC_DAMAGE + "의 피해를 입혀요." };
     case "bigBugSummon": return {
       short:"큰 곤충을 불러 함께 공격해요",
       desc:"큰 군체 곤충을 불러 " + MINION_DURATION + "초 동안 적을 쫓으며 한 번에 " + MINION_DAMAGE + "의 피해를 입히게 하고, 작은 곤충들도 함께 달려들어요.",
@@ -11249,7 +11249,7 @@ function skillInfo(key){
       desc:"작은 곤충 최대 " + BUG_MAX + "마리가 곁에서 함께 싸우며 받는 직접 피해의 " + Math.round(BUG_SHIELD_RATIO*100) + "%를 대신 받고, 죽으면 터져 " + BUG_EXPLODE_DAMAGE + "의 피해를 입히면서 체력을 " + BUG_DEATH_HEAL + " 회복해 줘요." };
     case "paulBasic": return {
       short:"단검을 빠르게 휘둘러 " + PAUL_BASIC_DAMAGE + "의 피해를 입혀요",
-      desc:"가까이 붙어 단검을 빠르게 휘둘러 " + PAUL_BASIC_DAMAGE + "의 피해를 입히며, 앞에 미니 기사가 있으면 그 기사에게 막혀 뒤의 적은 맞지 않아요." };
+      desc:"가까이 붙어 단검을 빠르게 휘둘러 " + PAUL_BASIC_DAMAGE + "의 피해를 입혀요." };
     case "paulBlink": return {
       short:"순간이동한 뒤 잠시 숨어요",
       desc:"톡 누르면 상대 바로 뒤로, 드래그하면 원하는 곳으로 순간이동한 뒤 " + PAUL_STEALTH_TIME + "초 동안 숨어요.",
@@ -11259,7 +11259,7 @@ function skillInfo(key){
       desc:"적의 뒤에서 단검으로 맞히면 " + PAUL_BASIC_DAMAGE + "의 피해가 " + PAUL_BACKSTAB_MULT + "배인 " + Math.round(PAUL_BASIC_DAMAGE*PAUL_BACKSTAB_MULT) + "로 커져요." };
     case "beachBasic": return {
       short:"원소 탄환으로 " + BEACH_BASIC_DAMAGE + "의 피해를 입혀요",
-      desc:"지금 원소의 탄환을 쏘아 " + BEACH_BASIC_DAMAGE + "의 피해를 입히고, 불은 화상을, 물은 둔화를, 풀은 속박을 걸며, 앞에 미니 기사가 있으면 그 기사에게 막혀요." };
+      desc:"지금 원소의 탄환을 쏘아 " + BEACH_BASIC_DAMAGE + "의 피해를 입히고, 불은 화상을, 물은 둔화를, 풀은 속박을 걸어요." };
     case "elementSwitch": return {
       short:"불·물·풀 순서로 원소를 바꿔요",
       desc:"원소를 불에서 물로, 물에서 풀로, 풀에서 다시 불로 바꿔 다음 탄환의 효과를 바꿔요.",
@@ -11269,18 +11269,18 @@ function skillInfo(key){
       desc:"5번째 공격마다 지금 원소의 대마법이 나가, 불은 운석으로 " + METEOR_DAMAGE + "의 피해와 화상을 입히고, 물은 파도로 " + WAVE_DAMAGE + "의 피해를 입히며 강하게 둔화시키고, 풀은 넓은 풀밭을 깔아 안에 있는 적에게 계속 피해를 입히면서 비치를 숨겨 줘요." };
     case "jettyBasic": return {
       short:"고철 펀치로 " + JETTY_BASIC_DAMAGE + "의 피해를 입혀요",
-      desc:"고철 주먹으로 앞쪽 적을 쳐 " + JETTY_BASIC_DAMAGE + "의 피해를 입히고 바닥에 고철 " + SCRAP_DROP_ON_HIT + "개를 떨어뜨리며, 앞에 미니 기사가 있으면 그 기사에게 막혀요." };
+      desc:"고철 주먹으로 앞쪽 적을 쳐 " + JETTY_BASIC_DAMAGE + "의 피해를 입히고 바닥에 고철 " + SCRAP_DROP_ON_HIT + "개를 떨어뜨려요." };
     case "scrapBoom": return {
       short:"자폭해 " + SCRAP_BOOM_DAMAGE + "의 피해를 입히고 고철을 남겨요",
       desc:"자폭해 주변 적에게 " + SCRAP_BOOM_DAMAGE + "의 피해를 입히고 밀쳐내며 고철 " + SCRAP_COUNT + "개를 남기고, 자신도 " + SCRAP_BOOM_SELF_DAMAGE + "의 피해를 입지만 죽지는 않아요.",
       cd:"쿨타임 " + SKILLS.scrapBoom.cd + "초" };
     case "encoreBasic": return {
       short:"멀리서 맞힐수록 강한 저격탄을 쏴요",
-      desc:"조준을 유지하다 손을 놓으면 저격탄을 쏘아 거리에 따라 " + SNIPER_MIN_DAMAGE + "~" + SNIPER_MAX_DAMAGE + "의 피해를 입히며, 미니 기사에게는 막히지만 타워는 관통해요.",
+      desc:"조준을 유지하다 손을 놓으면 저격탄을 쏘아 거리에 따라 " + SNIPER_MIN_DAMAGE + "~" + SNIPER_MAX_DAMAGE + "의 피해를 입혀요.",
       cd:"재장전 " + SNIPER_INTERVAL + "초" };
     case "oneShot": return {
       short:"기사를 뚫는 탄환으로 " + ONE_SHOT_DAMAGE + "의 피해를 입혀요",
-      desc:"드래그해 조준한 방향으로, 짧게 톡 누르면 상대 쪽으로 강한 탄환 한 발을 쏘아 미니 기사와 타워를 뚫고 " + ONE_SHOT_DAMAGE + "의 피해를 입혀요.",
+      desc:"드래그해 조준한 방향으로, 짧게 톡 누르면 상대 쪽으로 미니 기사를 관통하는 강한 탄환 한 발을 쏘아 " + ONE_SHOT_DAMAGE + "의 피해를 입혀요.",
       cd:"쿨타임 " + SKILLS.oneShot.cd + "초" };
     case "eagleEye": return {
       short:"맵 전체가 보이고 멀수록 강해져요",
