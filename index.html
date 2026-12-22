@@ -1304,7 +1304,7 @@ function orbChargeStats(frac){
            splashDmg:Math.round(dmg / 2) };
 }
 /* 큰 군체 곤충 (밀러 액티브 소환수) */
-var MINION_HP = 88, MINION_DAMAGE = 16, MINION_DURATION = 9, MINION_R = 28;
+var MINION_HP = 110, MINION_DAMAGE = 16, MINION_DURATION = 9, MINION_R = 28;
 var MINION_SPEED = 265, MINION_ATTACK_RANGE = 74, MINION_ATTACK_CD = 1.2;
 var SUMMON_MIN_DIST = 80, SUMMON_MAX_DIST = 270, SUMMON_TAP_DIST = 155;
 /* 타이탄 */
@@ -1330,7 +1330,7 @@ var DIVINE_SPEED_MULT = 1.45, DIVINE_SPEED_TIME = 1.4; /* 보호막이 사라지
 var MILLER_BASIC_DAMAGE = 25, MILLER_BASIC_INTERVAL = 0.78;
 var MILLER_BASIC_RANGE = 420, MILLER_BASIC_SPEED = 880, MILLER_BASIC_R = 11;
 var BUG_INTERVAL = 4.5, BUG_MAX = 2;
-var BUG_HP = 36, BUG_DAMAGE = 7, BUG_R = 13;
+var BUG_HP = 45, BUG_DAMAGE = 7, BUG_R = 13;
 var BUG_SPEED = 305, BUG_ATTACK_RANGE = 48, BUG_ATTACK_CD = 1.3;
 var BUG_EXPLODE_DAMAGE = 16, BUG_EXPLODE_RADIUS = 78; /* 공격받아 죽으면 터져 범위 피해 */
 var BUG_SHIELD_RATIO = 0.36, BUG_SHIELD_RADIUS = 280; /* 가까운 곤충이 직접 피해 36% 대신 받기 */
@@ -1339,7 +1339,7 @@ var BUG_CHARGE_TIME = 1.8, BUG_CHARGE_SPEED = 490;    /* 큰 곤충 소환 시 �
 var BUG_AGGRO_OWNER_DIST = 540, BUG_AGGRO_SELF_DIST = 380; /* 평소에는 밀러 곁을 지킨다 */
 /* 원거리 곤충 (밀러 두 번째 액티브): 멀리서 산성 침을 뱉는다. 큰 곤충보다
    체력이 낮고 한 발 피해도 낮지만, 사거리 안에서 계속 견제한다 */
-var SPIT_BUG_HP = 50, SPIT_BUG_DAMAGE = 11, SPIT_BUG_R = 18;
+var SPIT_BUG_HP = 62, SPIT_BUG_DAMAGE = 11, SPIT_BUG_R = 18;
 var SPIT_BUG_SPEED = 235, SPIT_BUG_RANGE = 370, SPIT_BUG_CD = 1.35;
 var SPIT_BUG_DURATION = 10, BUG_SPIT_SPEED = 760, BUG_SPIT_R = 9;
 /* 폴: 매우 짧은 사거리의 아주 빠른 그림자 단검 + 충전식 순간이동·은신 + 후방 1.7배 */
@@ -1388,7 +1388,7 @@ var SCRAP_MAX_ON_FLOOR = 16;      /* 한 명 몫 바닥 고철 상한 (오래된
 var SNIPER_INTERVAL = 1.8;                    /* 한 발 쏘고 1.8초 재장전 */
 var ENCORE_MIN_AIM_TIME = 0.22;               /* 조준 스틱을 이만큼은 누르고 있어야 놓을 때 발사된다 (톡 눌러 바로 나가지 않게) */
 var SNIPER_SPEED = 2350, SNIPER_R = 6, SNIPER_RANGE = 1700;
-var SNIPER_DAMAGE_FRAC = 1/3;                 /* 상대 최대 체력의 1/3: 누구든 3발이면 죽는다 */
+var SNIPER_DAMAGE_FRAC = 1/4;                 /* 상대 최대 체력의 1/4: 누구든 4발이면 죽는다 */
 var SNIPER_MINION_DAMAGE = 50;                /* 소환수·몬스터에게 주는 피해 */
 var ENCORE_VIEW_SCALE = 0.68; /* 매의 눈: 카메라 배율을 낮춰 시야를 대폭 넓힌다 */
 var SNIPER_RECOIL = 190;
@@ -1456,6 +1456,7 @@ var BREATH_RECHARGE_RATE = 0.60;        /* 초당 게이지 회복량 */
 var BREATH_MIN_GAUGE = 0.035;           /* 이보다 적으면 새로 발사 시작 불가 */
 var BREATH_SPREAD = 0.035, BREATH_MOVE_SLOW = 0.58;
 var BREATH_KNOCK = 0.55; /* 브레스 명중 시 약한 넉백 (연속으로 밀어낸다) */
+var BREATH_SLOW_TIME = 0.6, BREATH_SLOW_MULT = 0.75; /* 브레스 명중 시 0.6초 동안 이동 속도 25% 감소 (맞는 동안 갱신) */
 var VOID_CHAIN_RANGE = 645, VOID_CHAIN_SPEED = 1180, VOID_CHAIN_R = 13;
 var VOID_CHAIN_DAMAGE = 21, VOID_CHAIN_TETHER_TIME = 2.0;
 var VOID_CHAIN_BREAK_RANGE = 680, VOID_CHAIN_SLOW = 0.80;
@@ -1515,9 +1516,9 @@ var VOID_WAVE_DAMAGE = 26, VOID_WAVE_RADIUS = 190, VOID_WAVE_PUSH_TO = 310, VOID
    조금 빠르게 헤엄친다. 대신 체력이 낮아 강 밖에서는 평범한 원거리다.
    파도는 넓고 짧은 캡슐 판정으로 맞은 상대를 파도 끝까지 밀어내고,
    미는 도중 벽·엄폐물·아레나 경계에 부딪히면 추가 피해를 준다. */
-var LILY_BASIC_DAMAGE = 24, LILY_BASIC_INTERVAL = 0.68;
+var LILY_BASIC_DAMAGE = 27, LILY_BASIC_INTERVAL = 0.68;
 var LILY_BASIC_RANGE = 600, LILY_BASIC_SPEED = 1120, LILY_BASIC_R = 13;
-var WAVE_RANGE = 240, WAVE_HALF_W = 105, WAVE_DAMAGE = 34, WAVE_WALL_DAMAGE = 38;
+var WAVE_RANGE = 240, WAVE_HALF_W = 105, WAVE_DAMAGE = 38, WAVE_WALL_DAMAGE = 42;
 var WAVE_RIVER_RANGE = 300, WAVE_RIVER_HALF_W = 135;
 var WAVE_RIVER_DAMAGE = 42, WAVE_RIVER_WALL_DAMAGE = 46;
 var WAVE_PUSH_TIME = 0.5, LILY_RIVER_SPEED_MULT = 1.08;
@@ -2024,7 +2025,7 @@ function characterStats(c){
     case "paul": atk = PAUL_BASIC_DAMAGE; interval = PAUL_BASIC_INTERVAL; break;
     case "beach": atk = BEACH_BASIC_DAMAGE; interval = BEACH_BASIC_INTERVAL; break;
     case "jetty": atk = JETTY_BASIC_DAMAGE; interval = JETTY_BASIC_INTERVAL; break;
-    case "encore": atk = "최대 체력의 1/3";
+    case "encore": atk = "최대 체력의 1/4";
                    interval = SNIPER_INTERVAL; break;
     case "lejin": atk = LEJIN_BASIC_DAMAGE; interval = LEJIN_BASIC_INTERVAL; break;
     case "taikan": atk = TAIKAN_BASIC_DAMAGE; interval = TAIKAN_BASIC_INTERVAL; break;
@@ -3134,12 +3135,12 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
                kind:opts.kind, reflected:0});
     return 0;
   }
-  /* 앵콜 저격 탄환: 상대 최대 체력의 1/3 피해를 입힌다.
-     방어력·보호막·군체 대신받기를 무시해 누구든 3발이면 죽는다 */
+  /* 앵콜 저격 탄환: 상대 최대 체력의 1/4 피해를 입힌다.
+     방어력·보호막·군체 대신받기를 무시해 누구든 4발이면 죽는다 */
   var sniperHit = !dotTick && !(opts && opts.source) &&
     attackerIdx !== targetIdx && opts && opts.kind === "sniper";
   /* 준봉 패시브 거지 동냥: 직접 공격을 20% 확률로 회피한다.
-     지속 피해 틱·구역 피해(opts.source)·앵콜 저격(누구든 3발 규칙)은
+     지속 피해 틱·구역 피해(opts.source)·앵콜 저격(누구든 4발 규칙)은
      회피할 수 없고, 기절·속박·에어본 중에도 피하지 못한다.
      회피하면 부가 효과(독·기절 등)도 붙지 않고 옆으로 살짝 비킨다. */
   if (!dotTick && !sniperHit && target.char === "junbong" &&
@@ -4386,7 +4387,7 @@ function stepStaffFlurryHold(i, input, dt){
   }
 }
 /* 앵콜 저격 탄환: 매우 빠른 탄환 한 발. 상대 캐릭터에게는 최대
-   체력의 1/3 피해를 입히고(damagePlayer에서 계산), 발사 반동으로
+   체력의 1/4 피해를 입히고(damagePlayer에서 계산), 발사 반동으로
    몸이 뒤로 밀린다. 기사·적 타워에 막힌다 */
 function shootSniper(i, angle){
   var p = sim.players[i];
@@ -7351,6 +7352,19 @@ function stepSim(dt){
             target.alive && sim.phase === "playing")
           applySlow(1-bl.owner, bl.owner, bl.x, bl.y,
                     AXE_THROW_SLOW_TIME, AXE_THROW_SLOW_MULT);
+        /* 아타칸 브레스: 맞은 상대를 둔화시킨다. 이미 브레스 둔화가
+           걸려 있으면 이벤트를 다시 쏘지 않고 지속시간만 갱신하고,
+           더 강한 둔화가 걸려 있으면 그쪽을 건드리지 않는다 */
+        if (hitRes === 1 && bl.kind === "breath" &&
+            target.alive && sim.phase === "playing"){
+          if ((target.slowT || 0) > 0 &&
+              Math.abs((target.slowMult || 1) - BREATH_SLOW_MULT) < 0.001)
+            target.slowT = Math.max(target.slowT, BREATH_SLOW_TIME);
+          else if (!((target.slowT || 0) > 0 &&
+                     (target.slowMult || 1) < BREATH_SLOW_MULT))
+            applySlow(1-bl.owner, bl.owner, bl.x, bl.y,
+                      BREATH_SLOW_TIME, BREATH_SLOW_MULT);
+        }
         if (hitRes === 1 && bl.kind === "voidChain" &&
             target.alive && sim.phase === "playing"){
           target.chainT = VOID_CHAIN_TETHER_TIME;
@@ -7924,7 +7938,7 @@ function botInput(dt){
           ? ((me.bloodT || 0) > 0 ? LEJIN_TIP_BONUS : LEJIN_TIP_BONUS_BASE)
           : 0)
     : me.char === "beach" ? BEACH_BASIC_DAMAGE
-    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)/3)
+    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC)
     : me.char === "taikan" ? TAIKAN_BASIC_DAMAGE
     : me.char === "zenon" ? (zenonSwordForm(me)
         ? ZENON_SWORD_DAMAGE : ZENON_BASH_DAMAGE)
@@ -8258,7 +8272,7 @@ function botInput(dt){
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
     } else if (me.fireCd <= 0 && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
-        (aimDist >= 240 || foe.hp <= maxHpForPlayer(foe)/3 ||
+        (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
       bot.sniperHoldT = 0.32 + Math.random()*0.35;
       var leadS = aimDist/SNIPER_SPEED*0.92;
@@ -16368,7 +16382,7 @@ function drawSkillPreview(positions){
           ? ((me.bloodT || 0) > 0 ? LEJIN_TIP_BONUS : LEJIN_TIP_BONUS_BASE)
           : 0)
     : me.char === "beach" ? BEACH_BASIC_DAMAGE
-    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)/3)
+    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC)
     : me.char === "taikan" ? TAIKAN_BASIC_DAMAGE
     : me.char === "zenon" ? (zenonSwordForm(me)
         ? ZENON_SWORD_DAMAGE : ZENON_BASH_DAMAGE)
@@ -16615,7 +16629,7 @@ function drawSkillPreview(positions){
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
     } else if (me.fireCd <= 0 && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
-        (aimDist >= 240 || foe.hp <= maxHpForPlayer(foe)/3 ||
+        (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
       bot.sniperHoldT = 0.45 + Math.random()*0.5;
       var leadS = aimDist/SNIPER_SPEED*0.8;
@@ -24649,7 +24663,7 @@ function drawSkillPreview(positions){
           ? ((me.bloodT || 0) > 0 ? LEJIN_TIP_BONUS : LEJIN_TIP_BONUS_BASE)
           : 0)
     : me.char === "beach" ? BEACH_BASIC_DAMAGE
-    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)/3)
+    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC)
     : me.char === "taikan" ? TAIKAN_BASIC_DAMAGE
     : me.char === "zenon" ? (zenonSwordForm(me)
         ? ZENON_SWORD_DAMAGE : ZENON_BASH_DAMAGE)
@@ -24896,7 +24910,7 @@ function drawSkillPreview(positions){
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
     } else if (me.fireCd <= 0 && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
-        (aimDist >= 240 || foe.hp <= maxHpForPlayer(foe)/3 ||
+        (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
       bot.sniperHoldT = 0.45 + Math.random()*0.5;
       var leadS = aimDist/SNIPER_SPEED*0.8;
@@ -32847,7 +32861,7 @@ function drawSkillPreview(positions){
           ? ((me.bloodT || 0) > 0 ? LEJIN_TIP_BONUS : LEJIN_TIP_BONUS_BASE)
           : 0)
     : me.char === "beach" ? BEACH_BASIC_DAMAGE
-    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)/3)
+    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC)
     : me.char === "taikan" ? TAIKAN_BASIC_DAMAGE
     : me.char === "zenon" ? (zenonSwordForm(me)
         ? ZENON_SWORD_DAMAGE : ZENON_BASH_DAMAGE)
@@ -33094,7 +33108,7 @@ function drawSkillPreview(positions){
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
     } else if (me.fireCd <= 0 && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
-        (aimDist >= 240 || foe.hp <= maxHpForPlayer(foe)/3 ||
+        (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
       bot.sniperHoldT = 0.45 + Math.random()*0.5;
       var leadS = aimDist/SNIPER_SPEED*0.8;
@@ -41099,7 +41113,7 @@ function drawSkillPreview(positions){
           ? ((me.bloodT || 0) > 0 ? LEJIN_TIP_BONUS : LEJIN_TIP_BONUS_BASE)
           : 0)
     : me.char === "beach" ? BEACH_BASIC_DAMAGE
-    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)/3)
+    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC)
     : me.char === "taikan" ? TAIKAN_BASIC_DAMAGE
     : me.char === "zenon" ? (zenonSwordForm(me)
         ? ZENON_SWORD_DAMAGE : ZENON_BASH_DAMAGE)
@@ -41346,7 +41360,7 @@ function drawSkillPreview(positions){
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
     } else if (me.fireCd <= 0 && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
-        (aimDist >= 240 || foe.hp <= maxHpForPlayer(foe)/3 ||
+        (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
       bot.sniperHoldT = 0.45 + Math.random()*0.5;
       var leadS = aimDist/SNIPER_SPEED*0.8;
@@ -49297,7 +49311,7 @@ function drawSkillPreview(positions){
           ? ((me.bloodT || 0) > 0 ? LEJIN_TIP_BONUS : LEJIN_TIP_BONUS_BASE)
           : 0)
     : me.char === "beach" ? BEACH_BASIC_DAMAGE
-    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)/3)
+    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC)
     : me.char === "taikan" ? TAIKAN_BASIC_DAMAGE
     : me.char === "zenon" ? (zenonSwordForm(me)
         ? ZENON_SWORD_DAMAGE : ZENON_BASH_DAMAGE)
@@ -49544,7 +49558,7 @@ function drawSkillPreview(positions){
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
     } else if (me.fireCd <= 0 && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
-        (aimDist >= 240 || foe.hp <= maxHpForPlayer(foe)/3 ||
+        (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
       bot.sniperHoldT = 0.45 + Math.random()*0.5;
       var leadS = aimDist/SNIPER_SPEED*0.8;
@@ -57578,7 +57592,7 @@ function drawSkillPreview(positions){
           ? ((me.bloodT || 0) > 0 ? LEJIN_TIP_BONUS : LEJIN_TIP_BONUS_BASE)
           : 0)
     : me.char === "beach" ? BEACH_BASIC_DAMAGE
-    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)/3)
+    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC)
     : me.char === "taikan" ? TAIKAN_BASIC_DAMAGE
     : me.char === "zenon" ? (zenonSwordForm(me)
         ? ZENON_SWORD_DAMAGE : ZENON_BASH_DAMAGE)
@@ -57825,7 +57839,7 @@ function drawSkillPreview(positions){
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
     } else if (me.fireCd <= 0 && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
-        (aimDist >= 240 || foe.hp <= maxHpForPlayer(foe)/3 ||
+        (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
       bot.sniperHoldT = 0.45 + Math.random()*0.5;
       var leadS = aimDist/SNIPER_SPEED*0.8;
@@ -65776,7 +65790,7 @@ function drawSkillPreview(positions){
           ? ((me.bloodT || 0) > 0 ? LEJIN_TIP_BONUS : LEJIN_TIP_BONUS_BASE)
           : 0)
     : me.char === "beach" ? BEACH_BASIC_DAMAGE
-    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)/3)
+    : me.char === "encore" ? Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC)
     : me.char === "taikan" ? TAIKAN_BASIC_DAMAGE
     : me.char === "zenon" ? (zenonSwordForm(me)
         ? ZENON_SWORD_DAMAGE : ZENON_BASH_DAMAGE)
@@ -66023,7 +66037,7 @@ function drawSkillPreview(positions){
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
     } else if (me.fireCd <= 0 && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
-        (aimDist >= 240 || foe.hp <= maxHpForPlayer(foe)/3 ||
+        (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
       bot.sniperHoldT = 0.45 + Math.random()*0.5;
       var leadS = aimDist/SNIPER_SPEED*0.8;
@@ -79111,8 +79125,8 @@ function skillInfo(key){
         " | 쿨타임 " + SKILLS.scrapBoom.cd + "초 | 고철 " + SCRAP_COUNT +
         "개 | 자해 " + SCRAP_BOOM_SELF_DAMAGE + " | 벽 관통 ✕" };
     case "encoreBasic": return {
-      desc:"조준하다 손을 놓으면 저격탄을 쏘아 상대 최대 체력의 1/3 피해를 입혀요. 누구든 3발 맞으면 죽어요.",
-      stats:"공격력 최대 체력의 1/3" +
+      desc:"조준하다 손을 놓으면 저격탄을 쏘아 상대 최대 체력의 1/4 피해를 입혀요. 누구든 4발 맞으면 죽어요.",
+      stats:"공격력 최대 체력의 1/4" +
         " | 사정거리 " + SNIPER_RANGE + " | 재장전 " + SNIPER_INTERVAL + "초 | 벽 관통 ✕" };
     case "oneShot": return {
       desc:"벽을 관통하는 강한 탄환 한 발을 쏘아 " + ONE_SHOT_DAMAGE + "의 피해를 입혀요.",
@@ -79150,9 +79164,11 @@ function skillInfo(key){
         "% | 보호막 재생 " + ZENON_SHIELD_REGEN_RATE + "/초(" +
         ZENON_SHIELD_REGEN_DELAY + "초 뒤부터)" };
     case "atakanBasic": return {
-      desc:"조준을 누르고 있으면 공허의 숨결을 계속 발사하고 게이지가 줄어요. 손을 떼면 게이지가 다시 차요.",
+      desc:"조준을 누르고 있으면 공허의 숨결을 계속 발사하고 게이지가 줄어요. 손을 떼면 게이지가 다시 차요. 맞은 상대는 이동 속도가 느려져요.",
       stats:"공격력 " + BREATH_DAMAGE + " | 발사 간격 " + BREATH_INTERVAL +
-        "초 | 사정거리 " + BREATH_RANGE + " | 약한 넉백 | 게이지 " +
+        "초 | 사정거리 " + BREATH_RANGE + " | 약한 넉백 | 둔화 " +
+        Math.round((1-BREATH_SLOW_MULT)*100) + "%(" + BREATH_SLOW_TIME +
+        "초, 맞는 동안 갱신) | 게이지 " +
         BREATH_GAUGE_DRAIN_TIME + "초 연속 발사 | 벽 관통 ✕" };
     case "voidChain": return {
       desc:"상대에게 공허의 속박을 날려요. 맞으면 사슬이 연결되고 " + VOID_CHAIN_TETHER_TIME + "초 뒤 추가 피해와 함께 속박해요. 연결 거리 밖으로 벗어나면 끊겨요.",
