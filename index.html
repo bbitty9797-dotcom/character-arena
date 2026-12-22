@@ -1178,6 +1178,15 @@ var SKILLS = {
 };
 /* 밸런스 (2026-12-22 봇 자동 대전 728판으로 조정: 앵콜·레진·재히 하향,
    폴·제논·타이론·아타칸·미니·칸 상향):
+   2026-12-23: 릴리·아타칸 약간 상향(릴리 체력 138→144·기본 피해 23→24·
+   물방울 12→13, 아타칸 체력 154→162·브레스 간격 0.145→0.14초·게이지
+   2.5→2.7초·재충전 0.55→0.60·속박 추가 피해 24→26). 원거리 기본
+   사거리를 조금씩 넓혔다(재히 580→620·레이 570→610·릴리 560→600·
+   아타칸 525→565·밀러 390→420, 앵콜은 이미 1700이라 유지). 원거리
+   스킬도 함께 늘렸다(난사 810→850·흑마법 폭발 830→870·공허의 속박
+   605→645, 연결 유지 640→680·원거리 곤충 340→370). 봇 유지 거리도
+   새 사거리에 맞춰 조금씩 벌렸고, 스킬 설명·스탯 수치는 아래 상수와
+   CHARACTERS를 그대로 쓰므로 자동으로 실제와 맞는다.
    템포 조정: 게임 템포를 확 늦췄다. 기본 이동속도
    221→190(캐릭터별 배율 유지), 기본 공격 간격·스킬 쿨타임 약 +15%,
    한 방 피해 약 +10%, 투사체 속도 약 -15%로 피할 시간을 벌었다.
@@ -1262,11 +1271,11 @@ var MINI_BASIC_DAMAGE = 34, MINI_BASIC_INTERVAL = 0.78;
 var MINI_BASIC_RANGE = 150, MINI_BASIC_LINE_HALF_W = 32; /* 기본 공격은 부채꼴이 아니라 조준 방향 일자 판정(반폭, 조준이 살짝 빗나가도 맞는 너비) */
 var BIG_SWING_DAMAGE = 54, BIG_SWING_RANGE = 230, BIG_SWING_HALF_ARC = 1.35;
 var MINI_STUN_CD = 5.6, MINI_STUN_TIME = 0.75; /* 강타: 5.6초마다 준비, 명중 시 0.75초 기절 */
-var ARROW_DAMAGE = 18, ARROW_INTERVAL = 0.62, ARROW_SPEED = 1150, ARROW_R = 8, ARROW_RANGE = 580; /* 일반 원거리 중 가장 길다 */
-var TRIPLE_DAMAGE = 17, TRIPLE_SPEED = 1280, TRIPLE_SPREAD = 0.16, TRIPLE_RANGE = 810;
+var ARROW_DAMAGE = 18, ARROW_INTERVAL = 0.62, ARROW_SPEED = 1150, ARROW_R = 8, ARROW_RANGE = 620; /* 일반 원거리 중 가장 길다 */
+var TRIPLE_DAMAGE = 17, TRIPLE_SPEED = 1280, TRIPLE_SPREAD = 0.16, TRIPLE_RANGE = 850;
 var POISON_TIME = 3, POISON_TICK_INTERVAL = 0.5, POISON_TICK_DAMAGE = 1.5; /* 초당 2, 총 6 */
 var POISON_SLOW_MULT = 0.85; /* 독에 걸린 동안 이동 속도 15% 감소 (약한 슬로우) */
-var ORB_DAMAGE = 19, ORB_INTERVAL = 0.78, ORB_SPEED = 1000, ORB_R = 13, ORB_RANGE = 570; /* 일반 원거리 중 가장 짧은 대신 크고 기절이 있다 */
+var ORB_DAMAGE = 19, ORB_INTERVAL = 0.78, ORB_SPEED = 1000, ORB_R = 13, ORB_RANGE = 610; /* 재히보다 살짝 짧은 대신 크고 기절이 있다 */
 var ORB_BIG_DAMAGE = 34, ORB_BIG_SPEED = 1080, ORB_BIG_R = 20;
 var ORB_STUN_TIME = 0.8; /* 레이 3번째 흑마법 강화 명중 시 기절 시간 */
 /* 레이 액티브 홀드 충전: 누르는 동안 커지고 놓으면 발사. 충전 비율에 따라
@@ -1275,7 +1284,7 @@ var ORB_CHARGE_MAX_TIME = 1.3;
 var ORB_CHARGE_MIN_DAMAGE = 20, ORB_CHARGE_MAX_DAMAGE = 55;
 var ORB_CHARGE_MIN_R = 16, ORB_CHARGE_MAX_R = 35;
 var ORB_CHARGE_MIN_SPEED = 1120, ORB_CHARGE_MAX_SPEED = 960;
-var ORB_CHARGE_RANGE = 830;
+var ORB_CHARGE_RANGE = 870;
 var ORB_CHARGE_MIN_EXPLODE = 72, ORB_CHARGE_MAX_EXPLODE = 118;
 var ORB_CHARGE_R = ORB_CHARGE_MAX_R;              /* 표시 기본값 */
 var ORB_CHARGE_EXPLODE_RADIUS = ORB_CHARGE_MAX_EXPLODE;
@@ -1319,7 +1328,7 @@ var DIVINE_SHIELD_AMOUNT = 20, DIVINE_SHIELD_TIME = 3, DIVINE_SHIELD_INTERNAL_CD
 var DIVINE_SPEED_MULT = 1.45, DIVINE_SPEED_TIME = 1.4; /* 보호막이 사라지면 속도 1.45배 */
 /* 밀러 */
 var MILLER_BASIC_DAMAGE = 25, MILLER_BASIC_INTERVAL = 0.78;
-var MILLER_BASIC_RANGE = 390, MILLER_BASIC_SPEED = 880, MILLER_BASIC_R = 11;
+var MILLER_BASIC_RANGE = 420, MILLER_BASIC_SPEED = 880, MILLER_BASIC_R = 11;
 var BUG_INTERVAL = 4.5, BUG_MAX = 2;
 var BUG_HP = 36, BUG_DAMAGE = 7, BUG_R = 13;
 var BUG_SPEED = 305, BUG_ATTACK_RANGE = 48, BUG_ATTACK_CD = 1.3;
@@ -1331,7 +1340,7 @@ var BUG_AGGRO_OWNER_DIST = 540, BUG_AGGRO_SELF_DIST = 380; /* 평소에는 밀�
 /* 원거리 곤충 (밀러 두 번째 액티브): 멀리서 산성 침을 뱉는다. 큰 곤충보다
    체력이 낮고 한 발 피해도 낮지만, 사거리 안에서 계속 견제한다 */
 var SPIT_BUG_HP = 50, SPIT_BUG_DAMAGE = 11, SPIT_BUG_R = 18;
-var SPIT_BUG_SPEED = 235, SPIT_BUG_RANGE = 340, SPIT_BUG_CD = 1.35;
+var SPIT_BUG_SPEED = 235, SPIT_BUG_RANGE = 370, SPIT_BUG_CD = 1.35;
 var SPIT_BUG_DURATION = 10, BUG_SPIT_SPEED = 760, BUG_SPIT_R = 9;
 /* 폴: 매우 짧은 사거리의 아주 빠른 그림자 단검 + 충전식 순간이동·은신 + 후방 1.7배 */
 var PAUL_BASIC_DAMAGE = 24, PAUL_BASIC_INTERVAL = 0.34; /* 공격력 1.5배(12→18)·공격 속도 약 1.2배(0.40→0.33초) */
@@ -1439,18 +1448,18 @@ var ZENON_GUARD_TIME = 1.4;
    적 타워에 막힌다. 액티브 공허의 속박은 맞히면 연결돼 2초 뒤
    속박하고, 연결 거리 밖으로 벗어나면 끊긴다. 패시브는 체력이
    절반 이하로 처음 떨어질 때 은신하며 똑같이 생긴 분신을 남긴다. */
-var BREATH_DAMAGE = 7, BREATH_INTERVAL = 0.145;
-var BREATH_RANGE = 525, BREATH_R = 12, BREATH_SPEED = 990;
-var BREATH_GAUGE_DRAIN_TIME = 2.5;      /* 가득 찬 게이지로 2.5초 연속 발사 */
+var BREATH_DAMAGE = 7, BREATH_INTERVAL = 0.14;
+var BREATH_RANGE = 565, BREATH_R = 12, BREATH_SPEED = 990;
+var BREATH_GAUGE_DRAIN_TIME = 2.7;      /* 가득 찬 게이지로 2.7초 연속 발사 */
 var BREATH_RECHARGE_DELAY = 0.35;       /* 손을 뗀 뒤 다시 차기까지 */
-var BREATH_RECHARGE_RATE = 0.55;        /* 초당 게이지 회복량 */
+var BREATH_RECHARGE_RATE = 0.60;        /* 초당 게이지 회복량 */
 var BREATH_MIN_GAUGE = 0.035;           /* 이보다 적으면 새로 발사 시작 불가 */
 var BREATH_SPREAD = 0.035, BREATH_MOVE_SLOW = 0.58;
 var BREATH_KNOCK = 0.55; /* 브레스 명중 시 약한 넉백 (연속으로 밀어낸다) */
-var VOID_CHAIN_RANGE = 605, VOID_CHAIN_SPEED = 1180, VOID_CHAIN_R = 13;
+var VOID_CHAIN_RANGE = 645, VOID_CHAIN_SPEED = 1180, VOID_CHAIN_R = 13;
 var VOID_CHAIN_DAMAGE = 21, VOID_CHAIN_TETHER_TIME = 2.0;
-var VOID_CHAIN_BREAK_RANGE = 640, VOID_CHAIN_SLOW = 0.80;
-var VOID_CHAIN_ROOT_TIME = 1.4, VOID_CHAIN_ROOT_DAMAGE = 24;
+var VOID_CHAIN_BREAK_RANGE = 680, VOID_CHAIN_SLOW = 0.80;
+var VOID_CHAIN_ROOT_TIME = 1.4, VOID_CHAIN_ROOT_DAMAGE = 26;
 var VOID_CLONE_HP_FRAC = 0.5, VOID_CLONE_STEALTH_TIME = 1.6;
 var VOID_CLONE_DURATION = 6, VOID_CLONE_SPEED_MULT = 1.30;
 /* ---- 두 번째 액티브 (미니·재히·레이·타이탄·칸만) ----
@@ -1506,14 +1515,14 @@ var VOID_WAVE_DAMAGE = 26, VOID_WAVE_RADIUS = 190, VOID_WAVE_PUSH_TO = 310, VOID
    조금 빠르게 헤엄친다. 대신 체력이 낮아 강 밖에서는 평범한 원거리다.
    파도는 넓고 짧은 캡슐 판정으로 맞은 상대를 파도 끝까지 밀어내고,
    미는 도중 벽·엄폐물·아레나 경계에 부딪히면 추가 피해를 준다. */
-var LILY_BASIC_DAMAGE = 23, LILY_BASIC_INTERVAL = 0.68;
-var LILY_BASIC_RANGE = 560, LILY_BASIC_SPEED = 1120, LILY_BASIC_R = 13;
+var LILY_BASIC_DAMAGE = 24, LILY_BASIC_INTERVAL = 0.68;
+var LILY_BASIC_RANGE = 600, LILY_BASIC_SPEED = 1120, LILY_BASIC_R = 13;
 var WAVE_RANGE = 240, WAVE_HALF_W = 105, WAVE_DAMAGE = 34, WAVE_WALL_DAMAGE = 38;
 var WAVE_RIVER_RANGE = 300, WAVE_RIVER_HALF_W = 135;
 var WAVE_RIVER_DAMAGE = 42, WAVE_RIVER_WALL_DAMAGE = 46;
 var WAVE_PUSH_TIME = 0.5, LILY_RIVER_SPEED_MULT = 1.08;
 var BUBBLE_COUNT = 3, BUBBLE_RIVER_COUNT = 5, BUBBLE_DURATION = 12;
-var BUBBLE_DAMAGE = 12, BUBBLE_SPEED = 990, BUBBLE_R = 10;
+var BUBBLE_DAMAGE = 13, BUBBLE_SPEED = 990, BUBBLE_R = 10;
 /* 준봉(은둔 고수): 긴 봉으로 거리를 두고 때리는 근접. 봉 난타는
    아타칸 기본 공격처럼 누르고 있는 동안 0.11초 간격으로 타격하며
    한 타마다 충전 1개를 쓰고(최대 10개), 누른 채 드래그하거나 조준
@@ -1775,10 +1784,10 @@ var CHARACTERS = [
     color:"#9fb2c8", dark:"#232f42", accent:"#e8c476", shape:"zenon", speed:1.0, maxHp:228, defense:0.12, radius:27 },
   { id:"atakan", name:"아타칸", title:"공허의 주인",
     basic:"atakanBasic", active:"voidChain", active2:"voidWave", passive:"voidClone",
-    color:"#7c3aed", dark:"#1e0a3d", accent:"#e879f9", shape:"atakan", speed:1.02, maxHp:154, defense:0.03, radius:27 },
+    color:"#7c3aed", dark:"#1e0a3d", accent:"#e879f9", shape:"atakan", speed:1.02, maxHp:162, defense:0.03, radius:27 },
   { id:"lily", name:"릴리", title:"물의 요정",
     basic:"lilyBasic", active:"wave", active2:"bubbleOrbit", passive:"waterSpirit",
-    color:"#38bdf8", dark:"#075985", accent:"#bae6fd", shape:"lily", speed:1.02, maxHp:138, defense:0.03, radius:24 },
+    color:"#38bdf8", dark:"#075985", accent:"#bae6fd", shape:"lily", speed:1.02, maxHp:144, defense:0.03, radius:24 },
   { id:"junbong", name:"준봉", title:"은둔 고수",
     basic:"junbongBasic", active:"staffFlurry", active2:"staffPush", passive:"beggarEvasion",
     color:"#78716c", dark:"#292524", accent:"#facc15", shape:"junbong", speed:1.09, maxHp:208, defense:0.04, radius:24 }
@@ -7599,7 +7608,7 @@ function botInput(dt){
     }
   } else if (me.char === "miller"){
     /* 짧은 사거리 침뱉기 범위 안에서 거리를 유지한다 */
-    radial = dist > 350 ? 1 : (dist < 225 ? -0.85 : 0);
+    radial = dist > 380 ? 1 : (dist < 225 ? -0.85 : 0);
     strafeAmt = 0.85;
   } else if (me.char === "paul"){
     /* 바짝 붙어 단검을 휘두르고, 상대 뒤를 노리며 빙글빙글 돈다 */
@@ -7631,11 +7640,11 @@ function botInput(dt){
     }
   } else if (me.char === "atakan"){
     /* 브레스 사거리 안에서 거리를 유지하며 계속 쏜다 */
-    radial = dist > 445 ? 1 : (dist < 280 ? -1 : 0); /* 아타칸 사거리 525 안 */
+    radial = dist > 485 ? 1 : (dist < 280 ? -1 : 0); /* 아타칸 사거리 565 안 */
     strafeAmt = me.breathFiring ? 0.4 : 0.85;
   } else if (me.char === "ray" && me.charging){
     /* 충전 중에는 거리만 유지하며 천천히 돈다 */
-    radial = dist > 420 ? 0.45 : (dist < 300 ? -0.45 : 0);
+    radial = dist > 455 ? 0.45 : (dist < 300 ? -0.45 : 0);
     strafeAmt = 0.35;
   } else if (me.char === "encore"){
     /* 피해는 거리와 무관하니 다른 원거리보다 조금 먼 거리를 유지한다 */
@@ -7649,8 +7658,8 @@ function botInput(dt){
     /* 물 마법 사거리 안에서 견제한다. 강 안이면 강화 이점을 살려
        조금 더 붙어 파도 각을 노린다 */
     radial = lilyInRiver(me)
-      ? (dist > 430 ? 1 : (dist < 250 ? -0.9 : 0))
-      : (dist > 490 ? 1 : (dist < 300 ? -1 : 0));
+      ? (dist > 455 ? 1 : (dist < 250 ? -0.9 : 0))
+      : (dist > 530 ? 1 : (dist < 300 ? -1 : 0));
     strafeAmt = 0.8;
   } else if (me.char === "junbong"){
     /* 긴 봉 사거리 가장자리를 유지하고, 충전이 쌓이면 난타 사거리로 파고든다 */
@@ -7663,11 +7672,11 @@ function botInput(dt){
     }
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
+    radial = dist > 530 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 610 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
+    radial = dist > 540 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 620 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -7676,8 +7685,8 @@ function botInput(dt){
     var towerWant = isMeleeChar(me.char)
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
-         : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 505));
+         : me.char === "atakan" ? 405
+         : clamp(basicRangeFor(me.char) - 55, 300, 545));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -16214,11 +16223,11 @@ function drawSkillPreview(positions){
     }
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
+    radial = dist > 530 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 610 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
+    radial = dist > 540 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 620 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -16227,8 +16236,8 @@ function drawSkillPreview(positions){
     var towerWant = isMeleeChar(me.char)
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
-         : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 505));
+         : me.char === "atakan" ? 405
+         : clamp(basicRangeFor(me.char) - 55, 300, 545));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -24479,11 +24488,11 @@ function drawSkillPreview(positions){
     }
   } else if (me.char === "atakan"){
     /* 브레스 사거리 안에서 거리를 유지하며 계속 쏜다 */
-    radial = dist > 445 ? 1 : (dist < 280 ? -1 : 0); /* 아타칸 사거리 525 안 */
+    radial = dist > 485 ? 1 : (dist < 280 ? -1 : 0); /* 아타칸 사거리 565 안 */
     strafeAmt = me.breathFiring ? 0.4 : 0.85;
   } else if (me.char === "ray" && me.charging){
     /* 충전 중에는 거리만 유지하며 천천히 돈다 */
-    radial = dist > 420 ? 0.45 : (dist < 300 ? -0.45 : 0);
+    radial = dist > 455 ? 0.45 : (dist < 300 ? -0.45 : 0);
     strafeAmt = 0.35;
   } else if (me.char === "encore"){
     /* 피해는 거리와 무관하니 다른 원거리보다 조금 먼 거리를 유지한다 */
@@ -24495,11 +24504,11 @@ function drawSkillPreview(positions){
     strafeAmt = me.stealthT > 0 ? 1.15 : 0.85;
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
+    radial = dist > 530 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 610 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
+    radial = dist > 540 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 620 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -24508,8 +24517,8 @@ function drawSkillPreview(positions){
     var towerWant = isMeleeChar(me.char)
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
-         : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 505));
+         : me.char === "atakan" ? 405
+         : clamp(basicRangeFor(me.char) - 55, 300, 545));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -32693,11 +32702,11 @@ function drawSkillPreview(positions){
     }
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
+    radial = dist > 530 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 610 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
+    radial = dist > 540 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 620 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -32706,8 +32715,8 @@ function drawSkillPreview(positions){
     var towerWant = isMeleeChar(me.char)
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
-         : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 505));
+         : me.char === "atakan" ? 405
+         : clamp(basicRangeFor(me.char) - 55, 300, 545));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -40945,11 +40954,11 @@ function drawSkillPreview(positions){
     strafeAmt = me.stealthT > 0 ? 1.15 : 0.85;
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
+    radial = dist > 530 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 610 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
+    radial = dist > 540 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 620 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -40958,8 +40967,8 @@ function drawSkillPreview(positions){
     var towerWant = isMeleeChar(me.char)
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
-         : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 505));
+         : me.char === "atakan" ? 405
+         : clamp(basicRangeFor(me.char) - 55, 300, 545));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -49143,11 +49152,11 @@ function drawSkillPreview(positions){
     }
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
+    radial = dist > 530 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 610 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
+    radial = dist > 540 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 620 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -49156,8 +49165,8 @@ function drawSkillPreview(positions){
     var towerWant = isMeleeChar(me.char)
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
-         : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 505));
+         : me.char === "atakan" ? 405
+         : clamp(basicRangeFor(me.char) - 55, 300, 545));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -57408,11 +57417,11 @@ function drawSkillPreview(positions){
     }
   } else if (me.char === "atakan"){
     /* 브레스 사거리 안에서 거리를 유지하며 계속 쏜다 */
-    radial = dist > 445 ? 1 : (dist < 280 ? -1 : 0); /* 아타칸 사거리 525 안 */
+    radial = dist > 485 ? 1 : (dist < 280 ? -1 : 0); /* 아타칸 사거리 565 안 */
     strafeAmt = me.breathFiring ? 0.4 : 0.85;
   } else if (me.char === "ray" && me.charging){
     /* 충전 중에는 거리만 유지하며 천천히 돈다 */
-    radial = dist > 420 ? 0.45 : (dist < 300 ? -0.45 : 0);
+    radial = dist > 455 ? 0.45 : (dist < 300 ? -0.45 : 0);
     strafeAmt = 0.35;
   } else if (me.char === "encore"){
     /* 피해는 거리와 무관하니 다른 원거리보다 조금 먼 거리를 유지한다 */
@@ -57424,11 +57433,11 @@ function drawSkillPreview(positions){
     strafeAmt = me.stealthT > 0 ? 1.15 : 0.85;
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
+    radial = dist > 530 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 610 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
+    radial = dist > 540 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 620 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -57437,8 +57446,8 @@ function drawSkillPreview(positions){
     var towerWant = isMeleeChar(me.char)
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
-         : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 505));
+         : me.char === "atakan" ? 405
+         : clamp(basicRangeFor(me.char) - 55, 300, 545));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -65622,11 +65631,11 @@ function drawSkillPreview(positions){
     }
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
+    radial = dist > 530 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 610 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
+    radial = dist > 540 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 620 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -65635,8 +65644,8 @@ function drawSkillPreview(positions){
     var towerWant = isMeleeChar(me.char)
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
-         : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 505));
+         : me.char === "atakan" ? 405
+         : clamp(basicRangeFor(me.char) - 55, 300, 545));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
