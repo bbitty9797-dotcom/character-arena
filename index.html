@@ -13,9 +13,9 @@
     --line:#3d5173; --blue:#3b82f6; --red:#ef4444; --stage:#0b1a24;
     --gold:#c8aa6e; --gold-bright:#e8c476;
     --joy:clamp(92px,29vw,128px);
-    --skill:clamp(72px,22vw,96px);
-    --spell:clamp(50px,15vw,64px);
-    --skill2:clamp(56px,17.5vw,72px);
+    --skill:clamp(70px,21vw,92px);
+    --spell:clamp(48px,14.5vw,60px);
+    --skill2:clamp(56px,17vw,70px);
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body{ height:100%; overflow:hidden; overscroll-behavior:none; }
@@ -113,12 +113,13 @@
      아레나가 화면 맨 아래까지 이어지고, 스틱·버튼은 반투명하게 떠서
      그 아래 캐릭터와 지형이 비쳐 보인다. 오버레이 자체는 터치를 받지
      않고 버튼·스틱 원만 받아, 사이 빈 곳의 터치는 맵으로 지나간다.
-     오른쪽 아래 배치: 스킬 버튼은 조준 스틱(오른쪽 아래) 바로 위쪽에
-     스틱과 중심을 맞춰 10px 간격으로 두고, 스펠 버튼은 스킬 왼쪽 옆에
-     8px 간격으로 작게 붙인다. 오른손 엄지가 조준에서 위로 올려 스킬,
-     왼쪽으로 밀어 스펠에 닿고 원끼리 겹치지 않아 터치가 섞이지 않는다.
-     스킬 right는 조준 스틱(right 26px)과 중심이 맞는 값
-     26px + (--joy - --skill)/2, bottom은 스틱 위 24px + --joy + 10px이다.
+     오른쪽 아래 배치 (롤 모바일식 엄지 아크): 큰 조준(공격) 스틱을
+     오른쪽 아래에 두고, 스킬1은 그 왼쪽 위 대각선에 원끼리 살짝
+     겹치게 붙이고, 스킬2는 스킬1 위쪽(공격 스틱 위)에, 점멸·점화는
+     스킬1 왼쪽에 작은 원으로 붙인다. 전부 공격 스틱 가까이에 모여
+     오른손 엄지가 부채꼴로 바로 닿는다. 각 버튼의 right/bottom은
+     조준 스틱 중심(right 26px+--joy/2, bottom 24px+--joy/2)에서
+     대각선 방향으로 반지름 합만큼 떨어진 자리로 계산한 값이다.
      (#app이 이미 하단 안전 영역만큼 짧아져
      있어 아래 24px 여백이면 탭 바에 가리지 않는다.)
      스틱·버튼을 화면 가장자리에서 26px(아래 24px) 안쪽으로 들여놔,
@@ -131,9 +132,7 @@
   #controls *{ touch-action:none; }
   #joyL{ left:26px; bottom:24px; }
   #joyR{ right:26px; bottom:24px; }
-  #skillCol{ position:absolute; z-index:6; pointer-events:none;
-    right:calc(26px + (var(--joy) - var(--skill)) / 2);
-    bottom:calc(34px + var(--joy)); }
+  #skillCol{ position:absolute; inset:0; z-index:6; pointer-events:none; }
   #game{ position:absolute; left:0; top:0; display:block; touch-action:none; }
   /* 가장자리 가드: 게임 중 양쪽 가장자리 14px 띠가 터치를 먼저 받아
      카톡 웹뷰의 스와이프 뒤로가기 제스처로 번지지 않게 한다.
@@ -176,7 +175,9 @@
      같은 글자는 넣지 않고, 쿨타임은 어두운 덮개가 위에서 줄어들며 아래부터
      밝게 차오르는 모습으로만 보여준다. 폴 충전은 점, 비치 원소는 색으로만
      표시한다. */
-  #skillBtn{ position:relative; flex:none; pointer-events:auto;
+  #skillBtn{ position:absolute; flex:none; pointer-events:auto;
+    right:calc(18px + var(--joy) * .854 - var(--skill) * .146);
+    bottom:calc(16px + var(--joy) * .854 - var(--skill) * .146);
     width:var(--skill); height:var(--skill); z-index:6; display:none; border-radius:50%; padding:0;
     flex-direction:column; align-items:center; justify-content:center; overflow:hidden;
     /* 맵 위에 떠 있어도 아래 캐릭터가 비치게 반투명으로 둔다 */
@@ -207,8 +208,8 @@
   #skillBtn.element{ border-color:var(--el,#e8c476); border-width:4px;
     box-shadow:0 0 20px var(--el,rgba(200,170,110,.3)),
       inset 0 0 18px var(--el,rgba(200,170,110,.3)); }
-  #skillCol{ flex:none; display:none; flex-direction:column; align-items:center; z-index:6; }
-  #stage.playing #skillCol{ display:flex; }
+  #skillCol{ display:none; z-index:6; }
+  #stage.playing #skillCol{ display:block; }
   #skillBtn.ready{ background:linear-gradient(180deg,rgba(15,118,110,.60),rgba(17,94,89,.60)); color:#fff; border-color:var(--gold-bright); }
   #skillBtn.ready.element{ border-color:var(--el,#e8c476); }
   #skillBtn.aiming{ background:linear-gradient(180deg,rgba(180,83,9,.72),rgba(146,64,14,.72)); color:#fff;
@@ -216,14 +217,11 @@
   #skillBtn.cancel{ background:linear-gradient(180deg,rgba(127,29,29,.72),rgba(69,10,10,.72)); color:#fecaca;
     border-color:#f87171; box-shadow:0 0 18px rgba(239,68,68,.6); }
   #skillBtn.cooldown{ color:#e2e8f0; }
-  /* 버튼 배치 (롤 모바일식 오른손 엄지 아크): 조준 스틱 위쪽에 큰
-     액티브 1, 그 왼쪽 위 대각선에 액티브 2, 더 왼쪽 아래 대각선에
-     소환사 스펠을 둬 한 손 엄지로 부채꼴로 닿게 한다. 조이스틱과는
-     세로로 떨어져 겹치지 않는다. 액티브 2가 없는 캐릭터는 스펠이
-     액티브 1 왼쪽 대각선으로 당겨진다. */
+  /* 스킬2: 스킬1 바로 위쪽에 살짝 오른쪽으로 치우쳐 붙인다
+     (공격 스틱 위쪽 자리). 스킬1과 원이 살짝 겹쳐 한 덩어리로 보인다. */
   #skill2Btn{ position:absolute; z-index:6; pointer-events:auto;
-    right:calc(var(--skill) + 10px);
-    bottom:calc(var(--skill) * .58);
+    right:calc(-10px + var(--joy) * .854 + var(--skill) * .354 - var(--skill2) * .5);
+    bottom:calc(6px + var(--joy) * .854 + var(--skill) * .854);
     width:var(--skill2); height:var(--skill2);
     display:none; border-radius:50%; padding:0; overflow:hidden;
     flex-direction:column; align-items:center; justify-content:center;
@@ -255,9 +253,11 @@
     background:rgba(4,80,42,.82); border:1.5px solid rgba(167,243,208,.85);
     pointer-events:none; font-variant-numeric:tabular-nums; }
   #skill2Count[hidden]{ display:none; }
+  /* 점멸·점화: 스킬1 왼쪽에 작은 원으로 붙인다. 스킬2가 없는
+     캐릭터도 같은 자리라 손가락 위치가 캐릭터마다 달라지지 않는다. */
   #spellBtn{ position:absolute; z-index:6; pointer-events:auto;
-    right:calc(var(--skill) + var(--skill2) + 20px);
-    bottom:calc(var(--skill) * .06);
+    right:calc(10px + var(--joy) * .854 + var(--skill) * .854);
+    bottom:calc(-2px + var(--joy) * .854 + var(--skill) * .354 - var(--spell) * .5);
     width:var(--spell); height:var(--spell);
     display:none; border-radius:50%; padding:0; overflow:hidden;
     flex-direction:column; align-items:center; justify-content:center;
@@ -267,8 +267,6 @@
     box-shadow:0 6px 18px rgba(0,0,0,.4), 0 0 12px rgba(200,170,110,.3);
     touch-action:none; user-select:none; -webkit-user-select:none; }
   #stage.playing #spellBtn{ display:flex; }
-  #skillCol:not(.has2) #spellBtn{ right:calc(var(--skill) + 10px);
-    bottom:calc(var(--skill) * .34); }
   #spellBtn:active{ transform:none; }
   #spellBtn .spellIcon{ font-size:calc(var(--spell) * .46); line-height:1; position:relative; z-index:1;
     pointer-events:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.65)); }
@@ -573,7 +571,7 @@
     font-size:15px; padding:8px 16px; border-radius:99px; pointer-events:none; white-space:nowrap; }
   /* 토스트는 오른쪽 아래 스킬 버튼보다 위에 떠서 가리지 않는다 */
   #toast{ position:absolute; left:50%;
-    bottom:calc(var(--joy) + var(--skill) + 44px);
+    bottom:calc(20px + var(--joy) * .854 + var(--skill) * .854 + var(--skill2));
     transform:translateX(-50%) translateY(12px); z-index:20; background:#0d1830; border:1px solid var(--gold); color:#f0e6d2;
     font-weight:600; font-size:14px; padding:10px 16px; border-radius:14px; opacity:0;
     pointer-events:none; transition:.25s; max-width:calc(100% - 32px); text-align:center; line-height:1.45; }
@@ -594,13 +592,15 @@
     :root{ --joy:min(128px,36vh); --skill:min(84px,24vh);
       --spell:min(60px,17vh); --skill2:min(66px,20vh); }
     /* 가로 화면에서도 맵이 화면 전체를 채우고 스틱은 양쪽 가운데에
-       겹친다. 스킬은 조준 스틱(오른쪽 가운데) 바로 위쪽에 중심을
-       맞춰 10px 간격으로 두고, 스펠은 그 왼쪽 옆에 그대로 붙는다. */
+       겹친다. 버튼 뭉치는 조준 스틱 중심(세로 50%)을 기준으로
+       같은 아크 배치를 유지한다. */
     #joyL{ left:26px; bottom:auto; top:50%; transform:translateY(-50%); }
     /* 코인·장비창은 가로 화면에서도 왼쪽 위 구석 그대로 (스틱은 가운데) */
     #joyR{ right:26px; bottom:auto; top:50%; transform:translateY(-50%); }
-    #skillCol{ bottom:auto;
-      top:calc(50% - var(--joy) / 2 - var(--skill) - 10px); }
+    #skillBtn{ bottom:calc(50% + var(--joy) * .354 - var(--skill) * .146 - 8px); }
+    #skill2Btn{ bottom:calc(50% + var(--joy) * .354 + var(--skill) * .854 - 18px); }
+    #spellBtn{ bottom:calc(50% + var(--joy) * .354 + var(--skill) * .354
+      - var(--spell) * .5 - 26px); }
     #toast{ bottom:18px; }
   }
   /* 좁은 폰에서도 가장자리 여백은 20px 아래로 줄이지 않는다.
@@ -608,7 +608,9 @@
   @media (max-width:340px){
     #joyL{ left:20px; }
     #joyR{ right:20px; }
-    #skillCol{ right:calc(20px + (var(--joy) - var(--skill)) / 2); }
+    #skillBtn{ right:calc(12px + var(--joy) * .854 - var(--skill) * .146); }
+    #skill2Btn{ right:calc(-16px + var(--joy) * .854 + var(--skill) * .354 - var(--skill2) * .5); }
+    #spellBtn{ right:calc(4px + var(--joy) * .854 + var(--skill) * .854); }
   }
   /* ---------- 품질 다듬기: 유리 질감·깊이·광택 ---------- */
   .panel{ background:linear-gradient(180deg,rgba(24,40,68,.96),rgba(10,20,40,.97));
@@ -661,6 +663,117 @@
   #toast{ box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 12px 34px rgba(0,0,0,.55); }
   .roomCode{ background:linear-gradient(180deg,#fff3d6,#e8c476 60%,#b98f45);
     -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  /* ---------- 깔끔한 평면 스타일 ----------
+     버튼·아이콘·패널은 그라데이션과 빛 번짐을 빼고, 어두운 반투명
+     바탕에 얇은 테두리와 단순한 선 아이콘만 남긴다. */
+  body{ background:#0b1220; }
+  .panel{ background:#101827; border:1px solid rgba(255,255,255,.10);
+    border-radius:20px; backdrop-filter:none; -webkit-backdrop-filter:none;
+    box-shadow:0 16px 40px rgba(0,0,0,.45); }
+  .panel h1{ background:none; -webkit-background-clip:initial;
+    background-clip:initial; color:#f3f6fb; filter:none; }
+  .panel h2{ color:#f3f6fb; }
+  button{ background:#1a2538; border:1px solid rgba(255,255,255,.14);
+    box-shadow:none; }
+  button.primary, button.blue{ background:#d9b36c; border-color:#d9b36c;
+    color:#241a05; box-shadow:none; }
+  input,textarea{ background:#0d1626; border-color:rgba(255,255,255,.14); }
+  .note{ background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.12); }
+  .divider{ color:#94a3b8; }
+  .divider::before,.divider::after{ background:rgba(255,255,255,.14); }
+  .charCard,.skillCard,.spellCard,.charStats .stat{
+    background:#162033; border:1px solid rgba(255,255,255,.09);
+    box-shadow:none; }
+  .charCard .cTitle{ color:#94a3b8; }
+  .charCard.selected,.spellCard.selected{
+    background:#1d2a42; border-color:#d9b36c; box-shadow:none; }
+  .charCard.selected .cName,.spellCard.selected .spName{ color:#f3f6fb; }
+  .charCard.selected::after,.spellCard.selected::after{
+    background:#d9b36c; box-shadow:none; }
+  .skillCard.selected{ background:#1d2a42; border-color:rgba(255,255,255,.35);
+    box-shadow:none; }
+  .skillCard[aria-expanded="true"]{ border-color:rgba(255,255,255,.35);
+    box-shadow:none; }
+  .charStats .statLabel{ color:#94a3b8; }
+  .charStats .statValue{ color:#f3f6fb; }
+  .skillCard .sIcon,.spellCard .spIcon,.tipIcon{
+    background:#0d1626; border:1px solid rgba(255,255,255,.14);
+    box-shadow:none; color:#e2e8f0; }
+  .skillCard .sIcon svg,.spellCard .spIcon svg,.tipIcon svg{
+    width:20px; height:20px; display:block; }
+  .tipIcon svg{ width:22px; height:22px; }
+  .sType{ background:rgba(255,255,255,.07) !important;
+    border:1px solid rgba(255,255,255,.16) !important; color:#cbd5e1 !important; }
+  .spellPickLabel{ color:#94a3b8; }
+  #skillTip{ background:#101827; border-color:rgba(255,255,255,.14);
+    box-shadow:0 16px 40px rgba(0,0,0,.5); }
+  #skillTip.tip-below::after{ background:#101827;
+    border-left-color:rgba(255,255,255,.14);
+    border-top-color:rgba(255,255,255,.14); }
+  #skillTip.tip-above::after{ background:#101827;
+    border-right-color:rgba(255,255,255,.14);
+    border-bottom-color:rgba(255,255,255,.14); }
+  .tipStats{ color:#d9b36c; border-top-color:rgba(255,255,255,.12); }
+  .roomCode{ background:none; -webkit-background-clip:initial;
+    background-clip:initial; color:#f3f6fb; text-shadow:none; }
+  /* HUD */
+  .hudBtn{ background:rgba(13,20,34,.62);
+    border:1px solid rgba(255,255,255,.18); box-shadow:none; }
+  #killDots{ background:rgba(13,20,34,.62);
+    border:1px solid rgba(255,255,255,.18); box-shadow:none; }
+  #kdRound{ color:#e2e8f0; }
+  #zonePill{ background:rgba(13,20,34,.62);
+    border:1px solid rgba(255,255,255,.18); color:#e2e8f0; text-shadow:none; }
+  #toast{ background:#101827; border-color:rgba(255,255,255,.16);
+    box-shadow:0 10px 28px rgba(0,0,0,.45); }
+  /* 조이스틱: 얇은 원 + 평평한 노브 */
+  .joy .base{ background:rgba(13,20,34,.34);
+    border:1.5px solid rgba(255,255,255,.30); box-shadow:none; }
+  #joyR .base{ border-color:rgba(252,165,165,.50); }
+  .joy .knob{ background:rgba(165,205,252,.88); border:none;
+    box-shadow:0 3px 10px rgba(0,0,0,.35); }
+  #joyR .knob{ background:rgba(252,175,175,.92); }
+  /* 스킬·스펠 버튼: 어두운 원 + 얇은 테두리 + 흰 선 아이콘 */
+  #skillBtn,#skill2Btn,#spellBtn{
+    background:rgba(13,20,34,.62); color:#f8fafc;
+    border:1.5px solid rgba(255,255,255,.38);
+    box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  #skillBtn .skillIcon,#skill2Btn .skillIcon,#spellBtn .spellIcon{
+    display:flex; align-items:center; justify-content:center;
+    filter:none; }
+  #skillBtn .skillIcon svg{ width:calc(var(--skill) * .48);
+    height:calc(var(--skill) * .48); display:block; }
+  #skill2Btn .skillIcon svg{ width:calc(var(--skill2) * .48);
+    height:calc(var(--skill2) * .48); display:block; }
+  #spellBtn .spellIcon svg{ width:calc(var(--spell) * .50);
+    height:calc(var(--spell) * .50); display:block; }
+  #skillBtn.ready{ background:rgba(20,30,48,.68);
+    border-color:rgba(125,211,252,.90); box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  #skill2Btn.ready{ background:rgba(20,30,48,.68);
+    border-color:rgba(196,181,253,.90); box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  #spellBtn.ready.flash{ border-color:rgba(253,224,71,.85);
+    box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  #spellBtn.ready.ignite{ border-color:rgba(251,146,60,.90);
+    box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  #skillBtn.aiming,#skill2Btn.aiming,#spellBtn.aiming{
+    background:rgba(69,45,10,.68); border-color:#fbbf24;
+    box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  #skillBtn.cancel,#skill2Btn.cancel,#spellBtn.cancel{
+    background:rgba(69,16,16,.68); border-color:#f87171;
+    box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  #skillBtn.element{ border-color:var(--el,#e8c476); border-width:2px;
+    box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  #skillBtn.cooldown .skillIcon,#skill2Btn.cooldown .skillIcon,
+  #spellBtn.cooldown .spellIcon{ opacity:.55; filter:none; }
+  #skillBtn .skillCdFill,#skill2Btn .skillCdFill,#spellBtn .spellCdFill{
+    background:rgba(2,6,16,.55); box-shadow:inset 0 -2px 0 rgba(255,255,255,.65); }
+  #skillDots i{ border-color:rgba(255,255,255,.7); }
+  #skillDots i.on{ background:#f8fafc; box-shadow:none; }
+  #skill2Count{ background:rgba(13,20,34,.85);
+    border:1px solid rgba(255,255,255,.35); color:#f8fafc; }
+  .vsSpell{ background:rgba(13,20,34,.55);
+    border:1px solid rgba(255,255,255,.35); }
 </style>
 </head>
 <body>
@@ -849,7 +962,7 @@
         <p style="margin:10px 0 0"><b>3판 2선승제</b>예요 · 한 판에서 한 명이 죽으면 그 판이 끝나고 <b>둘 다 시작 위치·풀피·스킬 초기화</b>로 다시 시작해요 · 구역·폭발 통·회복 오브도 판마다 새로 시작해요 · 먼저 <b>2판</b>을 이기면 최종 승리해요.</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
-        <button class="big" id="botBtn">🤖 봇과 연습하기</button>
+        <button class="big" id="botBtn">봇과 연습하기</button>
       </div>
 
       <div id="lobbyRoomHost" hidden>
@@ -2021,7 +2134,7 @@ function makePlayer(i){
            breathFiring:false, breathGauge:1, breathAngle:SPAWN_ANGLES[i],
            breathShotT:0, breathEmpty:false, breathRegenDelayT:0,
            chainT:0, chainBy:-1, voidCloneUsed:false, voidStealthT:0,
-           castT:0, castDur:0, castFireT:0, castWindup:0, castKind:"", castAngle:0, castDist:0, castAuto:false, castFired:false,
+           castT:0, castDur:0, castFireT:0, castWindup:0, castKind:"", castAngle:0, castDist:0, castAuto:false, castFired:false, skillLockT:0,
            atkT:0, atkDur:0, atkFireT:0, atkWindup:0, atkKind:"", atkAngle:SPAWN_ANGLES[i],
            atkFired:false, atkAuto:false, atkMoveSlow:1,
            hitT:0, hitAngle:0, hitPower:0,
@@ -2058,7 +2171,7 @@ function resetSkillState(p){
   p.charging = false; p.chargeT = 0; p.chargeAngle = 0; p.chargeAuto = false; p.atkSlowT = 0;
   p.castT = 0; p.castDur = 0; p.castFireT = 0; p.castWindup = 0;
   p.castKind = ""; p.castAngle = 0; p.castDist = 0;
-  p.castAuto = false; p.castFired = false;
+  p.castAuto = false; p.castFired = false; p.skillLockT = 0;
   p.atkT = 0; p.atkDur = 0; p.atkFireT = 0; p.atkWindup = 0;
   p.atkKind = ""; p.atkAngle = p.angle; p.atkFired = false;
   p.atkAuto = false; p.atkMoveSlow = 1;
@@ -2988,14 +3101,15 @@ function applyStun(targetIdx, attackerIdx, hx, hy, dur){
   target.vx *= 0.2; target.vy *= 0.2; target.dashT = 0;
   if (target.castT > 0){
     target.castT = 0; target.castKind = ""; target.castFired = false;
+    target.skillLockT = 0;
   }
   if (target.atkT > 0){
     /* 기절하면 기본 공격 준비 동작도 끊긴다 (이미 나간 공격은 그대로) */
     target.atkT = 0; target.atkKind = ""; target.atkFired = false;
   }
-  if (target.charging){
+    if (target.charging){
     /* 기절하면 충전이 끊기고 쿨타임이 시작된다 */
-    target.charging = false; target.chargeT = 0;
+    target.charging = false; target.chargeT = 0; target.skillLockT = 0;
     target.skillCd = SKILLS.chargeOrb.cd;
     pushEvent({t:"chargeCancel", x:target.x, y:target.y, who:targetIdx});
   }
@@ -3087,7 +3201,7 @@ function tryUseSpell(i, input){
     var pos = resolveTargetPos(p.x, p.y, angle, FLASH_DIST, 0, FLASH_DIST,
                                playerRadius(p), false);
     if (p.charging){
-      p.charging = false; p.chargeT = 0;
+      p.charging = false; p.chargeT = 0; p.skillLockT = 0;
       p.skillCd = SKILLS.chargeOrb.cd;
       pushEvent({t:"chargeCancel", x:p.x, y:p.y, who:i});
     }
@@ -3095,7 +3209,7 @@ function tryUseSpell(i, input){
       p.breathFiring = false;
       p.breathRegenDelayT = BREATH_RECHARGE_DELAY;
     }
-    if (p.castT > 0){ p.castT = 0; p.castKind = ""; p.castFired = false; }
+    if (p.castT > 0){ p.castT = 0; p.castKind = ""; p.castFired = false; p.skillLockT = 0; }
     if (p.atkT > 0){ p.atkT = 0; p.atkKind = ""; p.atkFired = false; }
     p.x = pos.x; p.y = pos.y; p.vx *= 0.3; p.vy *= 0.3; p.dashT = 0;
     collideWalls(p, playerRadius(p));
@@ -4157,12 +4271,17 @@ function autoSkillAim(i, fallbackAngle){
   return { angle:d > 0.001 ? Math.atan2(dy,dx) : fallback,
            dist:clamp(d, range[0], range[1]) };
 }
+/* 스킬 모션이 진행 중인지: 시전(준비+후딜)·충전·점프·모션 잠금이
+   남아 있으면 다른 스킬은 나가지 않는다. 화면 표시는 따로 하지 않는다. */
+function skillMotionBusy(p){
+  return p.castT > 0 || p.charging || p.airT > 0 || (p.skillLockT || 0) > 0;
+}
 function tryUseSkill(i, aimAngle, skillDist, autoAim){
   /* 액티브는 바로 터지지 않고 짧은 준비 동작을 거친다. 자동 조준이면
      준비가 끝날 때까지 상대 현재 위치를 따라가고, 수동 조준이면
      정한 방향·위치 그대로 발동한다. 준비 중 쓰러지면 발동하지 않는다. */
   var p = sim.players[i];
-  if (!p.alive || p.skillCd > 0 || p.airT > 0 || p.castT > 0 || p.charging ||
+  if (!p.alive || p.skillCd > 0 || skillMotionBusy(p) ||
       (p.guardT || 0) > 0 ||
       (p.atkT > 0 && !p.atkFired) ||
       (p.stunT || 0) > 0 || sim.phase !== "playing") return false;
@@ -4190,7 +4309,7 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
   if (p.active === "chargeOrb"){
     /* 레이 홀드 충전 시작: 버튼을 누르고 있는 동안 커지고, 놓으면 발사된다.
        쿨타임은 발사할 때(또는 기절로 끊길 때)부터 돈다 */
-    p.charging = true; p.chargeT = 0;
+    p.charging = true; p.chargeT = 0; p.skill2BufT = 0;
     p.chargeAngle = aimAngle; p.chargeAuto = false;
     p.angle = aimAngle;
     pushEvent({t:"orbCharge", x:p.x, y:p.y, who:i, angle:aimAngle,
@@ -4216,6 +4335,8 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
   p.castDist = skillDist;
   p.castAuto = !!autoAim;
   p.castFired = false;
+  p.skillLockT = p.castDur; /* 모션이 끝날 때까지 다른 스킬 잠금 */
+  p.skill2BufT = 0;
   p.angle = aimAngle;
   pushEvent({t:"castStart", x:p.x, y:p.y, who:i, kind:p.active, angle:aimAngle});
   return true;
@@ -4234,8 +4355,8 @@ function autoSkill2Aim(i, fallbackAngle){
 }
 function tryUseSkill2(i, aimAngle, skillDist, autoAim){
   var p = sim.players[i];
-  if (!p.active2 || !p.alive || (p.skill2Cd || 0) > 0 || p.airT > 0 ||
-      p.castT > 0 || p.charging || (p.guardT || 0) > 0 ||
+  if (!p.active2 || !p.alive || (p.skill2Cd || 0) > 0 ||
+      skillMotionBusy(p) || (p.guardT || 0) > 0 ||
       (p.atkT > 0 && !p.atkFired) ||
       (p.stunT || 0) > 0 || sim.phase !== "playing") return false;
   if (p.atkT > 0){ p.atkT = 0; p.atkKind = ""; }
@@ -4263,6 +4384,10 @@ function tryUseSkill2(i, aimAngle, skillDist, autoAim){
   p.castDist = skillDist;
   p.castAuto = !!autoAim;
   p.castFired = false;
+  /* 뇌진탕은 점프·착지까지가 모션이라 시전 시간보다 길게 잠근다 */
+  p.skillLockT = p.active2 === "concussion"
+    ? cast.windup + CONCUSSION_AIR_TIME + 0.18 : p.castDur;
+  p.skillBufT = 0;
   p.angle = aimAngle;
   pushEvent({t:"castStart", x:p.x, y:p.y, who:i, kind:p.active2, angle:aimAngle});
   return true;
@@ -5430,6 +5555,7 @@ function stepSim(dt){
     p.fireCd -= dt;
     p.skillCd = Math.max(0, p.skillCd-dt);
     p.skill2Cd = Math.max(0, (p.skill2Cd || 0)-dt);
+    p.skillLockT = Math.max(0, (p.skillLockT || 0)-dt);
     p.blindT = Math.max(0, (p.blindT || 0)-dt);
     p.spellCd = Math.max(0, (p.spellCd || 0)-dt);
     p.divineShieldCdT = Math.max(0, p.divineShieldCdT-dt);
@@ -5547,6 +5673,15 @@ function stepSim(dt){
         var fireFrac = orbChargeFrac(p), fireAngle = p.chargeAngle;
         p.charging = false; p.chargeT = 0;
         p.skillCd = SKILLS.chargeOrb.cd;
+        /* 발사 후딜 모션이 끝날 때까지 다른 스킬이 겹쳐 나가지 않는다 */
+        p.castKind = "chargeOrb"; p.castIs2 = false;
+        p.castWindup = CAST.chargeOrb.windup;
+        p.castDur = CAST.chargeOrb.windup + CAST.chargeOrb.recovery;
+        p.castT = CAST.chargeOrb.recovery;
+        p.castFireT = 0; p.castFired = true;
+        p.castAngle = fireAngle; p.castAuto = false;
+        p.skillLockT = CAST.chargeOrb.recovery;
+        p.skill2BufT = 0;
         shootChargedOrb(i, fireAngle, fireFrac);
       }
     }
@@ -5656,7 +5791,8 @@ function stepSim(dt){
     /* 입력 버퍼: 쿨타임·후딜·기절이 끝나기 직전에 누른 액티브를
        0.18초까지 기억해 바로 이어지게 한다 (씹히는 느낌 제거).
        충전 스킬은 버튼을 계속 누르고 있을 때만 버퍼가 발동한다 */
-    if (skillPressed && !p.skillPrev) p.skillBufT = 0.18;
+    if (skillPressed && !p.skillPrev)
+      p.skillBufT = skillMotionBusy(p) ? 0 : 0.18;
     else p.skillBufT = Math.max(0, (p.skillBufT || 0) - dt);
     if ((p.skillBufT || 0) > 0 &&
         (p.active !== "chargeOrb" || skillPressed)){
@@ -5669,7 +5805,8 @@ function stepSim(dt){
     p.skillPrev = skillPressed;
     if (sim.phase !== "playing") return; /* 휩쓸기로 판이 끝난 경우 */
     var skill2Pressed = !!inputs[i].skill2;
-    if (skill2Pressed && !p.skill2Prev) p.skill2BufT = 0.18;
+    if (skill2Pressed && !p.skill2Prev)
+      p.skill2BufT = skillMotionBusy(p) ? 0 : 0.18;
     else p.skill2BufT = Math.max(0, (p.skill2BufT || 0) - dt);
     if ((p.skill2BufT || 0) > 0){
       if (tryUseSkill2(i, inputs[i].skill2AimActive ? inputs[i].skill2Aim
@@ -74620,6 +74757,71 @@ function setCdFill(which, frac){
                           : which === "skill2" ? "skill2CdFill" : "spellCdFill"));
   el.style.transform = "scaleY(" + frac.toFixed(3) + ")";
 }
+
+/* 단순한 선 아이콘: 이모지 대신 24x24 선 그림으로 또렷하게 보여준다 */
+var ICON_SHAPES = {
+  sword:'<path d="M5 19l1-3 9-9 2 2-9 9-3 1z"/><path d="M13 5l6 6M4 20l2.5-2.5"/>',
+  swing:'<path d="M5 19a10 10 0 0 1 14-14"/><path d="M19 4v6h-6"/>',
+  star:'<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',
+  arrow:'<path d="M4 20L18 6"/><path d="M11 5h7v7"/><path d="M4 20l1-5M4 20l5-1"/>',
+  triple:'<path d="M3 6h13M13 3l4 3-4 3M3 12h15M15 9l4 3-4 3M3 18h13M13 15l4 3-4 3"/>',
+  orb:'<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+  burst:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M18.5 5.5l-2.8 2.8M8.3 15.7l-2.8 2.8"/>',
+  drop:'<path d="M12 3c3 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 3-6.5 6-11z"/>',
+  fist:'<rect x="6" y="10" width="12" height="9" rx="3"/><path d="M9.5 10V6.5a1.8 1.8 0 0 1 3.6 0V10M13.1 10V6.5a1.8 1.8 0 0 1 3.6 0V10"/>',
+  slam:'<path d="M6 5l6 6 6-6M6 11l6 6 6-6"/><path d="M4 21h16"/>',
+  rock:'<path d="M7 5h8l4 6-3 8H8L4 12z"/><path d="M7 5l3 7 9-1M10 12l-2 7"/>',
+  bolt:'<path d="M13 2L5 13h5l-1 9 8-11h-5z"/>',
+  shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+  bug:'<ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M12 8V5M9 6C8 4.5 6.5 4 5 4M15 6c1-1.5 2.5-2 4-2M7.5 11L4 9M7 15H3.5M8 19l-3 2M16.5 11L20 9M17 15h3.5M16 19l3 2"/>',
+  moon:'<path d="M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10z"/>',
+  leaf:'<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15"/><path d="M5 19c3-6 7-10 12-12"/>',
+  switch:'<path d="M20 8A8 8 0 0 0 6.5 5.5L4 8"/><path d="M4 4v4h4"/><path d="M4 16a8 8 0 0 0 13.5 2.5L20 16"/><path d="M20 20v-4h-4"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+  bomb:'<circle cx="11" cy="14.5" r="6.5"/><path d="M14 9c1-2.5 3-4 5.5-4.5"/><path d="M19.5 2.5v3M17.5 4h4"/>',
+  magnet:'<path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 8h4M14 8h4M6 4h4M14 4h4"/>',
+  crosshair:'<circle cx="12" cy="12" r="6.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+  eye:'<path d="M2.5 12C5 6.5 8.5 4.5 12 4.5S19 6.5 21.5 12C19 17.5 15.5 19.5 12 19.5S5 17.5 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  spear:'<path d="M5 19L16 8"/><path d="M14 4l6 6-7 1 1-7z"/><path d="M5 19l-1 1"/>',
+  wings:'<path d="M12 11C10 8 6 6.5 3 7.5c1.2 1.2 1.6 2.8 1.2 4.5C6 11 8 11.8 9.5 13.5L12 12l2.5 1.5C16 11.8 18 11 19.8 12c-.4-1.7 0-3.3 1.2-4.5C18 6.5 14 8 12 11z"/><path d="M12 12v7"/>',
+  axe:'<path d="M6 21L15.5 9.5"/><path d="M12.5 3.5c4.5-.5 8 2.5 8.5 7-4.5.5-8.5-2-9.5-6z"/>',
+  wolf:'<path d="M6 4l3 2.5h6L18 4v7l-6 9-6-9z"/><circle cx="9.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="11" r="1" fill="currentColor" stroke="none"/>',
+  wind:'<path d="M3 8h11a3 3 0 1 0-3-3M2 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+  chain:'<circle cx="9" cy="12" r="4.5"/><circle cx="15" cy="12" r="4.5"/>',
+  clone:'<circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c.8-3.5 2.8-5 5.5-5s4.7 1.5 5.5 5"/><path d="M15.5 5.5a3.5 3.5 0 0 1 0 6.5M17 15.3c2 .6 3.2 2.2 3.7 4.7"/>',
+  trap:'<path d="M12 4l8 8-8 8-8-8z"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+  veil:'<path d="M2.5 12C5 6.5 8.5 4.5 12 4.5S19 6.5 21.5 12C19 17.5 15.5 19.5 12 19.5S5 17.5 2.5 12z"/><path d="M4 20L20 4"/>',
+  wave:'<path d="M6 5a9 9 0 0 1 0 14M11 3.5a12 12 0 0 1 0 17M16 6a7 7 0 0 1 0 12"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  flame:'<path d="M12 3c1.5 3.5 6 6 6 11a6 6 0 0 1-12 0c0-3 1.8-5 3-7 .8 1.8 1.8 2.8 3 3.2C11.8 7.5 11.8 5 12 3z"/>',
+  cancel:'<path d="M6 6l12 12M18 6L6 18"/>'
+};
+var SKILL_ICON_SHAPE = {
+  miniBasic:"sword", bigswing:"swing", stunStrike:"burst",
+  jaehiBasic:"arrow", triple:"triple", poisonArrow:"drop",
+  rayBasic:"orb", chargeOrb:"orb", empoweredOrb:"star",
+  titanBasic:"fist", slam:"slam", stoneArmor:"rock",
+  khanBasic:"sword", divine:"bolt", divineShield:"shield",
+  millerBasic:"bug", bigBugSummon:"bug", swarm:"bug",
+  paulBasic:"sword", paulBlink:"moon", backstab:"bolt",
+  beachBasic:"leaf", elementSwitch:"switch", grandMagic:"star",
+  jettyBasic:"gear", scrapBoom:"bomb", scrapCollect:"magnet",
+  encoreBasic:"crosshair", oneShot:"crosshair", killingIntent:"eye",
+  lejinBasic:"spear", bloodAwaken:"drop", lifesteal:"wings",
+  taikanBasic:"axe", axeStrike:"axe", blueBeast:"wolf",
+  zenonBasic:"shield", guardStance:"shield", abandonDefense:"sword",
+  atakanBasic:"wind", voidChain:"chain", voidClone:"clone",
+  concussion:"burst", soulTrap:"trap", darkVeil:"veil",
+  rockThrow:"rock", holyWave:"sun",
+  flash:"bolt", ignite:"flame", cancel:"cancel"
+};
+function skillIconSvg(key){
+  var shape = ICON_SHAPES[SKILL_ICON_SHAPE[key]] || ICON_SHAPES.star;
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ' +
+    'aria-hidden="true">' + shape + '</svg>';
+}
+
 var skillBtnCache = "";
 /* 실제 스킬 버튼에는 아이콘만 보여준다. 쿨타임은 어두운 덮개가 줄어들며
    밝게 차오르는 모습으로만, 폴 충전은 점으로만, 비치 원소는 색으로만
@@ -74627,12 +74829,11 @@ var skillBtnCache = "";
 function updateSkillButton(){
   var me = sim.players[myIndex];
   var def = SKILLS[me.active];
-  var icon = def.icon;
+  var icon = me.active;
   var cls = "ready", cdCover = 0, cdText = "";
   var dots = -1, elColor = "", ariaState = "준비 완료";
   var cdLeft = 0, cdTotal = def.cd;
   if (me.char === "paul"){
-    icon = "🌑";
     dots = me.skillCharges;
     ariaState = "충전 " + me.skillCharges + "/" + PAUL_BLINK_MAX;
     if (me.skillCharges <= 0){
@@ -74704,7 +74905,7 @@ function updateSkillButton(){
   }
   if (skillDrag){
     if (skillDrag.cancel && me.char !== "ray"){
-      icon = "✕"; cls = "cancel"; ariaState = "놓으면 취소";
+      icon = "cancel"; cls = "cancel"; ariaState = "놓으면 취소";
     } else if (me.char !== "ray" || !me.charging){
       cls = "aiming"; ariaState = skillDrag.active ? "놓으면 발동" : "자동 조준";
     }
@@ -74717,7 +74918,7 @@ function updateSkillButton(){
   if (key !== skillBtnCache){
     skillBtnCache = key;
     var btn = $("skillBtn");
-    $("skillBtnIcon").textContent = icon;
+    $("skillBtnIcon").innerHTML = skillIconSvg(icon);
     $("skillBtnIcon").style.transform =
       iconScale > 1 ? "scale(" + iconScale.toFixed(2) + ")" : "";
     btn.className = cls + (elColor ? " element" : "") + (dots >= 0 ? " hasDots" : "");
@@ -74755,7 +74956,7 @@ function updateSkill2Button(){
   var def = SKILLS[key2];
   var cdLeft = me.skill2Cd || 0;
   var cls = cdLeft > 0 ? "cooldown" : "ready";
-  var icon = def.icon;
+  var icon = key2;
   var ariaState = cdLeft > 0 ? "쿨타임 " + Math.ceil(cdLeft) + "초" : "준비 완료";
   var trapN = -1;
   if (me.char === "jaehi"){
@@ -74765,14 +74966,14 @@ function updateSkill2Button(){
   }
   if ((me.blindT || 0) > 0) ariaState += " · 실명 중";
   if (skill2Drag){
-    if (skill2Drag.cancel){ icon = "✕"; cls = "cancel"; ariaState = "놓으면 취소"; }
+    if (skill2Drag.cancel){ icon = "cancel"; cls = "cancel"; ariaState = "놓으면 취소"; }
     else { cls = "aiming"; ariaState = skill2Drag.active ? "놓으면 발동" : "자동 조준"; }
   }
   var aria = def.name + " · " + ariaState;
   var key = me.char + "|" + icon + "|" + cls + "|" + trapN + "|" + aria;
   if (key !== skill2BtnCache){
     skill2BtnCache = key;
-    $("skill2BtnIcon").textContent = icon;
+    $("skill2BtnIcon").innerHTML = skillIconSvg(icon);
     btn.className = cls;
     btn.setAttribute("aria-label", aria);
     var countEl = $("skill2Count");
@@ -74815,7 +75016,7 @@ function updateSpellButton(){
   if (key !== spellBtnCache){
     spellBtnCache = key;
     var btn = $("spellBtn");
-    $("spellBtnIcon").textContent = def.icon;
+    $("spellBtnIcon").innerHTML = skillIconSvg(def.id);
     $("spellCdNum").textContent = num;
     btn.className = cls;
     btn.setAttribute("aria-label", aria);
@@ -74834,7 +75035,7 @@ function skillRowHtml(key, kind, charId){
   var def = SKILLS[key];
   return '<button type="button" class="skillCard" data-skill="' + key + '" data-kind="' + kind +
     '" data-character="' + charId + '" aria-haspopup="dialog" aria-expanded="false" aria-label="' +
-    def.name + ', ' + skillKindLabel(kind) + ', 설명 보기"><span class="sIcon">' + def.icon + '</span>' +
+    def.name + ', ' + skillKindLabel(kind) + ', 설명 보기"><span class="sIcon">' + skillIconSvg(key) + '</span>' +
     '<span class="sBody"><span class="sHead"><span class="sName">' + def.name + '</span>' +
     '<span class="sType ' + kind + '">' + skillKindLabel(kind) + '</span></span></span>' +
     '<span class="sInfo" aria-hidden="true">›</span></button>';
@@ -74881,15 +75082,15 @@ function syncCharacterPickers(){
   var c = characterById(myCharacter);
   var st = characterStats(c);
   var html = '<div class="charStats" aria-label="' + c.name + ' 기본 스탯">' +
-    '<div class="stat"><span class="statLabel">❤ 체력</span>' +
+    '<div class="stat"><span class="statLabel">체력</span>' +
       '<span class="statValue">' + st.hp + '</span></div>' +
-    '<div class="stat"><span class="statLabel">⚔ 공격력</span>' +
+    '<div class="stat"><span class="statLabel">공격력</span>' +
       '<span class="statValue">' + st.atk + '</span></div>' +
-    '<div class="stat"><span class="statLabel">⏱ 공격 속도</span>' +
+    '<div class="stat"><span class="statLabel">공격 속도</span>' +
       '<span class="statValue">' + st.interval + '</span></div>' +
-    '<div class="stat"><span class="statLabel">🛡 방어력</span>' +
+    '<div class="stat"><span class="statLabel">방어력</span>' +
       '<span class="statValue">' + st.defense + '</span></div>' +
-    '<div class="stat"><span class="statLabel">💨 이동속도</span>' +
+    '<div class="stat"><span class="statLabel">이동속도</span>' +
       '<span class="statValue">' + st.speed + '</span></div></div>' +
     skillRowHtml(c.basic, "basic", c.id) +
     skillRowHtml(c.active, "active", c.id) +
@@ -74904,7 +75105,7 @@ function syncCharacterPickers(){
         '" data-spell="' + sid + '" aria-pressed="' + (on ? "true" : "false") +
         '" aria-haspopup="dialog" aria-expanded="false" aria-label="' + sp.name +
         ', 소환사 스펠, 눌러서 선택하고 설명 보기">' +
-        '<span class="spIcon">' + sp.icon + '</span>' +
+        '<span class="spIcon">' + skillIconSvg(sid) + '</span>' +
         '<span class="spBody"><span class="spName">' + sp.name + '</span></span>' +
         '<span class="spInfo" aria-hidden="true">›</span></button>';
     }).join("") + '</div>';
@@ -75208,13 +75409,13 @@ function openSkillTip(charId, kind, anchor){
     closeSkillTip(); return; /* 같은 스킬을 다시 누르면 닫힌다 */
   }
   var def = SKILLS[key];
-  showSkillTip(key, def.icon, def.name,
+  showSkillTip(key, skillIconSvg(key), def.name,
     '<span class="sType ' + kind + '">' + skillKindLabel(kind) + '</span>',
     skillInfo(key), anchor);
 }
 function openSpellTip(id, anchor){
   var sp = SPELLS[id];
-  showSkillTip("spell:" + id, sp.icon, sp.name,
+  showSkillTip("spell:" + id, skillIconSvg(id), sp.name,
     '<span class="sType spell">소환사 스펠</span>', spellInfo(id), anchor);
 }
 /* 캡처 단계에서 잡아야 카드 칩을 눌러도 캐릭터 선택이 같이 일어나지 않는다.
