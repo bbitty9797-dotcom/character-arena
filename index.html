@@ -1157,7 +1157,7 @@ var SKILLS = {
   scrapUppercut:{ name:"고철 어퍼컷", short:"고철 어퍼컷", icon:"👊", cd:12.0 },
   surprise:{ name:"서프라이즈", short:"서프라이즈", icon:"🎩", cd:15.0 },
   batForm:{ name:"박쥐술", short:"박쥐술", icon:"🦇", cd:12.0 },
-  axeThrow:{ name:"도끼 던지기", short:"도끼 던지기", icon:"🪓", cd:12.0 },
+  axeDoubleSwing:{ name:"도끼 연속 휘두르기", short:"도끼 연속 휘두르기", icon:"🪓", cd:10.0 },
   zenonSkill2:{ name:"인간 전차 / 참격 이동", short:"인간 전차 / 참격 이동", icon:"⚔", cd:11.0 },
   voidWave:{ name:"공허 파동", short:"공허 파동", icon:"💜", cd:12.0 },
   lilyBasic:{ name:"물 마법", short:"물 마법", icon:"💧", cd:0 },
@@ -1528,8 +1528,12 @@ var MID_FIRE_DAMAGE = 30, MID_GRASS_DAMAGE = 18, MID_GRASS_ROOT = 0.85, MID_GRAS
 var UPPERCUT_TIME = 3.2, UPPERCUT_SPEED_MULT = 1.25, UPPERCUT_ATK_MULT = 1.25, UPPERCUT_LAUNCH = 0.45;
 var UPPERCUT_SCRAP_DROP = 3; /* 어퍼컷이 상대 캐릭터에게 맞으면 고철 3개를 떨군다 */
 var BAT_TIME = 2.6, BAT_SPEED_MULT = 1.9, BAT_RADIUS = 14; /* 박쥐술: 작은 박쥐로 매우 빠르게 이동, 강 위를 날아 건넌다 */
-var AXE_THROW_DAMAGE = 40, AXE_THROW_MIN_DIST = 90, AXE_THROW_MAX_DIST = 380, AXE_THROW_TAP_DIST = 300, AXE_THROW_SPEED = 900, AXE_THROW_R = 16; /* 올라프처럼 던질 위치를 조절한다 */
-var AXE_THROW_SLOW_TIME = 1.6, AXE_THROW_SLOW_MULT = 0.62, AXE_PICKUP_LIFE = 14, AXE_PICKUP_DIST = 50;
+/* 도끼 연속 휘두르기: 조준한 방향 정면 부채꼴로 빠르게 2번 벤다.
+   1타와 2타는 반대 방향으로 휘둘러 보이고, 넉백이 약해 두 타가
+   모두 닿을 수 있다. 기절·에어본·점멸·늑대 변신이면 2타가 끊긴다. */
+var AXE_DOUBLE_DAMAGE = 24, AXE_DOUBLE_RANGE = 165;
+var AXE_DOUBLE_HALF_ARC = 1.05, AXE_DOUBLE_GAP = 0.18;
+var MINION_SLOW_MULT = 0.62; /* 둔화된 미니 기사·몬스터 이동 속도 배율 */
 var ZENON_PARRY_TIME = 0.75, ZENON_PARRY_CD = 8.0;
 var ZENON_TANK_TIME = 0.5, ZENON_TANK_SPEED = 560, ZENON_TANK_DAMAGE = 24, ZENON_TANK_STUN = 0.35; /* 이동 거리 약 280 */
 var ZENON_SLASH_DAMAGE = 38, ZENON_SLASH_RANGE = 270, ZENON_SLASH_HALF_W = 46, ZENON_SLASH_TIME = 0.22;
@@ -1832,7 +1836,7 @@ var CAST = {
   scrapUppercut:{ windup:0.16, recovery:0.20, slow:0.7 },
   surprise:{ windup:0.18, recovery:0.22, slow:0.6 },
   batForm:{ windup:0.12, recovery:0.16, slow:0.85 },
-  axeThrow:{ windup:0.22, recovery:0.24, slow:0.55 },
+  axeDoubleSwing:{ windup:0.14, recovery:0.38, slow:0.45 } /* 1타 뒤 0.18초 간격으로 2타, 후딜까지 모션 유지 */,
   zenonSkill2:{ windup:0.16, recovery:0.22, slow:0.65 },
   voidWave:{ windup:0.24, recovery:0.28, slow:0.5 },
   wave:{ windup:0.26, recovery:0.30, slow:0.5 },       /* 릴리 파도 */
@@ -1855,7 +1859,7 @@ var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon"
                   "axeStrike","guardStance","voidChain",
                   "concussion","arrowStorm","darkVeil","rockCharge","holyMove","rangedBugSummon",
                   "shadowFlurry","midMagic","scrapUppercut","surprise","batForm",
-                  "axeThrow","zenonSkill2","voidWave",
+                  "axeDoubleSwing","zenonSkill2","voidWave",
                   "wave","bubbleOrbit","staffFlurry","staffPush",
                   "bazooka","gearSecond","shishiSonson","sanzenSekai",
                   "quakeWave","airCrack","iceAge","iceBall",
@@ -1893,7 +1897,7 @@ var CHARACTERS = [
     basic:"lejinBasic", active:"bloodAwaken", active2:"batForm", passive:"lifesteal",
     color:"#3d4454", dark:"#0b0e14", accent:"#e11d48", shape:"lejin", speed:1.02, maxHp:200, defense:0.06, radius:25 },
   { id:"taikan", name:"타이론", title:"푸른 학살자",
-    basic:"taikanBasic", active:"axeStrike", active2:"axeThrow", passive:"blueBeast",
+    basic:"taikanBasic", active:"axeStrike", active2:"axeDoubleSwing", passive:"blueBeast",
     color:"#2563eb", dark:"#0a1e42", accent:"#7dd3fc", shape:"taikan", speed:1.08, maxHp:222, defense:0.05, radius:24 },
   { id:"zenon", name:"제논", title:"해방의 기사",
     basic:"zenonBasic", active:"guardStance", active2:"zenonSkill2", passive:"abandonDefense",
@@ -2250,7 +2254,7 @@ function skill2DistRange(charId){
   if (charId === "jetty") return [40, JETTY_BASIC_RANGE, JETTY_BASIC_RANGE];
   if (charId === "encore") return [80, 270, 155];
   if (charId === "lejin") return [40, 120, 120]; /* 박쥐술은 방향·거리 값을 쓰지 않는다 */
-  if (charId === "taikan") return [AXE_THROW_MIN_DIST, AXE_THROW_MAX_DIST, AXE_THROW_TAP_DIST];
+  if (charId === "taikan") return [40, AXE_DOUBLE_RANGE, AXE_DOUBLE_RANGE]; /* 방향만 정하는 정면 부채꼴 */
   if (charId === "zenon") return [80, ZENON_SLASH_RANGE, ZENON_SLASH_RANGE];
   if (charId === "atakan") return [40, VOID_WAVE_RADIUS, VOID_WAVE_RADIUS];
   if (charId === "lily") return [40, 120, 120]; /* 방울방울은 방향·거리 값을 쓰지 않는다 */
@@ -2715,7 +2719,7 @@ function makePlayer(i){
            igniteT:0, igniteTickT:0, igniteBy:-1,
            skillCd:0, skillBufT:0, spellBufT:0, poisonT:0, poisonTickT:0, poisonBy:-1, attackCount:0, lastHurtAt:-99, regen:false, skillPrev:false, aimHoldPrev:false, aimHoldT:0, aimHoldAngle:SPAWN_ANGLES[i],
            divineShield:0, divineShieldT:0, divineShieldCdT:0, divineSpeedT:0, bloodT:0, leechAcc:0, charging:false, chargeT:0, chargeAngle:0, chargeAuto:false, atkSlowT:0,
-           axeStage:0, axeWindowT:0, beastT:0, wolfAggroT:0, wolfForm:false,
+           axeStage:0, axeWindowT:0, axeDoubleT:0, axeDoubleAngle:SPAWN_ANGLES[i], beastT:0, wolfAggroT:0, wolfForm:false,
            zenonShield:(c.id === "zenon" ? ZENON_SHIELD_MAX : 0),
            swordT:0, guardT:0, shieldRegenT:0, zenonSwordMaxHp:0,
            breathFiring:false, breathGauge:1, breathAngle:SPAWN_ANGLES[i],
@@ -2760,7 +2764,7 @@ function resetSkillState(p){
   p.attackCount = 0; p.lastHurtAt = -99; p.regen = false;
   p.divineShield = 0; p.divineShieldT = 0; p.divineShieldCdT = 0; p.divineSpeedT = 0;
   p.bloodT = 0; p.leechAcc = 0; /* 피의 진노도 죽으면 풀린다 */
-  p.axeStage = 0; p.axeWindowT = 0; p.beastT = 0; p.wolfAggroT = 0; p.wolfForm = false; /* 회전 베기·늑대 변신 초기화 */
+  p.axeStage = 0; p.axeWindowT = 0; p.axeDoubleT = 0; p.beastT = 0; p.wolfAggroT = 0; p.wolfForm = false; /* 회전 베기·늑대 변신 초기화 */
   p.zenonShield = p.char === "zenon" ? ZENON_SHIELD_MAX : 0;
   p.swordT = 0; p.guardT = 0; p.shieldRegenT = 0; p.zenonSwordMaxHp = 0; /* 제논은 보호막 가득히 리스폰 */
   p.breathFiring = false; p.breathGauge = 1; p.breathAngle = p.angle;
@@ -3336,7 +3340,7 @@ function endRound(winnerIdx, reason){
   sim.winner = winnerIdx;
   sim.winReason = reason || "round";
   sim.bullets = []; sim.minions = []; sim.strikes = [];
-  sim.zones = []; sim.scraps = []; sim.clones = []; sim.axes = [];
+  sim.zones = []; sim.scraps = []; sim.clones = [];
   series.wins[winnerIdx] += 1;
   series.results.push(winnerIdx);
   sim.players[0].score = series.wins[0];
@@ -3433,7 +3437,7 @@ function maybeTriggerWolfForm(i){
       sim.phase !== "playing") return false;
   if (p.hp > maxHpForPlayer(p) * TAIKAN_CLAW_HP_FRAC) return false;
   p.wolfForm = true;
-  p.axeStage = 0; p.axeWindowT = 0;
+  p.axeStage = 0; p.axeWindowT = 0; p.axeDoubleT = 0; /* 연속 휘두르기 2타도 봉인 */
   if (p.castT > 0 && !p.castFired){
     p.castT = 0; p.castKind = ""; p.castFired = false; p.skillLockT = 0;
   }
@@ -3839,7 +3843,7 @@ function applyStun(targetIdx, attackerIdx, hx, hy, dur){
     target.breathRegenDelayT = BREATH_RECHARGE_DELAY;
     pushEvent({t:"breathCancel", x:target.x, y:target.y, who:targetIdx});
   }
-  target.flurryT = 0; target.tankT = 0; target.staffFlurryLeft = 0; target.staffFlurryHeld = false; /* 봉 난타는 기절하면 끊긴다 */
+  target.flurryT = 0; target.tankT = 0; target.axeDoubleT = 0; target.staffFlurryLeft = 0; target.staffFlurryHeld = false; /* 봉 난타는 기절하면 끊긴다 */
   pushEvent({t:"stun", x:hx, y:hy, who:targetIdx, by:attackerIdx,
              dur:stunDur, fresh:fresh?1:0});
 }
@@ -3864,7 +3868,7 @@ function applyLaunch(targetIdx, attackerIdx, hx, hy, dur){
   if ((target.guardT || 0) > 0) return;
   if (statusImmune(target)){ pushImmuneEvent(targetIdx, attackerIdx, hx, hy, "launch"); return; }
   target.launchT = Math.max(target.launchT || 0, dur || UPPERCUT_LAUNCH);
-  target.staffFlurryLeft = 0; target.staffFlurryHeld = false; /* 봉 난타는 에어본에도 끊긴다 */
+  target.staffFlurryLeft = 0; target.staffFlurryHeld = false; target.axeDoubleT = 0; /* 봉 난타·연속 휘두르기는 에어본에도 끊긴다 */
   target.vx *= 0.15; target.vy *= 0.15; target.dashT = 0;
   if (target.castT > 0){ target.castT = 0; target.castKind = ""; target.castFired = false; target.skillLockT = 0; }
   if (target.atkT > 0){ target.atkT = 0; target.atkKind = ""; target.atkFired = false; }
@@ -3953,6 +3957,7 @@ function tryUseSpell(i, input){
       p.breathRegenDelayT = BREATH_RECHARGE_DELAY;
     }
     if (p.castT > 0){ p.castT = 0; p.castKind = ""; p.castFired = false; p.skillLockT = 0; }
+    p.axeDoubleT = 0; /* 점멸하면 연속 휘두르기 2타는 나가지 않는다 */
     if (p.atkT > 0){ p.atkT = 0; p.atkKind = ""; p.atkFired = false; }
     p.x = pos.x; p.y = pos.y; p.vx *= 0.3; p.vy *= 0.3; p.dashT = 0;
     collideWalls(p, playerRadius(p));
@@ -4315,6 +4320,7 @@ function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW, opts){
   var swingFx = { x:p.x, y:p.y, angle:p.angle, owner:i, big:!!big, kind:kind,
                   range:range, halfArc:halfArc || 0, line:lineHalfW || 0,
                   life:life, maxLife:life, stunReady:stunReadySwing, hit:false,
+                  side:(opts && opts.side) || 1, /* 연속 휘두르기: 타마다 휘두르는 방향이 반대다 */
                   blood:!!(opts && opts.blood) };
   visualSwings.push(swingFx);
   var ux = Math.cos(p.angle), uy = Math.sin(p.angle);
@@ -4383,7 +4389,7 @@ function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW, opts){
   var foeTip = foeInArc && tipBonus > 0 && foeDmg > dmg;
   pushEvent({t:"swing", x:p.x, y:p.y, angle:p.angle, who:i, big:big?1:0, kind:kind,
              range:range, halfArc:halfArc || 0, line:lineHalfW || 0, hit:applied?1:0,
-             stunReady:stunReadySwing?1:0,
+             stunReady:stunReadySwing?1:0, side:(opts && opts.side) || 1,
              blood:(opts && opts.blood) ? 1 : 0, tip:foeTip ? 1 : 0,
              edge:(edgeDmg && foeInArc && foeDmg === edgeDmg) ? 1 : 0,
              backstab:(foeInArc && foeDmg > dmg && kind === "dagger") ? 1 : 0});
@@ -4558,6 +4564,14 @@ function axeDash(i){
   return meleeAttack(i, AXE_DASH_RANGE, 0, AXE_DASH_DAMAGE,
                      "axeDash", true, AXE_DASH_LINE_HALF_W,
                      { knockScale:1.15 });
+}
+/* 타이론 두 번째 액티브 도끼 연속 휘두르기 1타분: 조준 방향 정면
+   부채꼴로 벤다 (기사 관통). side가 1이면 한쪽에서, -1이면 반대쪽에서
+   휘둘러 두 타가 번갈아 보이는 궤적을 만든다. */
+function axeDoubleSwingHit(i, side){
+  return meleeAttack(i, AXE_DOUBLE_RANGE, AXE_DOUBLE_HALF_ARC,
+                     AXE_DOUBLE_DAMAGE, "axeDouble", true, 0,
+                     { knockScale:0.5, side:side });
 }
 /* 늑대 수인 기본 공격 할퀴기: 빠르게 긁어 입힌 실제 피해의
    80%를 흡혈한다 (상대·소환수 모두, 보호막에 막힌 몫은 제외) */
@@ -5462,20 +5476,13 @@ function executeSkill2(i){
     p.batT = BAT_TIME;
     p.atkT = 0; p.atkKind = ""; p.atkFired = false;
     pushEvent({t:"batForm", x:p.x, y:p.y, who:i, dur:BAT_TIME});
-  } else if (p.active2 === "axeThrow"){
-    /* 올라프처럼 던질 위치를 조절한다: 조준 거리만큼만 날아가 그 자리에
-       도끼가 남는다 (짧게 던지면 바로 주워 재충전할 수 있다) */
-    var throwDist = clamp(skillDist, AXE_THROW_MIN_DIST, AXE_THROW_MAX_DIST);
-    var aOff = playerRadius(p) + AXE_THROW_R + 2;
-    var aSp = projectileSpawnPos(i, p.x, p.y, p.angle, aOff, AXE_THROW_R);
-    sim.bullets.push({ x:aSp.x, y:aSp.y,
-                       vx:Math.cos(p.angle)*AXE_THROW_SPEED,
-                       vy:Math.sin(p.angle)*AXE_THROW_SPEED, owner:i,
-                       life:projLife(throwDist, aSp.dist, AXE_THROW_SPEED),
-                       pierce:false, big:true, dmg:AXE_THROW_DAMAGE,
-                       kind:"thrownAxe", r:AXE_THROW_R });
-    pushEvent({t:"shot", x:aSp.x, y:aSp.y, who:i, big:1, angle:p.angle,
-               kind:"thrownAxe"});
+  } else if (p.active2 === "axeDoubleSwing"){
+    /* 조준한 방향 정면으로 빠르게 2번 휘두른다. 2타를 먼저 예약해
+       1타 도중 기절·변신 등이 걸리면 그쪽에서 예약이 취소된다.
+       2타 방향은 조준한 방향 그대로 고정된다. */
+    p.axeDoubleT = AXE_DOUBLE_GAP;
+    p.axeDoubleAngle = p.angle;
+    axeDoubleSwingHit(i, 1);
   } else if (p.active2 === "zenonSkill2"){
     if (zenonSwordForm(p)){
       /* 검 상태: 빠르게 이동하며 이동 경로를 참격으로 벤다 */
@@ -6330,7 +6337,7 @@ function stepCaterpillars(dt){
       Math.cos(seedOff*1.3)*3;
     var cap = 188;
     if (m.rootT > 0 || m.stunT > 0) cap = 0;
-    else if ((m.slowT || 0) > 0) cap *= AXE_THROW_SLOW_MULT;
+    else if ((m.slowT || 0) > 0) cap *= MINION_SLOW_MULT;
     var dvx = (m.formVx || 0) + (slotX-m.x)*6.5;
     var dvy = (m.formVy || 0) + (slotY-m.y)*6.5;
     var dv = len(dvx, dvy);
@@ -6576,7 +6583,7 @@ function stepMonster(m, dt){
       m.hp = Math.min(m.maxHp, m.hp + (m.elite ? 24 : 14)*dt);
   }
   if (m.rootT > 0 || m.stunT > 0) speed = 0;
-  else if (m.slowT > 0) speed *= AXE_THROW_SLOW_MULT;
+  else if (m.slowT > 0) speed *= MINION_SLOW_MULT;
   var wp = riverCrossingWaypoint(m.x, m.y, tx, ty);
   if (wp){ tx = wp.x; ty = wp.y; }
   var mdx = tx-m.x, mdy = ty-m.y, md = len(mdx, mdy);
@@ -6650,7 +6657,7 @@ function stepMinions(dt){
       }
     }
     if (m.rootT > 0 || m.stunT > 0) speed = 0; /* 속박·기절 중에는 못 움직인다 */
-    else if ((m.slowT || 0) > 0) speed *= AXE_THROW_SLOW_MULT;
+    else if ((m.slowT || 0) > 0) speed *= MINION_SLOW_MULT;
     var foe = sim.players[1-m.owner];
     /* 은신 중인 상대는 마지막으로 본 위치만 후보로 삼는다 */
     if (foe.alive && foe.stealthT <= 0){ m.lastSeenX = foe.x; m.lastSeenY = foe.y; }
@@ -7238,6 +7245,16 @@ function stepSim(dt){
         collideWalls(p, playerRadius(p)); /* 강 위에서 끝나면 둑으로 밀려난다 */
       }
     }
+    if ((p.axeDoubleT || 0) > 0){
+      /* 도끼 연속 휘두르기 2타: 조준했던 방향 그대로 반대쪽에서 벤다 */
+      p.axeDoubleT = Math.max(0, p.axeDoubleT - dt);
+      if (p.axeDoubleT <= 0 && p.alive && !wolfForm(p) &&
+          (p.stunT || 0) <= 0 && (p.launchT || 0) <= 0 && p.airT <= 0){
+        p.angle = p.axeDoubleAngle;
+        axeDoubleSwingHit(i, -1);
+        if (sim.phase !== "playing") return;
+      }
+    }
     if ((p.flurryT || 0) > 0 && p.alive){
       /* 한 번의 빠른 회전: 피해는 회전 중간에 딱 1회만 들어간다 */
       p.flurryT = Math.max(0, p.flurryT - dt);
@@ -7759,28 +7776,6 @@ function stepSim(dt){
       }
     }
   }
-  /* 타이론이 던진 도끼: 주인이 밟으면 도끼 스킬이 바로 재충전된다 */
-  if (sim.axes && sim.axes.length){
-    var keptAxes = [];
-    for (var axi=0; axi<sim.axes.length; axi++){
-      var axe = sim.axes[axi];
-      axe.life -= dt;
-      if (axe.life <= 0){
-        pushEvent({t:"axeExpire", x:axe.x, y:axe.y, who:axe.owner});
-        continue;
-      }
-      var axeOwner = sim.players[axe.owner];
-      if (axeOwner.alive && axeOwner.airT <= 0 &&
-          len(axeOwner.x-axe.x, axeOwner.y-axe.y) <=
-            AXE_PICKUP_DIST + playerRadius(axeOwner)*0.4){
-        axeOwner.skill2Cd = 0;
-        pushEvent({t:"axePickup", x:axe.x, y:axe.y, who:axe.owner});
-        continue;
-      }
-      keptAxes.push(axe);
-    }
-    sim.axes = keptAxes;
-  }
   /* 제티 고철: 주인이 밟으면 체력을 회복하고 누적 수가 오르며,
      누적 8개가 되는 즉시 엄청 큰 대폭발이 일어나고 누적은 0으로 돌아간다.
      7개가 되면 대폭발 임박을 예고한다. 시간이 지나면 사라진다 */
@@ -7992,8 +7987,6 @@ function stepSim(dt){
           pushEvent({t:"stun", x:bl.x, y:bl.y, who:hitMin.owner,
                      by:bl.owner, dur:ORB_STUN_TIME, fresh:1, minion:1});
         }
-        if (bl.kind === "thrownAxe" && hitMin.hp > (bl.dmg || 0))
-          hitMin.slowT = AXE_THROW_SLOW_TIME;
         damageMinion(hitMin, bl.owner, bl.dmg || ARROW_DAMAGE, bl.x, bl.y, true,
                      {atkKind:bl.kind});
         if (sim.phase !== "playing") return;
@@ -8046,10 +8039,6 @@ function stepSim(dt){
           applyStun(1-bl.owner, bl.owner, bl.x, bl.y);
         /* 공허의 속박: 맞으면 연결되고 2초 뒤 속박한다.
            무적·방어로 막힌 타격(hitRes 0)에는 연결되지 않는다 */
-        if (hitRes === 1 && bl.kind === "thrownAxe" &&
-            target.alive && sim.phase === "playing")
-          applySlow(1-bl.owner, bl.owner, bl.x, bl.y,
-                    AXE_THROW_SLOW_TIME, AXE_THROW_SLOW_MULT);
         /* 아타칸 브레스: 맞은 상대를 둔화시킨다. 이미 브레스 둔화가
            걸려 있으면 이벤트를 다시 쏘지 않고 지속시간만 갱신하고,
            더 강한 둔화가 걸려 있으면 그쪽을 건드리지 않는다 */
@@ -8102,15 +8091,6 @@ function stepSim(dt){
         pushEvent({t:"fizzle", x:bl.x, y:bl.y, who:bl.owner, kind:bl.kind,
                    element:bl.element, angle:Math.atan2(bl.vy, bl.vx)});
       dead = true; /* 사거리 끝에서 사라진다 */
-    }
-    if (dead && bl.kind === "thrownAxe" && sim.phase === "playing"){
-      /* 던진 도끼는 멈춘 자리에 남는다 (주인 몫은 하나만) */
-      sim.axes = (sim.axes || []).filter(function(a){ return a.owner !== bl.owner; });
-      var axePos = resolveTargetPos(bl.x, bl.y, 0, 0, 0, 0, 18, false);
-      sim.axes.push({ x:axePos.x, y:axePos.y, owner:bl.owner,
-                      life:AXE_PICKUP_LIFE,
-                      angle:Math.atan2(bl.vy, bl.vx) });
-      pushEvent({t:"axeDrop", x:axePos.x, y:axePos.y, who:bl.owner});
     }
     if (!dead) kept.push(bl);
   }
@@ -8272,18 +8252,6 @@ function botInput(dt){
         tx = me.x + (me.x-mon.x)*1.6;
         ty = me.y + (me.y-mon.y)*1.6;
         break;
-      }
-    }
-  }
-  /* 타이론 봇: 던진 도끼를 주우러 가서 스킬을 재충전한다 */
-  if (me.char === "taikan" && !wolfForm(me) && sim.axes && !scrapTarget){
-    for (var axi2=0; axi2<sim.axes.length; axi2++){
-      var axe2 = sim.axes[axi2];
-      if (axe2.owner !== 1) continue;
-      var axeD2 = len(axe2.x-me.x, axe2.y-me.y);
-      if ((me.skill2Cd || 0) > 0.4 && axeD2 < 620 &&
-          (!kitTarget || axeD2 < 300 || myMissing < 18)){
-        kitTarget = true; tx = axe2.x; ty = axe2.y;
       }
     }
   }
@@ -9515,15 +9483,15 @@ function botInput(dt){
       var batAway = me.hp < maxHpForPlayer(me)*0.38 && realDist < 430;
       s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x) + (batAway ? Math.PI : 0);
       s2Dist = 120;
-    } else if (me.char === "taikan" && !wolfForm(me) && realDist >= 150 &&
-               realDist < AXE_THROW_MAX_DIST - 10 &&
+    } else if (me.char === "taikan" && !wolfForm(me) &&
+               realDist < AXE_DOUBLE_RANGE + 34 &&
                hasLOS(me.x, me.y, foe.x, foe.y)){
-      /* 던질 위치를 상대 예측 위치에 맞춘다 (짧게 던져 바로 회수) */
-      var leadA = CAST.axeThrow.windup + realDist/AXE_THROW_SPEED*0.88;
+      /* 도끼 연속 휘두르기: 정면 부채꼴이 닿는 거리에서 상대 예측
+         위치를 향해 빠르게 2번 벤다 */
+      var leadA = CAST.axeDoubleSwing.windup + AXE_DOUBLE_GAP*0.5;
       var axeTx = foe.x+foe.vx*leadA, axeTy = foe.y+foe.vy*leadA;
-      s2Aim = Math.atan2(axeTy-me.y, axeTx-me.x) + bot.aimErr*0.6;
-      s2Dist = clamp(len(axeTx-me.x, axeTy-me.y) + 24,
-                     AXE_THROW_MIN_DIST, AXE_THROW_MAX_DIST);
+      s2Aim = Math.atan2(axeTy-me.y, axeTx-me.x) + bot.aimErr*0.5;
+      s2Dist = AXE_DOUBLE_RANGE;
     } else if (me.char === "zenon" && realDist >= 130 && realDist < 470){
       s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = ZENON_SLASH_RANGE;
     } else if (me.char === "atakan" && realDist < VOID_WAVE_RADIUS + 36){
@@ -11128,7 +11096,7 @@ function handleEvent(ev){
       : ev.kind === "scrapPunch" ? "#fbbf24"
       : ev.kind === "claw" ? "#a3e635"
       : (ev.kind === "slash" || ev.kind === "thrust") ? "#fef9c3"
-      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash") ? "#38bdf8"
+      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash" || ev.kind === "axeDouble") ? "#38bdf8"
       : ev.kind === "shieldBash" ? "#cbd5e1"
       : ev.kind === "greatsword" ? "#e8c476"
       : ev.stunReady ? "#fde047"
@@ -11225,7 +11193,7 @@ function handleEvent(ev){
       : ev.kind === "elementSwitch" ? ELEMENTS[(((sim.players[ev.who] && sim.players[ev.who].element) || 0) + 1) % 2].color
       : ev.kind === "scrapBoom" ? "#fb923c"
       : ev.kind === "oneShot" ? "#f43f5e"
-      : ev.kind === "axeStrike" ? "#38bdf8"
+      : (ev.kind === "axeStrike" || ev.kind === "axeDoubleSwing") ? "#38bdf8"
       : ev.kind === "guardStance" ? "#e8c476"
       : ev.kind === "voidChain" ? "#a855f7"
       : "#a3e635";
@@ -11878,7 +11846,7 @@ function snapshotData(){
                                                 (SWING_KIND_IDX[sw.kind || "sword"] || 0),
                                                 sw.stunReady?1:0, sw.line || 0, sw.hit?1:0,
                                                 Math.round((sw.maxLife || 0.21)*100)/100,
-                                                sw.blood?1:0]; }),
+                                                sw.blood?1:0, sw.side || 1]; }),
     ev: sim.events
   };
 }
@@ -12009,7 +11977,7 @@ function applySnapshot(snap){
              maxLife:sw[13] || (kind === "thrust" ? 0.19 : (sw[8] ? 0.19 : 0.21)),
              range:sw[5] || MINI_BASIC_RANGE, halfArc:sw[6] || 0,
              big:!!sw[7], minion:!!sw[8], kind:kind, stunReady:!!sw[10],
-             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14] };
+             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14], side:sw[15] || 1 };
   });
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
@@ -15846,6 +15814,11 @@ function drawPlayer(i, pos, isMe, clone){
       rot = inWindup ? -0.2*easeW : 0.24*(1-easeR);
       sqX = sqY = 1 + 0.09*Math.sin((inWindup?easeW:1-easeR)*Math.PI);
       lift = inWindup ? 5*easeW : 7*(1-easeR);
+    } else if (p.castKind === "axeDoubleSwing"){
+      lean = inWindup ? -8*easeW : 12*(1-easeR);
+      rot = inWindup ? -0.38*easeW
+        : -Math.cos(easeR*Math.PI*2)*0.45*(1-easeR); /* 두 타에 맞춰 좌우로 번갈아 */
+      sqY = inWindup ? 1+0.06*easeW : 1-0.05*(1-easeR);
     } else if (p.castKind === "axeStrike"){
       lean = inWindup ? -10*easeW : 16*(1-easeR);
       rot = inWindup ? -0.4*easeW : 0.55*(1-easeR);
@@ -19326,7 +19299,7 @@ function handleEvent(ev){
       : ev.kind === "scrapPunch" ? "#fbbf24"
       : ev.kind === "claw" ? "#a3e635"
       : (ev.kind === "slash" || ev.kind === "thrust") ? "#fef9c3"
-      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash") ? "#38bdf8"
+      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash" || ev.kind === "axeDouble") ? "#38bdf8"
       : ev.kind === "shieldBash" ? "#cbd5e1"
       : ev.kind === "greatsword" ? "#e8c476"
       : ev.stunReady ? "#fde047"
@@ -19423,7 +19396,7 @@ function handleEvent(ev){
       : ev.kind === "elementSwitch" ? ELEMENTS[(((sim.players[ev.who] && sim.players[ev.who].element) || 0) + 1) % 2].color
       : ev.kind === "scrapBoom" ? "#fb923c"
       : ev.kind === "oneShot" ? "#f43f5e"
-      : ev.kind === "axeStrike" ? "#38bdf8"
+      : (ev.kind === "axeStrike" || ev.kind === "axeDoubleSwing") ? "#38bdf8"
       : ev.kind === "guardStance" ? "#e8c476"
       : ev.kind === "voidChain" ? "#a855f7"
       : "#a3e635";
@@ -20076,7 +20049,7 @@ function snapshotData(){
                                                 (SWING_KIND_IDX[sw.kind || "sword"] || 0),
                                                 sw.stunReady?1:0, sw.line || 0, sw.hit?1:0,
                                                 Math.round((sw.maxLife || 0.21)*100)/100,
-                                                sw.blood?1:0]; }),
+                                                sw.blood?1:0, sw.side || 1]; }),
     ev: sim.events
   };
 }
@@ -20207,7 +20180,7 @@ function applySnapshot(snap){
              maxLife:sw[13] || (kind === "thrust" ? 0.19 : (sw[8] ? 0.19 : 0.21)),
              range:sw[5] || MINI_BASIC_RANGE, halfArc:sw[6] || 0,
              big:!!sw[7], minion:!!sw[8], kind:kind, stunReady:!!sw[10],
-             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14] };
+             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14], side:sw[15] || 1 };
   });
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
@@ -24044,6 +24017,11 @@ function drawPlayer(i, pos, isMe, clone){
       rot = inWindup ? -0.2*easeW : 0.24*(1-easeR);
       sqX = sqY = 1 + 0.09*Math.sin((inWindup?easeW:1-easeR)*Math.PI);
       lift = inWindup ? 5*easeW : 7*(1-easeR);
+    } else if (p.castKind === "axeDoubleSwing"){
+      lean = inWindup ? -8*easeW : 12*(1-easeR);
+      rot = inWindup ? -0.38*easeW
+        : -Math.cos(easeR*Math.PI*2)*0.45*(1-easeR); /* 두 타에 맞춰 좌우로 번갈아 */
+      sqY = inWindup ? 1+0.06*easeW : 1-0.05*(1-easeR);
     } else if (p.castKind === "axeStrike"){
       lean = inWindup ? -10*easeW : 16*(1-easeR);
       rot = inWindup ? -0.4*easeW : 0.55*(1-easeR);
@@ -27611,7 +27589,7 @@ function handleEvent(ev){
       : ev.kind === "scrapPunch" ? "#fbbf24"
       : ev.kind === "claw" ? "#a3e635"
       : (ev.kind === "slash" || ev.kind === "thrust") ? "#fef9c3"
-      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash") ? "#38bdf8"
+      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash" || ev.kind === "axeDouble") ? "#38bdf8"
       : ev.kind === "shieldBash" ? "#cbd5e1"
       : ev.kind === "greatsword" ? "#e8c476"
       : ev.stunReady ? "#fde047"
@@ -27708,7 +27686,7 @@ function handleEvent(ev){
       : ev.kind === "elementSwitch" ? ELEMENTS[(((sim.players[ev.who] && sim.players[ev.who].element) || 0) + 1) % 2].color
       : ev.kind === "scrapBoom" ? "#fb923c"
       : ev.kind === "oneShot" ? "#f43f5e"
-      : ev.kind === "axeStrike" ? "#38bdf8"
+      : (ev.kind === "axeStrike" || ev.kind === "axeDoubleSwing") ? "#38bdf8"
       : ev.kind === "guardStance" ? "#e8c476"
       : ev.kind === "voidChain" ? "#a855f7"
       : "#a3e635";
@@ -28361,7 +28339,7 @@ function snapshotData(){
                                                 (SWING_KIND_IDX[sw.kind || "sword"] || 0),
                                                 sw.stunReady?1:0, sw.line || 0, sw.hit?1:0,
                                                 Math.round((sw.maxLife || 0.21)*100)/100,
-                                                sw.blood?1:0]; }),
+                                                sw.blood?1:0, sw.side || 1]; }),
     ev: sim.events
   };
 }
@@ -28492,7 +28470,7 @@ function applySnapshot(snap){
              maxLife:sw[13] || (kind === "thrust" ? 0.19 : (sw[8] ? 0.19 : 0.21)),
              range:sw[5] || MINI_BASIC_RANGE, halfArc:sw[6] || 0,
              big:!!sw[7], minion:!!sw[8], kind:kind, stunReady:!!sw[10],
-             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14] };
+             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14], side:sw[15] || 1 };
   });
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
@@ -32329,6 +32307,11 @@ function drawPlayer(i, pos, isMe, clone){
       rot = inWindup ? -0.2*easeW : 0.24*(1-easeR);
       sqX = sqY = 1 + 0.09*Math.sin((inWindup?easeW:1-easeR)*Math.PI);
       lift = inWindup ? 5*easeW : 7*(1-easeR);
+    } else if (p.castKind === "axeDoubleSwing"){
+      lean = inWindup ? -8*easeW : 12*(1-easeR);
+      rot = inWindup ? -0.38*easeW
+        : -Math.cos(easeR*Math.PI*2)*0.45*(1-easeR); /* 두 타에 맞춰 좌우로 번갈아 */
+      sqY = inWindup ? 1+0.06*easeW : 1-0.05*(1-easeR);
     } else if (p.castKind === "axeStrike"){
       lean = inWindup ? -10*easeW : 16*(1-easeR);
       rot = inWindup ? -0.4*easeW : 0.55*(1-easeR);
@@ -35809,7 +35792,7 @@ function handleEvent(ev){
       : ev.kind === "scrapPunch" ? "#fbbf24"
       : ev.kind === "claw" ? "#a3e635"
       : (ev.kind === "slash" || ev.kind === "thrust") ? "#fef9c3"
-      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash") ? "#38bdf8"
+      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash" || ev.kind === "axeDouble") ? "#38bdf8"
       : ev.kind === "shieldBash" ? "#cbd5e1"
       : ev.kind === "greatsword" ? "#e8c476"
       : ev.stunReady ? "#fde047"
@@ -35906,7 +35889,7 @@ function handleEvent(ev){
       : ev.kind === "elementSwitch" ? ELEMENTS[(((sim.players[ev.who] && sim.players[ev.who].element) || 0) + 1) % 2].color
       : ev.kind === "scrapBoom" ? "#fb923c"
       : ev.kind === "oneShot" ? "#f43f5e"
-      : ev.kind === "axeStrike" ? "#38bdf8"
+      : (ev.kind === "axeStrike" || ev.kind === "axeDoubleSwing") ? "#38bdf8"
       : ev.kind === "guardStance" ? "#e8c476"
       : ev.kind === "voidChain" ? "#a855f7"
       : "#a3e635";
@@ -36559,7 +36542,7 @@ function snapshotData(){
                                                 (SWING_KIND_IDX[sw.kind || "sword"] || 0),
                                                 sw.stunReady?1:0, sw.line || 0, sw.hit?1:0,
                                                 Math.round((sw.maxLife || 0.21)*100)/100,
-                                                sw.blood?1:0]; }),
+                                                sw.blood?1:0, sw.side || 1]; }),
     ev: sim.events
   };
 }
@@ -36690,7 +36673,7 @@ function applySnapshot(snap){
              maxLife:sw[13] || (kind === "thrust" ? 0.19 : (sw[8] ? 0.19 : 0.21)),
              range:sw[5] || MINI_BASIC_RANGE, halfArc:sw[6] || 0,
              big:!!sw[7], minion:!!sw[8], kind:kind, stunReady:!!sw[10],
-             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14] };
+             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14], side:sw[15] || 1 };
   });
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
@@ -40527,6 +40510,11 @@ function drawPlayer(i, pos, isMe, clone){
       rot = inWindup ? -0.2*easeW : 0.24*(1-easeR);
       sqX = sqY = 1 + 0.09*Math.sin((inWindup?easeW:1-easeR)*Math.PI);
       lift = inWindup ? 5*easeW : 7*(1-easeR);
+    } else if (p.castKind === "axeDoubleSwing"){
+      lean = inWindup ? -8*easeW : 12*(1-easeR);
+      rot = inWindup ? -0.38*easeW
+        : -Math.cos(easeR*Math.PI*2)*0.45*(1-easeR); /* 두 타에 맞춰 좌우로 번갈아 */
+      sqY = inWindup ? 1+0.06*easeW : 1-0.05*(1-easeR);
     } else if (p.castKind === "axeStrike"){
       lean = inWindup ? -10*easeW : 16*(1-easeR);
       rot = inWindup ? -0.4*easeW : 0.55*(1-easeR);
@@ -44061,7 +44049,7 @@ function handleEvent(ev){
       : ev.kind === "scrapPunch" ? "#fbbf24"
       : ev.kind === "claw" ? "#a3e635"
       : (ev.kind === "slash" || ev.kind === "thrust") ? "#fef9c3"
-      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash") ? "#38bdf8"
+      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash" || ev.kind === "axeDouble") ? "#38bdf8"
       : ev.kind === "shieldBash" ? "#cbd5e1"
       : ev.kind === "greatsword" ? "#e8c476"
       : ev.stunReady ? "#fde047"
@@ -44158,7 +44146,7 @@ function handleEvent(ev){
       : ev.kind === "elementSwitch" ? ELEMENTS[(((sim.players[ev.who] && sim.players[ev.who].element) || 0) + 1) % 2].color
       : ev.kind === "scrapBoom" ? "#fb923c"
       : ev.kind === "oneShot" ? "#f43f5e"
-      : ev.kind === "axeStrike" ? "#38bdf8"
+      : (ev.kind === "axeStrike" || ev.kind === "axeDoubleSwing") ? "#38bdf8"
       : ev.kind === "guardStance" ? "#e8c476"
       : ev.kind === "voidChain" ? "#a855f7"
       : "#a3e635";
@@ -44811,7 +44799,7 @@ function snapshotData(){
                                                 (SWING_KIND_IDX[sw.kind || "sword"] || 0),
                                                 sw.stunReady?1:0, sw.line || 0, sw.hit?1:0,
                                                 Math.round((sw.maxLife || 0.21)*100)/100,
-                                                sw.blood?1:0]; }),
+                                                sw.blood?1:0, sw.side || 1]; }),
     ev: sim.events
   };
 }
@@ -44942,7 +44930,7 @@ function applySnapshot(snap){
              maxLife:sw[13] || (kind === "thrust" ? 0.19 : (sw[8] ? 0.19 : 0.21)),
              range:sw[5] || MINI_BASIC_RANGE, halfArc:sw[6] || 0,
              big:!!sw[7], minion:!!sw[8], kind:kind, stunReady:!!sw[10],
-             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14] };
+             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14], side:sw[15] || 1 };
   });
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
@@ -48779,6 +48767,11 @@ function drawPlayer(i, pos, isMe, clone){
       rot = inWindup ? -0.2*easeW : 0.24*(1-easeR);
       sqX = sqY = 1 + 0.09*Math.sin((inWindup?easeW:1-easeR)*Math.PI);
       lift = inWindup ? 5*easeW : 7*(1-easeR);
+    } else if (p.castKind === "axeDoubleSwing"){
+      lean = inWindup ? -8*easeW : 12*(1-easeR);
+      rot = inWindup ? -0.38*easeW
+        : -Math.cos(easeR*Math.PI*2)*0.45*(1-easeR); /* 두 타에 맞춰 좌우로 번갈아 */
+      sqY = inWindup ? 1+0.06*easeW : 1-0.05*(1-easeR);
     } else if (p.castKind === "axeStrike"){
       lean = inWindup ? -10*easeW : 16*(1-easeR);
       rot = inWindup ? -0.4*easeW : 0.55*(1-easeR);
@@ -52259,7 +52252,7 @@ function handleEvent(ev){
       : ev.kind === "scrapPunch" ? "#fbbf24"
       : ev.kind === "claw" ? "#a3e635"
       : (ev.kind === "slash" || ev.kind === "thrust") ? "#fef9c3"
-      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash") ? "#38bdf8"
+      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash" || ev.kind === "axeDouble") ? "#38bdf8"
       : ev.kind === "shieldBash" ? "#cbd5e1"
       : ev.kind === "greatsword" ? "#e8c476"
       : ev.stunReady ? "#fde047"
@@ -52356,7 +52349,7 @@ function handleEvent(ev){
       : ev.kind === "elementSwitch" ? ELEMENTS[(((sim.players[ev.who] && sim.players[ev.who].element) || 0) + 1) % 2].color
       : ev.kind === "scrapBoom" ? "#fb923c"
       : ev.kind === "oneShot" ? "#f43f5e"
-      : ev.kind === "axeStrike" ? "#38bdf8"
+      : (ev.kind === "axeStrike" || ev.kind === "axeDoubleSwing") ? "#38bdf8"
       : ev.kind === "guardStance" ? "#e8c476"
       : ev.kind === "voidChain" ? "#a855f7"
       : "#a3e635";
@@ -53009,7 +53002,7 @@ function snapshotData(){
                                                 (SWING_KIND_IDX[sw.kind || "sword"] || 0),
                                                 sw.stunReady?1:0, sw.line || 0, sw.hit?1:0,
                                                 Math.round((sw.maxLife || 0.21)*100)/100,
-                                                sw.blood?1:0]; }),
+                                                sw.blood?1:0, sw.side || 1]; }),
     ev: sim.events
   };
 }
@@ -53140,7 +53133,7 @@ function applySnapshot(snap){
              maxLife:sw[13] || (kind === "thrust" ? 0.19 : (sw[8] ? 0.19 : 0.21)),
              range:sw[5] || MINI_BASIC_RANGE, halfArc:sw[6] || 0,
              big:!!sw[7], minion:!!sw[8], kind:kind, stunReady:!!sw[10],
-             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14] };
+             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14], side:sw[15] || 1 };
   });
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
@@ -56977,6 +56970,11 @@ function drawPlayer(i, pos, isMe, clone){
       rot = inWindup ? -0.2*easeW : 0.24*(1-easeR);
       sqX = sqY = 1 + 0.09*Math.sin((inWindup?easeW:1-easeR)*Math.PI);
       lift = inWindup ? 5*easeW : 7*(1-easeR);
+    } else if (p.castKind === "axeDoubleSwing"){
+      lean = inWindup ? -8*easeW : 12*(1-easeR);
+      rot = inWindup ? -0.38*easeW
+        : -Math.cos(easeR*Math.PI*2)*0.45*(1-easeR); /* 두 타에 맞춰 좌우로 번갈아 */
+      sqY = inWindup ? 1+0.06*easeW : 1-0.05*(1-easeR);
     } else if (p.castKind === "axeStrike"){
       lean = inWindup ? -10*easeW : 16*(1-easeR);
       rot = inWindup ? -0.4*easeW : 0.55*(1-easeR);
@@ -60544,7 +60542,7 @@ function handleEvent(ev){
       : ev.kind === "scrapPunch" ? "#fbbf24"
       : ev.kind === "claw" ? "#a3e635"
       : (ev.kind === "slash" || ev.kind === "thrust") ? "#fef9c3"
-      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash") ? "#38bdf8"
+      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash" || ev.kind === "axeDouble") ? "#38bdf8"
       : ev.kind === "shieldBash" ? "#cbd5e1"
       : ev.kind === "greatsword" ? "#e8c476"
       : ev.stunReady ? "#fde047"
@@ -60641,7 +60639,7 @@ function handleEvent(ev){
       : ev.kind === "elementSwitch" ? ELEMENTS[(((sim.players[ev.who] && sim.players[ev.who].element) || 0) + 1) % 2].color
       : ev.kind === "scrapBoom" ? "#fb923c"
       : ev.kind === "oneShot" ? "#f43f5e"
-      : ev.kind === "axeStrike" ? "#38bdf8"
+      : (ev.kind === "axeStrike" || ev.kind === "axeDoubleSwing") ? "#38bdf8"
       : ev.kind === "guardStance" ? "#e8c476"
       : ev.kind === "voidChain" ? "#a855f7"
       : "#a3e635";
@@ -61294,7 +61292,7 @@ function snapshotData(){
                                                 (SWING_KIND_IDX[sw.kind || "sword"] || 0),
                                                 sw.stunReady?1:0, sw.line || 0, sw.hit?1:0,
                                                 Math.round((sw.maxLife || 0.21)*100)/100,
-                                                sw.blood?1:0]; }),
+                                                sw.blood?1:0, sw.side || 1]; }),
     ev: sim.events
   };
 }
@@ -61425,7 +61423,7 @@ function applySnapshot(snap){
              maxLife:sw[13] || (kind === "thrust" ? 0.19 : (sw[8] ? 0.19 : 0.21)),
              range:sw[5] || MINI_BASIC_RANGE, halfArc:sw[6] || 0,
              big:!!sw[7], minion:!!sw[8], kind:kind, stunReady:!!sw[10],
-             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14] };
+             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14], side:sw[15] || 1 };
   });
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
@@ -65262,6 +65260,11 @@ function drawPlayer(i, pos, isMe, clone){
       rot = inWindup ? -0.2*easeW : 0.24*(1-easeR);
       sqX = sqY = 1 + 0.09*Math.sin((inWindup?easeW:1-easeR)*Math.PI);
       lift = inWindup ? 5*easeW : 7*(1-easeR);
+    } else if (p.castKind === "axeDoubleSwing"){
+      lean = inWindup ? -8*easeW : 12*(1-easeR);
+      rot = inWindup ? -0.38*easeW
+        : -Math.cos(easeR*Math.PI*2)*0.45*(1-easeR); /* 두 타에 맞춰 좌우로 번갈아 */
+      sqY = inWindup ? 1+0.06*easeW : 1-0.05*(1-easeR);
     } else if (p.castKind === "axeStrike"){
       lean = inWindup ? -10*easeW : 16*(1-easeR);
       rot = inWindup ? -0.4*easeW : 0.55*(1-easeR);
@@ -67818,7 +67821,6 @@ function playEventSound(ev){
   if (ev.t === "surprise"){ tone(520,1560,0.28,"sine",0.055); noiseBurst(0.2,0.04,5000,0,"highpass",6500); return; }
   if (ev.t === "batForm"){ whoosh(0.05, 1600, 2600, 0.28); tone(880, 1560, 0.24, "sine", 0.04); return; }
   if (ev.t === "batEnd"){ whoosh(0.035, 2200, 900, 0.2); return; }
-  if (ev.t === "axePickup"){ clang(0.055,1700); tone(660,990,0.18,"triangle",0.04); return; }
   if (ev.t === "zenonTank"){ thump(0.09,95,0.4); whoosh(0.05,500,180,0.3); return; }
   if (ev.t === "zenonSlash"){ whoosh(0.06,900,3000,0.22); clang(0.04,2100); return; }
   if (ev.t === "voidWave"){ tone(180,45,0.45,"sawtooth",0.08,0,900); thump(0.1,75,0.45); return; }
@@ -67961,9 +67963,6 @@ function playEventSound(ev){
     else if (ev.kind === "acidSpit"){
       tone(760, 320, 0.12, "sine", mine?0.03:0.04);
       noiseBurst(0.1, 0.028, 2400, 0, "bandpass", 1100);
-    }
-    else if (ev.kind === "thrownAxe"){
-      whoosh(mine?0.055:0.045, 700, 2200, 0.2); clang(0.03,1500);
     }
     else if (ev.kind === "parryReflect"){
       clang(0.06,2400); whoosh(0.05,1600,3200,0.16);
@@ -68920,7 +68919,7 @@ function handleEvent(ev){
       : ev.kind === "scrapPunch" ? "#fbbf24"
       : ev.kind === "claw" ? "#a3e635"
       : (ev.kind === "slash" || ev.kind === "thrust") ? "#fef9c3"
-      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash") ? "#38bdf8"
+      : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash" || ev.kind === "axeDouble") ? "#38bdf8"
       : ev.kind === "shieldBash" ? "#cbd5e1"
       : ev.kind === "greatsword" ? "#e8c476"
       : (ev.kind === "gomu" || ev.kind === "bazooka") ? "#fca5a5"
@@ -69023,7 +69022,7 @@ function handleEvent(ev){
       : ev.kind === "elementSwitch" ? ELEMENTS[(((sim.players[ev.who] && sim.players[ev.who].element) || 0) + 1) % 2].color
       : ev.kind === "scrapBoom" ? "#fb923c"
       : ev.kind === "oneShot" ? "#f43f5e"
-      : ev.kind === "axeStrike" ? "#38bdf8"
+      : (ev.kind === "axeStrike" || ev.kind === "axeDoubleSwing") ? "#38bdf8"
       : ev.kind === "guardStance" ? "#e8c476"
       : ev.kind === "voidChain" ? "#a855f7"
       : (ev.kind === "bazooka" || ev.kind === "gearSecond") ? "#f87171"
@@ -69609,12 +69608,6 @@ function handleEvent(ev){
   } else if (ev.t === "batEnd"){
     spawnRing(ev.x, ev.y, "rgba(251,113,133,.85)", 52, 0.4, 5);
     spawnParticles(ev.x, ev.y, "#fb7185", 12, 180, 0.45, 3.8, "glow");
-  } else if (ev.t === "axeDrop"){
-    spawnRing(ev.x, ev.y, "rgba(125,211,252,.9)", 42, 0.4, 4);
-    spawnParticles(ev.x, ev.y, "#7dd3fc", 12, 190, 0.4, 3.8, "spark");
-  } else if (ev.t === "axePickup"){
-    spawnRing(ev.x, ev.y, "rgba(125,211,252,.95)", 56, 0.45, 5);
-    spawnFloater(ev.x, ev.y - 40, "🪓 도끼 회수!", "#bae6fd", 20);
   } else if (ev.t === "axeExpire"){
     spawnParticles(ev.x, ev.y, "#7dd3fc", 8, 130, 0.4, 3.4, "glow");
   } else if (ev.t === "zenonTank"){
@@ -69774,7 +69767,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
               predX:SPAWNS[1].x, predY:SPAWNS[1].y, predVx:0, predVy:0, predInit:false };
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword","zenonSlash","staff","staffFlurry","staffPush","wave",
                   "gomu","bazooka","santoryu","shishi","sanzen","naginata",
-                  "quake","airCrack","darkFist","darkRelease"];
+                  "quake","airCrack","darkFist","darkRelease","axeDouble"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
   guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
@@ -69991,7 +69984,7 @@ function snapshotData(){
                                                 (SWING_KIND_IDX[sw.kind || "sword"] || 0),
                                                 sw.stunReady?1:0, sw.line || 0, sw.hit?1:0,
                                                 Math.round((sw.maxLife || 0.21)*100)/100,
-                                                sw.blood?1:0]; }),
+                                                sw.blood?1:0, sw.side || 1]; }),
     tr: (sim.traps || []).filter(function(t){ return t.owner === 1; })
       .map(function(t){ return [r1(t.x), r1(t.y), t.owner,
                                                 Math.round(t.life*10)/10,
@@ -70010,10 +70003,6 @@ function snapshotData(){
                   Math.round(f.t*100)/100, f.r,
                   f.kind === "blackHole" ? 1 : 0,
                   Math.round((f.seed || 0)*100)/100]; }),
-    ax: (sim.axes || []).map(function(a){
-          return [r1(a.x), r1(a.y), a.owner,
-                  Math.round((a.life || 0)*10)/10,
-                  r1((a.angle || 0)*1000)/1000]; }),
     ev: sim.events
   };
 }
@@ -70164,7 +70153,7 @@ function applySnapshot(snap){
              maxLife:sw[13] || (kind === "thrust" ? 0.19 : (sw[8] ? 0.19 : 0.21)),
              range:sw[5] || MINI_BASIC_RANGE, halfArc:sw[6] || 0,
              big:!!sw[7], minion:!!sw[8], kind:kind, stunReady:!!sw[10],
-             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14] };
+             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14], side:sw[15] || 1 };
   });
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
@@ -70248,9 +70237,6 @@ function applySnapshot(snap){
              kind:f[5] === 1 ? "blackHole" : "iceAge", seed:f[6] || 0 };
   });
   sim.fields = guestFields;
-  sim.axes = (snap.ax || []).map(function(a){
-    return { x:a[0], y:a[1], owner:a[2], life:a[3] || 0, angle:a[4] || 0 };
-  });
   if (snap.hk)
     sim.crown = { active:!!snap.hk[0], t:snap.hk[1] || 0,
                   spawnT:snap.hk[2] || 0,
@@ -74922,6 +74908,11 @@ function drawPlayer(i, pos, isMe, clone){
       rot = inWindup ? -0.2*easeW : 0.24*(1-easeR);
       sqX = sqY = 1 + 0.09*Math.sin((inWindup?easeW:1-easeR)*Math.PI);
       lift = inWindup ? 5*easeW : 7*(1-easeR);
+    } else if (p.castKind === "axeDoubleSwing"){
+      lean = inWindup ? -8*easeW : 12*(1-easeR);
+      rot = inWindup ? -0.38*easeW
+        : -Math.cos(easeR*Math.PI*2)*0.45*(1-easeR); /* 두 타에 맞춰 좌우로 번갈아 */
+      sqY = inWindup ? 1+0.06*easeW : 1-0.05*(1-easeR);
     } else if (p.castKind === "axeStrike"){
       lean = inWindup ? -10*easeW : 16*(1-easeR);
       rot = inWindup ? -0.4*easeW : 0.55*(1-easeR);
@@ -75020,7 +75011,7 @@ function drawPlayer(i, pos, isMe, clone){
       var wpExtK = clamp(wpProg*3.2, 0, 1) *
         (wpProg > 0.72 ? 1 - (wpProg-0.72)/0.28*0.55 : 1);
       curWeaponPose = {
-        sweep:-wpArc + wpArc*2*wpEase,
+        sweep:(wpSwing.side || 1)*(-wpArc + wpArc*2*wpEase), /* 2타는 반대 방향으로 휘두른다 */
         ext:1 + (wpExtT-1)*wpExtK };
     } else if (p.atkT > 0 && !p.atkFired && p.atkWindup > 0){
       var wpWind = clamp(1 - p.atkFireT/p.atkWindup, 0, 1);
@@ -75031,6 +75022,7 @@ function drawPlayer(i, pos, isMe, clone){
       curWeaponPose = { sweep:-0.16*wpThrustCast, ext:1 - 0.22*wpThrustCast };
     } else if (p.castT > 0 && !p.castFired &&
                (p.castKind === "bigswing" || p.castKind === "axeStrike" ||
+                p.castKind === "axeDoubleSwing" ||
                 p.castKind === "staffFlurry")){
       var wpCast = clamp(1 - p.castFireT/Math.max(0.01, p.castWindup), 0, 1);
       curWeaponPose = { sweep:-0.85*wpCast, ext:0.94 };
@@ -77118,6 +77110,7 @@ function drawCastTelegraphs(positions){
          cp.castKind === "bazooka" || cp.castKind === "shishiSonson" ||
          cp.castKind === "iceAge" || cp.castKind === "blackHole" ||
          cp.castKind === "airCrack" || cp.castKind === "iceBall" ||
+         cp.castKind === "axeDoubleSwing" ||
          (cp.castKind === "axeStrike" && (cp.axeStage || 0) === 1)))
       continue;
     var windup = cp.castWindup || 0.2;
@@ -77257,6 +77250,25 @@ function drawCastTelegraphs(positions){
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
+    } else if (cp.castKind === "axeDoubleSwing"){
+      /* 도끼 연속 휘두르기 예고: 정면 부채꼴 두 겹으로 2타를 알린다 */
+      clipObstacleShadow(cpos.x, cpos.y);
+      ctx.fillStyle = "rgba("+col+","+fillA+")";
+      ctx.beginPath(); ctx.moveTo(cpos.x, cpos.y);
+      ctx.arc(cpos.x, cpos.y, AXE_DOUBLE_RANGE,
+              ang-AXE_DOUBLE_HALF_ARC, ang+AXE_DOUBLE_HALF_ARC);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba("+col+","+lineA+")"; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cpos.x, cpos.y, AXE_DOUBLE_RANGE-2,
+              ang-AXE_DOUBLE_HALF_ARC, ang+AXE_DOUBLE_HALF_ARC);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,"+(0.35+0.5*prog)+")";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cpos.x, cpos.y, AXE_DOUBLE_RANGE*0.72,
+              ang-AXE_DOUBLE_HALF_ARC, ang+AXE_DOUBLE_HALF_ARC);
+      ctx.stroke();
     } else if (cp.castKind === "guardStance"){
       ctx.strokeStyle = "#facc15"; ctx.lineWidth = 5;
       ctx.globalAlpha = 0.45 + 0.55*prog;
@@ -78552,17 +78564,39 @@ function drawSkill2Preview(positions){
     ctx.textBaseline = "middle";
     ctx.fillText("🦇", mp.x, mp.y - playerRadius(me) - 34);
     ctx.textBaseline = "alphabetic";
-  } else if (me.char === "taikan" || me.char === "zenon"){
+  } else if (me.char === "taikan"){
+    /* 도끼 연속 휘두르기: 조준 방향 정면 부채꼴이 실제 판정 범위다.
+       안쪽·바깥쪽 호 두 겹으로 빠르게 2번 휘두르는 것을 보여준다 */
+    ctx.save(); clipObstacleShadow(mp.x, mp.y);
+    ctx.fillStyle = "rgba(56,189,248,.16)";
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y);
+    ctx.arc(mp.x, mp.y, AXE_DOUBLE_RANGE,
+            angle-AXE_DOUBLE_HALF_ARC, angle+AXE_DOUBLE_HALF_ARC);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(125,211,252,"+(0.65+0.3*pulse)+")";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(mp.x, mp.y, AXE_DOUBLE_RANGE-2,
+            angle-AXE_DOUBLE_HALF_ARC, angle+AXE_DOUBLE_HALF_ARC);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(mp.x, mp.y, AXE_DOUBLE_RANGE*0.72,
+            angle-AXE_DOUBLE_HALF_ARC, angle+AXE_DOUBLE_HALF_ARC);
+    ctx.stroke();
+    guideLine2(mp.x + Math.cos(angle)*AXE_DOUBLE_RANGE,
+               mp.y + Math.sin(angle)*AXE_DOUBLE_RANGE);
+    ctx.restore();
+  } else if (me.char === "zenon"){
     var foePv3 = sim.players[1-myIndex], foePv3Pos = positions[1-myIndex];
     var renderMinionsPv3 = mode === "guest" ? guestMinions : sim.minions;
-    var isAxe = me.char === "taikan";
-    var lineRange = isAxe ? clamp(dist, AXE_THROW_MIN_DIST, AXE_THROW_MAX_DIST)
-      : (zenonSwordForm(me) ? ZENON_SLASH_RANGE : ZENON_TANK_SPEED*ZENON_TANK_TIME);
-    var lineHalf = isAxe ? AXE_THROW_R
-      : (zenonSwordForm(me) ? ZENON_SLASH_HALF_W : playerRadius(me));
+    var lineRange = zenonSwordForm(me) ? ZENON_SLASH_RANGE
+      : ZENON_TANK_SPEED*ZENON_TANK_TIME;
+    var lineHalf = zenonSwordForm(me) ? ZENON_SLASH_HALF_W
+      : playerRadius(me);
     var lineLen3 = rayBlockDist(myIndex, mp.x, mp.y, angle, lineRange,
       { wall:true, pad:lineHalf, hitPad:lineHalf,
-        blockMinions:isAxe, minions:renderMinionsPv3,
+        blockMinions:false, minions:renderMinionsPv3,
         blockPlayer:true, playerX:foePv3Pos.x, playerY:foePv3Pos.y,
         playerR:playerRadius(foePv3),
         playerAlive:foePv3.alive && foePv3.stealthT <= 0 });
@@ -78917,34 +78951,6 @@ function render(dt){
         spawnParticles(rsc.x, rsc.y - 12, "#fde68a", 1, 26, 0.5, 3.2, "glow");
     }
   }
-  /* 타이론이 던져 둔 도끼: 주인이 주우면 재충전 */
-  if (mode !== "lobby" && sim.axes){
-    for (var axi=0; axi<sim.axes.length; axi++){
-      var axd = sim.axes[axi];
-      if (!inView(axd.x, axd.y, 70)) continue;
-      var axPulse = 0.5 + 0.5*Math.sin(nowMs()/170);
-      var axFade = axd.life < 2.5 ? 0.45 + 0.55*Math.abs(Math.sin(nowMs()/120)) : 1;
-      ctx.save(); ctx.translate(axd.x, axd.y); ctx.globalAlpha = axFade;
-      ctx.fillStyle = "rgba(125,211,252,"+(0.14+0.12*axPulse)+")";
-      ctx.beginPath(); ctx.arc(0,0,34+4*axPulse,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle = COLORS[axd.owner]; ctx.lineWidth = 3.5;
-      ctx.setLineDash([7,6]); ctx.lineDashOffset = -nowMs()/15;
-      ctx.beginPath(); ctx.arc(0,0,29,0,Math.PI*2); ctx.stroke();
-      ctx.setLineDash([]); ctx.lineDashOffset = 0;
-      ctx.rotate(axd.angle || 0);
-      ctx.strokeStyle = "#92400e"; ctx.lineWidth = 7; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(-22,14); ctx.lineTo(12,-14); ctx.stroke();
-      ctx.fillStyle = "#7dd3fc"; ctx.strokeStyle = "#075985"; ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(2,-24); ctx.quadraticCurveTo(28,-22,30,-2);
-      ctx.quadraticCurveTo(16,-8,6,-6); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,.75)";
-      ctx.beginPath(); ctx.ellipse(16,-16,8,3.4,-0.5,0,Math.PI*2); ctx.fill();
-      ctx.restore();
-      if (axd.owner === myIndex && Math.random() < 0.3)
-        spawnParticles(axd.x, axd.y-14, "#bae6fd", 1, 28, 0.5, 3.4, "glow");
-    }
-  }
   /* 스킬 드래그 미리보기 (범위·착지 위치를 확실히 보여준다) */
   if (mode !== "lobby" && me.alive && sim.phase === "playing" && skillDrag)
     drawSkillPreview(positions);
@@ -79122,7 +79128,7 @@ function render(dt){
     var swKind = sw.kind || (sw.minion ? "bigBug" : (sw.big ? "bigswing" : "sword"));
     /* 종류별 색: 주먹=돌, 베기=은빛, 찌르기=금빛, 앞다리·큰 곤충=초록 */
     var swRgb = swKind === "axe" || swKind === "axeSpin" ||
-                swKind === "axeDash" ? "56,189,248"
+                swKind === "axeDash" || swKind === "axeDouble" ? "56,189,248"
       : swKind === "shieldBash" ? "203,213,225"
       : swKind === "greatsword" ? "232,196,118"
       : swKind === "spear" ? (sw.blood ? "244,63,94" : "203,213,225")
@@ -79226,8 +79232,8 @@ function render(dt){
         ctx.stroke();
       }
       /* 휘두르는 선행 가장자리: 칼날이 지나가는 위치가 읽힌다 */
-      var leadA = sw.angle - swHalf +
-                  swHalf*2*(progress*progress*(3-2*progress));
+      var leadA = sw.angle + (sw.side || 1)*(-swHalf +
+                  swHalf*2*(progress*progress*(3-2*progress)));
       ctx.strokeStyle = "rgba(255,255,255,"+(0.9*swA)+")";
       ctx.lineWidth = sw.big ? 5 : 3.5;
       ctx.beginPath();
@@ -79238,7 +79244,8 @@ function render(dt){
       ctx.stroke();
     }
     var sweepA = swLine ? sw.angle
-      : sw.angle - swHalf + swHalf*2*(progress*progress*(3-2*progress));
+      : sw.angle + (sw.side || 1)*(-swHalf +
+          swHalf*2*(progress*progress*(3-2*progress)));
     if (swKind === "dagger"){
       /* 그림자 단검: 평행한 두 줄이 조준 방향으로 곧게 찔러 나간다 */
       [-10,10].forEach(function(off){
@@ -79731,22 +79738,6 @@ function render(dt){
       ctx.beginPath(); ctx.arc(0,0,shotR,0,Math.PI*2); ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(0,0,shotR,0,Math.PI*2); ctx.stroke();
-      ctx.restore();
-      continue;
-    }
-    if (bl.kind === "thrownAxe"){
-      if (Math.random() < 0.8)
-        spawnParticles(bl.x, bl.y, "#7dd3fc", 1, 36, 0.32, 3.6, "glow");
-      ctx.save(); ctx.translate(bl.x, bl.y);
-      ctx.rotate(nowMs()/55 + bl.x*0.01);
-      ctx.strokeStyle = "#92400e"; ctx.lineWidth = 6; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(-20,13); ctx.lineTo(11,-13); ctx.stroke();
-      ctx.fillStyle = "#7dd3fc"; ctx.strokeStyle = "#075985"; ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(1,-23); ctx.quadraticCurveTo(27,-21,29,-1);
-      ctx.quadraticCurveTo(15,-7,5,-5); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,.8)";
-      ctx.beginPath(); ctx.ellipse(15,-15,8,3.2,-0.5,0,Math.PI*2); ctx.fill();
       ctx.restore();
       continue;
     }
@@ -80719,7 +80710,7 @@ var SKILL_ICON_ART = {
   scrapUppercut:'<rect x="13" y="20" width="22" height="19" rx="6" fill="#94a3b8" stroke="#1e293b" stroke-width="2.8"/><path d="M17 20v-5a4 4 0 0 1 8 0v5M25 20v-5a4 4 0 0 1 8 0v5" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.6"/><path d="M24 43V34M17 39l7-7 7 7" fill="none" stroke="#fbbf24" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14l5-6M40 14l-5-6" stroke="#fde047" stroke-width="3.6" stroke-linecap="round"/>',
   surprise:'<path d="M10 18h28l-3 8H13z" fill="#312e81" stroke="#0f0a2e" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 18V8a8 6 0 0 1 16 0v10z" fill="#4c1d95" stroke="#0f0a2e" stroke-width="2.6"/><path d="M16 14h16" stroke="#f43f5e" stroke-width="4"/><path d="M8 40c8-8 24-8 32 0M14 34l-6 6 8 1M34 34l6 6-8 1" fill="none" stroke="#fda4af" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="31" r="3.4" fill="#fde68a"/>',
   batForm:'<circle cx="37" cy="10" r="7" fill="#fde68a" stroke="#a16207" stroke-width="2.2"/><path d="M24 19c-4-8-13-12-21-10 2 2 3 5 2 8 3-1 6 0 8 3 2-3 7-4 11-1 4-3 9-2 11 1 2-3 5-4 8-3-1-3 0-6 2-8-8-2-17 2-21 10z" fill="#312e81" stroke="#0f0a2e" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="24" cy="28" rx="7.5" ry="10.5" fill="#4c1d95" stroke="#0f0a2e" stroke-width="2.4"/><path d="M18 21l-2-6 6 3M30 21l2-6-6 3" fill="#312e81" stroke="#0f0a2e" stroke-width="2.2" stroke-linejoin="round"/><circle cx="21" cy="26" r="2.1" fill="#fda4af"/><circle cx="27" cy="26" r="2.1" fill="#fda4af"/><path d="M20 32l2 5 2-5 2 5 2-5" fill="#fff"/><path d="M6 40h10M32 42h10" stroke="#fb7185" stroke-width="3.6" stroke-linecap="round"/>',
-  axeThrow:'<path d="M12 42L32 18" stroke="#92400e" stroke-width="6" stroke-linecap="round"/><path d="M22 6c10-2 18 5 19 15-9 2-18-3-20-12z" fill="#7dd3fc" stroke="#075985" stroke-width="2.8" stroke-linejoin="round"/><path d="M6 16h12M4 26h10" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/><path d="M8 40c4 3 9 4 14 3" fill="none" stroke="#38bdf8" stroke-width="3.4" stroke-linecap="round"/>',
+  axeDoubleSwing:'<path d="M6 32a20 20 0 0 1 14-24" fill="none" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/><path d="M42 16a20 20 0 0 1-14 24" fill="none" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/><path d="M14 42L31 20" stroke="#92400e" stroke-width="6" stroke-linecap="round"/><path d="M22 8c9-2 17 4 18 14-8 2-17-2-19-11z" fill="#7dd3fc" stroke="#075985" stroke-width="2.8" stroke-linejoin="round"/>',
   zenonSkill2:'<path d="M8 34h22l-6-6M30 34l-6 6" fill="none" stroke="#facc15" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 4l14 5v12c0 9-6 15-14 18C16 36 10 30 10 21V9z" fill="#94a3b8" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/><path d="M31 12l10-8-1 9L30 22z" fill="#f8fafc" stroke="#334155" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="21" r="5" fill="#f5c542" stroke="#854d0e" stroke-width="2.2"/>',
   voidWave:'<circle cx="24" cy="24" r="8" fill="#7c3aed" stroke="#2e1065" stroke-width="2.8"/><circle cx="24" cy="24" r="3.4" fill="#f5d0fe"/><path d="M24 6a18 18 0 0 1 16 12M24 42a18 18 0 0 1-16-12" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/><path d="M8 18a18 18 0 0 1 6-9M40 30a18 18 0 0 1-6 9" fill="none" stroke="#e879f9" stroke-width="4.4" stroke-linecap="round"/>',
   flash:'<path d="M27 3L10 28h11l-4 17L36 18H24z" fill="#fde047" stroke="#a16207" stroke-width="2.8" stroke-linejoin="round"/><circle cx="24" cy="24" r="20" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/>',
@@ -80956,8 +80947,7 @@ function updateSkill2Button(){
   }
   if (wolfForm(me)){
     cls = "cooldown"; ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 80%";
-  } else if (me.char === "taikan" && (sim.axes || []).some(function(a){ return a.owner === myIndex; }))
-    ariaState += " · 떨어진 도끼를 주우면 재충전";
+  }
   if (me.char === "zenon")
     ariaState += zenonSwordForm(me) ? " · 검 상태 참격 이동" : " · 방패 상태 인간 전차";
   if (me.char === "titan" && (me.rockChargeT || 0) > 0){
@@ -81392,11 +81382,13 @@ function skillInfo(key){
       desc:"작은 박쥐가 되어 " + BAT_TIME + "초 동안 이동속도가 " + BAT_SPEED_MULT + "배가 되고 강 위를 날 수 있어요. 박쥐인 동안 공격·스킬은 쓸 수 없어요.",
       stats:"지속시간 " + BAT_TIME + "초 | 이동속도 " + BAT_SPEED_MULT +
         "배 | 강 넘기 가능 | 쿨타임 " + SKILLS.batForm.cd + "초" };
-    case "axeThrow": return {
-      desc:"드래그한 거리만큼 도끼를 던져 던질 위치를 조절할 수 있어요. 맞은 적에게 " + AXE_THROW_DAMAGE + "의 피해를 입히고 " + AXE_THROW_SLOW_TIME + "초 동안 이동속도를 " + Math.round((1-AXE_THROW_SLOW_MULT)*100) + "% 늦춰요. 던진 도끼는 멈춘 자리에 " + AXE_PICKUP_LIFE + "초 동안 남고, 주우면 바로 재충전돼요.",
-      stats:"공격력 " + AXE_THROW_DAMAGE + " | 던지는 거리 " + AXE_THROW_MIN_DIST + "~" + AXE_THROW_MAX_DIST +
-        " | 둔화 " + Math.round((1-AXE_THROW_SLOW_MULT)*100) + "%·" + AXE_THROW_SLOW_TIME +
-        "초 | 도끼 유지 " + AXE_PICKUP_LIFE + "초 | 쿨타임 " + SKILLS.axeThrow.cd + "초" };
+    case "axeDoubleSwing": return {
+      desc:"조준한 방향 정면으로 도끼를 빠르게 2번 휘둘러요. 각 휘두르기는 정면 부채꼴 안의 적에게 " + AXE_DOUBLE_DAMAGE + "의 피해를 입히고, 두 번 모두 맞으면 총 " + (AXE_DOUBLE_DAMAGE*2) + "의 피해를 입혀요.",
+      stats:"공격력 " + AXE_DOUBLE_DAMAGE + "×2 (총 " + (AXE_DOUBLE_DAMAGE*2) + ")" +
+        " | 범위 " + AXE_DOUBLE_RANGE +
+        " | 부채꼴 " + Math.round(AXE_DOUBLE_HALF_ARC*2*180/Math.PI) + "도" +
+        " | 휘두르기 간격 " + AXE_DOUBLE_GAP + "초" +
+        " | 쿨타임 " + SKILLS.axeDoubleSwing.cd + "초" };
     case "zenonSkill2": return {
       desc:"방패 상태에서는 인간 전차처럼 빠르게 달려 부딪힌 상대에게 " + ZENON_TANK_DAMAGE + "의 피해와 " + ZENON_TANK_STUN + "초 기절을 줘요. 검 상태에서는 빠르게 이동하며 이동 경로를 베어 " + ZENON_SLASH_DAMAGE + "의 피해를 입혀요.",
       stats:"방패 피해 " + ZENON_TANK_DAMAGE + "·기절 " + ZENON_TANK_STUN +
@@ -83314,8 +83306,6 @@ function frame(){
       if (!ghk.active) ghk.t = Math.max(0, ghk.t - dt);
       ghk.spawnT = Math.max(0, (ghk.spawnT || 0) - dt);
     }
-    if (sim.axes) for (var gaxi=0; gaxi<sim.axes.length; gaxi++)
-      sim.axes[gaxi].life = Math.max(0, (sim.axes[gaxi].life || 0) - dt);
     if (sim.sideKits) for (var gski=0; gski<sim.sideKits.length; gski++){
       var gsk = sim.sideKits[gski];
       if (!gsk.active) gsk.t = Math.max(0, (gsk.t || 0) - dt);
