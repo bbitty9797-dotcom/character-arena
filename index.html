@@ -778,6 +778,22 @@
     border:1px solid rgba(255,255,255,.35); color:#f8fafc; }
   .vsSpell{ background:rgba(13,20,34,.55);
     border:1px solid rgba(255,255,255,.35); }
+  /* 쿨타임: 버튼이 반투명해지고 위쪽부터 시계 방향으로 밝게 차오른다 */
+  #skillBtn .skillCdFill,#skill2Btn .skillCdFill,#spellBtn .spellCdFill{
+    left:0; right:0; top:0; bottom:0; width:100%; height:100%;
+    border-radius:50%; transform:none; box-shadow:none;
+    background:conic-gradient(from 0deg, rgba(255,255,255,.16) 0turn,
+      rgba(255,255,255,.16) var(--cdp,0turn),
+      rgba(2,6,16,.62) var(--cdp,0turn), rgba(2,6,16,.62) 1turn); }
+  #skillBtn.cooldown,#skill2Btn.cooldown,#spellBtn.cooldown{ opacity:.82; }
+  #skillDots,#skill2Dots{ position:absolute; left:0; right:0; bottom:6px; z-index:4;
+    display:flex; justify-content:center; gap:6px; pointer-events:none; }
+  #skillDots[hidden],#skill2Dots[hidden]{ display:none; }
+  #skillDots i,#skill2Dots i{ width:10px; height:10px; border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.9); background:rgba(2,6,23,.6); }
+  #skillDots i.on,#skill2Dots i.on{ background:#f8fafc;
+    box-shadow:0 0 8px rgba(255,255,255,.95); }
+  #skill2Btn.hasDots{ padding-bottom:17px; }
 </style>
 </head>
 <body>
@@ -916,6 +932,7 @@
           <span class="skillIcon" id="skill2BtnIcon" aria-hidden="true">💢</span>
           <span class="skillCdFill" id="skill2CdFill" aria-hidden="true"></span>
           <span id="skill2Count" aria-hidden="true" hidden></span>
+          <span id="skill2Dots" aria-hidden="true" hidden><i></i><i></i><i></i></span>
         </button>
         <button id="spellBtn" aria-label="소환사 스펠 사용">
           <span class="spellIcon" id="spellBtnIcon" aria-hidden="true">⚡</span>
@@ -962,7 +979,7 @@
         </div>
         <div class="note" id="roomInviteNote" hidden></div>
         <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
-        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b> 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>나무·벽·부쉬</b>가 투사체를 막아줘요 · 중앙 다리 위 큰 <b>✚ 체력 키트</b>는 체력 +52, 양옆 작은 다리 위 작은 키트는 +26 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
+        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b> 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>나무·벽·부쉬</b>가 투사체를 막아줘요 · 중앙 다리 위 큰 <b>✚ 체력 키트</b>는 체력 +38, 양옆 작은 다리 위 작은 키트는 +26, 집 안 작은 키트는 +18 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
         <p style="margin:10px 0 0"><b>3판 2선승제</b>예요 · 한 판에서 한 명이 죽으면 그 판이 끝나고 <b>둘 다 시작 위치·풀피·스킬 초기화</b>로 다시 시작해요 · 구역·폭발 통·회복 오브도 판마다 새로 시작해요 · 먼저 <b>2판</b>을 이기면 최종 승리해요.</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
@@ -1070,7 +1087,7 @@ var SKILLS = {
   khanBasic:{ name:"찌르기 / 심판", short:"찌르기 / 심판", icon:"🗡", cd:0 },
   divine:{ name:"신벌", short:"신벌", icon:"⚜", cd:12.0 },
   divineShield:{ name:"은총", short:"은총", icon:"🛡", cd:0 },
-  millerBasic:{ name:"깨물기", short:"깨물기", icon:"🪲", cd:0 },
+  millerBasic:{ name:"침뱉기", short:"침뱉기", icon:"💦", cd:0 },
   bigBugSummon:{ name:"군체 괴물 소환", short:"군체 괴물 소환", icon:"🪳", cd:14.7 },
   swarm:{ name:"군체 개미 소환", short:"군체 개미 소환", icon:"🐜", cd:0 },
   paulBasic:{ name:"그림자 단검", short:"그림자 단검", icon:"🗡", cd:0 },
@@ -1091,8 +1108,8 @@ var SKILLS = {
   taikanBasic:{ name:"도끼 찍기", short:"도끼 찍기", icon:"🪓", cd:0 },
   axeStrike:{ name:"회전 베기 / 돌진 참격", short:"회전 베기 / 돌진 참격", icon:"🪓", cd:10.0 },
   blueBeast:{ name:"푸른 늑대", short:"푸른 늑대", icon:"🐺", cd:0 },
-  zenonBasic:{ name:"방패 타격", short:"방패 타격", icon:"🛡", cd:0 },
-  guardStance:{ name:"방어 태세", short:"방어 태세", icon:"🛡", cd:11.0 },
+  zenonBasic:{ name:"방패 타격 / 대검", short:"방패 타격 / 대검", icon:"🛡", cd:0 },
+  guardStance:{ name:"방어 태세 / 패링", short:"방어 태세 / 패링", icon:"🛡", cd:11.0 },
   abandonDefense:{ name:"해방", short:"해방", icon:"⚔", cd:0 },
   atakanBasic:{ name:"공허의 숨결", short:"공허의 숨결", icon:"🐲", cd:0 },
   voidChain:{ name:"공허의 속박", short:"공허의 속박", icon:"⛓", cd:11.0 },
@@ -1100,9 +1117,17 @@ var SKILLS = {
   concussion:{ name:"뇌진탕", short:"뇌진탕", icon:"💢", cd:13.0 },
   soulTrap:{ name:"영혼 덫", short:"영혼 덫", icon:"🪤", cd:5.5 },
   darkVeil:{ name:"암흑 장막", short:"암흑 장막", icon:"🌫️", cd:16.0 },
-  rockThrow:{ name:"돌 던지기", short:"돌 던지기", icon:"🪨", cd:10.0 },
+  rockCharge:{ name:"돌 돌진", short:"돌 돌진", icon:"🪨", cd:13.0 },
   holyMove:{ name:"신성 이동", short:"신성 이동", icon:"🪽", cd:5.0 },
-  rangedBugSummon:{ name:"원거리 곤충 소환", short:"원거리 곤충 소환", icon:"🦗", cd:13.0 }
+  rangedBugSummon:{ name:"원거리 곤충 소환", short:"원거리 곤충 소환", icon:"🦗", cd:13.0 },
+  shadowFlurry:{ name:"그림자 난무", short:"그림자 난무", icon:"🌀", cd:11.0 },
+  midMagic:{ name:"중마법", short:"중마법", icon:"🔥", cd:11.0 },
+  scrapUppercut:{ name:"고철 어퍼컷", short:"고철 어퍼컷", icon:"👊", cd:11.0 },
+  surprise:{ name:"서프라이즈", short:"서프라이즈", icon:"🎩", cd:16.0 },
+  bloodShield:{ name:"피방패", short:"피방패", icon:"🩸", cd:13.0 },
+  axeThrow:{ name:"도끼 던지기", short:"도끼 던지기", icon:"🪓", cd:12.0 },
+  zenonSkill2:{ name:"인간 전차 / 참격 이동", short:"인간 전차 / 참격 이동", icon:"⚔", cd:11.0 },
+  voidWave:{ name:"공허 파동", short:"공허 파동", icon:"💜", cd:13.0 }
 };
 /* 밸런스 (2026-12-22 봇 자동 대전 728판으로 조정: 앵콜·레진·재히 하향,
    폴·제논·타이론·아타칸·미니·칸 상향):
@@ -1223,8 +1248,8 @@ function orbChargeStats(frac){
            splashDmg:Math.round(dmg / 2) };
 }
 /* 큰 군체 곤충 (밀러 액티브 소환수) */
-var MINION_HP = 104, MINION_DAMAGE = 19, MINION_DURATION = 8, MINION_R = 34;
-var MINION_SPEED = 265, MINION_ATTACK_RANGE = 86, MINION_ATTACK_CD = 1.2;
+var MINION_HP = 82, MINION_DAMAGE = 15, MINION_DURATION = 8, MINION_R = 28;
+var MINION_SPEED = 265, MINION_ATTACK_RANGE = 74, MINION_ATTACK_CD = 1.2;
 var SUMMON_MIN_DIST = 80, SUMMON_MAX_DIST = 270, SUMMON_TAP_DIST = 155;
 /* 타이탄 */
 var TITAN_BASIC_DAMAGE = 38, TITAN_BASIC_INTERVAL = 0.98;
@@ -1246,21 +1271,20 @@ var DIVINE_MIN_DIST = 70, DIVINE_MAX_DIST = 340, DIVINE_TAP_DIST = 215;
 var DIVINE_SHIELD_AMOUNT = 20, DIVINE_SHIELD_TIME = 3, DIVINE_SHIELD_INTERNAL_CD = 9;
 var DIVINE_SPEED_MULT = 1.45, DIVINE_SPEED_TIME = 1.4; /* 보호막이 사라지면 속도 1.45배 */
 /* 밀러 */
-var MILLER_BASIC_DAMAGE = 26, MILLER_BASIC_INTERVAL = 0.86;
-var MILLER_BASIC_RANGE = 152, MILLER_BASIC_LINE_HALF_W = 34;
-var MILLER_DASH_SPEED = 290, MILLER_DASH_TIME = 0.16, MILLER_ATK_SLOW_TIME = 0.22;
-var BUG_INTERVAL = 5, BUG_MAX = 4;
-var BUG_HP = 38, BUG_DAMAGE = 8, BUG_R = 16;
-var BUG_SPEED = 305, BUG_ATTACK_RANGE = 54, BUG_ATTACK_CD = 1.3;
-var BUG_EXPLODE_DAMAGE = 17, BUG_EXPLODE_RADIUS = 90; /* 공격받아 죽으면 터져 범위 피해 */
+var MILLER_BASIC_DAMAGE = 22, MILLER_BASIC_INTERVAL = 0.82;
+var MILLER_BASIC_RANGE = 370, MILLER_BASIC_SPEED = 840, MILLER_BASIC_R = 11;
+var BUG_INTERVAL = 5, BUG_MAX = 2;
+var BUG_HP = 30, BUG_DAMAGE = 6, BUG_R = 13;
+var BUG_SPEED = 305, BUG_ATTACK_RANGE = 48, BUG_ATTACK_CD = 1.3;
+var BUG_EXPLODE_DAMAGE = 13, BUG_EXPLODE_RADIUS = 78; /* 공격받아 죽으면 터져 범위 피해 */
 var BUG_SHIELD_RATIO = 0.32, BUG_SHIELD_RADIUS = 260; /* 가까운 곤충이 직접 피해 32% 대신 받기 */
-var BUG_DEATH_HEAL = 7;                               /* 곤충이 죽으면 밀러 체력 회복 */
+var BUG_DEATH_HEAL = 5;                               /* 곤충이 죽으면 밀러 체력 회복 */
 var BUG_CHARGE_TIME = 1.8, BUG_CHARGE_SPEED = 490;    /* 큰 곤충 소환 시 군체 전원 돌진 */
 var BUG_AGGRO_OWNER_DIST = 540, BUG_AGGRO_SELF_DIST = 380; /* 평소에는 밀러 곁을 지킨다 */
 /* 원거리 곤충 (밀러 두 번째 액티브): 멀리서 산성 침을 뱉는다. 큰 곤충보다
    체력이 낮고 한 발 피해도 낮지만, 사거리 안에서 계속 견제한다 */
-var SPIT_BUG_HP = 58, SPIT_BUG_DAMAGE = 12, SPIT_BUG_R = 22;
-var SPIT_BUG_SPEED = 235, SPIT_BUG_RANGE = 360, SPIT_BUG_CD = 1.35;
+var SPIT_BUG_HP = 46, SPIT_BUG_DAMAGE = 9, SPIT_BUG_R = 18;
+var SPIT_BUG_SPEED = 235, SPIT_BUG_RANGE = 340, SPIT_BUG_CD = 1.35;
 var SPIT_BUG_DURATION = 9, BUG_SPIT_SPEED = 760, BUG_SPIT_R = 9;
 /* 폴: 매우 짧은 사거리의 아주 빠른 그림자 단검 + 충전식 순간이동·은신 + 후방 1.7배 */
 var PAUL_BASIC_DAMAGE = 27, PAUL_BASIC_INTERVAL = 0.33; /* 공격력 1.5배(12→18)·공격 속도 약 1.2배(0.40→0.33초) */
@@ -1407,14 +1431,29 @@ var TRAP_MIN_DIST = 40, TRAP_MAX_DIST = 200, TRAP_TAP_DIST = 130;
 var TRAP_TRIGGER_R = 46, TRAP_LIFE = 30, TRAP_ARM_TIME = 0.5;
 var VEIL_RADIUS = 300, VEIL_TIME = 3.4, VEIL_MIN_DIST = 60;
 var VEIL_MAX_DIST = 430, VEIL_TAP_DIST = 300, BLIND_VISION = 165;
-var ROCK_DAMAGE = 36, ROCK_SPEED = 780, ROCK_R = 27, ROCK_RANGE = 580;
+var ROCK_R = 27;
+var ROCK_CHARGE_TIME = 3.0, ROCK_CHARGE_SPEED = 335, ROCK_CHARGE_DAMAGE = 36;
+var ROCK_CHARGE_TURN = 1.7, ROCK_CHARGE_KNOCK = 2.2;
 /* 신성 이동: 짧고 빠른 대시. 2회 충전, 충전 1개당 재충전 5초 */
 var HOLY_MOVE_MIN_DIST = 60, HOLY_MOVE_MAX_DIST = 165, HOLY_MOVE_TAP_DIST = 150;
 var HOLY_MOVE_TIME = 0.16, HOLY_MOVE_MAX = 2, HOLY_MOVE_RECHARGE = 5.0;
+/* ---- 두 번째 액티브 (폴·비치·제티·앵콜·레진·타이론·제논·아타칸) ---- */
+var FLURRY_TIME = 0.9, FLURRY_TICK = 0.3, FLURRY_DAMAGE = 13, FLURRY_RADIUS = 108;
+var MID_MAGIC_MIN_DIST = 70, MID_MAGIC_MAX_DIST = 450, MID_MAGIC_TAP_DIST = 320;
+var MID_MAGIC_RADIUS = 92, MID_MAGIC_DELAY = 0.45;
+var MID_FIRE_DAMAGE = 30, MID_GRASS_DAMAGE = 18, MID_GRASS_ROOT = 0.85, MID_GRASS_HEAL = 12;
+var UPPERCUT_TIME = 3.2, UPPERCUT_SPEED_MULT = 1.30, UPPERCUT_ATK_MULT = 1.30, UPPERCUT_LAUNCH = 0.45;
+var BLOOD_SHIELD_TIME = 2.0, BLOOD_SHIELD_FRAC = 0.5, BLOOD_SHIELD_CAP = 42;
+var AXE_THROW_DAMAGE = 30, AXE_THROW_RANGE = 540, AXE_THROW_SPEED = 860, AXE_THROW_R = 16;
+var AXE_THROW_SLOW_TIME = 1.6, AXE_THROW_SLOW_MULT = 0.62, AXE_PICKUP_LIFE = 14, AXE_PICKUP_DIST = 50;
+var ZENON_PARRY_TIME = 0.75, ZENON_PARRY_CD = 8.0;
+var ZENON_TANK_TIME = 0.65, ZENON_TANK_SPEED = 640, ZENON_TANK_DAMAGE = 24, ZENON_TANK_STUN = 0.35;
+var ZENON_SLASH_DAMAGE = 38, ZENON_SLASH_RANGE = 270, ZENON_SLASH_HALF_W = 46, ZENON_SLASH_TIME = 0.22;
+var VOID_WAVE_DAMAGE = 24, VOID_WAVE_RADIUS = 190, VOID_WAVE_PUSH_TO = 310, VOID_WAVE_STUN = 0.65;
 /* 아레나 정중앙 회복 오브: 닿으면 체력 40 회복, 18초 뒤 재생성.
    중앙은 엄폐물이 비어 있어 먹으러 가면 싸움이 붙고, 회복량은
    기본 공격 두 방쯤을 되돌리는 수준이라 쟁탈 가치가 있다. */
-var HEAL_KIT_HEAL = 52, HEAL_KIT_RESPAWN = 18, HEAL_KIT_PICKUP_DIST = 58;
+var HEAL_KIT_HEAL = 38, HEAL_KIT_RESPAWN = 18, HEAL_KIT_PICKUP_DIST = 58;
 var HEAL_KIT_X = ARENA_CX, HEAL_KIT_Y = ARENA_CY;
 /* 양옆 작은 다리 위 작은 회복 키트: 중앙 큰 키트(52)보다 적게
    회복하고 조금 빨리 다시 생긴다. 다리 위라 건너는 길목에서
@@ -1422,6 +1461,8 @@ var HEAL_KIT_X = ARENA_CX, HEAL_KIT_Y = ARENA_CY;
 var SIDE_KIT_HEAL = 26, SIDE_KIT_RESPAWN = 14, SIDE_KIT_PICKUP_DIST = 48;
 var SIDE_KIT_POS = [ {x:ARENA_CX-430, y:ARENA_CY},
                      {x:ARENA_CX+430, y:ARENA_CY} ];
+/* 집 안 작은 회복 키트: 집마다 가운데에 하나씩, 중앙 키트보다 적게 회복한다 */
+var HOUSE_KIT_HEAL = 18, HOUSE_KIT_RESPAWN = 16, HOUSE_KIT_PICKUP_DIST = 48;
 /* 좁아지는 구역: 판 시작부터의 시간 기준 단계 축소. 처음 40초는
    아레나 전체가 안전하고, 이후 560 → 380 → 260까지 좁아진다.
    판이 바뀌면 처음부터 다시 시작한다. 구역 밖에서는
@@ -1533,7 +1574,7 @@ var BASIC_MOTION = {
   slash:    { windup:0.08, recovery:0.13, slow:0.14 }, /* 칸 빠른 약베기 */
   thrust:   { windup:0.17, recovery:0.22, slow:0.08 },
   thrustBig:{ windup:0.24, recovery:0.29, slow:0.05 }, /* 칸 5번째 강한 찌르기 */
-  claw:     { windup:0.13, recovery:0.22, slow:0.10 },
+  millerSpit:{ windup:0.13, recovery:0.20, slow:0.08 },
   dagger:   { windup:0.06, recovery:0.10, slow:0.16 },
   elem:     { windup:0.12, recovery:0.19, slow:0.08 },
   grand:    { windup:0.22, recovery:0.26, slow:0.05 },
@@ -1549,7 +1590,7 @@ var BASIC_MOTION = {
 var ATK_KINDS = ["sword","arrow","orb","orbBig","punch","slash","thrust",
                  "claw","dagger","elem","grand","scrapPunch","sniper",
                  "orbChargeRec","thrustBig","spear","axe","shieldBash",
-                 "greatsword","breathRec"];
+                 "greatsword","breathRec","millerSpit"];
 var REGEN_DELAY = 5, REGEN_RATE = 6;
 /* 액티브 시전 모션: 짧은 준비 동작(windup) 뒤 발동하고 짧은 후딜(recovery)이
    남는다. 준비 중에는 이동이 둔해지고 기본 공격을 쓸 수 없지만, 전체가
@@ -1573,14 +1614,24 @@ var CAST = {
   concussion: { windup:0.16, recovery:0.24, slow:0.55 }, /* 뇌진탕: 빠르게 뛰어오른다 */
   soulTrap:   { windup:0.18, recovery:0.20, slow:0.65 }, /* 영혼 덫 설치 */
   darkVeil:   { windup:0.30, recovery:0.26, slow:0.5 },  /* 암흑 장막 */
-  rockThrow:  { windup:0.30, recovery:0.30, slow:0.4 },  /* 돌 던지기: 묵직하게 든다 */
+  rockCharge:  { windup:0.30, recovery:0.30, slow:0.4 },  /* 돌 돌진: 몸을 웅크린다 */
   holyMove:   { windup:0.06, recovery:0.14, slow:0.7 },  /* 신성 이동: 거의 즉시 출발 */
-  rangedBugSummon:{ windup:0.28, recovery:0.26, slow:0.6 } /* 원거리 곤충 소환 */
+  rangedBugSummon:{ windup:0.28, recovery:0.26, slow:0.6 }, /* 원거리 곤충 소환 */
+  shadowFlurry:{ windup:0.12, recovery:0.18, slow:0.85 },
+  midMagic:{ windup:0.24, recovery:0.24, slow:0.55 },
+  scrapUppercut:{ windup:0.16, recovery:0.20, slow:0.7 },
+  surprise:{ windup:0.18, recovery:0.22, slow:0.6 },
+  bloodShield:{ windup:0.14, recovery:0.18, slow:0.7 },
+  axeThrow:{ windup:0.22, recovery:0.24, slow:0.55 },
+  zenonSkill2:{ windup:0.16, recovery:0.22, slow:0.65 },
+  voidWave:{ windup:0.24, recovery:0.28, slow:0.5 }
 };
 var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon",
                   "paulBlink","elementSwitch","scrapBoom","oneShot","bloodAwaken",
                   "axeStrike","guardStance","voidChain",
-                  "concussion","soulTrap","darkVeil","rockThrow","holyMove","rangedBugSummon"];
+                  "concussion","soulTrap","darkVeil","rockCharge","holyMove","rangedBugSummon",
+                  "shadowFlurry","midMagic","scrapUppercut","surprise","bloodShield",
+                  "axeThrow","zenonSkill2","voidWave"];
 /* 캐릭터는 열네 명. 각 캐릭터의 기본 공격·액티브 1개·패시브 1개가 고정이다. */
 var CHARACTERS = [
   { id:"mini",  name:"미니", title:"기사단장",
@@ -1593,7 +1644,7 @@ var CHARACTERS = [
     basic:"rayBasic", active:"chargeOrb", active2:"darkVeil", passive:"empoweredOrb",
     color:"#8b2bff", dark:"#2a065e", accent:"#f0abfc", shape:"ray", speed:1, maxHp:118, defense:0.03, radius:25 },
   { id:"titan", name:"타이탄", title:"거인의 후예",
-    basic:"titanBasic", active:"slam", active2:"rockThrow", passive:"stoneArmor",
+    basic:"titanBasic", active:"slam", active2:"rockCharge", passive:"stoneArmor",
     color:"#97836c", dark:"#2c241c", accent:"#ffb020", shape:"titan", speed:0.94, maxHp:250, defense:0.20, radius:31 },
   { id:"khan", name:"칸", title:"성기사",
     basic:"khanBasic", active:"divine", active2:"holyMove", passive:"divineShield",
@@ -1602,28 +1653,28 @@ var CHARACTERS = [
     basic:"millerBasic", active:"bigBugSummon", active2:"rangedBugSummon", passive:"swarm",
     color:"#00b84f", dark:"#022c16", accent:"#b6ff2e", shape:"miller", speed:1.06, maxHp:174, defense:0.04, radius:23 },
   { id:"paul", name:"폴", title:"그림자 암살자",
-    basic:"paulBasic", active:"paulBlink", passive:"backstab",
+    basic:"paulBasic", active:"paulBlink", active2:"shadowFlurry", passive:"backstab",
     color:"#252d42", dark:"#02040a", accent:"#b18cff", shape:"paul", speed:1.2, maxHp:204, defense:0.06, radius:23 },
   { id:"beach", name:"비치", title:"자연 마법사",
-    basic:"beachBasic", active:"elementSwitch", passive:"grandMagic",
+    basic:"beachBasic", active:"elementSwitch", active2:"midMagic", passive:"grandMagic",
     color:"#22c55e", dark:"#14532d", accent:"#fb923c", shape:"beach", speed:1.02, maxHp:112, defense:0.03, radius:24 },
   { id:"jetty", name:"제티", title:"고철 로봇",
-    basic:"jettyBasic", active:"scrapBoom", passive:"scrapCollect",
+    basic:"jettyBasic", active:"scrapBoom", active2:"scrapUppercut", passive:"scrapCollect",
     color:"#b9c9da", dark:"#2b3d52", accent:"#ffb020", shape:"jetty", speed:1.02, maxHp:214, defense:0.09, radius:27 },
   { id:"encore", name:"앵콜", title:"미친 저격수",
-    basic:"encoreBasic", active:"oneShot", passive:"killingIntent",
+    basic:"encoreBasic", active:"oneShot", active2:"surprise", passive:"killingIntent",
     color:"#3a2d6b", dark:"#0a0618", accent:"#ff2e63", shape:"encore", speed:0.99, maxHp:96, defense:0.02, radius:24 },
   { id:"lejin", name:"레진", title:"뱀파이어 창술사",
-    basic:"lejinBasic", active:"bloodAwaken", passive:"lifesteal",
+    basic:"lejinBasic", active:"bloodAwaken", active2:"bloodShield", passive:"lifesteal",
     color:"#3d4454", dark:"#0b0e14", accent:"#e11d48", shape:"lejin", speed:1.02, maxHp:200, defense:0.06, radius:25 },
   { id:"taikan", name:"타이론", title:"푸른 학살자",
-    basic:"taikanBasic", active:"axeStrike", passive:"blueBeast",
+    basic:"taikanBasic", active:"axeStrike", active2:"axeThrow", passive:"blueBeast",
     color:"#2563eb", dark:"#0a1e42", accent:"#7dd3fc", shape:"taikan", speed:1.08, maxHp:222, defense:0.05, radius:24 },
-  { id:"zenon", name:"제논", title:"철의 기사",
-    basic:"zenonBasic", active:"guardStance", passive:"abandonDefense",
+  { id:"zenon", name:"제논", title:"해방의 기사",
+    basic:"zenonBasic", active:"guardStance", active2:"zenonSkill2", passive:"abandonDefense",
     color:"#9fb2c8", dark:"#232f42", accent:"#e8c476", shape:"zenon", speed:1.0, maxHp:228, defense:0.12, radius:27 },
   { id:"atakan", name:"아타칸", title:"공허의 주인",
-    basic:"atakanBasic", active:"voidChain", passive:"voidClone",
+    basic:"atakanBasic", active:"voidChain", active2:"voidWave", passive:"voidClone",
     color:"#7c3aed", dark:"#1e0a3d", accent:"#e879f9", shape:"atakan", speed:1.02, maxHp:154, defense:0.03, radius:27 }
 ];
 var CHARACTER_BY_ID = {};
@@ -1665,7 +1716,7 @@ function atkIntervalMultFor(p){ return 1; }
 function regenCapFor(p){ return maxHpForPlayer(p) / 2; }
 function playerRadius(p){ return characterById(p && p.char).radius || PLAYER_R; }
 function isMeleeChar(id){
-  return id === "mini" || id === "titan" || id === "khan" || id === "miller" ||
+  return id === "mini" || id === "titan" || id === "khan" ||
          id === "paul" || id === "jetty" || id === "lejin" ||
          id === "taikan" || id === "zenon";
 }
@@ -1697,7 +1748,6 @@ function basicLineHalfWFor(charId, thrust){
     case "mini": return MINI_BASIC_LINE_HALF_W;
     case "titan": return TITAN_BASIC_LINE_HALF_W;
     case "khan": return thrust ? KHAN_THRUST_LINE_HALF_W : KHAN_SLASH_LINE_HALF_W;
-    case "miller": return MILLER_BASIC_LINE_HALF_W;
     case "paul": return PAUL_BASIC_LINE_HALF_W;
     case "jetty": return JETTY_BASIC_LINE_HALF_W;
     case "lejin": return LEJIN_BASIC_LINE_HALF_W;
@@ -1878,9 +1928,17 @@ function skill2DistRange(charId){
   if (charId === "mini") return [CONCUSSION_MIN_DIST, CONCUSSION_MAX_DIST, CONCUSSION_TAP_DIST];
   if (charId === "jaehi") return [TRAP_MIN_DIST, TRAP_MAX_DIST, TRAP_TAP_DIST];
   if (charId === "ray") return [VEIL_MIN_DIST, VEIL_MAX_DIST, VEIL_TAP_DIST];
-  if (charId === "titan") return [80, ROCK_RANGE, ROCK_RANGE];
+  if (charId === "titan") return [80, 620, 620];
   if (charId === "khan") return [HOLY_MOVE_MIN_DIST, HOLY_MOVE_MAX_DIST, HOLY_MOVE_TAP_DIST];
   if (charId === "miller") return [SUMMON_MIN_DIST, SUMMON_MAX_DIST, SUMMON_TAP_DIST];
+  if (charId === "paul") return [40, FLURRY_RADIUS, FLURRY_RADIUS];
+  if (charId === "beach") return [MID_MAGIC_MIN_DIST, MID_MAGIC_MAX_DIST, MID_MAGIC_TAP_DIST];
+  if (charId === "jetty") return [40, JETTY_BASIC_RANGE, JETTY_BASIC_RANGE];
+  if (charId === "encore") return [80, 270, 155];
+  if (charId === "lejin") return [40, LEJIN_BASIC_RANGE, LEJIN_BASIC_RANGE];
+  if (charId === "taikan") return [80, AXE_THROW_RANGE, AXE_THROW_RANGE];
+  if (charId === "zenon") return [80, ZENON_SLASH_RANGE, ZENON_SLASH_RANGE];
+  if (charId === "atakan") return [40, VOID_WAVE_RADIUS, VOID_WAVE_RADIUS];
   return [80, 270, 155];
 }
 function tapSkill2Dist(charId){ return skill2DistRange(charId)[2]; }
@@ -1931,7 +1989,7 @@ var VOID_SEGMENTS = []; /* 낭떠러지 없음: 원 밖은 pointInVoid가 판정
 /* 집: 내부 직사각형(벽 포함). 안에 들어가면 부쉬처럼 상대에게
    보이지 않고, 공격하면 잠시 드러난다. 지붕은 반투명으로 그려
    안에 있는 본인은 자기 위치를 볼 수 있다. */
-var HOUSE_W = 232, HOUSE_H = 176, HOUSE_WALL = 26;
+var HOUSE_W = 292, HOUSE_H = 222, HOUSE_WALL = 26;
 var HOUSES = [ [450,400],[-450,-400],[-450,400],[450,-400] ].map(function(c){
   return { x:ARENA_CX+c[0]-HOUSE_W/2, y:ARENA_CY+c[1]-HOUSE_H/2,
            w:HOUSE_W, h:HOUSE_H, cx:ARENA_CX+c[0], cy:ARENA_CY+c[1] };
@@ -2160,6 +2218,10 @@ function makePlayer(i){
            burnT:0, burnTickT:0, burnBy:-1, rootT:0,
            stunT:0, slowT:0, stunStrikeT:0, lastImmuneAt:-99,
            dashT:0, dashVx:0, dashVy:0, bugT:BUG_INTERVAL,
+           flurryT:0, flurryTickT:0, uppercutT:0, uppercutReady:false,
+           launchT:0, bloodShieldT:0, bloodShieldStored:0,
+           parryT:0, tankT:0, tankHitDone:false, slowMult:1,
+           rockChargeT:0, rockChargeAngle:0, rockChargeHitDone:false,
            airT:0, airDur:0, airKind:"", airAngle:0,
            airFromX:SPAWNS[i].x, airFromY:SPAWNS[i].y, airToX:SPAWNS[i].x, airToY:SPAWNS[i].y,
            lastMoveX:0, lastMoveY:0, lastMoveAt:-99 };
@@ -2204,6 +2266,10 @@ function resetSkillState(p){
   p.rootT = 0;
   p.stunT = 0; p.slowT = 0; p.stunStrikeT = 0; p.lastImmuneAt = -99; /* 강타는 준비된 채로 리스폰 */
   p.dashT = 0; p.dashVx = 0; p.dashVy = 0; p.bugT = BUG_INTERVAL;
+  p.flurryT = 0; p.flurryTickT = 0; p.uppercutT = 0; p.uppercutReady = false;
+  p.launchT = 0; p.bloodShieldT = 0; p.bloodShieldStored = 0;
+  p.parryT = 0; p.tankT = 0; p.tankHitDone = false; p.slowMult = 1;
+  p.rockChargeT = 0; p.rockChargeAngle = p.angle; p.rockChargeHitDone = false;
   p.airT = 0; p.airDur = 0; p.airKind = ""; p.airAngle = 0;
 }
 function makeBarrels(){
@@ -2232,10 +2298,13 @@ function freshSim(){
            players:[makePlayer(0), makePlayer(1)], bullets:[], minions:[], strikes:[], zones:[], scraps:[], clones:[], events:[], evSeq:0,
            towers:makeTowers(), waveT:WAVE_FIRST_DELAY, waveCount:0, waveSeq:0,
            barrels:makeBarrels(), zoneT:0, zoneR:ARENA_R, zoneStage:0,
-           traps:[], veils:[],
+           traps:[], veils:[], axes:[],
            healKit:{ active:true, t:0, spawnT:0 },
            sideKits:SIDE_KIT_POS.map(function(pos){
              return { x:pos.x, y:pos.y, active:true, t:0, spawnT:0 };
+           }),
+           houseKits:HOUSES.map(function(house){
+             return { x:house.cx, y:house.cy, active:true, t:0, spawnT:0 };
            }) };
 }
 sim = freshSim();
@@ -2395,6 +2464,25 @@ function movePlayer(p, input, dt){
   if (m > 0.15){
     p.lastMoveX = mx/m; p.lastMoveY = my/m; p.lastMoveAt = sim.time;
   }
+  if ((p.rockChargeT || 0) > 0 && p.rootT <= 0 &&
+      (p.stunT || 0) <= 0 && (p.launchT || 0) <= 0){
+    /* 돌 돌진: 천천히 굴러가며 이동 입력으로 방향을 조금씩 튼다 */
+    if (m > 0.15){
+      var wantA = Math.atan2(my, mx);
+      var diffA = Math.atan2(Math.sin(wantA-(p.rockChargeAngle || 0)),
+                             Math.cos(wantA-(p.rockChargeAngle || 0)));
+      var maxTurn = ROCK_CHARGE_TURN*dt;
+      p.rockChargeAngle = (p.rockChargeAngle || 0) +
+        clamp(diffA, -maxTurn, maxTurn);
+    }
+    p.angle = p.rockChargeAngle || 0;
+    p.vx = Math.cos(p.angle)*ROCK_CHARGE_SPEED;
+    p.vy = Math.sin(p.angle)*ROCK_CHARGE_SPEED;
+    p.x += p.vx*dt; p.y += p.vy*dt;
+    p.dashT = 0;
+    collideWalls(p, playerRadius(p));
+    return;
+  }
   var spd = SPEED * (characterById(p.char).speed || 1) * moveSpeedMultFor(p); /* 태초의 신발 */
   if (p.divineSpeedT > 0) spd *= DIVINE_SPEED_MULT; /* 칸 보호막 소멸 후 속도 증가 */
   if (zenonSwordForm(p)) spd *= ZENON_SWORD_SPEED_MULT; /* 제논 대검 형태: 날렵해진다 */
@@ -2407,9 +2495,11 @@ function movePlayer(p, input, dt){
   if (p.charging) spd *= 0.45;                   /* 흑마법 폭발 충전 중 둔화 */
   if (p.char === "encore" && input.fire) spd *= 0.64; /* 조준 자세에서는 느리게 움직인다 */
   if (p.atkSlowT > 0) spd *= 0.52;                /* 묵직한 공격의 후딜 */
-  if ((p.slowT || 0) > 0) spd *= ZENON_BASH_SLOW_MULT; /* 제논 방패 타격 둔화 */
+  if ((p.slowT || 0) > 0) spd *= (p.slowMult || ZENON_BASH_SLOW_MULT); /* 둔화 */
+  if ((p.uppercutT || 0) > 0) spd *= UPPERCUT_SPEED_MULT; /* 고철 어퍼컷 가속 */
+  if ((p.flurryT || 0) > 0) spd *= 1.08; /* 그림자 난무 중에도 움직일 수 있다 */
   if ((p.poisonT || 0) > 0) spd *= POISON_SLOW_MULT; /* 재히 독 약한 슬로우 */
-  if (p.rootT > 0 || (p.stunT || 0) > 0){ mx = 0; my = 0; } /* 속박·기절: 이동 불가 */
+  if (p.rootT > 0 || (p.stunT || 0) > 0 || (p.launchT || 0) > 0){ mx = 0; my = 0; } /* 속박·기절·에어본: 이동 불가 */
   var tx = mx*spd, ty = my*spd;
   /* 공격 중에는 제동을 강하게 걸어 미끄러지지 않고 잠깐 멈추는 모션이
      확실히 보이게 한다. 후딜이 끝나면 평소 가속으로 바로 다시 움직인다.
@@ -2417,18 +2507,18 @@ function movePlayer(p, input, dt){
   /* 가속·감속·방향전환은 또렷하게(20). 넉백으로 최대속도를 넘긴
      초과분만 예전 감쇠(14)로 풀어 밀려나는 거리는 그대로 둔다 */
   var spdNow = len(p.vx, p.vy);
-  var brake = (p.rootT > 0 || (p.stunT || 0) > 0) ? 22
+  var brake = (p.rootT > 0 || (p.stunT || 0) > 0 || (p.launchT || 0) > 0) ? 22
             : (p.atkT > 0 ? 30
             : (spdNow > spd*1.08 ? 14 : 20));
   var k = 1 - Math.exp(-dt*brake);
   p.vx += (tx-p.vx)*k; p.vy += (ty-p.vy)*k;
   p.x += p.vx*dt; p.y += p.vy*dt;
-  if (p.dashT > 0 && p.rootT <= 0 && (p.stunT || 0) <= 0){ /* 밀러 깨물기 대시 */
+  if (p.dashT > 0 && p.rootT <= 0 && (p.stunT || 0) <= 0 && (p.launchT || 0) <= 0){ /* 대시 */
     p.x += (p.dashVx || 0)*dt; p.y += (p.dashVy || 0)*dt;
     p.dashT = Math.max(0, p.dashT - dt);
   }
   collideWalls(p, playerRadius(p));
-  if ((p.stunT || 0) > 0){ /* 기절 중에는 방향도 돌리지 못한다 */ }
+  if ((p.stunT || 0) > 0 || (p.launchT || 0) > 0){ /* 기절·에어본 중에는 방향도 돌리지 못한다 */ }
   else if (p.charging) p.angle = p.chargeAngle;   /* 충전 중에는 쏠 방향을 본다 */
   else if (p.breathFiring) p.angle = p.breathAngle; /* 브레스 발사 방향 */
   else if (p.castT > 0) p.angle = p.castAngle;    /* 시전 중에는 조준 방향 고정 */
@@ -2706,7 +2796,7 @@ function endRound(winnerIdx, reason){
   sim.winner = winnerIdx;
   sim.winReason = reason || "round";
   sim.bullets = []; sim.minions = []; sim.strikes = [];
-  sim.zones = []; sim.scraps = []; sim.clones = [];
+  sim.zones = []; sim.scraps = []; sim.clones = []; sim.axes = [];
   series.wins[winnerIdx] += 1;
   series.results.push(winnerIdx);
   sim.players[0].score = series.wins[0];
@@ -2870,6 +2960,18 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
                guard:(target.guardT || 0) > 0 ? 1 : 0});
     return 0;
   }
+  /* 제논 검 상태 패링: 근접 공격 한 번을 막는다. 원거리 투사체 반사는
+     투사체 판정 쪽에서 처리한다 */
+  var meleeKinds = {sword:1,bigswing:1,punch:1,slash:1,thrust:1,claw:1,
+    dagger:1,scrapPunch:1,spear:1,axe:1,axeSpin:1,axeDash:1,shieldBash:1,
+    greatsword:1,zenonSlash:1,shadowFlurry:1,voidWave:1,zenonTank:1};
+  if (!dotTick && attackerIdx !== targetIdx && !(opts && opts.source) &&
+      (target.parryT || 0) > 0 && opts && meleeKinds[opts.kind]){
+    target.parryT = 0;
+    pushEvent({t:"parry", x:hx, y:hy, who:targetIdx, by:attackerIdx,
+               kind:opts.kind, reflected:0});
+    return 0;
+  }
   /* 앵콜 패시브 살의: 상대 체력이 15% 미만일 때 앵콜 본인의 직접 공격
      (저격 탄환·즉시 사격)이 맞으면 방어력·군체 대신받기·은총을
      무시하고 즉사한다. 기사·타워·소환수 피해(opts.source)와 지속
@@ -2888,6 +2990,17 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     var reduced = Math.max(1, Math.round(dmg * (1 - defenseRate)));
     armorReduced = dmg - reduced;
     dmg = reduced;
+  }
+  /* 레진 피방패: 2초 동안 받는 피해의 절반을 흡수해 저장한다.
+     저장한 양은 피방패가 끝날 때 체력으로 돌아온다 (상한 있음) */
+  var bloodAbsorbed = 0;
+  if (!executeHit && (target.bloodShieldT || 0) > 0 && dmg > 0){
+    bloodAbsorbed = Math.min(Math.floor(dmg * BLOOD_SHIELD_FRAC),
+      Math.max(0, BLOOD_SHIELD_CAP - (target.bloodShieldStored || 0)));
+    if (bloodAbsorbed > 0){
+      target.bloodShieldStored = (target.bloodShieldStored || 0) + bloodAbsorbed;
+      dmg -= bloodAbsorbed;
+    }
   }
   /* 밀러 패시브 군체: 반경 안 가장 가까운 곤충이 직접 피해의 32%를 대신 받는다.
      곤충 체력을 넘는 몫은 밀러에게 돌아가고, 독 지속 피해는 대신 받지 않는다. */
@@ -2972,6 +3085,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
              divineShieldLeft:target.divineShield,
              divineShieldBroken:divineShieldBroken ? 1 : 0,
              backstab:(opts && opts.backstab) ? 1 : 0,
+             bloodAbsorbed:bloodAbsorbed,
              execute:executeHit ? 1 : 0});
   if (shieldBug && shieldAmt > 0)
     pushEvent({t:"shieldShare", x:target.x, y:target.y,
@@ -3136,20 +3250,36 @@ function applyStun(targetIdx, attackerIdx, hx, hy, dur){
     target.breathRegenDelayT = BREATH_RECHARGE_DELAY;
     pushEvent({t:"breathCancel", x:target.x, y:target.y, who:targetIdx});
   }
+  target.flurryT = 0; target.tankT = 0;
   pushEvent({t:"stun", x:hx, y:hy, who:targetIdx, by:attackerIdx,
              dur:stunDur, fresh:fresh?1:0});
 }
 /* 둔화: 이동 속도만 늦춘다 (행동은 막지 않는다).
    타이탄은 상태이상 면역이라 걸리지 않고, 방어 태세 중에도 막힌다 */
-function applySlow(targetIdx, attackerIdx, hx, hy, dur){
+function applySlow(targetIdx, attackerIdx, hx, hy, dur, mult){
   var target = sim.players[targetIdx];
   if (!target.alive || sim.phase !== "playing") return;
   if ((target.guardT || 0) > 0) return;
   if (statusImmune(target)){ pushImmuneEvent(targetIdx, attackerIdx, hx, hy, "slow"); return; }
   var fresh = (target.slowT || 0) <= 0;
   target.slowT = Math.max(target.slowT || 0, dur);
+  target.slowMult = fresh ? (mult || ZENON_BASH_SLOW_MULT)
+                          : Math.min(target.slowMult || 1, mult || ZENON_BASH_SLOW_MULT);
   pushEvent({t:"slow", x:hx, y:hy, who:targetIdx, by:attackerIdx,
              dur:dur, fresh:fresh?1:0});
+}
+/* 에어본: 짧게 띄워 이동·행동을 막는다. 타이탄은 면역이다 */
+function applyLaunch(targetIdx, attackerIdx, hx, hy, dur){
+  var target = sim.players[targetIdx];
+  if (!target.alive || sim.phase !== "playing") return;
+  if ((target.guardT || 0) > 0) return;
+  if (statusImmune(target)){ pushImmuneEvent(targetIdx, attackerIdx, hx, hy, "launch"); return; }
+  target.launchT = Math.max(target.launchT || 0, dur || UPPERCUT_LAUNCH);
+  target.vx *= 0.15; target.vy *= 0.15; target.dashT = 0;
+  if (target.castT > 0){ target.castT = 0; target.castKind = ""; target.castFired = false; target.skillLockT = 0; }
+  if (target.atkT > 0){ target.atkT = 0; target.atkKind = ""; target.atkFired = false; }
+  pushEvent({t:"launch", x:hx, y:hy, who:targetIdx, by:attackerIdx,
+             dur:target.launchT});
 }
 /* 점화: 상대에게 불을 붙여 지속 피해를 준다. 타이탄은 면역이라
    걸리지 않고, 그 경우 스펠 쿨타임도 소모하지 않는다. */
@@ -3967,6 +4097,20 @@ function shootElement(i, angle){
   pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:0, angle:angle,
              kind:"elem"+el.id, element:p.element});
 }
+/* 밀러 침뱉기: 다른 원거리보다 사거리가 짧은 산성 침 */
+function shootMillerSpit(i, angle){
+  var p = sim.players[i];
+  var off = playerRadius(p)+MILLER_BASIC_R+2;
+  var sp = projectileSpawnPos(i,p.x,p.y,angle,off,MILLER_BASIC_R);
+  sim.bullets.push({ x:sp.x, y:sp.y,
+                     vx:Math.cos(angle)*MILLER_BASIC_SPEED,
+                     vy:Math.sin(angle)*MILLER_BASIC_SPEED, owner:i,
+                     life:projLife(MILLER_BASIC_RANGE, sp.dist, MILLER_BASIC_SPEED),
+                     pierce:false, big:false, dmg:MILLER_BASIC_DAMAGE,
+                     kind:"acidSpit", r:MILLER_BASIC_R });
+  pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:0, angle:angle,
+             kind:"acidSpit"});
+}
 /* 앵콜 저격 탄환: 매우 빠른 탄환 한 발. 피해는 거리와 무관하게 고정이고,
    발사 반동으로 몸이 뒤로 밀린다. 기사·적 타워에 막힌다 */
 function shootSniper(i, angle){
@@ -4339,6 +4483,8 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
     p.skillCharges -= 1;
     if (p.skillChargeT <= 0) p.skillChargeT = PAUL_BLINK_RECHARGE;
     p.skillCd = 0;
+  } else if (p.active === "guardStance" && zenonSwordForm(p)){
+    p.skillCd = ZENON_PARRY_CD; /* 검 상태 패링은 방패 상태보다 빨리 돈다 */
   } else if (p.active === "axeStrike" && (p.axeStage || 0) === 0){
     /* 회전 베기 / 돌진 참격 1타: 쿨타임은 2타를 쓰거나 재사용 창이 끝날 때 시작 */
     p.skillCd = 0;
@@ -4410,24 +4556,36 @@ function tryUseSkill2(i, aimAngle, skillDist, autoAim){
   p.castFired = false;
   /* 뇌진탕은 점프·착지까지가 모션이라 시전 시간보다 길게 잠근다 */
   p.skillLockT = p.active2 === "concussion"
-    ? cast.windup + CONCUSSION_AIR_TIME + 0.18 : p.castDur;
+    ? cast.windup + CONCUSSION_AIR_TIME + 0.18
+    : p.active2 === "shadowFlurry" ? cast.windup + FLURRY_TIME
+    : p.active2 === "zenonSkill2" && !zenonSwordForm(p)
+      ? cast.windup + ZENON_TANK_TIME
+    : p.active2 === "rockCharge" ? cast.windup + ROCK_CHARGE_TIME
+      : p.castDur;
   p.skillBufT = 0;
   p.angle = aimAngle;
   pushEvent({t:"castStart", x:p.x, y:p.y, who:i, kind:p.active2, angle:aimAngle});
   return true;
 }
-function shootSkill2Bullet(i, angle){
-  var p = sim.players[i];
-  var off = playerRadius(p) + ROCK_R + 2;
-  var sp = projectileSpawnPos(i, p.x, p.y, angle, off, ROCK_R);
-  sim.bullets.push({ x:sp.x, y:sp.y, vx:Math.cos(angle)*ROCK_SPEED,
-                     vy:Math.sin(angle)*ROCK_SPEED, owner:i,
-                     life:projLife(ROCK_RANGE, sp.dist, ROCK_SPEED),
-                     pierce:false, big:true,
-                     dmg:ROCK_DAMAGE,
-                     kind:"rock", r:ROCK_R });
-  pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:1, angle:angle,
-             kind:"rock"});
+function areaSkillHit(i, x, y, radius, dmg, kind, knock){
+  var foe = sim.players[1-i], res = 0;
+  if (foe.alive && foe.airT <= 0 &&
+      len(foe.x-x, foe.y-y) <= radius + playerRadius(foe) &&
+      hasLOS(x, y, foe.x, foe.y)){
+    res = damagePlayer(1-i, i, dmg, foe.x, foe.y,
+                       {fromX:x, fromY:y, knock:knock === undefined ? 0.7 : knock,
+                        kind:kind});
+    if (res === 2) return res;
+  }
+  var mins = foeMinionsOf(i).filter(function(m){
+    return len(m.x-x, m.y-y) <= radius + minionRadius(m) &&
+           hasLOS(x, y, m.x, m.y);
+  });
+  for (var mi=0; mi<mins.length; mi++)
+    damageMinion(mins[mi], i, dmg, mins[mi].x, mins[mi].y, false);
+  popCloneInRadius(i, x, y, radius);
+  if (explodeBarrelsInRadius(x, y, radius, i)) return 2;
+  return res;
 }
 function executeSkill2(i){
   var p = sim.players[i];
@@ -4455,8 +4613,13 @@ function executeSkill2(i){
     sim.veils.push({ x:vPos.x, y:vPos.y, owner:i, t:VEIL_TIME,
                      r:VEIL_RADIUS, seed:Math.random()*Math.PI*2 });
     pushEvent({t:"veilCast", x:vPos.x, y:vPos.y, who:i, radius:VEIL_RADIUS});
-  } else if (p.active2 === "rockThrow"){
-    shootSkill2Bullet(i, p.angle);
+  } else if (p.active2 === "rockCharge"){
+    p.rockChargeT = ROCK_CHARGE_TIME;
+    p.rockChargeAngle = p.angle;
+    p.rockChargeHitDone = false;
+    p.dashT = 0;
+    pushEvent({t:"rockCharge", x:p.x, y:p.y, who:i, angle:p.angle,
+               dur:ROCK_CHARGE_TIME});
   } else if (p.active2 === "holyMove"){
     /* 신성 이동: 아주 짧은 거리를 빠르게 이동한다. 이동 1번이 기본 공격
        1번 판정이라 심판 스택(attackCount)이 1개 차지만, 실제로 기본
@@ -4468,6 +4631,90 @@ function executeSkill2(i){
     p.attackCount += 1;
     pushEvent({t:"holyMove", x:p.x, y:p.y, who:i, angle:p.angle,
                dist:moveDist, stack:khanComboStage(p)});
+  } else if (p.active2 === "shadowFlurry"){
+    p.flurryT = FLURRY_TIME; p.flurryTickT = 0;
+    pushEvent({t:"shadowFlurry", x:p.x, y:p.y, who:i, radius:FLURRY_RADIUS,
+               dur:FLURRY_TIME});
+  } else if (p.active2 === "midMagic"){
+    var mPos = resolveTargetPos(p.x, p.y, p.angle, skillDist,
+                                MID_MAGIC_MIN_DIST, MID_MAGIC_MAX_DIST, 10, true);
+    var mKind = p.element === 0 ? "midFire" : "midGrass";
+    sim.strikes.push({ x:mPos.x, y:mPos.y, owner:i, kind:mKind,
+                       ox:p.x, oy:p.y, t:MID_MAGIC_DELAY,
+                       dur:MID_MAGIC_DELAY, r:MID_MAGIC_RADIUS });
+    pushEvent({t:"midMagicWarn", x:mPos.x, y:mPos.y, who:i,
+               element:p.element, radius:MID_MAGIC_RADIUS});
+  } else if (p.active2 === "scrapUppercut"){
+    p.uppercutT = UPPERCUT_TIME; p.uppercutReady = true;
+    pushEvent({t:"scrapUppercut", x:p.x, y:p.y, who:i, dur:UPPERCUT_TIME});
+  } else if (p.active2 === "surprise"){
+    var fromSX = p.x, fromSY = p.y;
+    var mirrorX = ARENA_CX*2 - p.x, mirrorY = ARENA_CY*2 - p.y;
+    var sPos2 = resolveTargetPos(mirrorX, mirrorY, 0, 0, 0, 0,
+                                 playerRadius(p), false);
+    p.x = sPos2.x; p.y = sPos2.y; p.vx = 0; p.vy = 0; p.dashT = 0;
+    collideWalls(p, playerRadius(p));
+    pushEvent({t:"surprise", x:fromSX, y:fromSY, toX:p.x, toY:p.y, who:i});
+  } else if (p.active2 === "bloodShield"){
+    p.bloodShieldT = BLOOD_SHIELD_TIME; p.bloodShieldStored = 0;
+    pushEvent({t:"bloodShield", x:p.x, y:p.y, who:i, dur:BLOOD_SHIELD_TIME});
+  } else if (p.active2 === "axeThrow"){
+    var aOff = playerRadius(p) + AXE_THROW_R + 2;
+    var aSp = projectileSpawnPos(i, p.x, p.y, p.angle, aOff, AXE_THROW_R);
+    sim.bullets.push({ x:aSp.x, y:aSp.y,
+                       vx:Math.cos(p.angle)*AXE_THROW_SPEED,
+                       vy:Math.sin(p.angle)*AXE_THROW_SPEED, owner:i,
+                       life:projLife(AXE_THROW_RANGE, aSp.dist, AXE_THROW_SPEED),
+                       pierce:false, big:true, dmg:AXE_THROW_DAMAGE,
+                       kind:"thrownAxe", r:AXE_THROW_R });
+    pushEvent({t:"shot", x:aSp.x, y:aSp.y, who:i, big:1, angle:p.angle,
+               kind:"thrownAxe"});
+  } else if (p.active2 === "zenonSkill2"){
+    if (zenonSwordForm(p)){
+      /* 검 상태: 빠르게 이동하며 이동 경로를 참격으로 벤다 */
+      p.dashT = ZENON_SLASH_TIME;
+      p.dashVx = Math.cos(p.angle) * ZENON_SLASH_RANGE / ZENON_SLASH_TIME;
+      p.dashVy = Math.sin(p.angle) * ZENON_SLASH_RANGE / ZENON_SLASH_TIME;
+      meleeAttack(i, ZENON_SLASH_RANGE, 0, ZENON_SLASH_DAMAGE,
+                  "zenonSlash", true, ZENON_SLASH_HALF_W,
+                  { knockScale:1.1 });
+      pushEvent({t:"zenonSlash", x:p.x, y:p.y, who:i, angle:p.angle});
+    } else {
+      /* 방패 상태 인간 전차: 빠르게 달려 부딪히면 피해+짧은 기절 */
+      p.tankT = ZENON_TANK_TIME; p.tankHitDone = false;
+      p.dashT = ZENON_TANK_TIME;
+      p.dashVx = Math.cos(p.angle) * ZENON_TANK_SPEED;
+      p.dashVy = Math.sin(p.angle) * ZENON_TANK_SPEED;
+      pushEvent({t:"zenonTank", x:p.x, y:p.y, who:i, angle:p.angle,
+                 dur:ZENON_TANK_TIME});
+    }
+  } else if (p.active2 === "voidWave"){
+    pushEvent({t:"voidWave", x:p.x, y:p.y, who:i, radius:VOID_WAVE_RADIUS});
+    var waveFoe = sim.players[1-i];
+    var waveRes = areaSkillHit(i, p.x, p.y, VOID_WAVE_RADIUS,
+                               VOID_WAVE_DAMAGE, "voidWave", 0);
+    if (waveRes === 1 && waveFoe.alive && sim.phase === "playing"){
+      var wdx = waveFoe.x-p.x, wdy = waveFoe.y-p.y;
+      var wd = len(wdx, wdy) || 1;
+      if (!statusImmune(waveFoe)){
+        /* 사정거리 살짝 안쪽까지 밀어낸다 */
+        waveFoe.x = p.x + wdx/wd * VOID_WAVE_PUSH_TO;
+        waveFoe.y = p.y + wdy/wd * VOID_WAVE_PUSH_TO;
+        waveFoe.vx = wdx/wd * 420; waveFoe.vy = wdy/wd * 420;
+        waveFoe.dashT = 0;
+        collideWalls(waveFoe, playerRadius(waveFoe));
+      }
+      applyStun(1-i, i, waveFoe.x, waveFoe.y, VOID_WAVE_STUN);
+    }
+    var waveMins = foeMinionsOf(i);
+    for (var wmi=0; wmi<waveMins.length; wmi++){
+      var wm = waveMins[wmi];
+      var mdx = wm.x-p.x, mdy = wm.y-p.y, md = len(mdx, mdy) || 1;
+      if (md <= VOID_WAVE_RADIUS + minionRadius(wm)){
+        wm.vx = mdx/md * 520; wm.vy = mdy/md * 520;
+        wm.stunT = Math.max(wm.stunT || 0, VOID_WAVE_STUN);
+      }
+    }
   } else if (p.active2 === "rangedBugSummon"){
     /* 원거리 곤충 소환 (한 번에 한 마리): 사거리 안에서 침을 뱉어 견제한다 */
     var sPos = resolveSummonPos(p.x, p.y, p.angle, skillDist);
@@ -4694,11 +4941,16 @@ function executeSkill(i){
       axeDash(i);
     }
   } else if (p.active === "guardStance"){
-    /* 방어 태세: 잠시 무적. 무적 중에는 기본 공격을 쓸 수 없고
-       이동이 느려진다 (movePlayer·기본 공격 입력에서 막는다) */
-    p.guardT = ZENON_GUARD_TIME;
-    pushEvent({t:"guardStance", x:p.x, y:p.y, who:i,
-               dur:ZENON_GUARD_TIME});
+    if (zenonSwordForm(p)){
+      /* 검 상태: 한 번 패링. 근접은 막고 원거리 투사체는 반사한다 */
+      p.parryT = ZENON_PARRY_TIME;
+      pushEvent({t:"parryReady", x:p.x, y:p.y, who:i, dur:ZENON_PARRY_TIME});
+    } else {
+      /* 방패 상태 방어 태세: 잠시 무적 */
+      p.guardT = ZENON_GUARD_TIME;
+      pushEvent({t:"guardStance", x:p.x, y:p.y, who:i,
+                 dur:ZENON_GUARD_TIME});
+    }
   } else if (p.active === "voidChain"){
     shootVoidChain(i, p.angle);
   } else if (p.active === "divine"){
@@ -4748,6 +5000,63 @@ function stepStrikes(dt){
       if (dTower && inDivineX(dTower.x, dTower.y, st.x, st.y, TOWER_R*0.45))
         damageTower(st.owner, DIVINE_DAMAGE, dTower.x, dTower.y,
                     {kind:"divine"});
+    } else if (kind === "midFire" || kind === "midGrass"){
+      var mR = st.r || MID_MAGIC_RADIUS;
+      var mEl = kind === "midFire" ? 0 : 1;
+      pushEvent({t:"midMagic", x:st.x, y:st.y, who:st.owner,
+                 radius:mR, element:mEl});
+      var mDmg = mEl === 0 ? MID_FIRE_DAMAGE : MID_GRASS_DAMAGE;
+      var mRes = 0;
+      if (foe.alive && foe.airT <= 0 &&
+          len(foe.x-st.x, foe.y-st.y) <= mR + playerRadius(foe)*0.5 &&
+          hasLOS(st.x, st.y, foe.x, foe.y)){
+        mRes = damagePlayer(1-st.owner, st.owner, mDmg, foe.x, foe.y,
+                            {fromX:st.x, fromY:st.y, knock:0.8,
+                             kind:kind});
+        if (mRes === 2){ sim.strikes = kept; return true; }
+        if (mRes === 1 && foe.alive){
+          if (mEl === 0){
+            applyElementEffect(1-st.owner, st.owner, 0, foe.x, foe.y, false);
+          } else {
+            if (!statusImmune(foe)){
+              foe.rootT = Math.max(foe.rootT || 0, MID_GRASS_ROOT);
+              foe.vx *= 0.2; foe.vy *= 0.2; foe.dashT = 0;
+              pushEvent({t:"elementHit", x:foe.x, y:foe.y,
+                         who:1-st.owner, by:st.owner, element:1,
+                         grand:0, fresh:1, dur:MID_GRASS_ROOT});
+            } else pushImmuneEvent(1-st.owner, st.owner, foe.x, foe.y, "root");
+            var mOwner = sim.players[st.owner];
+            if (mOwner.alive){
+              var mHeal = Math.min(MID_GRASS_HEAL,
+                                   maxHpForPlayer(mOwner) - mOwner.hp);
+              if (mHeal > 0){
+                mOwner.hp += mHeal;
+                pushEvent({t:"heal", x:mOwner.x, y:mOwner.y, who:st.owner,
+                           amt:Math.round(mHeal), kind:"midGrass"});
+              }
+            }
+          }
+        }
+      }
+      var mMins = foeMinionsOf(st.owner).filter(function(m){
+        return len(m.x-st.x, m.y-st.y) <= mR + minionRadius(m)*0.5 &&
+               hasLOS(st.x, st.y, m.x, m.y);
+      });
+      for (var mmi=0; mmi<mMins.length; mmi++){
+        if (mMins[mmi].hp > mDmg){
+          if (mEl === 0){
+            if (!((mMins[mmi].burnT || 0) > 0))
+              mMins[mmi].burnTickT = FIRE_BURN_TICK_INTERVAL;
+            mMins[mmi].burnT = FIRE_BURN_TIME; mMins[mmi].burnBy = st.owner;
+          } else mMins[mmi].rootT = Math.max(mMins[mmi].rootT || 0, MID_GRASS_ROOT);
+        }
+        damageMinion(mMins[mmi], st.owner, mDmg,
+                     mMins[mmi].x, mMins[mmi].y, false);
+      }
+      popCloneInRadius(st.owner, st.x, st.y, mR);
+      if (explodeBarrelsInRadius(st.x, st.y, mR, st.owner)){
+        sim.strikes = kept; return true;
+      }
     } else {
       var sR = st.r || METEOR_RADIUS;
       pushEvent({t:"meteor", x:st.x, y:st.y, who:st.owner, radius:sR,
@@ -5012,6 +5321,7 @@ function stepCaterpillars(dt){
     m.aggroT = Math.max(0, (m.aggroT || 0) - dt);
     m.rootT = Math.max(0, (m.rootT || 0) - dt);
     m.stunT = Math.max(0, (m.stunT || 0) - dt);
+    m.slowT = Math.max(0, (m.slowT || 0) - dt);
     if ((m.burnT || 0) > 0){
       m.burnT -= dt;
       m.burnTickT = (m.burnTickT || FIRE_BURN_TICK_INTERVAL) - dt;
@@ -5075,6 +5385,7 @@ function stepCaterpillars(dt){
       Math.cos(seedOff*1.3)*3;
     var cap = 188;
     if (m.rootT > 0 || m.stunT > 0) cap = 0;
+    else if ((m.slowT || 0) > 0) cap *= AXE_THROW_SLOW_MULT;
     var dvx = (m.formVx || 0) + (slotX-m.x)*6.5;
     var dvy = (m.formVy || 0) + (slotY-m.y)*6.5;
     var dv = len(dvx, dvy);
@@ -5214,6 +5525,7 @@ function stepMinions(dt){
     /* 비치 원소 효과: 속박·화상도 소환수에게 걸린다 */
     m.rootT = Math.max(0, (m.rootT || 0) - dt);
     m.stunT = Math.max(0, (m.stunT || 0) - dt);
+    m.slowT = Math.max(0, (m.slowT || 0) - dt);
     if ((m.burnT || 0) > 0){
       m.burnT -= dt; m.burnTickT = (m.burnTickT || FIRE_BURN_TICK_INTERVAL) - dt;
       if (m.burnTickT <= 0){
@@ -5228,6 +5540,7 @@ function stepMinions(dt){
       }
     }
     if (m.rootT > 0 || m.stunT > 0) speed = 0; /* 속박·기절 중에는 못 움직인다 */
+    else if ((m.slowT || 0) > 0) speed *= AXE_THROW_SLOW_MULT;
     var foe = sim.players[1-m.owner];
     /* 은신 중인 상대는 마지막으로 본 위치만 후보로 삼는다 */
     if (foe.alive && foe.stealthT <= 0){ m.lastSeenX = foe.x; m.lastSeenY = foe.y; }
@@ -5316,9 +5629,9 @@ function stepMinions(dt){
           vy:Math.sin(spitAng)*BUG_SPIT_SPEED, owner:m.owner,
           life:(SPIT_BUG_RANGE + 90) / BUG_SPIT_SPEED,
           pierce:false, big:false, dmg:atkDmg,
-          kind:"spit", r:BUG_SPIT_R });
+          kind:"acidSpit", r:BUG_SPIT_R });
         pushEvent({t:"shot", x:spitSpawn.x, y:spitSpawn.y, who:m.owner,
-                   big:0, angle:spitAng, kind:"spit"});
+                   big:0, angle:spitAng, kind:"acidSpit"});
         continue;
       }
       visualSwings.push({ x:m.x, y:m.y, angle:m.angle, owner:m.owner, big:false,
@@ -5390,7 +5703,7 @@ function basicAttackPlan(p){
     case "khan": return khanThrustReady(p)
       ? { kind:"thrustBig", interval:KHAN_THRUST_INTERVAL }
       : { kind:"slash", interval:KHAN_SLASH_INTERVAL };
-    case "miller": return { kind:"claw", interval:MILLER_BASIC_INTERVAL };
+    case "miller": return { kind:"millerSpit", interval:MILLER_BASIC_INTERVAL };
     case "ray": return p.attackCount % 3 === 2
       ? { kind:"orbBig", interval:ORB_INTERVAL }
       : { kind:"orb", interval:ORB_INTERVAL };
@@ -5452,12 +5765,8 @@ function executeBasic(i){
     else
       meleeAttack(i, KHAN_SLASH_RANGE, 0,
                   KHAN_SLASH_DAMAGE, "slash", false, KHAN_SLASH_LINE_HALF_W);
-  } else if (kind === "claw"){
-    p.dashT = MILLER_DASH_TIME;
-    p.dashVx = Math.cos(p.angle)*MILLER_DASH_SPEED;
-    p.dashVy = Math.sin(p.angle)*MILLER_DASH_SPEED;
-    meleeAttack(i, MILLER_BASIC_RANGE, 0,
-                MILLER_BASIC_DAMAGE, "claw", false, MILLER_BASIC_LINE_HALF_W);
+  } else if (kind === "millerSpit"){
+    shootMillerSpit(i, p.angle);
   } else if (kind === "orb" || kind === "orbBig"){
     p.attackCount += 1;
     shootOrb(i, p.angle, kind === "orbBig");
@@ -5465,8 +5774,19 @@ function executeBasic(i){
     meleeAttack(i, PAUL_BASIC_RANGE, 0,
                 PAUL_BASIC_DAMAGE, "dagger", false, PAUL_BASIC_LINE_HALF_W);
   } else if (kind === "scrapPunch"){
+    var upper = (p.uppercutT || 0) > 0;
     var punchRes = meleeAttack(i, JETTY_BASIC_RANGE, 0,
-                JETTY_BASIC_DAMAGE, "scrapPunch", false, JETTY_BASIC_LINE_HALF_W);
+                upper ? Math.round(JETTY_BASIC_DAMAGE * UPPERCUT_ATK_MULT)
+                      : JETTY_BASIC_DAMAGE,
+                "scrapPunch", false, JETTY_BASIC_LINE_HALF_W,
+                { knockScale:upper ? 1.25 : 1 });
+    if (sim.phase === "playing" && upper && p.uppercutReady &&
+        punchRes && punchRes.playerRes === 1){
+      p.uppercutReady = false;
+      var launchFoe = sim.players[1-i];
+      if (launchFoe.alive)
+        applyLaunch(1-i, i, launchFoe.x, launchFoe.y, UPPERCUT_LAUNCH);
+    }
     if (sim.phase === "playing" && punchRes && punchRes.hit && p.alive)
       dropScraps(i, punchRes.x, punchRes.y, SCRAP_DROP_ON_HIT);
   } else if (kind === "elem" || kind === "grand"){
@@ -5654,6 +5974,90 @@ function stepSim(dt){
     }
     p.divineSpeedT = Math.max(0, (p.divineSpeedT || 0)-dt);
     p.bloodT = Math.max(0, (p.bloodT || 0)-dt); /* 레진 피의 진노 남은 시간 */
+    p.uppercutT = Math.max(0, (p.uppercutT || 0)-dt);
+    if (p.uppercutT <= 0) p.uppercutReady = false;
+    p.launchT = Math.max(0, (p.launchT || 0)-dt);
+    p.parryT = Math.max(0, (p.parryT || 0)-dt);
+    if ((p.bloodShieldT || 0) > 0){
+      p.bloodShieldT = Math.max(0, p.bloodShieldT - dt);
+      if (p.bloodShieldT <= 0 && p.alive){
+        var bsHeal = Math.min(p.bloodShieldStored || 0,
+                              maxHpForPlayer(p) - p.hp);
+        p.bloodShieldStored = 0;
+        if (bsHeal > 0){
+          p.hp += bsHeal;
+          pushEvent({t:"heal", x:p.x, y:p.y, who:i,
+                     amt:Math.round(bsHeal), kind:"bloodShield"});
+        } else pushEvent({t:"bloodShieldEnd", x:p.x, y:p.y, who:i});
+      }
+    }
+    if ((p.flurryT || 0) > 0 && p.alive){
+      p.flurryT = Math.max(0, p.flurryT - dt);
+      p.flurryTickT = (p.flurryTickT || 0) - dt;
+      if (p.flurryTickT <= 0 && p.flurryT > 0.02){
+        p.flurryTickT += FLURRY_TICK;
+        pushEvent({t:"shadowFlurryTick", x:p.x, y:p.y, who:i,
+                   radius:FLURRY_RADIUS});
+        if (areaSkillHit(i, p.x, p.y, FLURRY_RADIUS, FLURRY_DAMAGE,
+                         "shadowFlurry", 0.35) === 2) return;
+      }
+    }
+    if ((p.tankT || 0) > 0 && p.alive){
+      p.tankT = Math.max(0, p.tankT - dt);
+      var tankFoe = sim.players[1-i];
+      if (!p.tankHitDone && tankFoe.alive && tankFoe.airT <= 0 &&
+          len(tankFoe.x-p.x, tankFoe.y-p.y) <=
+            playerRadius(p) + playerRadius(tankFoe) + 10 &&
+          hasLOS(p.x, p.y, tankFoe.x, tankFoe.y)){
+        p.tankHitDone = true;
+        var tankRes = damagePlayer(1-i, i, ZENON_TANK_DAMAGE,
+                                   tankFoe.x, tankFoe.y,
+                                   {fromX:p.x, fromY:p.y, knock:1.7,
+                                    kind:"zenonTank"});
+        if (tankRes === 2) return;
+        if (tankRes === 1 && tankFoe.alive)
+          applyStun(1-i, i, tankFoe.x, tankFoe.y, ZENON_TANK_STUN);
+      }
+      var tankClone = cloneOf(1-i);
+      if (tankClone && len(tankClone.x-p.x, tankClone.y-p.y) <=
+          playerRadius(p) + playerRadius(tankFoe) + 10)
+        popClone(tankClone, i, tankClone.x, tankClone.y);
+    }
+    if ((p.rockChargeT || 0) > 0 && p.alive){
+      p.rockChargeT = Math.max(0, p.rockChargeT - dt);
+      var rockFoe = sim.players[1-i];
+      if (!p.rockChargeHitDone && rockFoe.alive && rockFoe.airT <= 0 &&
+          len(rockFoe.x-p.x, rockFoe.y-p.y) <=
+            playerRadius(p) + playerRadius(rockFoe) + 8 &&
+          hasLOS(p.x, p.y, rockFoe.x, rockFoe.y)){
+        p.rockChargeHitDone = true;
+        var rockRes = damagePlayer(1-i, i, ROCK_CHARGE_DAMAGE,
+                                   rockFoe.x, rockFoe.y,
+                                   {fromX:p.x, fromY:p.y,
+                                    knock:ROCK_CHARGE_KNOCK, kind:"rockCharge"});
+        pushEvent({t:"rockChargeHit", x:rockFoe.x, y:rockFoe.y, who:i});
+        if (rockRes === 2) return;
+      }
+      var rockMins = foeMinionsOf(i);
+      for (var rmi=0; rmi<rockMins.length; rmi++){
+        var rm = rockMins[rmi];
+        rm.rockChargeHitT = Math.max(0, (rm.rockChargeHitT || 0) - dt);
+        if (rm.rockChargeHitT <= 0 &&
+            len(rm.x-p.x, rm.y-p.y) <= playerRadius(p) + minionRadius(rm) + 6){
+          rm.rockChargeHitT = 1.0;
+          var rmdx = rm.x-p.x, rmdy = rm.y-p.y, rmd = len(rmdx,rmdy) || 1;
+          rm.vx = rmdx/rmd*560; rm.vy = rmdy/rmd*560;
+          damageMinion(rm, i, ROCK_CHARGE_DAMAGE, rm.x, rm.y, false,
+                       {atkKind:"rockCharge"});
+          if (sim.phase !== "playing") return;
+        }
+      }
+      var rockClone = cloneOf(1-i);
+      if (rockClone && len(rockClone.x-p.x, rockClone.y-p.y) <=
+          playerRadius(p) + playerRadius(rockFoe) + 8)
+        popClone(rockClone, i, rockClone.x, rockClone.y);
+      if (explodeBarrelsInRadius(p.x, p.y, playerRadius(p)+14, i)) return;
+    }
     p.wolfAggroT = Math.max(0, (p.wolfAggroT || 0)-dt); /* 타이론 늑대 어그로 남은 시간 */
     /* 타이론 회전 베기 / 돌진 참격 재사용 창: 끝나면 2타 없이 쿨타임이 시작된다 */
     if (p.char === "taikan" && (p.axeStage || 0) === 1 && p.alive){
@@ -5784,6 +6188,7 @@ function stepSim(dt){
     p.rootT = Math.max(0, p.rootT-dt);
     p.stunT = Math.max(0, (p.stunT || 0)-dt);
     p.slowT = Math.max(0, (p.slowT || 0)-dt);
+    if (p.slowT <= 0) p.slowMult = 1;
     if (statusImmune(p)){
       /* 단단묵직: 상태이상은 애초에 걸리지 않지만, 혹시 남아 있어도 지운다 */
       p.stunT = 0; p.rootT = 0;
@@ -6070,6 +6475,64 @@ function stepSim(dt){
       }
     }
   }
+  /* 집 안 작은 회복 키트: 집마다 하나씩, 닿은 사람이 회복한다 */
+  if (sim.houseKits){
+    for (var hki2=0; hki2<sim.houseKits.length; hki2++){
+      var hkit = sim.houseKits[hki2];
+      if (!hkit.active){
+        hkit.t -= dt;
+        if (hkit.t <= 0){
+          hkit.active = true; hkit.t = 0; hkit.spawnT = 0.5;
+          pushEvent({t:"healKitSpawn", x:hkit.x, y:hkit.y, small:1, house:1});
+        }
+        continue;
+      }
+      hkit.spawnT = Math.max(0, (hkit.spawnT || 0) - dt);
+      var hkBest2 = -1, hkBestScore2 = 1e18;
+      for (var hkpi=0; hkpi<2; hkpi++){
+        var hkpp = sim.players[hkpi];
+        if (!hkpp.alive || hkpp.airT > 0) continue;
+        var hkMiss2 = maxHpForPlayer(hkpp) - hkpp.hp;
+        if (hkMiss2 < 2) continue;
+        var hkDist2 = len(hkpp.x-hkit.x, hkpp.y-hkit.y);
+        if (hkDist2 > HOUSE_KIT_PICKUP_DIST) continue;
+        var hkScore2 = hkDist2 - hkMiss2*0.35;
+        if (hkScore2 < hkBestScore2){ hkBestScore2 = hkScore2; hkBest2 = hkpi; }
+      }
+      if (hkBest2 >= 0){
+        var hkPlayer2 = sim.players[hkBest2];
+        var hkHeal2 = Math.min(HOUSE_KIT_HEAL,
+                               maxHpForPlayer(hkPlayer2) - hkPlayer2.hp);
+        hkPlayer2.hp += hkHeal2;
+        hkit.active = false; hkit.t = HOUSE_KIT_RESPAWN; hkit.spawnT = 0;
+        pushEvent({t:"healKit", x:hkit.x, y:hkit.y, who:hkBest2,
+                   amt:Math.round(hkHeal2), px:hkPlayer2.x, py:hkPlayer2.y,
+                   small:1, house:1});
+      }
+    }
+  }
+  /* 타이론이 던진 도끼: 주인이 밟으면 도끼 스킬이 바로 재충전된다 */
+  if (sim.axes && sim.axes.length){
+    var keptAxes = [];
+    for (var axi=0; axi<sim.axes.length; axi++){
+      var axe = sim.axes[axi];
+      axe.life -= dt;
+      if (axe.life <= 0){
+        pushEvent({t:"axeExpire", x:axe.x, y:axe.y, who:axe.owner});
+        continue;
+      }
+      var axeOwner = sim.players[axe.owner];
+      if (axeOwner.alive && axeOwner.airT <= 0 &&
+          len(axeOwner.x-axe.x, axeOwner.y-axe.y) <=
+            AXE_PICKUP_DIST + playerRadius(axeOwner)*0.4){
+        axeOwner.skill2Cd = 0;
+        pushEvent({t:"axePickup", x:axe.x, y:axe.y, who:axe.owner});
+        continue;
+      }
+      keptAxes.push(axe);
+    }
+    sim.axes = keptAxes;
+  }
   /* 제티 고철: 주인이 밟으면 체력을 회복하고 누적 수가 오르며,
      누적 8개가 되는 즉시 엄청 큰 대폭발이 일어나고 누적은 0으로 돌아간다.
      7개가 되면 대폭발 임박을 예고한다. 시간이 지나면 사라진다 */
@@ -6280,9 +6743,27 @@ function stepSim(dt){
           pushEvent({t:"stun", x:bl.x, y:bl.y, who:hitMin.owner,
                      by:bl.owner, dur:ORB_STUN_TIME, fresh:1, minion:1});
         }
+        if (bl.kind === "thrownAxe" && hitMin.hp > (bl.dmg || 0))
+          hitMin.slowT = AXE_THROW_SLOW_TIME;
         damageMinion(hitMin, bl.owner, bl.dmg || ARROW_DAMAGE, bl.x, bl.y, true,
                      {atkKind:bl.kind});
         if (sim.phase !== "playing") return;
+      } else if ((target.parryT || 0) > 0 && target.alive &&
+                 bl.kind !== "parryReflect"){
+        /* 제논 패링: 원거리 투사체를 상대 쪽으로 반사한다 (한 번만) */
+        target.parryT = 0;
+        var reflectAng = Math.atan2(sim.players[bl.owner].y-target.y,
+                                    sim.players[bl.owner].x-target.x);
+        var reflectSpeed = Math.max(920, blSpeed);
+        sim.bullets.push({ x:target.x + Math.cos(reflectAng)*(playerRadius(target)+12),
+                           y:target.y + Math.sin(reflectAng)*(playerRadius(target)+12),
+                           vx:Math.cos(reflectAng)*reflectSpeed,
+                           vy:Math.sin(reflectAng)*reflectSpeed,
+                           owner:1-bl.owner, life:0.85, pierce:false, big:true,
+                           dmg:bl.dmg || ARROW_DAMAGE, kind:"parryReflect",
+                           r:Math.max(9, blR) });
+        pushEvent({t:"parry", x:bl.x, y:bl.y, who:1-bl.owner, by:bl.owner,
+                   kind:bl.kind, reflected:1, angle:reflectAng});
       } else {
         var hitRes = damagePlayer(1-bl.owner, bl.owner,
                                   bl.dmgPlayer !== undefined ? bl.dmgPlayer
@@ -6310,6 +6791,10 @@ function stepSim(dt){
           applyStun(1-bl.owner, bl.owner, bl.x, bl.y);
         /* 공허의 속박: 맞으면 연결되고 2초 뒤 속박한다.
            무적·방어로 막힌 타격(hitRes 0)에는 연결되지 않는다 */
+        if (hitRes === 1 && bl.kind === "thrownAxe" &&
+            target.alive && sim.phase === "playing")
+          applySlow(1-bl.owner, bl.owner, bl.x, bl.y,
+                    AXE_THROW_SLOW_TIME, AXE_THROW_SLOW_MULT);
         if (hitRes === 1 && bl.kind === "voidChain" &&
             target.alive && sim.phase === "playing"){
           target.chainT = VOID_CHAIN_TETHER_TIME;
@@ -6330,6 +6815,15 @@ function stepSim(dt){
         pushEvent({t:"fizzle", x:bl.x, y:bl.y, who:bl.owner, kind:bl.kind,
                    element:bl.element, angle:Math.atan2(bl.vy, bl.vx)});
       dead = true; /* 사거리 끝에서 사라진다 */
+    }
+    if (dead && bl.kind === "thrownAxe" && sim.phase === "playing"){
+      /* 던진 도끼는 멈춘 자리에 남는다 (주인 몫은 하나만) */
+      sim.axes = (sim.axes || []).filter(function(a){ return a.owner !== bl.owner; });
+      var axePos = resolveTargetPos(bl.x, bl.y, 0, 0, 0, 0, 18, false);
+      sim.axes.push({ x:axePos.x, y:axePos.y, owner:bl.owner,
+                      life:AXE_PICKUP_LIFE,
+                      angle:Math.atan2(bl.vy, bl.vx) });
+      pushEvent({t:"axeDrop", x:axePos.x, y:axePos.y, who:bl.owner});
     }
     if (!dead) kept.push(bl);
   }
@@ -6405,30 +6899,49 @@ function botInput(dt){
      내가 더 가까우면 상대가 먹기 전에 먼저 챙긴다. 재생이 임박하면
      체력이 낮은 봇은 중앙 근처에서 미리 기다린다 */
   var kitTarget = false;
-  var kitDist = len(HEAL_KIT_X-me.x, HEAL_KIT_Y-me.y);
-  var foeKitDist = len(HEAL_KIT_X-foe.x, HEAL_KIT_Y-foe.y);
   var myMissing = maxHpForPlayer(me) - me.hp;
-  if (sim.healKit && sim.healKit.active && !scrapTarget &&
-      ((myMissing >= 20 && kitDist < 800) ||
-       (myMissing >= 10 && foe.hp < maxHpForPlayer(foe)*0.45 &&
-        kitDist < foeKitDist - 30 && kitDist < 560))){
-    kitTarget = true;
-  } else if (sim.healKit && !sim.healKit.active && sim.healKit.t <= 3 &&
-             myMissing >= 26 && kitDist < 520 && !scrapTarget){
-    kitTarget = true; /* 곧 나타날 키트 근처에서 대기 */
-  }
-  if (kitTarget){ tx = HEAL_KIT_X; ty = HEAL_KIT_Y; }
-  /* 양옆 작은 키트: 중앙 키트보다 가깝거나 중앙이 없을 때 챙긴다 */
-  if (!scrapTarget && myMissing >= 14 && sim.sideKits){
-    var sideBest = null, sideBestD = 540;
-    for (var skti=0; skti<sim.sideKits.length; skti++){
-      var skt = sim.sideKits[skti];
-      if (!skt.active) continue;
-      var sktD = len(skt.x-me.x, skt.y-me.y);
-      if (sktD < sideBestD){ sideBestD = sktD; sideBest = skt; }
+  var botFutureZoneR = zoneRadiusAt((sim.zoneT || 0) + 7);
+  var botSafeR = Math.min(sim.zoneR || ARENA_R, botFutureZoneR) - 72;
+  if (!scrapTarget && foe.alive){
+    var kitCands = [];
+    if (sim.healKit && (sim.healKit.active || sim.healKit.t <= 4))
+      kitCands.push({ x:HEAL_KIT_X, y:HEAL_KIT_Y, heal:HEAL_KIT_HEAL,
+                      wait:sim.healKit.active ? 0 : sim.healKit.t, cover:0 });
+    if (sim.sideKits) sim.sideKits.forEach(function(k){
+      if (k.active) kitCands.push({ x:k.x, y:k.y, heal:SIDE_KIT_HEAL, wait:0, cover:4 });
+    });
+    if (sim.houseKits) sim.houseKits.forEach(function(k){
+      if (k.active) kitCands.push({ x:k.x, y:k.y, heal:HOUSE_KIT_HEAL, wait:0, cover:14 });
+    });
+    var bestKit = null, bestKitScore = -1e9;
+    kitCands.forEach(function(k){
+      var kd = len(k.x-me.x, k.y-me.y);
+      var foeKd = len(k.x-foe.x, k.y-foe.y);
+      var useful = Math.min(k.heal, myMissing);
+      var deny = foe.hp < maxHpForPlayer(foe)*0.45 && kd < foeKd ? 10 : 0;
+      if (useful < 10 && !deny) return;
+      if (kd > 860) return;
+      var score = useful*3.2 + deny + k.cover - kd*0.17 - (k.wait || 0)*7;
+      /* 상대가 키트 곁을 지키고 있고 내가 약하면 무리해서 들어가지 않는다 */
+      if (foeKd < 270 && foe.hp > me.hp + 18) score -= 46;
+      if (foeKd + 130 < kd && foe.hp < maxHpForPlayer(foe)*0.7) score -= 34;
+      if (len(k.x-ARENA_CX, k.y-ARENA_CY) > botSafeR + 30) score -= 70;
+      if (score > bestKitScore){ bestKitScore = score; bestKit = k; }
+    });
+    if (bestKit && bestKitScore > -18){
+      kitTarget = true; tx = bestKit.x; ty = bestKit.y;
     }
-    if (sideBest && (!kitTarget || sideBestD < kitDist - 60)){
-      kitTarget = true; tx = sideBest.x; ty = sideBest.y;
+  }
+  /* 타이론 봇: 던진 도끼를 주우러 가서 스킬을 재충전한다 */
+  if (me.char === "taikan" && sim.axes && !scrapTarget){
+    for (var axi2=0; axi2<sim.axes.length; axi2++){
+      var axe2 = sim.axes[axi2];
+      if (axe2.owner !== 1) continue;
+      var axeD2 = len(axe2.x-me.x, axe2.y-me.y);
+      if ((me.skill2Cd || 0) > 0.4 && axeD2 < 620 &&
+          (!kitTarget || axeD2 < 300 || myMissing < 18)){
+        kitTarget = true; tx = axe2.x; ty = axe2.y;
+      }
     }
   }
   /* 타워 푸시: 아군 소환수가 적 타워 사거리 안에 들어가 있고 상대가
@@ -6514,9 +7027,9 @@ function botInput(dt){
       strafeAmt = 0.66;
     }
   } else if (me.char === "miller"){
-    /* 대시 베기로 붙었다 빠지며 군체가 쌓이길 기다린다 */
-    radial = dist > 122 ? 1 : (dist < 82 ? -0.6 : 0);
-    strafeAmt = 0.92;
+    /* 짧은 사거리 침뱉기 범위 안에서 거리를 유지한다 */
+    radial = dist > 330 ? 1 : (dist < 215 ? -0.85 : 0);
+    strafeAmt = 0.85;
   } else if (me.char === "paul"){
     /* 바짝 붙어 단검을 휘두르고, 상대 뒤를 노리며 빙글빙글 돈다 */
     radial = dist > 82 ? 1 : (dist < 52 ? -0.4 : 0);
@@ -6597,6 +7110,27 @@ function botInput(dt){
   if (!isMeleeChar(me.char) && !hasLOS(me.x, me.y, foe.x, foe.y)){
     radial = 1; strafeAmt *= 0.4; /* 엄폐물 뒤에서는 시야가 트이는 쪽으로 돌아 나온다 */
   }
+  /* 상황별 거리 조절: 상대 강화·패링·난무 중에는 빠지고,
+     상대가 묶였거나 체력이 낮으면 파고든다 */
+  if (!kitTarget && !scrapTarget && !targetTower && foe.alive){
+    if ((foe.flurryT || 0) > 0 && foeDist0 < FLURRY_RADIUS + 95){
+      radial = -1; strafeAmt = 0.75;
+    } else if ((foe.uppercutT || 0) > 0 && foe.uppercutReady &&
+               foeDist0 < 285 && !isMeleeChar(me.char)){
+      radial = -0.9; strafeAmt = 0.9;
+    } else if ((foe.parryT || 0) > 0 && foeDist0 < 330){
+      radial = Math.min(radial, -0.35); strafeAmt = Math.max(strafeAmt, 0.8);
+    } else if (((foe.stunT || 0) > 0 || foe.rootT > 0 || (foe.launchT || 0) > 0) &&
+               foeDist0 > basicRangeFor(me.char)*0.72){
+      radial = 1; strafeAmt *= 0.35;
+    } else if (!isMeleeChar(me.char) && isMeleeChar(foe.char) &&
+               foe.skillCd <= 0 && foeDist0 < 360 && me.hp < foe.hp + 25){
+      radial = -0.85; strafeAmt = Math.max(strafeAmt, 0.85);
+    } else if (isMeleeChar(me.char) && foe.hp <= 34 && me.hp > 42 &&
+               foeDist0 > 105){
+      radial = 1; strafeAmt *= 0.45;
+    }
+  }
   var mx = ux*radial + (-uy)*bot.strafeDir*strafeAmt;
   var my = uy*radial + ( ux)*bot.strafeDir*strafeAmt;
   if (kitTarget){
@@ -6607,6 +7141,48 @@ function botInput(dt){
     if (dist < 30){ mx = 0; my = 0; }
   }
   if (botWp){ mx = ux; my = uy; } /* 다리 입구까지 곧장 간다 */
+  if ((me.rockChargeT || 0) > 0 && foe.alive && !kitTarget){
+    var rcDx = foe.x-me.x, rcDy = foe.y-me.y, rcD = len(rcDx,rcDy) || 1;
+    mx = rcDx/rcD; my = rcDy/rcD;
+  }
+  /* 엄폐물 활용: 체력이 낮거나 상대 큰 스킬이 오면 벽·집·부쉬 뒤로 빠진다.
+     상대 시야가 끊기는 지점만 후보로 삼고 구역 밖·강 위는 피한다 */
+  var botWantCover = !kitTarget && !scrapTarget && !targetTower && foe.alive &&
+    foeDist0 < 620 && hasLOS(me.x, me.y, foe.x, foe.y) &&
+    (me.hp < maxHpForPlayer(me)*0.38 ||
+     (foe.castT > 0 && !foe.castFired && foeDist0 < 520) ||
+     (!isMeleeChar(foe.char) && me.hp < foe.hp - 35 && foeDist0 < 460));
+  if (botWantCover){
+    var coverBest = null, coverBestD = 470;
+    var coverPts = [];
+    OBSTACLES.forEach(function(o){
+      if (o.kind === "houseWall") return;
+      var ocx = o.x+o.w/2, ocy = o.y+o.h/2;
+      var odx = ocx-foe.x, ody = ocy-foe.y, od = len(odx,ody) || 1;
+      var off = Math.max(o.w,o.h)/2 + 42;
+      coverPts.push({ x:ocx+odx/od*off, y:ocy+ody/od*off });
+    });
+    HOUSES.forEach(function(h){ coverPts.push({ x:h.cx, y:h.cy }); });
+    BUSH_ZONES.forEach(function(b){ coverPts.push({ x:b.x, y:b.y }); });
+    coverPts.forEach(function(cp){
+      var cd2 = len(cp.x-me.x, cp.y-me.y);
+      if (cd2 >= coverBestD || cd2 < 24) return;
+      if (pointInObstacle(cp.x, cp.y, 26) || inRiver(cp.x, cp.y)) return;
+      if (len(cp.x-ARENA_CX, cp.y-ARENA_CY) > botSafeR + 40) return;
+      var hiddenPt = !hasLOS(cp.x, cp.y, foe.x, foe.y) ||
+        BUSH_ZONES.some(function(b){
+          return Math.abs(cp.x-b.x) < b.rx && Math.abs(cp.y-b.y) < b.ry; }) ||
+        HOUSES.some(function(h){
+          return cp.x > h.x && cp.x < h.x+h.w && cp.y > h.y && cp.y < h.y+h.h; });
+      if (!hiddenPt) return;
+      coverBestD = cd2; coverBest = cp;
+    });
+    if (coverBest){
+      var cvx = coverBest.x-me.x, cvy = coverBest.y-me.y;
+      var cvd = len(cvx,cvy) || 1;
+      mx = cvx/cvd; my = cvy/cvd;
+    }
+  }
   /* 비치 풀밭: 상대 풀밭 안에 있으면 밖으로 빠져나가고, 비치 봇은
      자기 풀밭이 있으면 그 안에 머물며 은신과 지속 피해를 노린다 */
   var botOwnField = activeGrassField(1), botFoeField = activeGrassField(0);
@@ -6828,11 +7404,21 @@ function botInput(dt){
     if (Math.abs(me.x - botBridgeX2) > 70)
       mx = me.x < botBridgeX2 ? 1 : -1;
   }
-  /* 구역 밖이거나 가장자리에 몰리면 중앙으로 복귀한다 */
+  /* 구역 복귀: 축소가 오기 전에 미리 안전 반경 안쪽으로 돌아간다.
+     이미 밖에 있으면 키트·타워보다 복귀를 우선한다 */
   var botCenterD = len(me.x-ARENA_CX, me.y-ARENA_CY);
-  if (botCenterD > (sim.zoneR || ARENA_R) - 105){
-    mx = (ARENA_CX-me.x)/Math.max(1,botCenterD);
-    my = (ARENA_CY-me.y)/Math.max(1,botCenterD);
+  bot.zoneEscape = botCenterD > (sim.zoneR || ARENA_R) - 35;
+  if (botCenterD > botSafeR){
+    var safeTargetR = Math.max(90, botSafeR - 55);
+    var safeX = ARENA_CX + (me.x-ARENA_CX)/Math.max(1,botCenterD)*safeTargetR;
+    var safeY = ARENA_CY + (me.y-ARENA_CY)/Math.max(1,botCenterD)*safeTargetR;
+    var svx = safeX-me.x, svy = safeY-me.y, svd = len(svx,svy) || 1;
+    mx = svx/svd; my = svy/svd;
+    if (inRiver(me.x + mx*80, me.y + my*80)){
+      var zoneBridgeX = ARENA_CX + nearestBridgeDx(me.x);
+      mx = me.x < zoneBridgeX ? 0.9 : -0.9;
+      my = svy/svd*0.45;
+    }
   } else if (len(mx,my) > 0.12){
     /* 엄폐물에 막히면 옆으로 돌아간다 (벽에 비비며 멈추지 않게) */
     var mvLen = len(mx,my), mvx = mx/mvLen, mvy = my/mvLen;
@@ -7004,6 +7590,7 @@ function botInput(dt){
   }
   if (foeHidden && !targetMinion) inp.fire = false;
   if ((foe.guardT || 0) > 0 && !targetMinion) inp.fire = false; /* 무적 중엔 아낀다 */
+  if ((foe.parryT || 0) > 0 && !targetMinion) inp.fire = false; /* 패링이 끝날 때까지 기다린다 */
   /* 상대가 자기 타워 아래 있으면 때려서 타워 어그로를 끌지 않는다 */
   if (!targetMinion && !aimTower && botETower && botETower.hp > 0 &&
       !botDiveOk && botTowerDist < TOWER_RANGE + 40 &&
@@ -7025,6 +7612,14 @@ function botInput(dt){
     bot.skillTimer = Math.max(bot.skillTimer, 0.4); /* 타워 푸시 중엔 기본 공격 위주 */
   if (bot.cloneFocus)
     bot.skillTimer = Math.max(bot.skillTimer, 0.3); /* 분신에는 기본 공격으로 확인한다 */
+  if ((foe.parryT || 0) > 0 && me.char !== "beach" && me.char !== "miller" &&
+      me.char !== "zenon" && me.char !== "lejin")
+    bot.skillTimer = Math.max(bot.skillTimer, foe.parryT + 0.05);
+  if ((foe.bloodShieldT || 0) > 0.35 && me.char !== "beach" &&
+      me.char !== "miller" && foe.hp > 30)
+    bot.skillTimer = Math.max(bot.skillTimer, 0.4); /* 피방패가 끝나면 큰 스킬을 쓴다 */
+  if (bot.zoneEscape && me.char !== "paul")
+    bot.skillTimer = Math.max(bot.skillTimer, 0.35);
   if ((foe.stunT || 0) > 0)
     bot.skillTimer = Math.min(bot.skillTimer, 0); /* 기절한 상대에게 스킬을 아끼지 않는다 */
   if (me.char === "mini" && stunStrikeReady(me) && realDist < BIG_SWING_RANGE + 6)
@@ -7086,6 +7681,10 @@ function botInput(dt){
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skillDist = clamp(realDist*0.55, 120, SUMMON_MAX_DIST);
       inp.skill = true;
+    } else if (me.char === "paul" && bot.zoneEscape){
+      inp.aim = Math.atan2(ARENA_CY-me.y, ARENA_CX-me.x);
+      inp.skillDist = PAUL_BLINK_MAX_DIST - 20;
+      inp.skill = true;
     } else if (me.char === "paul" && realDist >= 105 && realDist < 285){
       /* 상대 뒤로 순간이동해 습격을 노린다. 체력이 낮으면 반대로 빠진다.
          순간이동 최대 거리가 210이라 그 기준으로 판단한다 */
@@ -7145,7 +7744,7 @@ function botInput(dt){
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
     } else if (me.char === "zenon" && (me.guardT || 0) <= 0 &&
-               realDist < 330 &&
+               (me.parryT || 0) <= 0 && realDist < 430 &&
                (me.hp < maxHpForPlayer(me)*0.45 ||
                 (foe.castT > 0 && !foe.castFired) ||
                 foe.hp <= ZENON_BASH_DAMAGE + 8 ||
@@ -7184,12 +7783,30 @@ function botInput(dt){
   }
   /* 봇 두 번째 액티브 (미니·재히·레이·타이탄·칸·밀러) */
   bot.skill2Timer = Math.max(0, (bot.skill2Timer || 0) - dt);
+  if ((foe.parryT || 0) > 0 && me.char !== "jetty" && me.char !== "lejin" &&
+      me.char !== "encore")
+    bot.skill2Timer = Math.max(bot.skill2Timer, foe.parryT + 0.05);
+  if ((foe.bloodShieldT || 0) > 0.35 && foe.hp > 30 &&
+      (me.char === "paul" || me.char === "beach" || me.char === "taikan" ||
+       me.char === "zenon" || me.char === "atakan"))
+    bot.skill2Timer = Math.max(bot.skill2Timer, 0.4);
   if (me.active2 && (me.skill2Cd || 0) <= 0 && bot.skill2Timer <= 0 &&
       !foeHidden && !bot.cloneFocus && foe.alive && foe.airT <= 0 &&
       me.castT <= 0 && me.airT <= 0 && (me.stunT || 0) <= 0 &&
       (foe.prot || 0) <= 0.3){
     var s2Aim = null, s2Dist = tapSkill2Dist(me.char);
-    if (me.char === "mini" && realDist >= 140 && realDist < 310 &&
+    if (bot.zoneEscape && me.char === "khan" && (me.skill2Charges || 0) > 0){
+      s2Aim = Math.atan2(ARENA_CY-me.y, ARENA_CX-me.x); s2Dist = HOLY_MOVE_TAP_DIST;
+    } else if (bot.zoneEscape && me.char === "jetty" && (me.uppercutT || 0) <= 0){
+      s2Aim = Math.atan2(ARENA_CY-me.y, ARENA_CX-me.x); s2Dist = JETTY_BASIC_RANGE;
+    } else if (bot.zoneEscape && me.char === "encore" &&
+               len(ARENA_CX*2-me.x-ARENA_CX, ARENA_CY*2-me.y-ARENA_CY) <
+               len(me.x-ARENA_CX, me.y-ARENA_CY)){
+      s2Aim = Math.atan2(ARENA_CY-me.y, ARENA_CX-me.x); s2Dist = 155;
+    } else if (bot.zoneEscape && me.char === "zenon" && !zenonSwordForm(me)){
+      s2Aim = Math.atan2(ARENA_CY-me.y, ARENA_CX-me.x); s2Dist = ZENON_SLASH_RANGE;
+    }
+    else if (me.char === "mini" && realDist >= 140 && realDist < 310 &&
         (foe.hp <= 78 || (foe.stunT || 0) > 0 || foe.rootT > 0 ||
          Math.random() < 0.55)){
       /* 뇌진탕: 상대 조금 앞 위치로 뛰어들어 기절을 노린다 */
@@ -7214,14 +7831,13 @@ function botInput(dt){
       var vTx = foe.x + foe.vx*leadV, vTy = foe.y + foe.vy*leadV;
       s2Aim = Math.atan2(vTy-me.y, vTx-me.x);
       s2Dist = clamp(len(vTx-me.x, vTy-me.y), VEIL_MIN_DIST, VEIL_MAX_DIST);
-    } else if (me.char === "titan" && realDist >= 195 &&
-               realDist < ROCK_RANGE - 15 &&
-               hasLOS(me.x, me.y, foe.x, foe.y)){
-      /* 돌 던지기: 느린 돌이라 비행 시간을 감안해 앞을 노린다 */
-      var leadRk = CAST.rockThrow.windup + realDist/ROCK_SPEED*0.7;
+    } else if (me.char === "titan" && realDist >= 185 &&
+               realDist < 720 && (me.rockChargeT || 0) <= 0){
+      /* 돌 돌진: 상대 쪽으로 굴러가며 충돌을 노린다 */
+      var leadRk = CAST.rockCharge.windup + realDist/ROCK_CHARGE_SPEED*0.35;
       s2Aim = Math.atan2(foe.y+foe.vy*leadRk-me.y,
-                         foe.x+foe.vx*leadRk-me.x) + bot.aimErr*0.7;
-      s2Dist = ROCK_RANGE;
+                         foe.x+foe.vx*leadRk-me.x) + bot.aimErr*0.5;
+      s2Dist = 620;
     } else if (me.char === "khan" && (me.skill2Charges || 0) > 0 &&
                realDist >= 150 && realDist < 430){
       /* 신성 이동: 상대 쪽으로 짧게 파고들며 심판 스택을 채운다.
@@ -7230,6 +7846,39 @@ function botInput(dt){
       s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x) +
               (retreatH ? Math.PI : 0) + bot.aimErr*0.4;
       s2Dist = HOLY_MOVE_TAP_DIST;
+    } else if (me.char === "paul" && realDist < FLURRY_RADIUS + 42){
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = FLURRY_RADIUS;
+    } else if (me.char === "beach" && realDist >= 150 && realDist < 560 &&
+               hasLOS(me.x, me.y, foe.x, foe.y)){
+      var leadM = CAST.midMagic.windup + MID_MAGIC_DELAY*0.55;
+      var mTx = foe.x + foe.vx*leadM, mTy = foe.y + foe.vy*leadM;
+      s2Aim = Math.atan2(mTy-me.y, mTx-me.x);
+      s2Dist = clamp(len(mTx-me.x, mTy-me.y),
+                     MID_MAGIC_MIN_DIST, MID_MAGIC_MAX_DIST);
+    } else if (me.char === "jetty" && realDist >= 120 && realDist < 430 &&
+               (me.uppercutT || 0) <= 0){
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = JETTY_BASIC_RANGE;
+    } else if (me.char === "encore" &&
+               ((me.hp < 34 && realDist < 360) ||
+                (foe.hp < 30 && realDist > 700 && Math.random() < 0.5))){
+      /* 서프라이즈: 위험하면 반대편으로, 상대가 약하고 멀면 반대편에서 노린다 */
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = 155;
+    } else if (me.char === "lejin" && realDist < 360 &&
+               (me.bloodShieldT || 0) <= 0 &&
+               (me.hp < maxHpForPlayer(me)*0.72 || (foe.castT > 0 && !foe.castFired) ||
+                Math.random() < 0.45)){
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = LEJIN_BASIC_RANGE;
+    } else if (me.char === "taikan" && realDist >= 170 &&
+               realDist < AXE_THROW_RANGE - 20 &&
+               hasLOS(me.x, me.y, foe.x, foe.y)){
+      var leadA = CAST.axeThrow.windup + realDist/AXE_THROW_SPEED*0.7;
+      s2Aim = Math.atan2(foe.y+foe.vy*leadA-me.y,
+                         foe.x+foe.vx*leadA-me.x) + bot.aimErr*0.6;
+      s2Dist = AXE_THROW_RANGE;
+    } else if (me.char === "zenon" && realDist >= 130 && realDist < 470){
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = ZENON_SLASH_RANGE;
+    } else if (me.char === "atakan" && realDist < VOID_WAVE_RADIUS + 36){
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = VOID_WAVE_RADIUS;
     } else if (me.char === "miller" && realDist >= 170 && realDist < 640){
       /* 원거리 곤충: 상대 쪽에 불러 견제하게 한다 (이미 있으면 다시 부르지 않음) */
       var hasSpitBug = sim.minions.some(function(m){
@@ -64949,6 +65598,25 @@ function playEventSound(ev){
       tone(240, 620, ev.windup, "sine", 0.02*pv);
     return;
   }
+  if (ev.t === "shadowFlurry" || ev.t === "shadowFlurryTick"){
+    whoosh(mine?0.05:0.04, 1800, 500, 0.22); return;
+  }
+  if (ev.t === "midMagic"){
+    if (ev.element === 0){ noiseBurst(0.3,0.09,900,0,"bandpass",1800); thump(0.07,110,0.3); }
+    else { noiseBurst(0.25,0.06,4200,0,"highpass",6000); tone(420,760,0.25,"triangle",0.05); }
+    return;
+  }
+  if (ev.t === "scrapUppercut"){ clang(0.05,1300); tone(360,880,0.22,"triangle",0.045); return; }
+  if (ev.t === "surprise"){ tone(520,1560,0.28,"sine",0.055); noiseBurst(0.2,0.04,5000,0,"highpass",6500); return; }
+  if (ev.t === "bloodShield"){ tone(300,620,0.3,"sine",0.05); return; }
+  if (ev.t === "axePickup"){ clang(0.055,1700); tone(660,990,0.18,"triangle",0.04); return; }
+  if (ev.t === "zenonTank"){ thump(0.09,95,0.4); whoosh(0.05,500,180,0.3); return; }
+  if (ev.t === "zenonSlash"){ whoosh(0.06,900,3000,0.22); clang(0.04,2100); return; }
+  if (ev.t === "voidWave"){ tone(180,45,0.45,"sawtooth",0.08,0,900); thump(0.1,75,0.45); return; }
+  if (ev.t === "parry"){ clang(0.08,2600); tone(1320,880,0.2,"sine",0.05); return; }
+  if (ev.t === "launch"){ whoosh(0.05,500,1800,0.25); return; }
+  if (ev.t === "rockCharge"){ thump(0.1,80,0.5); noiseBurst(0.35,0.07,700,0,"lowpass",180); return; }
+  if (ev.t === "rockChargeHit"){ thump(0.13,70,0.5); noiseBurst(0.3,0.1,900,0,"lowpass",160); return; }
   if (ev.t === "healKit"){
     /* 치료 키트: 맑은 상승 차임 + 반짝임 */
     tone(659, 659, 0.16, "sine", mine?0.055:0.04);
@@ -65033,6 +65701,16 @@ function playEventSound(ev){
                    noiseBurst(0.18, mine?0.03:0.02, 2600, 0, "bandpass", 700); }
       else { tone(mine?540:460, 200, 0.13, "sine", mine?0.034:0.022);
              tone(1080, 620, 0.09, "triangle", mine?0.016:0.01, 0.015); }
+    }
+    else if (ev.kind === "acidSpit"){
+      tone(760, 320, 0.12, "sine", mine?0.03:0.04);
+      noiseBurst(0.1, 0.028, 2400, 0, "bandpass", 1100);
+    }
+    else if (ev.kind === "thrownAxe"){
+      whoosh(mine?0.055:0.045, 700, 2200, 0.2); clang(0.03,1500);
+    }
+    else if (ev.kind === "parryReflect"){
+      clang(0.06,2400); whoosh(0.05,1600,3200,0.16);
     }
     else if (ev.kind === "spit"){
       tone(700, 300, 0.1, "sine", mine?0.02:0.03);
@@ -66489,6 +67167,81 @@ function handleEvent(ev){
     spawnParticles(ev.x, ev.y, "#2a065e", 18, 200, 0.9, 7, "dot");
     spawnRing(ev.x, ev.y, "rgba(168,85,247,.9)", ev.radius || VEIL_RADIUS, 0.6, 6);
     spawnFloater(ev.x, ev.y - 40, "🌫️ 암흑 장막", "#c4b5fd", 22);
+  } else if (ev.t === "shadowFlurry"){
+    spawnRing(ev.x, ev.y, "rgba(167,139,250,.9)", ev.radius || FLURRY_RADIUS, 0.45, 5);
+    spawnParticles(ev.x, ev.y, "#a78bfa", 22, 300, 0.5, 4.4, "spark");
+  } else if (ev.t === "shadowFlurryTick"){
+    spawnRing(ev.x, ev.y, "rgba(221,214,254,.75)", ev.radius || FLURRY_RADIUS, 0.28, 4);
+    spawnParticles(ev.x, ev.y, "#c4b5fd", 12, 260, 0.36, 3.8, "spark");
+  } else if (ev.t === "midMagicWarn"){
+    spawnParticles(ev.x, ev.y, ev.element === 0 ? "#fb923c" : "#4ade80",
+                   16, 180, 0.45, 4.2, "glow");
+  } else if (ev.t === "midMagic"){
+    var mmFire = ev.element === 0;
+    spawnRing(ev.x, ev.y, mmFire ? "rgba(251,146,60,.95)" : "rgba(74,222,128,.95)",
+              ev.radius || MID_MAGIC_RADIUS, 0.5, 6);
+    spawnParticles(ev.x, ev.y, mmFire ? "#fb923c" : "#4ade80", 30, 340, 0.6, 5, "glow");
+    spawnFloater(ev.x, ev.y - 42, mmFire ? "🔥 중마법" : "🌿 중마법",
+                 mmFire ? "#fdba74" : "#86efac", 21);
+    shake = Math.max(shake, 4);
+  } else if (ev.t === "scrapUppercut"){
+    spawnRing(ev.x, ev.y, "rgba(251,191,36,.9)", 58, 0.45, 5);
+    spawnParticles(ev.x, ev.y, "#fbbf24", 20, 240, 0.5, 4.4, "spark");
+    spawnFloater(ev.x, ev.y - 42, "👊 고철 어퍼컷", "#fde68a", 20);
+  } else if (ev.t === "surprise"){
+    spawnParticles(ev.x, ev.y, "#fda4af", 24, 280, 0.55, 4.6, "glow");
+    spawnRing(ev.x, ev.y, "rgba(253,164,175,.9)", 62, 0.45, 5);
+    if (isFinite(ev.toX)){
+      spawnParticles(ev.toX, ev.toY, "#fde68a", 28, 320, 0.6, 5, "glow");
+      spawnRing(ev.toX, ev.toY, "rgba(253,224,71,.95)", 72, 0.5, 6);
+      spawnFloater(ev.toX, ev.toY - 44, "🎩 서프라이즈!", "#fde68a", 22);
+    }
+  } else if (ev.t === "bloodShield"){
+    spawnRing(ev.x, ev.y, "rgba(244,63,94,.95)", 60, 0.5, 6);
+    spawnParticles(ev.x, ev.y, "#fb7185", 20, 220, 0.55, 4.4, "glow");
+    spawnFloater(ev.x, ev.y - 42, "🩸 피방패", "#fda4af", 20);
+  } else if (ev.t === "bloodShieldEnd"){
+    spawnParticles(ev.x, ev.y, "#fb7185", 10, 160, 0.45, 3.8, "glow");
+  } else if (ev.t === "axeDrop"){
+    spawnRing(ev.x, ev.y, "rgba(125,211,252,.9)", 42, 0.4, 4);
+    spawnParticles(ev.x, ev.y, "#7dd3fc", 12, 190, 0.4, 3.8, "spark");
+  } else if (ev.t === "axePickup"){
+    spawnRing(ev.x, ev.y, "rgba(125,211,252,.95)", 56, 0.45, 5);
+    spawnFloater(ev.x, ev.y - 40, "🪓 도끼 회수!", "#bae6fd", 20);
+  } else if (ev.t === "axeExpire"){
+    spawnParticles(ev.x, ev.y, "#7dd3fc", 8, 130, 0.4, 3.4, "glow");
+  } else if (ev.t === "zenonTank"){
+    spawnParticles(ev.x, ev.y, "#facc15", 18, 260, 0.45, 4.4, "spark");
+    spawnFloater(ev.x, ev.y - 42, "🛡 인간 전차", "#fde68a", 20);
+  } else if (ev.t === "zenonSlash"){
+    spawnParticles(ev.x, ev.y, "#fde68a", 20, 320, 0.45, 4.4, "spark");
+    spawnFloater(ev.x, ev.y - 42, "⚔ 참격 이동", "#fde68a", 20);
+  } else if (ev.t === "voidWave"){
+    spawnRing(ev.x, ev.y, "rgba(192,132,252,.95)", ev.radius || VOID_WAVE_RADIUS, 0.55, 8);
+    spawnRing(ev.x, ev.y, "rgba(232,121,249,.8)", (ev.radius || VOID_WAVE_RADIUS)*0.62, 0.45, 6);
+    spawnParticles(ev.x, ev.y, "#c084fc", 34, 420, 0.6, 5, "glow");
+    spawnFloater(ev.x, ev.y - 48, "💜 공허 파동", "#e9d5ff", 22);
+    shake = Math.max(shake, 6);
+  } else if (ev.t === "parryReady"){
+    spawnRing(ev.x, ev.y, "rgba(253,224,71,.95)", 56, 0.4, 5);
+    spawnFloater(ev.x, ev.y - 42, "⚔ 패링 준비", "#fde68a", 19);
+  } else if (ev.t === "parry"){
+    spawnRing(ev.x, ev.y, "rgba(255,255,255,.95)", 64, 0.42, 6);
+    spawnParticles(ev.x, ev.y, "#fde68a", 24, 340, 0.45, 4.6, "spark");
+    spawnFloater(ev.x, ev.y - 44, ev.reflected ? "⚔ 반사!" : "⚔ 패링!", "#fef9c3", 22);
+    shake = Math.max(shake, 4);
+  } else if (ev.t === "launch"){
+    spawnParticles(ev.x, ev.y, "#fde68a", 18, 260, 0.5, 4.4, "spark");
+    spawnFloater(ev.x, ev.y - 46, "⬆ 에어본!", "#fde68a", 21);
+  } else if (ev.t === "rockCharge"){
+    spawnRing(ev.x, ev.y, "rgba(214,211,209,.95)", 72, 0.5, 7);
+    spawnParticles(ev.x, ev.y, "#d6d3d1", 24, 300, 0.55, 5, "dot");
+    spawnFloater(ev.x, ev.y - 46, "🪨 돌 돌진!", "#e7e5e4", 22);
+    shake = Math.max(shake, 5);
+  } else if (ev.t === "rockChargeHit"){
+    spawnParticles(ev.x, ev.y, "#d6d3d1", 28, 420, 0.55, 5.4, "dot");
+    spawnRing(ev.x, ev.y, "rgba(231,229,228,.95)", 76, 0.45, 7);
+    shake = Math.max(shake, 8);
   } else if (ev.t === "veilExpire"){
     spawnParticles(ev.x, ev.y, "#a78bfa", 12, 160, 0.7, 4.4, "glow");
   }
@@ -66519,7 +67272,7 @@ function drainLocalEvents(){
 /* ---------------- 게스트 표시 상태 (보간/예측) ---------------- */
 var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
               predX:SPAWNS[1].x, predY:SPAWNS[1].y, predVx:0, predVy:0, predInit:false };
-var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
+var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword","zenonSlash"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
   guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; beams = []; tracers = []; wolfFx = [null, null];
@@ -66602,7 +67355,17 @@ function snapshotData(){
               Math.round((p.blindT || 0)*100)/100,
               p.castIs2 ? 1 : 0,
               p.skill2Charges|0,
-              Math.round((p.skill2ChargeT || 0)*100)/100];
+              Math.round((p.skill2ChargeT || 0)*100)/100,
+              Math.round((p.flurryT || 0)*100)/100,
+              Math.round((p.uppercutT || 0)*100)/100, p.uppercutReady?1:0,
+              Math.round((p.launchT || 0)*100)/100,
+              Math.round((p.bloodShieldT || 0)*100)/100,
+              Math.round(p.bloodShieldStored || 0),
+              Math.round((p.parryT || 0)*100)/100,
+              Math.round((p.tankT || 0)*100)/100,
+              Math.round((p.slowMult || 1)*100)/100,
+              Math.round((p.rockChargeT || 0)*100)/100,
+              r1((p.rockChargeAngle || 0)*1000)/1000];
     }),
     b: sim.bullets.map(function(b){ return [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.owner, b.pierce?1:0, b.big?1:0,
                                              b.kind === "orbCharge" ? 3 : (b.kind === "orbBig" ? 2 : (b.kind === "orb" ? 1
@@ -66612,8 +67375,11 @@ function snapshotData(){
                                              : (b.kind === "voidChain" ? 13
                                              : (b.kind === "rock" ? 14
                                              : (b.kind === "holyWave" ? 15
+                                             : (b.kind === "thrownAxe" ? 16
+                                             : (b.kind === "acidSpit" ? 18
+                                             : (b.kind === "parryReflect" ? 17
                                              : (b.kind === "breath" ? 12
-                                             : (b.element !== undefined ? 4 + b.element : 0))))))))))),
+                                             : (b.element !== undefined ? 4 + b.element : 0)))))))))))))),
                                              b.element === undefined ? -1 : b.element,
                                              Math.round((b.r || 0)*10)/10]; }),
     m: sim.minions.map(function(m){ return [r1(m.x), r1(m.y), r1(m.angle*100)/100, r1(m.hp), m.owner,
@@ -66631,7 +67397,9 @@ function snapshotData(){
                                              Math.round((m.walkPhase || 0)*100)]; }),
     st: sim.strikes.map(function(st){ return [r1(st.x), r1(st.y), st.owner,
                                                 Math.round(st.t*100)/100,
-                                                st.kind === "meteor" ? 1 : 0,
+                                                st.kind === "meteor" ? 1
+                                                : (st.kind === "midFire" ? 2
+                                                : (st.kind === "midGrass" ? 3 : 0)),
                                                 st.r || 0]; }),
     gz: sim.zones.map(function(z){ return [r1(z.x), r1(z.y), z.owner,
                                              Math.round(z.t*100)/100,
@@ -66681,6 +67449,13 @@ function snapshotData(){
     sk: (sim.sideKits || []).map(function(k){
           return [k.active?1:0, Math.round((k.t || 0)*10)/10,
                   Math.round((k.spawnT || 0)*100)/100]; }),
+    hk2: (sim.houseKits || []).map(function(k){
+          return [k.active?1:0, Math.round((k.t || 0)*10)/10,
+                  Math.round((k.spawnT || 0)*100)/100]; }),
+    ax: (sim.axes || []).map(function(a){
+          return [r1(a.x), r1(a.y), a.owner,
+                  Math.round((a.life || 0)*10)/10,
+                  r1((a.angle || 0)*1000)/1000]; }),
     ev: sim.events
   };
 }
@@ -66759,6 +67534,12 @@ function applySnapshot(snap){
     p.skill2Cd = a[91] || 0; p.blindT = a[92] || 0; p.castIs2 = !!a[93];
     p.skill2Charges = a[94] === undefined ? HOLY_MOVE_MAX : a[94];
     p.skill2ChargeT = a[95] || 0;
+    p.flurryT = a[96] || 0; p.uppercutT = a[97] || 0;
+    p.uppercutReady = !!a[98]; p.launchT = a[99] || 0;
+    p.bloodShieldT = a[100] || 0; p.bloodShieldStored = a[101] || 0;
+    p.parryT = a[102] || 0; p.tankT = a[103] || 0;
+    p.slowMult = a[104] === undefined ? 1 : a[104];
+    p.rockChargeT = a[105] || 0; p.rockChargeAngle = a[106] || 0;
     p.burnT = a[44] || 0; p.rootT = a[45] || 0; p.castDist = a[46] || 0;
     p.divineShield = a[29] || 0;
     p.airT = a[17] || 0; p.airDur = a[18] || 0;
@@ -66837,10 +67618,12 @@ function applySnapshot(snap){
                ? Math.max(0, m[5] - (MINION_DURATION - 0.45)) : m[11]) };
   });
   guestStrikes = (snap.st || []).map(function(st){
-    var skind = st[4] === 1 ? "meteor" : "divine";
+    var skind = st[4] === 1 ? "meteor"
+      : (st[4] === 2 ? "midFire" : (st[4] === 3 ? "midGrass" : "divine"));
     return { x:st[0], y:st[1], owner:st[2], t:st[3], kind:skind,
              r:st[5] || 0,
-             dur:skind === "meteor" ? METEOR_DELAY : DIVINE_DELAY };
+             dur:skind === "meteor" ? METEOR_DELAY
+               : (skind === "divine" ? DIVINE_DELAY : MID_MAGIC_DELAY) };
   });
   guestZones = (snap.gz || []).map(function(z){
     return { x:z[0], y:z[1], owner:z[2], t:z[3],
@@ -66874,6 +67657,18 @@ function applySnapshot(snap){
       sim.sideKits[ski4].spawnT = snap.sk[ski4][2] || 0;
     }
   }
+  if (snap.hk2){
+    if (!sim.houseKits) sim.houseKits = HOUSES.map(function(house){
+      return { x:house.cx, y:house.cy, active:true, t:0, spawnT:0 }; });
+    for (var hki4=0; hki4<sim.houseKits.length && hki4<snap.hk2.length; hki4++){
+      sim.houseKits[hki4].active = !!snap.hk2[hki4][0];
+      sim.houseKits[hki4].t = snap.hk2[hki4][1] || 0;
+      sim.houseKits[hki4].spawnT = snap.hk2[hki4][2] || 0;
+    }
+  }
+  sim.axes = (snap.ax || []).map(function(a){
+    return { x:a[0], y:a[1], owner:a[2], life:a[3] || 0, angle:a[4] || 0 };
+  });
   if (snap.hk)
     sim.healKit = { active:!!snap.hk[0], t:snap.hk[1] || 0,
                     spawnT:snap.hk[2] || 0 };
@@ -66956,8 +67751,11 @@ function guestBullets(){
       : (b[7] === 13 ? "voidChain"
       : (b[7] === 14 ? "rock"
       : (b[7] === 15 ? "holyWave"
+      : (b[7] === 16 ? "thrownAxe"
+      : (b[7] === 18 ? "acidSpit"
+      : (b[7] === 17 ? "parryReflect"
       : (b[7] === 12 ? "breath"
-      : (b[7] >= 4 && b[7] <= 5 ? "elem" + ELEMENTS[b[7]-4].id : "arrow")))))))))));
+      : (b[7] >= 4 && b[7] <= 5 ? "elem" + ELEMENTS[b[7]-4].id : "arrow"))))))))))))));
     var gx = b[0]+b[2]*age, gy = b[1]+b[3]*age;
     var gSpeed = len(b[2], b[3]);
     if (gSpeed > 1 && kind !== "towerShot"){
@@ -67641,15 +68439,18 @@ function rr(g,x,y,w,h,r){
 function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
   g.save();
   g.rotate(angle);
-  g.scale(1.16, 0.90); /* 앞뒤로 길쭉하고 날렵하게: 머리는 작게, 몸·무기는 크게 */
+  g.scale(1.20, 0.94); /* 앞뒤로 길쭉하고 날렵하게: 머리는 작게, 몸·무기는 크게 */
   /* 넓어진 몸통 베이스 + 진한 실루엣 그림자: 바닥에서 캐릭터가 튀어 보인다 */
   var torsoR = c.radius || PLAYER_R;
+  g.fillStyle = "rgba(2,6,16,.38)";
+  g.beginPath(); g.ellipse(4, 7, torsoR*1.22, torsoR*1.00, 0, 0, Math.PI*2); g.fill();
   g.fillStyle = "rgba(2,6,16,.22)";
-  g.beginPath(); g.ellipse(3, 5, torsoR*1.12, torsoR*0.94, 0, 0, Math.PI*2); g.fill();
+  g.beginPath(); g.ellipse(2, 4, torsoR*1.34, torsoR*1.10, 0, 0, Math.PI*2); g.fill();
+  drawCharacterBackSilhouette(g, c, altState);
   g.fillStyle = c.dark;
-  g.beginPath(); g.ellipse(-2, 0, torsoR*1.10, torsoR*1.02, 0, 0, Math.PI*2); g.fill();
-  g.strokeStyle = "rgba(2,6,16,.75)"; g.lineWidth = 3;
-  g.beginPath(); g.ellipse(-2, 0, torsoR*1.10, torsoR*1.02, 0, 0, Math.PI*2); g.stroke();
+  g.beginPath(); g.ellipse(-2, 0, torsoR*1.12, torsoR*1.04, 0, 0, Math.PI*2); g.fill();
+  g.strokeStyle = "rgba(2,6,16,.92)"; g.lineWidth = 4.2;
+  g.beginPath(); g.ellipse(-2, 0, torsoR*1.12, torsoR*1.04, 0, 0, Math.PI*2); g.stroke();
   if (c.shape === "mini"){
     /* 라이온 기사단장 미니: 평범한 검사 + 황금 왕관, 검과 방패 */
     /* 망토 */
@@ -69229,28 +70030,396 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.beginPath(); g.arc(11,5,2.4,0,Math.PI*2); g.fill();
   }
   drawCharacterFinish(g, c, empoweredReady, altState);
+  drawCharacterWeaponOverlay(g, c, empoweredReady, altState);
   g.restore();
 }
 /* 캐릭터 마감: 또렷한 외곽선, 방향성 명암, 림 라이트, 캐릭터별 장식.
    몸통 원 안에만 빛을 얹어 무기·망토 실루엣은 그대로 살린다. */
+/* 캐릭터별 뒤 실루엣: 망토·날개·뿔·다리로 멀리서도 누구인지 구분된다.
+   몸통보다 먼저 그려져 실루엣만 남고, 진한 외곽선+명암으로 바닥에서 뜬다. */
+function drawCharacterBackSilhouette(g, c, altState){
+  var R = c.radius || PLAYER_R;
+  g.save();
+  g.lineJoin = "round"; g.lineCap = "round";
+  function poly(pts, fill, stroke){
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+    g.closePath();
+    g.fillStyle = fill; g.fill();
+    g.strokeStyle = stroke || "rgba(3,6,14,.92)"; g.lineWidth = 3.4; g.stroke();
+  }
+  function cape(color, inner, len, wid){
+    poly([[-6,-wid],[-len,-wid-8],[-len+10,0],[-len,wid+8],[-6,wid]], color);
+    poly([[-10,-wid+6],[-len+12,-wid+2],[-len+16,0],[-len+12,wid-2],[-10,wid-6]], inner, "rgba(3,6,14,.35)");
+  }
+  if (c.shape === "mini"){ cape("#991b1b", "#dc2626", 52, 20); }
+  else if (c.shape === "jaehi"){
+    poly([[-4,-14],[-44,-34],[-30,-6],[-46,4],[-28,10],[-40,32],[-4,14]], "#065f46");
+    g.strokeStyle = "#a3e635"; g.lineWidth = 2.6;
+    g.beginPath(); g.moveTo(-40,-28); g.quadraticCurveTo(-24,0,-38,27); g.stroke();
+  }
+  else if (c.shape === "ray"){ cape("#2a065e", "#6d28d9", 58, 23); }
+  else if (c.shape === "titan"){
+    [-1,1].forEach(function(side){
+      g.fillStyle = "#57534e";
+      g.beginPath(); g.ellipse(-14, side*(R+2), 20, 15, side*0.4, 0, Math.PI*2); g.fill();
+      g.strokeStyle = "rgba(3,6,14,.92)"; g.lineWidth = 3.6; g.stroke();
+      g.fillStyle = "#a8a29e";
+      g.beginPath(); g.ellipse(-20, side*(R-3), 9, 5.5, side*0.4, 0, Math.PI*2); g.fill();
+    });
+    poly([[-18,-12],[-46,-20],[-38,0],[-46,20],[-18,12]], "#44403c");
+  }
+  else if (c.shape === "khan"){ cape("#1e3a8a", "#f8fafc", 54, 21); }
+  else if (c.shape === "miller"){
+    g.strokeStyle = "#052e16"; g.lineWidth = 6;
+    [-1,1].forEach(function(side){
+      [[-8,side*18,-34,side*38],[-14,side*12,-44,side*24],[-16,side*4,-46,side*8]].forEach(function(l){
+        g.beginPath(); g.moveTo(l[0],l[1]);
+        g.quadraticCurveTo((l[0]+l[2])/2 - 6, (l[1]+l[3])/2, l[2], l[3]); g.stroke();
+      });
+    });
+    g.fillStyle = "#166534";
+    g.beginPath(); g.ellipse(-30, 0, 24, 17, 0, 0, Math.PI*2); g.fill();
+    g.strokeStyle = "rgba(3,6,14,.92)"; g.lineWidth = 3.6; g.stroke();
+    g.fillStyle = "#84cc16";
+    g.beginPath(); g.ellipse(-36, -6, 10, 5, -0.4, 0, Math.PI*2); g.fill();
+    g.strokeStyle = "rgba(3,6,14,.55)"; g.lineWidth = 2.4;
+    [-14,-26,-38].forEach(function(x){
+      g.beginPath(); g.moveTo(x,-13); g.quadraticCurveTo(x-4,0,x,13); g.stroke();
+    });
+  }
+  else if (c.shape === "paul"){
+    poly([[-4,-16],[-52,-30],[-38,-8],[-56,0],[-38,8],[-52,30],[-4,16]], "#0b1020");
+    g.strokeStyle = "#8b5cf6"; g.lineWidth = 2.6;
+    g.beginPath(); g.moveTo(-48,-24); g.quadraticCurveTo(-30,0,-48,24); g.stroke();
+  }
+  else if (c.shape === "beach"){
+    var leafCol = altState ? "#15803d" : "#9a3412";
+    var leafHi = altState ? "#4ade80" : "#fb923c";
+    [-1,1].forEach(function(side){
+      g.save(); g.translate(-18, side*16); g.rotate(side*0.75);
+      g.fillStyle = leafCol;
+      g.beginPath(); g.ellipse(-16, 0, 26, 10, 0, 0, Math.PI*2); g.fill();
+      g.strokeStyle = "rgba(3,6,14,.9)"; g.lineWidth = 3.2; g.stroke();
+      g.strokeStyle = leafHi; g.lineWidth = 2.4;
+      g.beginPath(); g.moveTo(6,0); g.lineTo(-38,0); g.stroke();
+      g.restore();
+    });
+  }
+  else if (c.shape === "jetty"){
+    g.fillStyle = "#334155";
+    rr(g, -52, -20, 30, 40, 7); g.fill();
+    g.strokeStyle = "rgba(3,6,14,.92)"; g.lineWidth = 3.6;
+    rr(g, -52, -20, 30, 40, 7); g.stroke();
+    g.fillStyle = "#f59e0b";
+    rr(g, -48, -15, 8, 30, 3); g.fill();
+    g.fillStyle = "#e2e8f0";
+    [[-30,-13],[-30,13]].forEach(function(pt){
+      g.beginPath(); g.arc(pt[0], pt[1], 3.4, 0, Math.PI*2); g.fill();
+    });
+  }
+  else if (c.shape === "encore"){ cape("#1e1b4b", "#7c2d5e", 56, 20); }
+  else if (c.shape === "lejin"){
+    [-1,1].forEach(function(side){
+      poly([[-6,side*12],[-34,side*38],[-30,side*16],[-52,side*30],[-40,side*6],[-16,side*4]],
+           altState ? "#7f1d1d" : "#1f2430");
+      g.strokeStyle = altState ? "#fb7185" : "#e11d48"; g.lineWidth = 2.4;
+      g.beginPath(); g.moveTo(-10,side*10); g.lineTo(-36,side*30); g.stroke();
+    });
+  }
+  else if (c.shape === "taikan"){
+    poly([[-6,-18],[-48,-34],[-36,-10],[-54,0],[-36,10],[-48,34],[-6,18]], "#0a2a6b");
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2.6;
+    g.beginPath(); g.moveTo(-44,-26); g.quadraticCurveTo(-26,0,-44,26); g.stroke();
+    [-1,1].forEach(function(side){
+      poly([[2,side*14],[-18,side*34],[-6,side*12]], "#dbeafe");
+    });
+  }
+  else if (c.shape === "zenon"){
+    cape(altState ? "#7f1d1d" : "#1e3a5f", altState ? "#b91c1c" : "#3b6ea5", 54, 21);
+  }
+  else if (c.shape === "atakan"){
+    [-1,1].forEach(function(side){
+      poly([[4,side*13],[-22,side*40],[-8,side*12]], "#2e1065");
+      poly([[8,side*10],[-10,side*30],[0,side*9]], "#a855f7", "rgba(3,6,14,.6)");
+      poly([[-8,side*16],[-46,side*36],[-34,side*12],[-52,side*18],[-30,side*2],[-12,side*2]], "#1e0a3d");
+    });
+  }
+  g.restore();
+}
+/* 캐릭터별 무기 오버레이: 무기를 크게, 진한 외곽선+하이라이트+그림자로 또렷하게.
+   몸통 위에 마지막으로 그려져 어떤 상태에서도 무기가 묻히지 않는다. */
+function drawCharacterWeaponOverlay(g, c, empoweredReady, altState){
+  g.save();
+  g.lineJoin = "round"; g.lineCap = "round";
+  var OUT = "rgba(3,6,14,.94)";
+  function poly(pts, fill, lw){
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+    g.closePath();
+    g.fillStyle = fill; g.fill();
+    g.strokeStyle = OUT; g.lineWidth = lw || 3.2; g.stroke();
+  }
+  function blade(x, y, len, wid, ang, fill, hi){
+    g.save(); g.translate(x, y); g.rotate(ang);
+    g.fillStyle = "rgba(2,6,16,.30)";
+    g.beginPath(); g.moveTo(3,-wid+4); g.lineTo(len+3,4); g.lineTo(3,wid+4); g.closePath(); g.fill();
+    poly([[0,-wid],[len,0],[0,wid]], fill, 3.4);
+    g.strokeStyle = hi || "rgba(255,255,255,.92)"; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(5,0); g.lineTo(len-9,0); g.stroke();
+    g.restore();
+  }
+  function grip(x, y, ang, guardCol){
+    g.save(); g.translate(x, y); g.rotate(ang);
+    g.fillStyle = guardCol || "#f5c542";
+    rr(g,-3,-11,7,22,3); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 2.8; rr(g,-3,-11,7,22,3); g.stroke();
+    g.fillStyle = "#451a03";
+    rr(g,-16,-3.6,14,7.2,3.6); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 2.4; rr(g,-16,-3.6,14,7.2,3.6); g.stroke();
+    g.restore();
+  }
+  function orb(x, y, r, col, hi){
+    var glow = g.createRadialGradient(x,y,r*0.2,x,y,r*2.1);
+    glow.addColorStop(0, hi); glow.addColorStop(1, "rgba(0,0,0,0)");
+    g.globalAlpha = 0.55; g.fillStyle = glow;
+    g.beginPath(); g.arc(x,y,r*2.1,0,Math.PI*2); g.fill(); g.globalAlpha = 1;
+    g.fillStyle = col;
+    g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 3.4; g.stroke();
+    g.fillStyle = "rgba(255,255,255,.95)";
+    g.beginPath(); g.arc(x-r*0.36,y-r*0.4,r*0.3,0,Math.PI*2); g.fill();
+  }
+  function shield(x, y, w, h, fill, trim, emblem){
+    g.save(); g.translate(x,y); g.rotate(-0.18);
+    g.fillStyle = "rgba(2,6,16,.30)";
+    g.beginPath(); g.moveTo(-w+3,-h+4); g.lineTo(w+3,-h+4); g.lineTo(w+3,h*0.3);
+    g.quadraticCurveTo(w+3,h+4,3,h+9); g.quadraticCurveTo(-w+3,h+4,-w+3,h*0.3);
+    g.closePath(); g.fill();
+    g.fillStyle = fill;
+    g.beginPath(); g.moveTo(-w,-h); g.lineTo(w,-h); g.lineTo(w,h*0.3);
+    g.quadraticCurveTo(w,h,0,h+5); g.quadraticCurveTo(-w,h,-w,h*0.3);
+    g.closePath(); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 3.8; g.stroke();
+    g.strokeStyle = trim; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-w+4,-h+4); g.lineTo(w-4,-h+4); g.lineTo(w-4,h*0.28);
+    g.quadraticCurveTo(w-4,h-4,0,h+1); g.quadraticCurveTo(-w+4,h-4,-w+4,h*0.28);
+    g.closePath(); g.stroke();
+    g.fillStyle = emblem;
+    g.beginPath(); g.arc(0,-1,6,0,Math.PI*2); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 2.2; g.stroke();
+    g.fillStyle = "rgba(255,255,255,.5)";
+    g.beginPath(); g.ellipse(-w*0.45,-h*0.55,w*0.3,h*0.22,-0.5,0,Math.PI*2); g.fill();
+    g.restore();
+  }
+  if (c.shape === "mini"){
+    shield(4,-32,16,19,"#94a3b8","#f5c542","#dc2626");
+    blade(14,27,68,8,0.10, empoweredReady ? "#fde047" : "#e8eef7");
+    grip(14,27,0.10);
+  } else if (c.shape === "jaehi"){
+    g.strokeStyle = "rgba(2,6,16,.35)"; g.lineWidth = 10;
+    g.beginPath(); g.arc(24,3,38,-1.18,1.18); g.stroke();
+    g.strokeStyle = "#5b3413"; g.lineWidth = 8;
+    g.beginPath(); g.arc(22,0,38,-1.18,1.18); g.stroke();
+    g.strokeStyle = "#a3e635"; g.lineWidth = 3;
+    g.beginPath(); g.arc(22,0,41,-1.05,1.05); g.stroke();
+    var tx = 22+Math.cos(-1.18)*38, ty = Math.sin(-1.18)*38;
+    var bx = 22+Math.cos(1.18)*38, by = Math.sin(1.18)*38;
+    g.strokeStyle = "#fef9c3"; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(tx,ty); g.lineTo(24,0); g.lineTo(bx,by); g.stroke();
+    g.strokeStyle = "#d6b25e"; g.lineWidth = 4.4;
+    g.beginPath(); g.moveTo(10,0); g.lineTo(72,0); g.stroke();
+    poly([[70,-6],[88,0],[70,6]], "#f1f5f9", 3);
+    poly([[12,0],[0,-8],[4,0],[0,8]], "#22c55e", 2.6);
+  } else if (c.shape === "ray"){
+    g.strokeStyle = "#2a065e"; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(2,34); g.lineTo(46,-22); g.stroke();
+    g.strokeStyle = "#7c3aed"; g.lineWidth = 3.4;
+    g.beginPath(); g.moveTo(2,34); g.lineTo(46,-22); g.stroke();
+    orb(54,-30,16,"#7c3aed","rgba(240,171,252,.9)");
+    g.strokeStyle = "#f0abfc"; g.lineWidth = 3;
+    g.beginPath(); g.arc(54,-30,21,nowMs()/300,nowMs()/300+4.2); g.stroke();
+  } else if (c.shape === "titan"){
+    g.fillStyle = "rgba(2,6,16,.32)";
+    g.beginPath(); g.ellipse(48,32,28,21,0.2,0,Math.PI*2); g.fill();
+    var rockGrad = g.createRadialGradient(34,16,6,44,28,34);
+    rockGrad.addColorStop(0,"#d6d3d1"); rockGrad.addColorStop(0.55,"#78716c");
+    rockGrad.addColorStop(1,"#292524");
+    g.fillStyle = rockGrad;
+    g.beginPath(); g.ellipse(44,28,27,21,0.2,0,Math.PI*2); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 4.2; g.stroke();
+    g.strokeStyle = "rgba(3,6,14,.65)"; g.lineWidth = 2.8;
+    g.beginPath(); g.moveTo(28,16); g.lineTo(44,26); g.lineTo(58,20); g.stroke();
+    g.beginPath(); g.moveTo(44,26); g.lineTo(48,42); g.stroke();
+    g.fillStyle = "#ffb020";
+    [[62,16],[68,30],[58,44]].forEach(function(pt){
+      g.beginPath(); g.arc(pt[0],pt[1],4.6,0,Math.PI*2); g.fill();
+      g.strokeStyle = OUT; g.lineWidth = 2; g.stroke();
+    });
+    g.fillStyle = "rgba(255,255,255,.55)";
+    g.beginPath(); g.ellipse(32,16,10,5,-0.5,0,Math.PI*2); g.fill();
+  } else if (c.shape === "khan"){
+    blade(12,26,76,9,0.08,"#ffffff","rgba(250,204,21,.95)");
+    grip(12,26,0.08,"#ffd60a");
+    shield(2,-30,14,17,"#f8fafc","#ffd60a","#2563eb");
+  } else if (c.shape === "miller"){
+    [-1,1].forEach(function(side){
+      g.strokeStyle = "#052e16"; g.lineWidth = 7;
+      g.beginPath(); g.moveTo(16,side*10);
+      g.quadraticCurveTo(44,side*26,62,side*12); g.stroke();
+      g.strokeStyle = "#b6ff2e"; g.lineWidth = 2.8;
+      g.beginPath(); g.moveTo(18,side*11);
+      g.quadraticCurveTo(44,side*25,60,side*13); g.stroke();
+    });
+    orb(40,0,15,"#65a30d","rgba(182,255,46,.85)");
+    g.fillStyle = "#ecfccb";
+    [[34,-5],[44,3],[37,7]].forEach(function(pt){
+      g.beginPath(); g.arc(pt[0],pt[1],3,0,Math.PI*2); g.fill();
+    });
+  } else if (c.shape === "paul"){
+    blade(12,-26,56,7,-0.28,"#c4b5fd");
+    grip(12,-26,-0.28,"#4c1d95");
+    blade(12,26,56,7,0.28,"#e9d5ff");
+    grip(12,26,0.28,"#4c1d95");
+  } else if (c.shape === "beach"){
+    var fire = !altState;
+    g.strokeStyle = "#451a03"; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(0,36); g.lineTo(44,-20); g.stroke();
+    g.strokeStyle = fire ? "#b45309" : "#166534"; g.lineWidth = 3.4;
+    g.beginPath(); g.moveTo(0,36); g.lineTo(44,-20); g.stroke();
+    orb(52,-28,16, fire ? "#ea580c" : "#16a34a",
+        fire ? "rgba(251,146,60,.95)" : "rgba(74,222,128,.95)");
+    if (fire){
+      poly([[52,-58],[60,-40],[44,-40]], "#facc15", 2.6);
+      poly([[36,-48],[46,-36],[34,-34]], "#fb923c", 2.4);
+      poly([[68,-48],[66,-34],[56,-38]], "#fb923c", 2.4);
+    } else {
+      [-0.8,0,0.8].forEach(function(a){
+        g.save(); g.translate(52,-28); g.rotate(a-1.57);
+        g.fillStyle = "#4ade80";
+        g.beginPath(); g.ellipse(20,0,13,5.5,0,0,Math.PI*2); g.fill();
+        g.strokeStyle = OUT; g.lineWidth = 2.6; g.stroke();
+        g.restore();
+      });
+    }
+  } else if (c.shape === "jetty"){
+    g.fillStyle = "rgba(2,6,16,.32)";
+    rr(g,26,10,46,40,11); g.fill();
+    var fistGrad = g.createLinearGradient(24,8,72,50);
+    fistGrad.addColorStop(0,"#e2e8f0"); fistGrad.addColorStop(0.55,"#94a3b8");
+    fistGrad.addColorStop(1,"#334155");
+    g.fillStyle = fistGrad;
+    rr(g,22,6,46,40,11); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 4.2; rr(g,22,6,46,40,11); g.stroke();
+    g.fillStyle = "#f59e0b";
+    [12,24,36].forEach(function(y){
+      g.beginPath(); g.arc(62,y,5.2,0,Math.PI*2); g.fill();
+      g.strokeStyle = OUT; g.lineWidth = 2.2; g.stroke();
+    });
+    g.strokeStyle = "rgba(3,6,14,.6)"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(30,6); g.lineTo(30,46); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.6)";
+    rr(g,27,10,16,7,3.5); g.fill();
+    g.strokeStyle = "#22d3ee"; g.lineWidth = 3.4;
+    g.beginPath(); g.arc(45,26,9,0,Math.PI*2); g.stroke();
+  } else if (c.shape === "encore"){
+    g.save(); g.translate(6,14); g.rotate(0.06);
+    g.fillStyle = "rgba(2,6,16,.32)"; rr(g,-8,4,104,13,6); g.fill();
+    g.fillStyle = "#17122e"; rr(g,-14,-4,58,15,7); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 3.4; rr(g,-14,-4,58,15,7); g.stroke();
+    g.fillStyle = "#3a2d6b"; rr(g,38,-2.5,58,8,4); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 3; rr(g,38,-2.5,58,8,4); g.stroke();
+    g.fillStyle = "#ff2e63"; rr(g,88,-5,10,13,3); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 2.8; rr(g,88,-5,10,13,3); g.stroke();
+    g.fillStyle = "#0ea5e9"; rr(g,8,-13,26,9,4.5); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 2.8; rr(g,8,-13,26,9,4.5); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.9)";
+    g.beginPath(); g.arc(30,-8.5,3,0,Math.PI*2); g.fill();
+    g.fillStyle = "#ff2e63";
+    g.beginPath(); g.arc(101,1.5,2.6,0,Math.PI*2); g.fill();
+    g.restore();
+  } else if (c.shape === "lejin"){
+    g.save(); g.translate(4,24); g.rotate(0.10);
+    g.strokeStyle = "rgba(2,6,16,.32)"; g.lineWidth = 10;
+    g.beginPath(); g.moveTo(-16,4); g.lineTo(66,4); g.stroke();
+    g.strokeStyle = "#1f2430"; g.lineWidth = 7.5;
+    g.beginPath(); g.moveTo(-18,0); g.lineTo(68,0); g.stroke();
+    g.strokeStyle = altState ? "#fb7185" : "#e11d48"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-6,0); g.lineTo(62,0); g.stroke();
+    poly([[64,-9],[96,0],[64,9]], altState ? "#fb7185" : "#e11d48", 3.4);
+    g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(68,0); g.lineTo(88,0); g.stroke();
+    poly([[58,0],[44,-13],[50,0],[44,13]], "#7f1d1d", 2.8);
+    g.restore();
+  } else if (c.shape === "taikan"){
+    g.save(); g.translate(10,24); g.rotate(0.16);
+    g.strokeStyle = "rgba(2,6,16,.32)"; g.lineWidth = 11;
+    g.beginPath(); g.moveTo(-14,4); g.lineTo(58,4); g.stroke();
+    g.strokeStyle = "#451a03"; g.lineWidth = 8.5;
+    g.beginPath(); g.moveTo(-16,0); g.lineTo(60,0); g.stroke();
+    g.strokeStyle = "#b45309"; g.lineWidth = 3.2;
+    g.beginPath(); g.moveTo(-10,0); g.lineTo(54,0); g.stroke();
+    var axeGrad = g.createLinearGradient(44,-30,84,30);
+    axeGrad.addColorStop(0,"#e0f2fe"); axeGrad.addColorStop(0.55,"#38bdf8");
+    axeGrad.addColorStop(1,"#1d4ed8");
+    g.fillStyle = axeGrad;
+    g.beginPath();
+    g.moveTo(46,-30); g.quadraticCurveTo(86,-22,84,0);
+    g.quadraticCurveTo(86,22,46,30); g.quadraticCurveTo(58,0,46,-30);
+    g.closePath(); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 4; g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(76,-18); g.quadraticCurveTo(82,0,76,18); g.stroke();
+    g.fillStyle = "#f8fafc";
+    g.beginPath(); g.arc(52,0,5.5,0,Math.PI*2); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 2.4; g.stroke();
+    g.restore();
+  } else if (c.shape === "zenon"){
+    if (altState){
+      blade(10,24,82,11,0.10,"#e8eef7","rgba(232,196,118,.95)");
+      grip(10,24,0.10,"#e8c476");
+      shield(0,-30,13,16,"#64748b","#e8c476","#b91c1c");
+    } else {
+      shield(26,0,24,29,"#94a3b8","#e8c476","#2563eb");
+      blade(8,30,44,7,0.35,"#dbe4f0");
+      grip(8,30,0.35,"#e8c476");
+    }
+  } else if (c.shape === "atakan"){
+    [-1,1].forEach(function(side){
+      g.strokeStyle = "#2e1065"; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(10,side*18);
+      g.quadraticCurveTo(38,side*34,62,side*22); g.stroke();
+      g.strokeStyle = "#e879f9"; g.lineWidth = 3.4;
+      g.beginPath(); g.moveTo(12,side*19);
+      g.quadraticCurveTo(38,side*33,60,side*23); g.stroke();
+      poly([[58,side*16],[80,side*24],[58,side*30]], "#e879f9", 3);
+    });
+    orb(42,0,14,"#4c1d95","rgba(232,121,249,.95)");
+    g.strokeStyle = "#f0abfc"; g.lineWidth = 3;
+    g.beginPath(); g.arc(42,0,19,nowMs()/260,nowMs()/260+4.4); g.stroke();
+  }
+  g.restore();
+}
 function drawCharacterFinish(g, c, empoweredReady, altState){
   var R = c.radius || PLAYER_R;
   g.save();
   g.beginPath(); g.arc(0, 0, R, 0, Math.PI*2); g.clip();
   /* 채도 워시: 고유색을 한 번 더 얹어 탁한 찰흙색을 걷어낸다 */
-  g.globalAlpha = 0.12; g.fillStyle = c.color;
+  g.globalAlpha = 0.20; g.fillStyle = c.color;
   g.fillRect(-R, -R, R*2, R*2); g.globalAlpha = 1;
   var light = g.createRadialGradient(R*0.45, -R*0.55, R*0.1, 0, 0, R*1.25);
-  light.addColorStop(0, "rgba(255,255,255,.42)");
+  light.addColorStop(0, "rgba(255,255,255,.55)");
   light.addColorStop(0.38, "rgba(255,255,255,.08)");
   light.addColorStop(0.74, "rgba(0,0,0,.10)");
-  light.addColorStop(1, "rgba(2,6,16,.52)");
+  light.addColorStop(1, "rgba(2,6,16,.66)");
   g.fillStyle = light;
   g.fillRect(-R, -R, R*2, R*2);
   /* 아래쪽 그림자 띠 */
   var shade = g.createLinearGradient(0, R*0.25, 0, R);
   shade.addColorStop(0, "rgba(0,0,0,0)");
-  shade.addColorStop(1, "rgba(0,0,0,.40)");
+  shade.addColorStop(1, "rgba(0,0,0,.52)");
   g.fillStyle = shade;
   g.fillRect(-R, 0, R*2, R);
   g.restore();
@@ -69265,12 +70434,12 @@ function drawCharacterFinish(g, c, empoweredReady, altState){
     g.beginPath(); g.ellipse(-10, side*(R-7), 4.5, 2.4, side*0.35, 0, Math.PI*2); g.fill();
   });
   /* 앞쪽 림 라이트 (캐릭터 고유색) */
-  g.strokeStyle = c.accent; g.globalAlpha = 0.85;
-  g.lineWidth = 3; g.lineCap = "round";
+  g.strokeStyle = c.accent; g.globalAlpha = 0.95;
+  g.lineWidth = 4; g.lineCap = "round";
   g.beginPath(); g.arc(0, 0, R-1.2, -1.05, 1.05); g.stroke();
   g.globalAlpha = 1;
   /* 또렷한 외곽선 */
-  g.strokeStyle = "rgba(3,6,14,.85)"; g.lineWidth = 3.2;
+  g.strokeStyle = "rgba(3,6,14,.95)"; g.lineWidth = 4.4;
   g.beginPath(); g.arc(0, 0, R-0.6, 0, Math.PI*2); g.stroke();
   g.strokeStyle = "rgba(255,255,255,.20)"; g.lineWidth = 1.1;
   g.beginPath(); g.arc(0, 0, R-3.4, Math.PI*1.08, Math.PI*1.72); g.stroke();
@@ -69371,7 +70540,7 @@ function drawBugMinion(m, pos){
                 Math.sin(m.hitAngle || 0)*hitOff);
   ctx.save();
   ctx.rotate(m.angle + roll - hitK*0.16*motionK);
-  ctx.scale(spawnScale*(1 + hitK*0.07), spawnScale*(1 - hitK*0.06));
+  ctx.scale(spawnScale*0.82*(1 + hitK*0.07), spawnScale*0.82*(1 - hitK*0.06));
   var scuttle = Math.sin(nowMs()/60 + pos.x*0.05);
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   [-1,1].forEach(function(side){
@@ -69998,7 +71167,7 @@ function drawMinion(m, pos){
   ctx.setLineDash([]); ctx.lineDashOffset = 0;
   ctx.save();
   ctx.rotate(m.angle);
-  ctx.scale(spawnScale, spawnScale);
+  ctx.scale(spawnScale*0.82, spawnScale*0.82);
   var scuttle = Math.sin(nowMs()/55 + pos.x*0.04);
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   /* 다리 6개 (작은 곤충보다 굵고 길다) */
@@ -70102,7 +71271,7 @@ function drawCharacterPortrait(canvasEl, c){
   g.clearRect(0,0,size,size);
   g.save();
   g.translate(size/2, size/2);
-  var k = size/(c.shape === "lejin" ? 192 : (c.shape === "zenon" || c.shape === "atakan" ? 168 : 142));
+  var k = size/(c.shape === "lejin" ? 176 : (c.shape === "zenon" || c.shape === "atakan" ? 156 : 132));
   g.scale(k,k);
   drawCharacterShape(g, c, -Math.PI/2, "#c8aa6e");
   g.restore();
@@ -71061,6 +72230,78 @@ function drawPlayer(i, pos, isMe, clone){
     ctx.stroke();
     ctx.restore();
   }
+  if ((p.flurryT || 0) > 0){
+    ctx.save(); ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(167,139,250,.30)"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0,0,FLURRY_RADIUS,0,Math.PI*2); ctx.stroke();
+    for (var ffi=0; ffi<3; ffi++){
+      var ffa = nowMs()/55 + ffi*Math.PI*2/3;
+      ctx.strokeStyle = ffi % 2 ? "rgba(221,214,254,.9)" : "rgba(167,139,250,.95)";
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.arc(0,0,FLURRY_RADIUS-8,ffa,ffa+1.25); ctx.stroke();
+    }
+    ctx.restore();
+    if (Math.random() < 0.8)
+      spawnParticles(pos.x+(Math.random()-0.5)*150, pos.y+(Math.random()-0.5)*150,
+                     "#a78bfa", 2, 180, 0.36, 4, "spark");
+  }
+  if ((p.uppercutT || 0) > 0){
+    ctx.save(); ctx.lineCap = "round";
+    ctx.strokeStyle = p.uppercutReady ? "rgba(251,191,36,.95)" : "rgba(251,191,36,.55)";
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0,0,pr+11,-Math.PI/2,
+      -Math.PI/2 + Math.PI*2*clamp(p.uppercutT/UPPERCUT_TIME,0,1)); ctx.stroke();
+    if (p.uppercutReady){
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.moveTo(0,-pr-30); ctx.lineTo(10,-pr-16); ctx.lineTo(3,-pr-16);
+      ctx.lineTo(3,-pr-7); ctx.lineTo(-3,-pr-7); ctx.lineTo(-3,-pr-16);
+      ctx.lineTo(-10,-pr-16); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  if ((p.bloodShieldT || 0) > 0){
+    ctx.save();
+    ctx.globalAlpha = 0.20 + 0.08*Math.sin(nowMs()/90);
+    ctx.fillStyle = "#f43f5e";
+    ctx.beginPath(); ctx.arc(0,0,pr+13,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 0.95; ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0,0,pr+13,-Math.PI/2,
+      -Math.PI/2 + Math.PI*2*clamp(p.bloodShieldT/BLOOD_SHIELD_TIME,0,1)); ctx.stroke();
+    ctx.restore();
+  }
+  if ((p.parryT || 0) > 0){
+    ctx.save(); ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(253,224,71,.95)"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0,0,pr+12,-Math.PI/2,
+      -Math.PI/2 + Math.PI*2*clamp(p.parryT/ZENON_PARRY_TIME,0,1)); ctx.stroke();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(p.angle)*(pr+18), Math.sin(p.angle)*(pr+18));
+    ctx.lineTo(Math.cos(p.angle)*(pr+38), Math.sin(p.angle)*(pr+38));
+    ctx.stroke(); ctx.restore();
+  }
+  if ((p.tankT || 0) > 0 && Math.random() < 0.9)
+    spawnParticles(pos.x-Math.cos(p.angle)*28, pos.y-Math.sin(p.angle)*28,
+                   "#facc15", 2, 90, 0.36, 4.2, "spark");
+  if ((p.launchT || 0) > 0){
+    ctx.save();
+    ctx.strokeStyle = "rgba(253,224,71,.9)"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.ellipse(0,pr+12,pr+8,10,0,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle = "#fde68a"; ctx.font = "900 22px system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.fillText("⬆", 0, -pr-24);
+    ctx.restore();
+  }
+  if ((p.rockChargeT || 0) > 0){
+    ctx.save(); ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(214,211,209,.9)"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0,0,pr+12,-Math.PI/2,
+      -Math.PI/2 + Math.PI*2*clamp(p.rockChargeT/ROCK_CHARGE_TIME,0,1)); ctx.stroke();
+    ctx.restore();
+    if (Math.random() < 0.9)
+      spawnParticles(pos.x-Math.cos(p.angle)*30, pos.y-Math.sin(p.angle)*30,
+                     "#d6d3d1", 2, 80, 0.45, 4.6, "dot");
+  }
   if (zenonSwordForm(p)){
     /* 대검 형태 남은 시간 호 */
     ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 6;
@@ -71401,6 +72642,13 @@ function drawPlayer(i, pos, isMe, clone){
   if (p.divineSpeedT > 0) statusIcons.push("💨");
   if ((p.guardT || 0) > 0) statusIcons.push("🛡");
   if ((p.chainT || 0) > 0) statusIcons.push("⛓");
+  if ((p.flurryT || 0) > 0) statusIcons.push("🌀");
+  if ((p.uppercutT || 0) > 0) statusIcons.push("👊");
+  if ((p.bloodShieldT || 0) > 0) statusIcons.push("🩸");
+  if ((p.parryT || 0) > 0) statusIcons.push("⚔");
+  if ((p.launchT || 0) > 0) statusIcons.push("⬆");
+  if ((p.slowMult || 1) < 0.99) statusIcons.push("🐌");
+  if ((p.rockChargeT || 0) > 0) statusIcons.push("🪨");
   if (statusIcons.length){
     ctx.font = "900 15px system-ui, sans-serif"; ctx.textAlign = "center";
     for (var sii=0; sii<statusIcons.length; sii++)
@@ -71928,7 +73176,7 @@ function drawSpitBugMinion(m, pos){
   ctx.setLineDash([]); ctx.lineDashOffset = 0;
   ctx.save();
   ctx.rotate(m.angle);
-  ctx.scale(spawnScale, spawnScale);
+  ctx.scale(spawnScale*0.82, spawnScale*0.82);
   var scuttle = Math.sin(nowMs()/60 + pos.x*0.04);
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   /* 다리 6개 */
@@ -72581,7 +73829,7 @@ function drawCastTelegraphs(positions){
                                  HOLY_MOVE_MIN_DIST, HOLY_MOVE_MAX_DIST,
                                  playerRadius(cp), false);
       ringAt(hm2.x, hm2.y, playerRadius(cp)+14);
-    } else if (cp.castKind === "rockThrow"){
+    } else if (cp.castKind === "rockCharge"){
       var s2Ux = Math.cos(ang), s2Uy = Math.sin(ang);
       var s2Base = playerRadius(cp) + 18;
       ctx.strokeStyle = "rgba(255,255,255,"+(ci === myIndex ? 0.45 : lineA)+")";
@@ -72735,6 +73983,11 @@ function drawHealKit(){
     for (var ski5=0; ski5<sim.sideKits.length; ski5++){
       var sk5 = sim.sideKits[ski5];
       drawOneHealKit(sk5.x, sk5.y, sk5, 0.62, SIDE_KIT_RESPAWN);
+    }
+  if (sim.houseKits)
+    for (var hki5=0; hki5<sim.houseKits.length; hki5++){
+      var hk5 = sim.houseKits[hki5];
+      drawOneHealKit(hk5.x, hk5.y, hk5, 0.55, HOUSE_KIT_RESPAWN);
     }
 }
 function drawOneHealKit(kx, ky, hk, kScale, respawn){
@@ -73356,9 +74609,9 @@ function drawSkill2Preview(positions){
     var foePv2 = sim.players[1-myIndex], foePv2Pos = positions[1-myIndex];
     var renderMinionsPv2 = mode === "guest" ? guestMinions : sim.minions;
     var lineLen = rayBlockDist(myIndex, mp.x, mp.y, angle,
-      ROCK_RANGE,
-      { wall:true, pad:ROCK_R,
-        hitPad:ROCK_R,
+      620,
+      { wall:true, pad:playerRadius(me),
+        hitPad:playerRadius(me),
         blockMinions:true, minions:renderMinionsPv2,
         blockPlayer:true, playerX:foePv2Pos.x, playerY:foePv2Pos.y,
         playerR:playerRadius(foePv2),
@@ -73366,7 +74619,7 @@ function drawSkill2Preview(positions){
     var ex2 = mp.x + Math.cos(angle)*lineLen;
     var ey2 = mp.y + Math.sin(angle)*lineLen;
     ctx.strokeStyle = "rgba(255,255,255,.28)";
-    ctx.lineWidth = ROCK_R*2;
+    ctx.lineWidth = playerRadius(me)*2;
     ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(ex2, ey2); ctx.stroke();
     ctx.strokeStyle = "rgba(255,255,255,.30)"; ctx.lineWidth = 3;
     ctx.setLineDash([10,9]);
@@ -73377,7 +74630,53 @@ function drawSkill2Preview(positions){
     ctx.setLineDash([]);
     ctx.fillStyle = "rgba(255,255,255,.45)";
     ctx.beginPath(); ctx.arc(ex2, ey2, 3.5, 0, Math.PI*2); ctx.fill();
-    ring2(ex2, ey2, ROCK_R, 0.12);
+    ring2(ex2, ey2, playerRadius(me)+8, 0.12);
+  } else if (me.char === "paul"){
+    ring2(mp.x, mp.y, FLURRY_RADIUS, 0.12);
+  } else if (me.char === "beach"){
+    var bp = resolveTargetPos(mp.x, mp.y, angle, dist,
+                              MID_MAGIC_MIN_DIST, MID_MAGIC_MAX_DIST, 10, true);
+    guideLine2(bp.x, bp.y);
+    ring2(bp.x, bp.y, MID_MAGIC_RADIUS, 0.13);
+  } else if (me.char === "jetty"){
+    ring2(mp.x, mp.y, JETTY_BASIC_RANGE, 0.10);
+  } else if (me.char === "encore"){
+    var ep = resolveTargetPos(ARENA_CX*2-mp.x, ARENA_CY*2-mp.y, 0, 0, 0, 0,
+                              playerRadius(me), false);
+    ctx.strokeStyle = "rgba(255,255,255,.30)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(ep.x, ep.y); ctx.stroke();
+    ctx.setLineDash([]);
+    ring2(ep.x, ep.y, playerRadius(me)+14, 0.12);
+  } else if (me.char === "lejin"){
+    ring2(mp.x, mp.y, playerRadius(me)+22, 0.12);
+  } else if (me.char === "taikan" || me.char === "zenon"){
+    var foePv3 = sim.players[1-myIndex], foePv3Pos = positions[1-myIndex];
+    var renderMinionsPv3 = mode === "guest" ? guestMinions : sim.minions;
+    var isAxe = me.char === "taikan";
+    var lineRange = isAxe ? AXE_THROW_RANGE
+      : (zenonSwordForm(me) ? ZENON_SLASH_RANGE : ZENON_TANK_SPEED*ZENON_TANK_TIME);
+    var lineHalf = isAxe ? AXE_THROW_R
+      : (zenonSwordForm(me) ? ZENON_SLASH_HALF_W : playerRadius(me));
+    var lineLen3 = rayBlockDist(myIndex, mp.x, mp.y, angle, lineRange,
+      { wall:true, pad:lineHalf, hitPad:lineHalf,
+        blockMinions:isAxe, minions:renderMinionsPv3,
+        blockPlayer:true, playerX:foePv3Pos.x, playerY:foePv3Pos.y,
+        playerR:playerRadius(foePv3),
+        playerAlive:foePv3.alive && foePv3.stealthT <= 0 });
+    var ex3 = mp.x + Math.cos(angle)*lineLen3;
+    var ey3 = mp.y + Math.sin(angle)*lineLen3;
+    ctx.strokeStyle = "rgba(255,255,255,.24)";
+    ctx.lineWidth = lineHalf*2;
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(ex3, ey3); ctx.stroke();
+    guideLine2(ex3, ey3);
+    ring2(ex3, ey3, Math.max(18, lineHalf), 0.10);
+  } else if (me.char === "atakan"){
+    ring2(mp.x, mp.y, VOID_WAVE_RADIUS, 0.10);
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2.5;
+    ctx.setLineDash([7,7]);
+    ctx.beginPath(); ctx.arc(mp.x, mp.y, VOID_WAVE_PUSH_TO, 0, Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
   }
   ctx.restore();
 }
@@ -73637,6 +74936,34 @@ function render(dt){
         spawnParticles(rsc.x, rsc.y - 12, "#fde68a", 1, 26, 0.5, 3.2, "glow");
     }
   }
+  /* 타이론이 던져 둔 도끼: 주인이 주우면 재충전 */
+  if (mode !== "lobby" && sim.axes){
+    for (var axi=0; axi<sim.axes.length; axi++){
+      var axd = sim.axes[axi];
+      if (!inView(axd.x, axd.y, 70)) continue;
+      var axPulse = 0.5 + 0.5*Math.sin(nowMs()/170);
+      var axFade = axd.life < 2.5 ? 0.45 + 0.55*Math.abs(Math.sin(nowMs()/120)) : 1;
+      ctx.save(); ctx.translate(axd.x, axd.y); ctx.globalAlpha = axFade;
+      ctx.fillStyle = "rgba(125,211,252,"+(0.14+0.12*axPulse)+")";
+      ctx.beginPath(); ctx.arc(0,0,34+4*axPulse,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = COLORS[axd.owner]; ctx.lineWidth = 3.5;
+      ctx.setLineDash([7,6]); ctx.lineDashOffset = -nowMs()/15;
+      ctx.beginPath(); ctx.arc(0,0,29,0,Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      ctx.rotate(axd.angle || 0);
+      ctx.strokeStyle = "#92400e"; ctx.lineWidth = 7; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-22,14); ctx.lineTo(12,-14); ctx.stroke();
+      ctx.fillStyle = "#7dd3fc"; ctx.strokeStyle = "#075985"; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(2,-24); ctx.quadraticCurveTo(28,-22,30,-2);
+      ctx.quadraticCurveTo(16,-8,6,-6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.75)";
+      ctx.beginPath(); ctx.ellipse(16,-16,8,3.4,-0.5,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+      if (axd.owner === myIndex && Math.random() < 0.3)
+        spawnParticles(axd.x, axd.y-14, "#bae6fd", 1, 28, 0.5, 3.4, "glow");
+    }
+  }
   /* 스킬 드래그 미리보기 (범위·착지 위치를 확실히 보여준다) */
   if (mode !== "lobby" && me.alive && sim.phase === "playing" && skillDrag)
     drawSkillPreview(positions);
@@ -73653,7 +74980,8 @@ function render(dt){
       var rstPulse = 0.5 + 0.5*Math.sin(nowMs()/100);
       if ((rst.kind || "divine") !== "divine"){
         /* 운석 예고 원: 떨어질 범위와 남은 시간을 확 보여준다 */
-        var rstEl = ELEMENTS[0];
+        var rstMid = rst.kind === "midFire" || rst.kind === "midGrass";
+        var rstEl = rst.kind === "midGrass" ? ELEMENTS[1] : ELEMENTS[0];
         var rstR = rst.r || METEOR_RADIUS;
         var rstProg = 1 - clamp(rst.t/(rst.dur || METEOR_DELAY), 0, 1);
         ctx.save();
@@ -73676,9 +75004,9 @@ function render(dt){
         ctx.stroke();
         ctx.font = "900 30px system-ui, sans-serif"; ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("☄", rst.x, rst.y);
+        ctx.fillText(rst.kind === "midGrass" ? "🌿" : (rstMid ? "🔥" : "☄"), rst.x, rst.y);
         ctx.textBaseline = "alphabetic";
-        {
+        if (!rstMid) {
           /* 하늘에서 떨어지는 운석 그림자 */
           var metOff = (1-rstProg)*260;
           var metUp = mode === "guest" ? 1 : -1;
@@ -74342,6 +75670,60 @@ function render(dt){
       ctx.beginPath(); ctx.arc(0,0,shotR,0,Math.PI*2); ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(0,0,shotR,0,Math.PI*2); ctx.stroke();
+      ctx.restore();
+      continue;
+    }
+    if (bl.kind === "thrownAxe"){
+      if (Math.random() < 0.8)
+        spawnParticles(bl.x, bl.y, "#7dd3fc", 1, 36, 0.32, 3.6, "glow");
+      ctx.save(); ctx.translate(bl.x, bl.y);
+      ctx.rotate(nowMs()/55 + bl.x*0.01);
+      ctx.strokeStyle = "#92400e"; ctx.lineWidth = 6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-20,13); ctx.lineTo(11,-13); ctx.stroke();
+      ctx.fillStyle = "#7dd3fc"; ctx.strokeStyle = "#075985"; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(1,-23); ctx.quadraticCurveTo(27,-21,29,-1);
+      ctx.quadraticCurveTo(15,-7,5,-5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.8)";
+      ctx.beginPath(); ctx.ellipse(15,-15,8,3.2,-0.5,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+      continue;
+    }
+    if (bl.kind === "parryReflect"){
+      if (Math.random() < 0.9)
+        spawnParticles(bl.x, bl.y, "#fde68a", 2, 42, 0.34, 4, "spark");
+      ctx.save(); ctx.translate(bl.x, bl.y); ctx.rotate(blAng);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(253,224,71,.45)"; ctx.lineWidth = 18;
+      ctx.beginPath(); ctx.moveTo(-58,0); ctx.lineTo(4,0); ctx.stroke();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-42,0); ctx.lineTo(8,0); ctx.stroke();
+      ctx.fillStyle = "#fde68a"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(18,0); ctx.lineTo(2,-9); ctx.lineTo(5,0);
+      ctx.lineTo(2,9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      continue;
+    }
+    if (bl.kind === "acidSpit"){
+      var acidR = bl.r || MILLER_BASIC_R;
+      if (Math.random() < 0.85)
+        spawnParticles(bl.x-Math.cos(blAng)*acidR, bl.y-Math.sin(blAng)*acidR,
+                       "#a3e635", 1, 30, 0.36, 3.8, "glow");
+      ctx.save(); ctx.translate(bl.x, bl.y); ctx.rotate(blAng);
+      ctx.lineCap = "round"; ctx.strokeStyle = "rgba(163,230,53,.42)";
+      ctx.lineWidth = acidR*1.25;
+      ctx.beginPath(); ctx.moveTo(-acidR*4,0); ctx.lineTo(-acidR*0.4,0); ctx.stroke();
+      ctx.restore();
+      ctx.save(); ctx.translate(bl.x, bl.y);
+      var acidGrad = ctx.createRadialGradient(-acidR*0.3,-acidR*0.3,1,0,0,acidR);
+      acidGrad.addColorStop(0,"#ffffff"); acidGrad.addColorStop(0.35,"#d9f99d");
+      acidGrad.addColorStop(0.75,"#84cc16"); acidGrad.addColorStop(1,"#365314");
+      ctx.fillStyle = acidGrad;
+      ctx.beginPath(); ctx.arc(0,0,acidR,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#ecfccb"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0,0,acidR-1,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.85)";
+      ctx.beginPath(); ctx.arc(-acidR*0.32,-acidR*0.32,acidR*0.22,0,Math.PI*2); ctx.fill();
       ctx.restore();
       continue;
     }
@@ -75168,7 +76550,7 @@ function setCdFill(which, frac){
   var el = cdFillEls[which] ||
     (cdFillEls[which] = $(which === "skill" ? "skillCdFill"
                           : which === "skill2" ? "skill2CdFill" : "spellCdFill"));
-  el.style.transform = "scaleY(" + frac.toFixed(3) + ")";
+  el.style.setProperty("--cdp", (1-frac).toFixed(3) + "turn");
 }
 
 /* 스킬 아이콘: 스킬마다 특징을 딴 색 그림 (48x48). 굵은 외곽선 + 밝은
@@ -75189,15 +76571,15 @@ var SKILL_ICON_ART = {
   titanBasic:'<path d="M12 22V14a5 5 0 0 1 10 0V12a5 5 0 0 1 10 0v2a6 6 0 0 1 6 6v10a12 12 0 0 1-12 12h-2a12 12 0 0 1-12-12z" fill="#d6a05a" stroke="#451a03" stroke-width="2.8" stroke-linejoin="round"/><path d="M12 24h26M22 14v8M32 14v8" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/><path d="M16 34c5 3 11 3 16 0" fill="none" stroke="#fff7ed" stroke-width="3" stroke-linecap="round"/>',
   slam:'<path d="M16 8h16v12H16z" fill="#d6a05a" stroke="#451a03" stroke-width="2.8"/><path d="M20 8v12M28 8v12" stroke="#92400e" stroke-width="2.6"/><path d="M24 22v6M14 16l4 6M34 16l-4 6" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/><path d="M4 40l14-6 6 5 6-5 14 6-8 2-6-3-6 3-8-2z" fill="#78716c" stroke="#292524" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 34l-3 8M24 34l5 7" stroke="#292524" stroke-width="2.6" stroke-linecap="round"/>',
   stoneArmor:'<path d="M24 4l16 6v14c0 11-7 17-16 20C15 41 8 35 8 24V10z" fill="#a8a29e" stroke="#292524" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 10l10 4v10c0 7-4 11-10 13-6-2-10-6-10-13V14z" fill="#d6d3d1"/><path d="M14 20l8 6M34 18l-7 8M20 36l3-9" stroke="#78716c" stroke-width="2.8" stroke-linecap="round"/>',
-  rockThrow:'<path d="M18 10h16l8 14-6 16H18L8 26z" fill="#a8a29e" stroke="#292524" stroke-width="2.8" stroke-linejoin="round"/><path d="M18 10l8 14 16 0M26 24l-4 16M34 10l-8 14" fill="none" stroke="#78716c" stroke-width="2.8" stroke-linejoin="round"/><path d="M14 18c4-3 9-4 14-3" fill="none" stroke="#f5f5f4" stroke-width="3.4" stroke-linecap="round"/><path d="M4 14h8M2 24h7" stroke="#e7e5e4" stroke-width="3.6" stroke-linecap="round"/>',
+  rockCharge:'<path d="M4 18h13M2 28h11M6 38h12" stroke="#d6d3d1" stroke-width="4.4" stroke-linecap="round"/><path d="M18 10h16l8 14-6 16H18L8 26z" fill="#a8a29e" stroke="#292524" stroke-width="2.8" stroke-linejoin="round"/><path d="M18 10l8 14 16 0M26 24l-4 16M34 10l-8 14" fill="none" stroke="#78716c" stroke-width="2.8" stroke-linejoin="round"/><path d="M14 18c4-3 9-4 14-3" fill="none" stroke="#f5f5f4" stroke-width="3.4" stroke-linecap="round"/><path d="M4 14h8M2 24h7" stroke="#e7e5e4" stroke-width="3.6" stroke-linecap="round"/>',
   khanBasic:'<path d="M12 40L36 10l6-6-2 10L18 42z" fill="#f8fafc" stroke="#334155" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 34l-7 7 9-2 3-5z" fill="#f5c542" stroke="#7c4a03" stroke-width="2.2" stroke-linejoin="round"/><path d="M34 6l4 8M40 12l-8 2" stroke="#fde047" stroke-width="3.4" stroke-linecap="round"/>',
   divine:'<path d="M10 8l28 32M38 8L10 40" stroke="#fde047" stroke-width="9" stroke-linecap="round"/><path d="M10 8l28 32M38 8L10 40" stroke="#fff7cc" stroke-width="3.6" stroke-linecap="round"/><circle cx="24" cy="24" r="7" fill="#fff" stroke="#d97706" stroke-width="2.6"/><path d="M24 3v6M24 39v6M3 24h6M39 24h6" stroke="#fbbf24" stroke-width="3.6" stroke-linecap="round"/>',
   divineShield:'<path d="M24 3l17 6v15c0 11-7 18-17 21C14 42 7 35 7 24V9z" fill="#facc15" stroke="#854d0e" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 9l11 4v11c0 7-4 12-11 14-7-2-11-7-11-14V13z" fill="#fef9c3"/><path d="M24 15v16M17 22h14" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>',
   holyMove:'<path d="M8 34c8 2 18-2 24-12l8-14-3 16c-3 10-13 16-24 15z" fill="#fef9c3" stroke="#a16207" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 32c6 0 12-4 16-10M12 26c5 1 10-1 14-6" fill="none" stroke="#facc15" stroke-width="3.2" stroke-linecap="round"/><path d="M4 16h12M2 26h10" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="10" r="5" fill="#fff" stroke="#d97706" stroke-width="2.4"/>',
   holyWaveOld:'<circle cx="16" cy="24" r="9" fill="#fde047" stroke="#b45309" stroke-width="2.6"/><path d="M16 6v5M16 37v5M4 12l4 4M4 36l4-4" stroke="#fbbf24" stroke-width="3.6" stroke-linecap="round"/><path d="M28 12a16 16 0 0 1 0 24M36 7a22 22 0 0 1 0 34" fill="none" stroke="#fef08a" stroke-width="5" stroke-linecap="round"/>',
-  millerBasic:'<ellipse cx="22" cy="27" rx="13" ry="15" fill="#16a34a" stroke="#052e16" stroke-width="2.8"/><path d="M22 13v28M12 20c6 4 14 4 20 0M11 32c7-4 15-4 22 0" fill="none" stroke="#052e16" stroke-width="2.6"/><path d="M12 16C6 10 4 6 5 3c5 1 9 5 11 10M32 16c6-6 8-10 7-13-5 1-9 5-11 10" fill="#84cc16" stroke="#365314" stroke-width="2.4" stroke-linejoin="round"/><circle cx="17" cy="22" r="3" fill="#ef4444"/><circle cx="27" cy="22" r="3" fill="#ef4444"/><path d="M8 30H3M36 30h5M10 40l-5 4M34 40l5 4" stroke="#052e16" stroke-width="3.4" stroke-linecap="round"/>',
+  millerBasic:'<ellipse cx="17" cy="28" rx="12" ry="13" fill="#16a34a" stroke="#052e16" stroke-width="2.8"/><circle cx="13" cy="24" r="2.8" fill="#ef4444"/><circle cx="21" cy="24" r="2.8" fill="#ef4444"/><path d="M27 20c5-2 9-2 12 1-3 3-7 4-12 3z" fill="#365314" stroke="#1a2e05" stroke-width="2.2" stroke-linejoin="round"/><circle cx="42" cy="13" r="5" fill="#a3e635" stroke="#365314" stroke-width="2.4"/><circle cx="45" cy="24" r="3.6" fill="#bef264" stroke="#365314" stroke-width="2"/><circle cx="38" cy="31" r="2.8" fill="#d9f99d"/><path d="M8 15C4 9 4 5 6 3c4 2 7 6 8 10" fill="#84cc16" stroke="#365314" stroke-width="2.2" stroke-linejoin="round"/>',
   bigBugSummon:'<ellipse cx="23" cy="28" rx="16" ry="15" fill="#14532d" stroke="#052e16" stroke-width="3"/><path d="M23 14v28M10 21c8 5 18 5 26 0M9 33c9-5 19-5 28 0" fill="none" stroke="#052e16" stroke-width="2.8"/><path d="M12 15C6 8 5 4 7 2c5 2 9 6 10 11M34 15c6-7 7-11 5-13-5 2-9 6-10 11" fill="#365314" stroke="#1a2e05" stroke-width="2.4" stroke-linejoin="round"/><circle cx="17" cy="23" r="3.4" fill="#ef4444"/><circle cx="29" cy="23" r="3.4" fill="#ef4444"/><path d="M15 38c5 3 11 3 16 0" fill="none" stroke="#a3e635" stroke-width="3.4" stroke-linecap="round"/><path d="M6 28H2M44 28h-4" stroke="#052e16" stroke-width="4" stroke-linecap="round"/>',
-  swarm:'<g fill="#16a34a" stroke="#052e16" stroke-width="2.2"><ellipse cx="15" cy="30" rx="9" ry="11"/><ellipse cx="33" cy="30" rx="9" ry="11"/><ellipse cx="24" cy="18" rx="10" ry="12"/></g><circle cx="20" cy="15" r="2.4" fill="#ef4444"/><circle cx="28" cy="15" r="2.4" fill="#ef4444"/><path d="M16 8c-3-4-6-5-8-5M32 8c3-4 6-5 8-5M6 34H2M42 34h4" stroke="#052e16" stroke-width="3" stroke-linecap="round"/><path d="M24 8v20" stroke="#052e16" stroke-width="2.4"/>',
+  swarm:'<g fill="#16a34a" stroke="#052e16" stroke-width="2.4"><ellipse cx="16" cy="29" rx="11" ry="13"/><ellipse cx="34" cy="29" rx="11" ry="13"/></g><circle cx="12" cy="24" r="2.6" fill="#ef4444"/><circle cx="20" cy="24" r="2.6" fill="#ef4444"/><circle cx="30" cy="24" r="2.6" fill="#ef4444"/><circle cx="38" cy="24" r="2.6" fill="#ef4444"/><path d="M10 16C6 10 5 6 7 3c4 2 7 6 8 11M40 16c4-6 5-10 3-13-4 2-7 6-8 11" fill="#84cc16" stroke="#365314" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 18v22M34 18v22" stroke="#052e16" stroke-width="2.4"/>',
   rangedBugSummon:'<ellipse cx="18" cy="29" rx="13" ry="14" fill="#15803d" stroke="#052e16" stroke-width="2.8"/><path d="M18 16v26M8 23c6 4 14 4 20 0" fill="none" stroke="#052e16" stroke-width="2.6"/><circle cx="13" cy="24" r="3" fill="#ef4444"/><circle cx="23" cy="24" r="3" fill="#ef4444"/><path d="M28 18c6-3 10-3 13 0-3 3-7 4-13 2z" fill="#a3e635" stroke="#365314" stroke-width="2.4" stroke-linejoin="round"/><circle cx="40" cy="12" r="4.5" fill="#bef264" stroke="#365314" stroke-width="2.2"/><circle cx="45" cy="22" r="3.4" fill="#d9f99d" stroke="#365314" stroke-width="2"/><circle cx="38" cy="30" r="2.6" fill="#ecfccb"/><path d="M9 15C5 9 4 5 6 3c4 2 7 6 8 10" fill="#84cc16" stroke="#365314" stroke-width="2.2" stroke-linejoin="round"/>',
   paulBasic:'<path d="M14 38L36 8l5-5-1 9L20 40z" fill="#c4b5fd" stroke="#1e1b4b" stroke-width="2.6" stroke-linejoin="round"/><path d="M15 33l-8 8 10-2 3-6z" fill="#312e81" stroke="#0f0a2e" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 18c6 2 10 6 12 12" fill="none" stroke="#8b5cf6" stroke-width="3.6" stroke-linecap="round"/>',
   paulBlink:'<circle cx="24" cy="24" r="17" fill="#1e1b4b" stroke="#7c3aed" stroke-width="3"/><path d="M24 10a14 14 0 1 1-12 22" fill="none" stroke="#c4b5fd" stroke-width="4.4" stroke-linecap="round"/><circle cx="24" cy="24" r="6" fill="#ede9fe"/><path d="M38 8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ddd6fe"/>',
@@ -75223,6 +76605,14 @@ var SKILL_ICON_ART = {
   atakanBasic:'<path d="M8 30c8-12 20-18 34-16-4 5-6 9-5 14-8 6-19 7-29 2z" fill="#7c3aed" stroke="#2e1065" stroke-width="2.8" stroke-linejoin="round"/><circle cx="34" cy="19" r="3" fill="#f0abfc"/><path d="M12 38c8 4 18 4 26-1M16 43c6 2 13 2 19-1" fill="none" stroke="#c084fc" stroke-width="3.6" stroke-linecap="round"/>',
   voidChain:'<circle cx="17" cy="24" r="11" fill="none" stroke="#c084fc" stroke-width="6"/><circle cx="32" cy="24" r="11" fill="none" stroke="#e879f9" stroke-width="6"/><circle cx="24" cy="24" r="4" fill="#fae8ff"/><path d="M8 8l5 5M40 8l-5 5M8 40l5-5M40 40l-5-5" stroke="#a855f7" stroke-width="3.4" stroke-linecap="round"/>',
   voidClone:'<circle cx="18" cy="16" r="8" fill="#7c3aed" stroke="#2e1065" stroke-width="2.6"/><path d="M6 42c2-10 7-15 12-15s10 5 12 15z" fill="#4c1d95" stroke="#2e1065" stroke-width="2.6"/><circle cx="34" cy="13" r="7" fill="#e879f9" opacity=".75"/><path d="M24 38c2-8 6-12 10-12s8 4 10 12z" fill="#a855f7" opacity=".75"/><circle cx="15" cy="15" r="1.8" fill="#fae8ff"/><circle cx="21" cy="15" r="1.8" fill="#fae8ff"/>',
+  shadowFlurry:'<circle cx="24" cy="24" r="9" fill="#1e1b4b" stroke="#7c3aed" stroke-width="2.8"/><path d="M8 30a17 17 0 0 1 24-22" fill="none" stroke="#a78bfa" stroke-width="5.4" stroke-linecap="round"/><path d="M40 18a17 17 0 0 1-24 22" fill="none" stroke="#ddd6fe" stroke-width="5.4" stroke-linecap="round"/><path d="M18 38L34 12l5-5-1 9L23 40z" fill="#c4b5fd" stroke="#1e1b4b" stroke-width="2.4" stroke-linejoin="round"/><circle cx="21" cy="22" r="2.2" fill="#f5d0fe"/><circle cx="28" cy="22" r="2.2" fill="#f5d0fe"/>',
+  midMagic:'<path d="M20 4c3 7 10 11 10 19a10 10 0 0 1-20 0c0-5 3-8 5-12 1 3 2 5 5 6-1-5-1-9 0-13z" fill="#fb923c" stroke="#7c2d12" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 43c1-9 8-16 18-18-1 10-8 17-18 18z" fill="#4ade80" stroke="#14532d" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 41c4-6 9-10 14-12" fill="none" stroke="#bbf7d0" stroke-width="2.8" stroke-linecap="round"/><circle cx="39" cy="10" r="4" fill="#fde047" stroke="#a16207" stroke-width="2.2"/>',
+  scrapUppercut:'<rect x="13" y="20" width="22" height="19" rx="6" fill="#94a3b8" stroke="#1e293b" stroke-width="2.8"/><path d="M17 20v-5a4 4 0 0 1 8 0v5M25 20v-5a4 4 0 0 1 8 0v5" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.6"/><path d="M24 43V34M17 39l7-7 7 7" fill="none" stroke="#fbbf24" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14l5-6M40 14l-5-6" stroke="#fde047" stroke-width="3.6" stroke-linecap="round"/>',
+  surprise:'<path d="M10 18h28l-3 8H13z" fill="#312e81" stroke="#0f0a2e" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 18V8a8 6 0 0 1 16 0v10z" fill="#4c1d95" stroke="#0f0a2e" stroke-width="2.6"/><path d="M16 14h16" stroke="#f43f5e" stroke-width="4"/><path d="M8 40c8-8 24-8 32 0M14 34l-6 6 8 1M34 34l6 6-8 1" fill="none" stroke="#fda4af" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="31" r="3.4" fill="#fde68a"/>',
+  bloodShield:'<path d="M24 3l17 6v15c0 11-7 18-17 21C14 42 7 35 7 24V9z" fill="#881337" stroke="#4c0519" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 10c4 6 8 9 8 14a8 8 0 0 1-16 0c0-5 4-8 8-14z" fill="#f43f5e"/><path d="M20 25c0 3 2 5 4 5" fill="none" stroke="#fecdd3" stroke-width="3" stroke-linecap="round"/>',
+  axeThrow:'<path d="M12 42L32 18" stroke="#92400e" stroke-width="6" stroke-linecap="round"/><path d="M22 6c10-2 18 5 19 15-9 2-18-3-20-12z" fill="#7dd3fc" stroke="#075985" stroke-width="2.8" stroke-linejoin="round"/><path d="M6 16h12M4 26h10" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/><path d="M8 40c4 3 9 4 14 3" fill="none" stroke="#38bdf8" stroke-width="3.4" stroke-linecap="round"/>',
+  zenonSkill2:'<path d="M8 34h22l-6-6M30 34l-6 6" fill="none" stroke="#facc15" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 4l14 5v12c0 9-6 15-14 18C16 36 10 30 10 21V9z" fill="#94a3b8" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/><path d="M31 12l10-8-1 9L30 22z" fill="#f8fafc" stroke="#334155" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="21" r="5" fill="#f5c542" stroke="#854d0e" stroke-width="2.2"/>',
+  voidWave:'<circle cx="24" cy="24" r="8" fill="#7c3aed" stroke="#2e1065" stroke-width="2.8"/><circle cx="24" cy="24" r="3.4" fill="#f5d0fe"/><path d="M24 6a18 18 0 0 1 16 12M24 42a18 18 0 0 1-16-12" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/><path d="M8 18a18 18 0 0 1 6-9M40 30a18 18 0 0 1-6 9" fill="none" stroke="#e879f9" stroke-width="4.4" stroke-linecap="round"/>',
   flash:'<path d="M27 3L10 28h11l-4 17L36 18H24z" fill="#fde047" stroke="#a16207" stroke-width="2.8" stroke-linejoin="round"/><circle cx="24" cy="24" r="20" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/>',
   ignite:'<path d="M24 3c4 10 14 15 14 27a14 14 0 0 1-28 0c0-8 5-13 8-19 1 5 4 8 7 9-1-7-1-12-1-17z" fill="#f97316" stroke="#7c2d12" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 22c3 5 7 8 7 13a7 7 0 0 1-14 0c0-5 4-8 7-13z" fill="#fde047"/>',
   cancel:'<circle cx="24" cy="24" r="19" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/><path d="M16 16l16 16M32 16L16 32" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
@@ -75247,6 +76637,10 @@ function updateSkillButton(){
   if (me.char === "paul"){
     dots = me.skillCharges;
     ariaState = "충전 " + me.skillCharges + "/" + PAUL_BLINK_MAX;
+    if (me.skillCharges < PAUL_BLINK_MAX){
+      cdCover = clamp((me.skillChargeT || 0)/PAUL_BLINK_RECHARGE,0,1)*100;
+      ariaState += " · 다음 충전 " + (me.skillChargeT || 0).toFixed(1) + "초";
+    }
     if (me.skillCharges <= 0){
       cdLeft = me.skillChargeT; cdTotal = PAUL_BLINK_RECHARGE;
     }
@@ -75267,6 +76661,11 @@ function updateSkillButton(){
     cdCover = (1 - clamp((me.axeWindowT || 0)/AXE_RECAST_WINDOW, 0, 1)) * 100;
     ariaState = "회전 베기 / 돌진 참격 2타 가능 · " +
       (me.axeWindowT || 0).toFixed(1) + "초 안에 다시 사용";
+  } else if (me.char === "zenon" && (me.parryT || 0) > 0){
+    cls = "aiming"; elColor = "#fde68a";
+    cdCover = (1 - clamp(me.parryT/ZENON_PARRY_TIME,0,1))*100;
+    ariaState = "패링 준비 중 " + me.parryT.toFixed(1) + "초";
+    if (me.skillCd > 0){ cdLeft = me.skillCd; cdTotal = ZENON_PARRY_CD; }
   } else if (me.char === "zenon" && (me.guardT || 0) > 0){
     cls = "aiming";
     elColor = "#facc15";
@@ -75284,8 +76683,10 @@ function updateSkillButton(){
   } else if (me.skillCd > 0){
     cdLeft = me.skillCd;
   }
+  if (me.char === "zenon" && zenonSwordForm(me) && me.skillCd > 0 &&
+      (me.parryT || 0) <= 0) cdTotal = ZENON_PARRY_CD;
   if (cdLeft > 0 && !(me.char === "lejin" && (me.bloodT || 0) > 0) &&
-      !(me.char === "zenon" && (me.guardT || 0) > 0)){
+      !(me.char === "zenon" && ((me.guardT || 0) > 0 || (me.parryT || 0) > 0))){
     cls = "cooldown";
     cdCover = cdTotal > 0 ? cdLeft/cdTotal*100 : 0;
     cdText = cdLeft >= 2 ? String(Math.ceil(cdLeft)) : cdLeft.toFixed(1);
@@ -75368,37 +76769,63 @@ function updateSkill2Button(){
   var isHolyMove = key2 === "holyMove";
   var charges = isHolyMove ? (me.skill2Charges || 0) : -1;
   var cdLeft = isHolyMove
-    ? (charges > 0 ? 0 : (me.skill2ChargeT || 0))
+    ? (charges < HOLY_MOVE_MAX ? (me.skill2ChargeT || 0) : 0)
     : (me.skill2Cd || 0);
-  var cls = cdLeft > 0 ? "cooldown" : "ready";
+  var cls = (isHolyMove ? charges <= 0 : cdLeft > 0) ? "cooldown" : "ready";
   var icon = key2;
   var ariaState = isHolyMove
     ? "충전 " + charges + "/" + HOLY_MOVE_MAX +
-      (charges <= 0 ? " · 재충전 " + Math.ceil(cdLeft) + "초" : "")
+      (charges < HOLY_MOVE_MAX ? " · 다음 충전 " + cdLeft.toFixed(1) + "초" : "")
     : (cdLeft > 0 ? "쿨타임 " + Math.ceil(cdLeft) + "초" : "준비 완료");
+  if (me.char === "beach") ariaState += " · 현재 " + elementOf(me).name + " 원소";
+  if (me.char === "paul" && (me.flurryT || 0) > 0){ cls = "aiming"; ariaState = "그림자 난무 중"; }
+  if (me.char === "jetty" && (me.uppercutT || 0) > 0){
+    cls = "aiming";
+    ariaState = "고철 어퍼컷 중 " + me.uppercutT.toFixed(1) + "초" +
+      (me.uppercutReady ? " · 에어본 준비" : "");
+  }
+  if (me.char === "lejin" && (me.bloodShieldT || 0) > 0){
+    cls = "aiming";
+    ariaState = "피방패 중 · 흡수 " + Math.round(me.bloodShieldStored || 0);
+  }
+  if (me.char === "taikan" && (sim.axes || []).some(function(a){ return a.owner === myIndex; }))
+    ariaState += " · 떨어진 도끼를 주우면 재충전";
+  if (me.char === "zenon")
+    ariaState += zenonSwordForm(me) ? " · 검 상태 참격 이동" : " · 방패 상태 인간 전차";
+  if (me.char === "titan" && (me.rockChargeT || 0) > 0){
+    cls = "aiming"; ariaState = "돌 돌진 중 " + me.rockChargeT.toFixed(1) + "초";
+  }
   var trapN = -1;
   if (me.char === "jaehi"){
     trapN = (sim.traps || []).filter(function(t){
       return t.owner === myIndex; }).length;
     ariaState += " · 설치한 덫 " + trapN + "/" + TRAP_MAX;
   }
-  if (isHolyMove) trapN = charges; /* 충전 횟수를 배지로 보여준다 */
+  var dots2 = isHolyMove ? charges : -1;
   if ((me.blindT || 0) > 0) ariaState += " · 실명 중";
   if (skill2Drag){
     if (skill2Drag.cancel){ icon = "cancel"; cls = "cancel"; ariaState = "놓으면 취소"; }
     else { cls = "aiming"; ariaState = skill2Drag.active ? "놓으면 발동" : "자동 조준"; }
   }
   var aria = def.name + " · " + ariaState;
-  var key = me.char + "|" + icon + "|" + cls + "|" + trapN + "|" + aria;
+  var key = me.char + "|" + icon + "|" + cls + "|" + trapN + "|" + dots2 + "|" + aria;
   if (key !== skill2BtnCache){
     skill2BtnCache = key;
     $("skill2BtnIcon").innerHTML = skillIconSvg(icon);
-    btn.className = cls;
+    btn.className = cls + (dots2 >= 0 ? " hasDots" : "");
+    var dots2El = $("skill2Dots");
+    dots2El.hidden = dots2 < 0;
+    if (dots2 >= 0){
+      var dot2Els = dots2El.children;
+      for (var d2i=0; d2i<dot2Els.length; d2i++){
+        dot2Els[d2i].style.display = d2i < HOLY_MOVE_MAX ? "" : "none";
+        dot2Els[d2i].className = d2i < dots2 ? "on" : "";
+      }
+    }
     btn.setAttribute("aria-label", aria);
     var countEl = $("skill2Count");
     countEl.hidden = trapN < 0;
-    if (trapN >= 0) countEl.textContent = trapN + "/" +
-      (isHolyMove ? HOLY_MOVE_MAX : TRAP_MAX);
+    if (trapN >= 0) countEl.textContent = trapN + "/" + TRAP_MAX;
   }
   setCdFill("skill2", clamp(cdLeft > 0 ? cdLeft/(isHolyMove ? HOLY_MOVE_RECHARGE : def.cd) : 0, 0, 1));
 }
@@ -75606,9 +77033,9 @@ function skillInfo(key){
         "초 | 재발동 대기 " + DIVINE_SHIELD_INTERNAL_CD + "초 | 이동속도 " +
         DIVINE_SPEED_MULT + "배(" + DIVINE_SPEED_TIME + "초)" };
     case "millerBasic": return {
-      desc:"앞다리를 조준 방향으로 내지르며 살짝 달려들어 " + MILLER_BASIC_DAMAGE + "의 피해를 입혀요.",
+      desc:"산성 침을 뱉어 " + MILLER_BASIC_DAMAGE + "의 피해를 입혀요. 원거리 공격이지만 다른 원거리 캐릭터보다 사거리가 짧아요.",
       stats:"공격력 " + MILLER_BASIC_DAMAGE + " | 사정거리 " + MILLER_BASIC_RANGE +
-        " | 공격 간격 " + MILLER_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+        " | 공격 간격 " + MILLER_BASIC_INTERVAL + "초 | 기사·벽 관통 ✕" };
     case "bigBugSummon": return {
       desc:"큰 군체 곤충을 불러 " + MINION_DURATION + "초 동안 가장 가까운 적을 쫓으며 한 번에 " + MINION_DAMAGE + "의 피해를 입히게 하고, 작은 곤충들도 각자 가장 가까운 적에게 달려들어요.",
       stats:"소환수 공격력 " + MINION_DAMAGE + " | 체력 " + MINION_HP +
@@ -75616,7 +77043,8 @@ function skillInfo(key){
         " | 쿨타임 " + SKILLS.bigBugSummon.cd + "초" };
     case "swarm": return {
       desc:"작은 곤충 최대 " + BUG_MAX + "마리가 곁에서 함께 싸우며 받는 직접 피해의 " + Math.round(BUG_SHIELD_RATIO*100) + "%를 대신 받고, 죽으면 터져 " + BUG_EXPLODE_DAMAGE + "의 피해를 입히면서 체력을 " + BUG_DEATH_HEAL + " 회복해 줘요.",
-      stats:"최대 " + BUG_MAX + "마리 | 곤충 공격력 " + BUG_DAMAGE +
+      stats:"최대 " + BUG_MAX + "마리 | 곤충 체력 " + BUG_HP + " · 공격력 " + BUG_DAMAGE +
+        " | 보충 " + BUG_INTERVAL + "초마다" +
         " | 피해 대신받기 " + Math.round(BUG_SHIELD_RATIO*100) + "% | 폭발 피해 " +
         BUG_EXPLODE_DAMAGE + " | 회복 " + BUG_DEATH_HEAL };
     case "paulBasic": return {
@@ -75686,8 +77114,9 @@ function skillInfo(key){
         " | 사정거리 " + ZENON_BASH_RANGE + "·대검 " + ZENON_SWORD_RANGE +
         " | 공격 간격 " + ZENON_BASH_INTERVAL + "·" + ZENON_SWORD_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "guardStance": return {
-      desc:ZENON_GUARD_TIME + "초 동안 무적이 돼요. 대신 이동이 느려지고 기본 공격을 할 수 없어요.",
-      stats:"무적 " + ZENON_GUARD_TIME + "초 | 쿨타임 " + SKILLS.guardStance.cd + "초" };
+      desc:"방패 상태에서는 " + ZENON_GUARD_TIME + "초 동안 무적이 돼요. 검 상태에서는 " + ZENON_PARRY_TIME + "초 동안 한 번 패링해, 근접 공격은 막고 원거리 투사체는 공격자에게 반사해요.",
+      stats:"방패 무적 " + ZENON_GUARD_TIME + "초·쿨타임 " + SKILLS.guardStance.cd +
+        "초 | 검 패링 " + ZENON_PARRY_TIME + "초·쿨타임 " + ZENON_PARRY_CD + "초" };
     case "abandonDefense": return {
       desc:"기본 보호막 " + ZENON_SHIELD_MAX + "을 갖고 시작해요. 체력이 최대 체력의 " + Math.round(ZENON_TRANSFORM_HP_FRAC*100) + "% 이하로 내려가면 모든 갑주를 뭉쳐 거대한 검으로 변신해 " + ZENON_SWORD_TIME + "초간 싸워요. 변신 중에는 최대 체력이 " + ZENON_SWORD_MAX_HP + "로 낮아지고, 끝나면 원래 최대 체력으로 돌아와요. 보호막은 잠시 맞지 않으면 천천히 재생돼요.",
       stats:"보호막 " + ZENON_SHIELD_MAX + " | 변신 체력 " +
@@ -75745,15 +77174,53 @@ function skillInfo(key){
       stats:"범위 " + VEIL_RADIUS + " | 시전 거리 " + VEIL_MIN_DIST + "~" + VEIL_MAX_DIST +
         " | 지속시간 " + VEIL_TIME + "초 | 실명 시야 " + BLIND_VISION +
         " | 쿨타임 " + SKILLS.darkVeil.cd + "초" };
-    case "rockThrow": return {
-      desc:"두꺼운 돌을 던져 맞은 적에게 " + ROCK_DAMAGE + "의 피해를 입히고 멀리 밀쳐내요. 돌이 굵어 맞히기 쉽지만 날아가는 속도는 느리고, 벽과 소환수에 막혀요.",
-      stats:"공격력 " + ROCK_DAMAGE + " | 사정거리 " + ROCK_RANGE +
-        " | 쿨타임 " + SKILLS.rockThrow.cd + "초 | 벽 관통 ✕" };
+    case "rockCharge": return {
+      desc:"돌처럼 웅크려 " + ROCK_CHARGE_TIME + "초 동안 천천히 굴러가며 돌진해요. 이동 방향으로 조금씩 방향을 틀 수 있고, 상대 캐릭터와 충돌하면 " + ROCK_CHARGE_DAMAGE + "의 피해와 함께 크게 밀쳐내요. 소환수와 부딪혀도 피해와 넉백을 줘요.",
+      stats:"공격력 " + ROCK_CHARGE_DAMAGE + " | 지속시간 " + ROCK_CHARGE_TIME +
+        "초 | 이동속도 " + ROCK_CHARGE_SPEED + " | 쿨타임 " + SKILLS.rockCharge.cd + "초" };
     case "holyMove": return {
       desc:"아주 짧은 거리를 빠르게 이동해요. 2회까지 충전되고, 이동할 때마다 기본 공격 1번 판정으로 심판 스택이 1개 차요. 실제로 기본 공격이 나가지는 않아요.",
       stats:"이동 거리 " + HOLY_MOVE_MIN_DIST + "~" + HOLY_MOVE_MAX_DIST +
         " | 충전 " + HOLY_MOVE_MAX + "회 | 재충전 " + HOLY_MOVE_RECHARGE +
         "초 | 심판 스택 +1" };
+    case "shadowFlurry": return {
+      desc:"빠르게 회전하며 " + FLURRY_TIME + "초 동안 작은 범위 안 적에게 " + FLURRY_TICK + "초마다 " + FLURRY_DAMAGE + "의 피해를 입혀요. 회전 중에도 이동할 수 있어요.",
+      stats:"공격력 " + FLURRY_DAMAGE + "×3 | 범위 " + FLURRY_RADIUS +
+        " | 지속시간 " + FLURRY_TIME + "초 | 쿨타임 " + SKILLS.shadowFlurry.cd + "초" };
+    case "midMagic": return {
+      desc:"지정한 자리에 중간 마법을 떨어뜨려요. 불 상태에서는 " + MID_FIRE_DAMAGE + "의 피해와 화상, 풀 상태에서는 " + MID_GRASS_DAMAGE + "의 피해와 " + MID_GRASS_ROOT + "초 속박을 주고 상대 캐릭터를 맞히면 체력을 " + MID_GRASS_HEAL + " 회복해요.",
+      stats:"불 피해 " + MID_FIRE_DAMAGE + "+화상 | 풀 피해 " + MID_GRASS_DAMAGE +
+        "+속박 " + MID_GRASS_ROOT + "초·회복 " + MID_GRASS_HEAL +
+        " | 범위 " + MID_MAGIC_RADIUS + " | 시전 거리 " + MID_MAGIC_MIN_DIST + "~" + MID_MAGIC_MAX_DIST +
+        " | 쿨타임 " + SKILLS.midMagic.cd + "초" };
+    case "scrapUppercut": return {
+      desc:UPPERCUT_TIME + "초 동안 이동속도와 기본 공격 피해가 " + Math.round((UPPERCUT_SPEED_MULT-1)*100) + "% 늘어나요. 이 동안 처음 맞힌 상대 캐릭터는 " + UPPERCUT_LAUNCH + "초 동안 위로 떠올라요.",
+      stats:"이동속도·공격력 +" + Math.round((UPPERCUT_ATK_MULT-1)*100) +
+        "% | 지속시간 " + UPPERCUT_TIME + "초 | 에어본 " + UPPERCUT_LAUNCH +
+        "초 | 쿨타임 " + SKILLS.scrapUppercut.cd + "초" };
+    case "surprise": return {
+      desc:"맵 중심을 기준으로 반대편 대칭 위치로 순간이동해요.",
+      stats:"이동 위치 맵 반대편 | 쿨타임 " + SKILLS.surprise.cd + "초" };
+    case "bloodShield": return {
+      desc:BLOOD_SHIELD_TIME + "초 동안 받는 피해의 절반을 흡수하고, 끝나면 흡수한 만큼 체력을 회복해요. 흡수량은 최대 " + BLOOD_SHIELD_CAP + "까지 쌓여요.",
+      stats:"피해 흡수 " + Math.round(BLOOD_SHIELD_FRAC*100) + "% | 최대 흡수·회복 " +
+        BLOOD_SHIELD_CAP + " | 지속시간 " + BLOOD_SHIELD_TIME +
+        "초 | 쿨타임 " + SKILLS.bloodShield.cd + "초" };
+    case "axeThrow": return {
+      desc:"도끼를 던져 " + AXE_THROW_DAMAGE + "의 피해를 입히고 " + AXE_THROW_SLOW_TIME + "초 동안 이동속도를 " + Math.round((1-AXE_THROW_SLOW_MULT)*100) + "% 늦춰요. 던진 도끼는 멈춘 자리에 " + AXE_PICKUP_LIFE + "초 동안 남고, 주우면 이 스킬이 바로 재충전돼요.",
+      stats:"공격력 " + AXE_THROW_DAMAGE + " | 사정거리 " + AXE_THROW_RANGE +
+        " | 둔화 " + Math.round((1-AXE_THROW_SLOW_MULT)*100) + "%·" + AXE_THROW_SLOW_TIME +
+        "초 | 도끼 유지 " + AXE_PICKUP_LIFE + "초 | 쿨타임 " + SKILLS.axeThrow.cd + "초" };
+    case "zenonSkill2": return {
+      desc:"방패 상태에서는 인간 전차처럼 빠르게 달려 부딪힌 상대에게 " + ZENON_TANK_DAMAGE + "의 피해와 " + ZENON_TANK_STUN + "초 기절을 줘요. 검 상태에서는 빠르게 이동하며 이동 경로를 베어 " + ZENON_SLASH_DAMAGE + "의 피해를 입혀요.",
+      stats:"방패 피해 " + ZENON_TANK_DAMAGE + "·기절 " + ZENON_TANK_STUN +
+        "초 | 검 피해 " + ZENON_SLASH_DAMAGE + "·이동 거리 " + ZENON_SLASH_RANGE +
+        " | 쿨타임 " + SKILLS.zenonSkill2.cd + "초" };
+    case "voidWave": return {
+      desc:"자기 몸을 중심으로 공허 파동을 일으켜 범위 안 적에게 " + VOID_WAVE_DAMAGE + "의 피해를 입히고 사정거리 살짝 안쪽까지 밀어내며 " + VOID_WAVE_STUN + "초 기절시켜요.",
+      stats:"공격력 " + VOID_WAVE_DAMAGE + " | 범위 " + VOID_WAVE_RADIUS +
+        " | 밀어내는 거리 " + VOID_WAVE_PUSH_TO + " | 기절 " + VOID_WAVE_STUN +
+        "초 | 쿨타임 " + SKILLS.voidWave.cd + "초" };
     case "rangedBugSummon": return {
       desc:"원거리 공격을 하는 곤충을 불러 " + SPIT_BUG_DURATION + "초 동안 멀리서 산성 침을 뱉어 한 번에 " + SPIT_BUG_DAMAGE + "의 피해를 입히게 해요. 적이 붙으면 뒤로 빠지며 거리를 유지해요.",
       stats:"소환수 공격력 " + SPIT_BUG_DAMAGE + " | 체력 " + SPIT_BUG_HP +
@@ -76071,7 +77538,7 @@ function drawVsPortrait(canvasEl, c, angle, teamColor){
   g.clearRect(0,0,size,size);
   g.save();
   g.translate(size/2, size/2);
-  var k = size/(c.shape === "lejin" ? 202 : (c.shape === "zenon" || c.shape === "atakan" ? 178 : 150));
+  var k = size/(c.shape === "lejin" ? 184 : (c.shape === "zenon" || c.shape === "atakan" ? 164 : 140));
   g.scale(k,k);
   drawCharacterShape(g, c, angle, teamColor);
   g.restore();
@@ -77474,7 +78941,26 @@ function frame(){
       gtp.rootT = Math.max(0, (gtp.rootT || 0) - dt);
       gtp.skill2Cd = Math.max(0, (gtp.skill2Cd || 0) - dt);
       gtp.blindT = Math.max(0, (gtp.blindT || 0) - dt);
+      gtp.skillCd = Math.max(0, (gtp.skillCd || 0) - dt);
+      gtp.skillChargeT = Math.max(0, (gtp.skillChargeT || 0) - dt);
+      gtp.skill2ChargeT = Math.max(0, (gtp.skill2ChargeT || 0) - dt);
+      gtp.flurryT = Math.max(0, (gtp.flurryT || 0) - dt);
+      gtp.uppercutT = Math.max(0, (gtp.uppercutT || 0) - dt);
+      if (gtp.uppercutT <= 0) gtp.uppercutReady = false;
+      gtp.launchT = Math.max(0, (gtp.launchT || 0) - dt);
+      gtp.bloodShieldT = Math.max(0, (gtp.bloodShieldT || 0) - dt);
+      gtp.parryT = Math.max(0, (gtp.parryT || 0) - dt);
+      gtp.tankT = Math.max(0, (gtp.tankT || 0) - dt);
+      gtp.rockChargeT = Math.max(0, (gtp.rockChargeT || 0) - dt);
+      gtp.slowT = Math.max(0, (gtp.slowT || 0) - dt);
     }
+    if (sim.houseKits) for (var ghki=0; ghki<sim.houseKits.length; ghki++){
+      var ghk = sim.houseKits[ghki];
+      if (!ghk.active) ghk.t = Math.max(0, ghk.t - dt);
+      ghk.spawnT = Math.max(0, (ghk.spawnT || 0) - dt);
+    }
+    if (sim.axes) for (var gaxi=0; gaxi<sim.axes.length; gaxi++)
+      sim.axes[gaxi].life = Math.max(0, (sim.axes[gaxi].life || 0) - dt);
     if (sim.sideKits) for (var gski=0; gski<sim.sideKits.length; gski++){
       var gsk = sim.sideKits[gski];
       if (!gsk.active) gsk.t = Math.max(0, (gsk.t || 0) - dt);
@@ -77506,6 +78992,9 @@ function frame(){
                     breathFiring:meP.breathFiring,
                     breathAngle:meP.breathAngle,
                     chainT:meP.chainT, voidStealthT:meP.voidStealthT,
+                    slowMult:meP.slowMult, uppercutT:meP.uppercutT,
+                    flurryT:meP.flurryT, launchT:meP.launchT,
+                    rockChargeT:meP.rockChargeT, rockChargeAngle:meP.rockChargeAngle,
                     dashT:meP.dashT, dashVx:meP.dashVx, dashVy:meP.dashVy,
                     items:meP.items,
                     lastMoveX:0, lastMoveY:0, lastMoveAt:sim.time };
