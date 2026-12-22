@@ -1087,7 +1087,7 @@
 var W = 920, H = 1800, WALL = 30; /* 타워 사거리는 260으로 짧다. 타워 뒤 모서리 쪽은 사거리 밖이라 숨을 수 있다 */
 var LANE_X = 205, LANE_W = 510; /* 다리 라인: x 205~715 (중앙에서 움직일 공간을 조금 넓혔다) */
 var PLAYER_R = 25, SPEED = 190, WIN_KILLS = 3, RESPAWN_TIME = 5.0; /* 리스폰 5초: 죽은 동안 상점에서 아이템을 살 시간 */ /* 기본 이동속도: 템포를 늦추려 221에서 190으로. 캐릭터별 speed 배율과 봇도 이 값을 공유한다 */
-var KILL_HEAL_FRAC = 0.8, KILL_INVINCIBLE_TIME = 2.0; /* 처치 보상: 체력을 최대의 80%까지 회복(이상이면 그대로) + 2초 무적(prot) */
+var KILL_HEAL_FRAC = 0.3, KILL_INVINCIBLE_TIME = 2.0; /* 처치 보상: 체력을 최대의 30%까지 회복(이상이면 그대로) + 2초 무적(prot) */
 /* 한 게임 안에서 먼저 3킬하거나 상대 타워를 부수면 최종 승리.
    죽으면 리스폰해 같은 게임에서 킬 스코어가 누적되고, 둘 중 하나를
    먼저 달성하면 바로 승·패가 확정된다. 기사 막타 코인과 아이템도
@@ -1137,7 +1137,7 @@ var SKILLS = {
   voidClone:{ name:"공허의 환술", short:"공허의 환술", icon:"👥", cd:0 }
 };
 /* 밸런스 (2026-12-22 봇 자동 대전 728판으로 조정: 앵콜·레진·재히 하향,
-   폴·제논·타이칸·아타칸·미니·칸 상향):
+   폴·제논·타이론·아타칸·미니·칸 상향):
    템포 조정: 게임 템포를 확 늦췄다. 기본 이동속도
    221→190(캐릭터별 배율 유지), 기본 공격 간격·스킬 쿨타임 약 +15%,
    한 방 피해 약 +10%, 투사체 속도 약 -15%로 피할 시간을 벌었다.
@@ -1188,11 +1188,12 @@ var SKILLS = {
      피의 진노 3.5초 동안 공격 속도 +40%, 창끝 구간(140~215)에서 맞히면
      추가 피해 +9, 쿨타임 13초. 체력 50% 이하에서는 기본 공격 피해의
      30%를 흡혈해 회복하되 한 번 찌르기로 최대 12까지만 차오른다.
-   - 타이칸: 체력 198·방어 5%·속도 +8%, 도끼 19/0.50초·사거리 118로
-     짧지만 빠르다. 회전 베기 / 돌진 참격 쿨타임 11초: 1타 원형 150 범위 27 피해,
-     가장자리(95~150) 40 피해+흡혈 40%(최대 14), 3.5초 안에 2타 돌진
-     베기 36 피해. 패시브는 3초마다 155 안 가장 가까운 적을 14 피해로
-     물어뜯는다(없으면 준비 상태 유지).
+   - 타이론: 체력 198·방어 5%·속도 +8%, 도끼 23/0.50초·사거리 118로
+     짧지만 빠르다. 회전 베기 / 돌진 참격 쿨타임 11초: 1타 원형 150 범위 33 피해,
+     가장자리(95~150) 48 피해+흡혈 40%(최대 17), 3.5초 안에 2타 돌진
+     베기 44 피해. 패시브는 3초마다 155 안 가장 가까운 적을 17 피해로
+     물어뜯는다(없으면 준비 상태 유지). (2026-12-22 너무 약하다는
+     피드백으로 기본·스킬·패시브 피해 약 20% 상향)
    - 제논: 체력 202·방어 12%·속도 -4%, 방패 타격 17/0.78초·사거리
      128·기절 0.35초·넉백 아주 약함. 방어 태세 1.6초 무적·쿨타임 12초
      (무적 중 기본 공격 불가, 이동 둔화). 기본 보호막 30을 두르고,
@@ -1211,7 +1212,7 @@ var SKILLS = {
      소환수가 타워 사거리 안에 없을 때 캐릭터·소환수 피해는
      18%로 줄어 웨이브 없는 백도어는 아주 느리다.
    방어력은 받는 직접 피해를 줄이는 실제 수치다(타이탄 20%·제논 12%·
-   제티 9%·칸 8%·미니 7%·레진/폴 6%·타이칸 5%·밀러 4%·레이/비치/아타칸
+   제티 9%·칸 8%·미니 7%·레진/폴 6%·타이론 5%·밀러 4%·레이/비치/아타칸
    3%·재히/앵콜 2%). 캐릭터 선택
    화면의 체력·공격력·공격 속도·방어력과 스킬 설명 수치는 아래 실제
    상수와 같은 값을 쓴다. 맵 정중앙 치료 키트는 체력 +32·20초 재생성. */
@@ -1351,19 +1352,19 @@ var LEJIN_BASIC_RANGE = 215, LEJIN_BASIC_LINE_HALF_W = 22;
 var LEJIN_TIP_FROM = 140, LEJIN_TIP_BONUS = 9; /* 창끝 구간: 중심 거리 140~215 */
 var LEJIN_BLOOD_TIME = 3.5, LEJIN_BLOOD_AS = 0.40; /* 피의 진노: 공격 속도 +40% */
 var LEJIN_LEECH_FRAC = 0.30, LEJIN_LEECH_CAP = 12, LEJIN_LEECH_HP_FRAC = 0.5;
-/* 타이칸(푸른 학살자): 짧고 빠른 도끼 + 2단 액티브 + 주기적 물어뜯기.
+/* 타이론(푸른 학살자): 짧고 빠른 도끼 + 2단 액티브 + 주기적 물어뜯기.
    1타는 원형 범위라 붙은 적을 떼어내고, 가장자리에서 맞힐수록 강하고
    흡혈까지 붙어 거리 조절이 실력이 된다. 2타는 돌진 베기로 마무리한다.
    쿨타임은 2타를 쓰거나 3.5초 창이 끝나면 시작된다. */
-var TAIKAN_BASIC_DAMAGE = 19, TAIKAN_BASIC_INTERVAL = 0.50;
+var TAIKAN_BASIC_DAMAGE = 23, TAIKAN_BASIC_INTERVAL = 0.50;
 var TAIKAN_BASIC_RANGE = 118, TAIKAN_BASIC_LINE_HALF_W = 34;
-var AXE_SPIN_DAMAGE = 27, AXE_SPIN_EDGE_DAMAGE = 40;
+var AXE_SPIN_DAMAGE = 33, AXE_SPIN_EDGE_DAMAGE = 48;
 var AXE_SPIN_RADIUS = 150, AXE_SPIN_EDGE_FROM = 95;
-var AXE_SPIN_LEECH_FRAC = 0.40, AXE_SPIN_LEECH_CAP = 14;
+var AXE_SPIN_LEECH_FRAC = 0.40, AXE_SPIN_LEECH_CAP = 17;
 var AXE_RECAST_WINDOW = 3.5;
-var AXE_DASH_DAMAGE = 36, AXE_DASH_RANGE = 165, AXE_DASH_LINE_HALF_W = 40;
+var AXE_DASH_DAMAGE = 44, AXE_DASH_RANGE = 165, AXE_DASH_LINE_HALF_W = 40;
 var AXE_DASH_SPEED = 640, AXE_DASH_TIME = 0.18;
-var TAIKAN_BEAST_CD = 3, TAIKAN_BEAST_DAMAGE = 14, TAIKAN_BEAST_RANGE = 155;
+var TAIKAN_BEAST_CD = 3, TAIKAN_BEAST_DAMAGE = 17, TAIKAN_BEAST_RANGE = 155;
 /* 제논(철의 기사): 기본 보호막 30을 두른 방어 형태와, 체력이
    50% 이하로 내려가면 갑주를 뭉쳐 만든 대검으로 싸우는 5초의
    공격 형태를 오간다. 방어 형태 기본 공격은 약한 대신 짧은
@@ -1496,7 +1497,7 @@ var BASIC_MOTION = {
   sniper:   { windup:0,    recovery:0.40, slow:0.10 },
   orbChargeRec:{ windup:0, recovery:0.31, slow:0.10 },
   spear:    { windup:0.20, recovery:0.30, slow:0.06 }, /* 레진: 길게 당겼다가 묵직하게 찌른다 */
-  axe:      { windup:0.07, recovery:0.14, slow:0.14 }, /* 타이칸: 짧고 빠른 도끼 */
+  axe:      { windup:0.07, recovery:0.14, slow:0.14 }, /* 타이론: 짧고 빠른 도끼 */
   shieldBash:{ windup:0.16, recovery:0.24, slow:0.08 }, /* 제논 방패 타격 */
   greatsword:{ windup:0.18, recovery:0.26, slow:0.07 }, /* 제논 대검 */
   breathRec:{ windup:0,    recovery:0.30, slow:0.10 } /* 아타칸 브레스 발사 후딜 */
@@ -1564,7 +1565,7 @@ var CHARACTERS = [
   { id:"lejin", name:"레진", title:"뱀파이어 창술사",
     basic:"lejinBasic", active:"bloodAwaken", passive:"lifesteal",
     color:"#3d4454", dark:"#0b0e14", accent:"#e11d48", shape:"lejin", speed:1.02, maxHp:178, defense:0.06, radius:25 },
-  { id:"taikan", name:"타이칸", title:"푸른 학살자",
+  { id:"taikan", name:"타이론", title:"푸른 학살자",
     basic:"taikanBasic", active:"axeStrike", passive:"blueBeast",
     color:"#2563eb", dark:"#0a1e42", accent:"#7dd3fc", shape:"taikan", speed:1.08, maxHp:198, defense:0.05, radius:24 },
   { id:"zenon", name:"제논", title:"철의 기사",
@@ -2052,7 +2053,7 @@ var guestStrikes = []; /* 게스트가 스냅샷으로 받는 신벌·운석 예
 var guestZones = [];   /* 게스트가 스냅샷으로 받는 비치 풀밭 표시 상태 */
 var guestScraps = [];  /* 게스트가 스냅샷으로 받는 제티 고철 표시 상태 */
 var guestClones = [];  /* 게스트가 스냅샷으로 받는 아타칸 분신 표시 상태 */
-var wolfFx = [null, null]; /* 타이칸 늑대 표시 상태 (각 화면에서 부드럽게 따라간다) */
+var wolfFx = [null, null]; /* 타이론 늑대 표시 상태 (각 화면에서 부드럽게 따라간다) */
 var beams = [];        /* 신벌 빛광선 이펙트 */
 var tracers = [];      /* 앵콜 저격 궤적선 이펙트 */
 var myCharacter = "mini", myBasic = "miniBasic", myActive = "bigswing", myPassive = "stunStrike";
@@ -2917,7 +2918,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     attacker.coins = (attacker.coins | 0) + KILL_COIN;
     killCoin = KILL_COIN;
   }
-  /* 처치 보상: 죽인 쪽이 살아 있으면 체력을 최대 체력의 80%까지
+  /* 처치 보상: 죽인 쪽이 살아 있으면 체력을 최대 체력의 30%까지
      회복하고(이미 그 이상이면 그대로) 2초 무적을 건다. 무적은 기존
      prot를 써서 피해·점화 차단, 반투명 표시, 스냅샷 동기화가 그대로
      적용된다. 호스트 시뮬레이션에서 처리하므로 봇전·온라인 공통이다.
@@ -3298,7 +3299,7 @@ function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW, opts){
   /* 레진 피의 진노: 창끝 구간(tipFrom 이상)에서 맞힌 대상에게만 추가 피해 */
   var tipBonus = (opts && opts.tipBonus) || 0;
   var tipFrom = (opts && opts.tipFrom) || 0;
-  /* 타이칸 1타: 가장자리 구간(edgeFrom 이상)에서 맞히면 피해가 커지고
+  /* 타이론 1타: 가장자리 구간(edgeFrom 이상)에서 맞히면 피해가 커지고
      그때만 흡혈이 붙는다 */
   var edgeFrom = (opts && opts.edgeFrom) || 0;
   var edgeDmg = (opts && opts.edgeDmg) || 0;
@@ -3501,7 +3502,7 @@ function spearThrust(i){
   p.leechAcc = 0;
   return res;
 }
-/* 타이칸 액티브 1타 돌려 베기: 캐릭터 중심 원형 범위. 가장자리에서
+/* 타이론 액티브 1타 돌려 베기: 캐릭터 중심 원형 범위. 가장자리에서
    맞히면 피해가 커지고 입힌 피해의 일부를 흡혈한다 (상한 있음).
    기사는 원형 범위 안이면 함께 맞는다. */
 function axeSpin(i){
@@ -3525,7 +3526,7 @@ function axeSpin(i){
   p.leechAcc = 0;
   return res;
 }
-/* 타이칸 액티브 2타 돌진 베기: 조준 방향으로 짧게 돌진하며
+/* 타이론 액티브 2타 돌진 베기: 조준 방향으로 짧게 돌진하며
    일자 판정으로 벤다 (기사 관통). */
 function axeDash(i){
   var p = sim.players[i];
@@ -3536,7 +3537,7 @@ function axeDash(i){
                      "axeDash", true, AXE_DASH_LINE_HALF_W,
                      { knockScale:1.15 });
 }
-/* 타이칸 패시브 푸른 늑대: 준비되면 범위 안 가장 가까운 적
+/* 타이론 패시브 푸른 늑대: 준비되면 범위 안 가장 가까운 적
    (상대 캐릭터·기사·소환수 중 가장 가까운 쪽)을 물어뜯는다. */
 function beastBite(i){
   var p = sim.players[i], foe = sim.players[1-i];
@@ -5078,7 +5079,7 @@ function stepSim(dt){
     }
     p.divineSpeedT = Math.max(0, (p.divineSpeedT || 0)-dt);
     p.bloodT = Math.max(0, (p.bloodT || 0)-dt); /* 레진 피의 진노 남은 시간 */
-    /* 타이칸 회전 베기 / 돌진 참격 재사용 창: 끝나면 2타 없이 쿨타임이 시작된다 */
+    /* 타이론 회전 베기 / 돌진 참격 재사용 창: 끝나면 2타 없이 쿨타임이 시작된다 */
     if (p.char === "taikan" && (p.axeStage || 0) === 1 && p.alive){
       p.axeWindowT = Math.max(0, (p.axeWindowT || 0) - dt);
       if (p.axeWindowT <= 0){
@@ -5267,7 +5268,7 @@ function stepSim(dt){
         }
       }
     }
-    /* 타이칸 패시브 푸른 늑대: 3초마다 근처 적을 물어뜯는다.
+    /* 타이론 패시브 푸른 늑대: 3초마다 근처 적을 물어뜯는다.
        근처에 적이 없으면 준비 상태로 기다린다. */
     if (p.char === "taikan" && p.airT <= 0 && (p.stunT || 0) <= 0){
       p.beastT = Math.max(0, (p.beastT || 0) - dt);
@@ -6399,7 +6400,8 @@ function botInput(dt){
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
     } else if (me.char === "taikan" && realDist < AXE_SPIN_RADIUS + 30 &&
-               (realDist >= AXE_SPIN_EDGE_FROM - 25 || foe.hp <= 42 ||
+               (realDist >= AXE_SPIN_EDGE_FROM - 25 ||
+                foe.hp <= AXE_SPIN_EDGE_DAMAGE + 2 ||
                 (foe.stunT || 0) > 0 || Math.random() < 0.5)){
       /* 1타 돌려 베기: 가장자리 거리에서 맞히는 각을 노린다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
@@ -7667,7 +7669,7 @@ function handleEvent(ev){
     /* 죽은 자리에서 펑: 섬광 + 연기 구름 + 캐릭터 색 파편 + 충격 링.
        그 위에 죽인 쪽 화면은 금빛 충격파·빛기둥·짧은 슬로모션으로
        웅장하게, 죽은 쪽 화면은 어둡게 가라앉는 연출로 가른다.
-       어느 쪽이든 1초 안팎에 끝나고 체력 80% 회복·2초 무적은 그대로다 */
+       어느 쪽이든 1초 안팎에 끝나고 체력 30% 회복·2초 무적은 그대로다 */
     var iDied = ev.who === myIndex;
     var iKilled = !iDied && ev.by === myIndex;
     var upAng = mode === "guest" ? Math.PI/2 : -Math.PI/2; /* 화면 위 (월드) */
@@ -10695,7 +10697,7 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.beginPath(); g.moveTo(-11,-9); g.quadraticCurveTo(-20,-14,-24,-10); g.stroke();
     g.beginPath(); g.moveTo(-11,9); g.quadraticCurveTo(-20,14,-24,10); g.stroke();
   } else if (c.shape === "taikan"){
-    /* 푸른 학살자 타이칸: 푸른 외투를 입은 산적 + 도끼 + 늑대 가죽 */
+    /* 푸른 학살자 타이론: 푸른 외투를 입은 산적 + 도끼 + 늑대 가죽 */
     var beastReady = !!empoweredReady;
     var beastPulse = 0.5 + 0.5*Math.sin(nowMs()/130);
     /* 찢어진 푸른 외투 자락 */
@@ -11985,7 +11987,7 @@ function drawCharacterPortrait(canvasEl, c){
 
 /* ---------------- 렌더링 ---------------- */
 
-/* 타이칸 푸른 늑대: 실제 늑대가 옆을 따라다니며, 패시브가 터지면
+/* 타이론 푸른 늑대: 실제 늑대가 옆을 따라다니며, 패시브가 터지면
    목표까지 달려들어 물어뜯고 돌아온다. 판정은 beastBite가 맡고
    이 함수는 각 화면에서 부드럽게 따라가는 표시만 담당한다. */
 function drawTaikanWolf(i, pos){
@@ -12006,7 +12008,7 @@ function drawTaikanWolf(i, pos){
   if (lunging){
     wolf.lungeT = Math.max(0, wolf.lungeT - dt);
     var lp = 1 - wolf.lungeT/(wolf.lungeDur || 0.46);
-    /* 앞부분에 목표까지 달려들고, 뒷부분에 타이칸 곁으로 돌아온다 */
+    /* 앞부분에 목표까지 달려들고, 뒷부분에 타이론 곁으로 돌아온다 */
     var gx, gy;
     if (lp < 0.42){
       var f1 = lp/0.42, e1 = 1 - Math.pow(1-f1, 2.2);
@@ -12033,7 +12035,7 @@ function drawTaikanWolf(i, pos){
       wolf.angle = Math.atan2(dy, dx);
       wolf.phase += dt*(6 + followSpeed*0.045);
     } else {
-      /* 가만히 있으면 타이칸이 보는 쪽을 보고 꼬리를 흔든다 */
+      /* 가만히 있으면 타이론이 보는 쪽을 보고 꼬리를 흔든다 */
       var wantA = p.angle;
       var turn = Math.atan2(Math.sin(wantA-wolf.angle),
                             Math.cos(wantA-wolf.angle));
@@ -17050,7 +17052,7 @@ function skillInfo(key){
         " | 범위 " + AXE_SPIN_RADIUS + " | 2타 공격력 " + AXE_DASH_DAMAGE +
         " | 쿨타임 " + SKILLS.axeStrike.cd + "초" };
     case "blueBeast": return {
-      desc:"푸른 늑대가 타이칸 옆을 따라다녀요. " + TAIKAN_BEAST_CD + "초마다 늑대가 달려들어 가장 가까운 적을 물어뜯어 " + TAIKAN_BEAST_DAMAGE + "의 피해를 입혀요. 사거리 안에 적이 없으면 준비된 채로 기다려요.",
+      desc:"푸른 늑대가 타이론 옆을 따라다녀요. " + TAIKAN_BEAST_CD + "초마다 늑대가 달려들어 가장 가까운 적을 물어뜯어 " + TAIKAN_BEAST_DAMAGE + "의 피해를 입혀요. 사거리 안에 적이 없으면 준비된 채로 기다려요.",
       stats:"공격력 " + TAIKAN_BEAST_DAMAGE + " | 사정거리 " + TAIKAN_BEAST_RANGE +
         " | 주기 " + TAIKAN_BEAST_CD + "초" };
     case "zenonBasic": return {
