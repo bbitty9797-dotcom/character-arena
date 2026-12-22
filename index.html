@@ -249,13 +249,6 @@
     border-color:#f87171; box-shadow:0 0 18px rgba(239,68,68,.6); }
   #skill2Btn.cooldown{ color:#e2e8f0; }
   #skill2Btn.cooldown .skillIcon{ opacity:.45; filter:grayscale(.6); }
-  #skillCount,#skill2Count{ position:absolute; right:2px; bottom:2px; z-index:3;
-    min-width:19px; height:19px; padding:0 4px; border-radius:99px;
-    display:flex; align-items:center; justify-content:center;
-    font-size:11.5px; font-weight:900; color:#ecfdf5;
-    background:rgba(4,80,42,.82); border:1.5px solid rgba(167,243,208,.85);
-    pointer-events:none; font-variant-numeric:tabular-nums; }
-  #skill2Count[hidden]{ display:none; }
   /* 점멸·점화: 공격 스틱 왼쪽 아래에 작은 원으로 따로 둔다. 스킬2가
      없는 캐릭터도 같은 자리라 손가락 위치가 캐릭터마다 달라지지 않는다. */
   #spellBtn{ position:absolute; z-index:6; pointer-events:auto;
@@ -776,8 +769,6 @@
     background:rgba(2,6,16,.55); box-shadow:inset 0 -2px 0 rgba(255,255,255,.65); }
   #skillDots i{ border-color:rgba(255,255,255,.7); }
   #skillDots i.on{ background:#f8fafc; box-shadow:none; }
-  #skillCount,#skill2Count{ background:rgba(13,20,34,.85);
-    border:1px solid rgba(255,255,255,.35); color:#f8fafc; }
   .vsSpell{ background:rgba(13,20,34,.55);
     border:1px solid rgba(255,255,255,.35); }
   /* 쿨타임: 버튼이 반투명해지고 위쪽부터 시계 방향으로 밝게 차오른다 */
@@ -832,21 +823,6 @@
     box-shadow:inset 0 10px 16px rgba(255,255,255,.38),
       inset 0 -10px 16px rgba(0,0,0,.16),
       0 5px 0 rgba(0,0,0,.35), 0 0 18px rgba(56,189,248,.8); }
-  /* 액티브 해방 전(미니 기사 처치 수 부족): 회색으로 잠긴 버튼 + 🔒 진행 배지.
-     어두운 덮개는 처치 수가 찰수록 시계 방향으로 밝게 차오른다 */
-  #skillBtn.locked,#skill2Btn.locked{
-    background:linear-gradient(180deg,#7d8aa0,#46536a);
-    border-color:#aeb9cc; opacity:.92;
-    filter:grayscale(.92) brightness(.78);
-    box-shadow:inset 0 10px 16px rgba(255,255,255,.22),
-      inset 0 -10px 16px rgba(0,0,0,.28),
-      0 5px 0 rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.35); }
-  #skillBtn.locked .skillIcon,#skill2Btn.locked .skillIcon{
-    opacity:.42; filter:grayscale(1); }
-  #skillBtn.locked #skillCount,#skill2Btn.locked #skill2Count{
-    background:rgba(10,16,30,.94); border:1.5px solid #facc15;
-    color:#fde68a; font-size:12.5px; min-width:34px; height:21px;
-    right:0; bottom:0; }
 </style>
 </head>
 <body>
@@ -980,12 +956,10 @@
           <span class="skillIcon" id="skillBtnIcon" aria-hidden="true">🌀</span>
           <span class="skillCdFill" id="skillCdFill" aria-hidden="true"></span>
           <span id="skillDots" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-          <span id="skillCount" aria-hidden="true" hidden></span>
         </button>
         <button id="skill2Btn" aria-label="두 번째 액티브 스킬 사용">
           <span class="skillIcon" id="skill2BtnIcon" aria-hidden="true">💢</span>
           <span class="skillCdFill" id="skill2CdFill" aria-hidden="true"></span>
-          <span id="skill2Count" aria-hidden="true" hidden></span>
           <span id="skill2Dots" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></span>
         </button>
         <button id="spellBtn" aria-label="소환사 스펠 사용">
@@ -1033,7 +1007,7 @@
         </div>
         <div class="note" id="roomInviteNote" hidden></div>
         <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
-        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b>은 ㄴ자·ㄱ자·ㅁ자 모양에 문이 3곳씩 뚫려 있고, 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>성벽·폐허·나무·바위·상자·울타리·부쉬</b>가 투사체를 막아줘요 · 중앙에는 <b>👑 왕관 보물</b>이 나타나고, 양옆 다리 위 <b>✚ 체력 키트</b>는 +16, 집 안 작은 키트는 +11 회복해요 · 단단하고 세게 무는 <b>미니 기사</b>를 잡을 때마다 체력+20·공격력+7%·이동 속도+4%·공격 속도+5%·방어력+2%p씩 쌓여요(최대 5단계, 머리 위 기사 머리 표시 옆 숫자가 늘어나고, 체력도 조금 회복해요) · 동·서 양쪽 원형 둥지의 <b>👑 엘리트 미니 기사</b>는 회전 참격을 쓰지만 잡으면 강화 3단계를 한 번에 줘요 · <b>액티브1은 미니 기사 3마리, 액티브2는 6마리</b>를 잡아야 해방돼요(엘리트는 3마리로 세고, 해방 전에는 스킬 버튼이 🔒 잠겨 보여요) · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
+        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b>은 ㄴ자·ㄱ자·ㅁ자 모양에 문이 3곳씩 뚫려 있고, 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>성벽·폐허·나무·바위·상자·울타리·부쉬</b>가 투사체를 막아줘요 · 중앙에는 <b>👑 왕관 보물</b>이 나타나고, 양옆 다리 위 <b>✚ 체력 키트</b>는 +16, 집 안 작은 키트는 +11 회복해요 · <b>미니 기사</b>를 잡을 때마다 체력+20·공격력+7%·이동 속도+4%·공격 속도+5%·방어력+2%p씩 쌓여요(최대 5단계, 머리 위 기사 머리 표시 옆 숫자가 늘어나고, 체력도 조금 회복해요) · 동·서 양쪽 원형 둥지의 <b>👑 엘리트 미니 기사</b>는 회전 참격을 쓰지만 잡으면 강화 3단계를 한 번에 줘요 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
         <p style="margin:10px 0 0"><b>3판 2선승제</b>예요 · 한 판에서 한 명이 죽으면 그 판이 끝나고 <b>둘 다 시작 위치·풀피·스킬 초기화</b>로 다시 시작해요 · 구역·폭발 통·회복 오브도 판마다 새로 시작해요 · 먼저 <b>2판</b>을 이기면 최종 승리해요.</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
@@ -1641,22 +1615,21 @@ var CROWN_X = ARENA_CX, CROWN_Y = ARENA_CY;
    최대 체력 +20(그만큼 회복), 공격력 +7%, 이동 속도 +4%,
    공격 속도 +5%, 피해 감소 +2%p. 한 마리만 잡아도 차이가
    확실히 나고, 최대 단계에서 또 잡으면 체력만 30 회복한다.
-   판이 바뀌면 쌓인 단계는 초기화된다. 기사 자체도 단단하고
-   세게 물어, 버프를 노리다 되레 당할 수 있다. 양쪽 원형 둥지의
+   판이 바뀌면 쌓인 단계는 초기화된다. 기사는 사냥하기
+   어렵지 않게 약하게 잡아, 강화 파밍이 흐름을 막지 않는다. 양쪽 원형 둥지의
    엘리트 미니 기사는 잡으면 강화 3단계를 한 번에 준다 */
 var MONSTER_BUFF_MAX_STACKS = 5;
 var MONSTER_BUFF_HP = 20, MONSTER_BUFF_ATK = 0.07;
 var MONSTER_BUFF_SPEED = 0.04, MONSTER_BUFF_AS = 0.05;
 var MONSTER_BUFF_DEF = 0.02, MONSTER_BUFF_CAP_HEAL = 30;
 var MONSTER_KILL_HEAL = 10; /* 처치 시 추가 회복 (엘리트는 3배) */
-/* 액티브 해방: 미니 기사를 3마리 잡으면 액티브1, 6마리 잡으면
-   액티브2가 열린다. 엘리트 기사는 3마리로 센다. 강화 단계(최대 5)와
-   별개로 처치 수를 세므로 6마리째에도 해방이 된다. 판이 바뀌면 초기화 */
-var SKILL1_UNLOCK_KILLS = 3, SKILL2_UNLOCK_KILLS = 6;
-var MONSTER_HP = 175, MONSTER_DAMAGE = 15, MONSTER_R = 25;
-var MONSTER_WANDER_SPEED = 70, MONSTER_CHASE_SPEED = 140;
-var MONSTER_AGGRO_RANGE = 260, MONSTER_LEASH_RANGE = 420;
-var MONSTER_ATTACK_RANGE = 70, MONSTER_ATTACK_CD = 1.0;
+/* 액티브1·2는 처음부터 사용할 수 있다. 미니 기사 처치 수는
+   강화 단계(최대 5)와 별개로 세어 머리 위에 표시한다(엘리트는 3).
+   판이 바뀌면 초기화된다 */
+var MONSTER_HP = 125, MONSTER_DAMAGE = 10, MONSTER_R = 25;
+var MONSTER_WANDER_SPEED = 70, MONSTER_CHASE_SPEED = 125;
+var MONSTER_AGGRO_RANGE = 230, MONSTER_LEASH_RANGE = 420;
+var MONSTER_ATTACK_RANGE = 70, MONSTER_ATTACK_CD = 1.25;
 var MONSTER_RESPAWN = 32, MONSTER_WANDER_RADIUS = 190;
 /* 엘리트 미니 기사: 동·서 양쪽 가장자리를 원형으로 뚫은 둥지에
    한 마리씩 산다(180도 대칭). 일반 기사보다 훨씬 크고 단단하며,
@@ -1664,15 +1637,15 @@ var MONSTER_RESPAWN = 32, MONSTER_WANDER_RADIUS = 190;
    크게 베는 회전 참격으로, 예고 중에 기절시키면 끊긴다 */
 var ELITE_PITS = [ {x:ARENA_CX+1015, y:ARENA_CY+600, r:145},
                    {x:ARENA_CX-1015, y:ARENA_CY-600, r:145} ];
-var ELITE_HP = 420, ELITE_DAMAGE = 24, ELITE_R = 34;
-var ELITE_WANDER_SPEED = 55, ELITE_CHASE_SPEED = 150;
-var ELITE_AGGRO_RANGE = 300, ELITE_LEASH_RANGE = 320;
-var ELITE_ATTACK_RANGE = 82, ELITE_ATTACK_CD = 1.1;
+var ELITE_HP = 320, ELITE_DAMAGE = 17, ELITE_R = 34;
+var ELITE_WANDER_SPEED = 55, ELITE_CHASE_SPEED = 135;
+var ELITE_AGGRO_RANGE = 270, ELITE_LEASH_RANGE = 320;
+var ELITE_ATTACK_RANGE = 82, ELITE_ATTACK_CD = 1.3;
 var ELITE_RESPAWN = 55, ELITE_WANDER_RADIUS = 92;
 var ELITE_BUFF_STACKS = 3;
 var ELITE_SKILL_CD = 6.5, ELITE_SKILL_FIRST_CD = 3.2;
 var ELITE_SKILL_WINDUP = 0.75, ELITE_SKILL_RADIUS = 158;
-var ELITE_SKILL_TRIGGER = 215, ELITE_SKILL_DAMAGE = 26;
+var ELITE_SKILL_TRIGGER = 215, ELITE_SKILL_DAMAGE = 18;
 var MONSTER_HOMES = [ {x:ARENA_CX, y:ARENA_CY},
                       {x:ARENA_CX-780, y:ARENA_CY-360},
                       {x:ARENA_CX+780, y:ARENA_CY+360},
@@ -1965,26 +1938,6 @@ function monsterBuffStacks(p){
 }
 function knightKillCount(p){
   return Math.max(0, (p && p.knightKills) | 0);
-}
-function skill1Unlocked(p){
-  return knightKillCount(p) >= SKILL1_UNLOCK_KILLS;
-}
-function skill2Unlocked(p){
-  return knightKillCount(p) >= SKILL2_UNLOCK_KILLS;
-}
-var lastSkillLockToastAt = 0;
-/* 잠긴 액티브를 누르면 왜 안 나가는지 머리 위에 띄운다 */
-function skillLockFeedback(which){
-  if (nowMs() - lastSkillLockToastAt < 1100) return;
-  lastSkillLockToastAt = nowMs();
-  var me = sim.players[myIndex];
-  if (!me) return;
-  var need = which === 2 ? SKILL2_UNLOCK_KILLS : SKILL1_UNLOCK_KILLS;
-  spawnFloater(me.x, me.y - 78,
-               "🔒 미니 기사 " + knightKillCount(me) + "/" + need +
-               " · " + need + "마리 잡으면 액티브" + which + " 해방",
-               "#fde68a", 19);
-  tone(320, 210, 0.1, "square", 0.022);
 }
 function maxHpForPlayer(p){
   /* 몬스터 처치 버프: 단계마다 최대 체력이 늘어난다 */
@@ -4079,14 +4032,8 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
       var buffP = sim.players[attackerIdx];
       if (buffP && buffP.alive){
         var wantStacks = minion.elite ? ELITE_BUFF_STACKS : 1;
-        /* 액티브 해방용 처치 수: 엘리트는 3마리로 센다 */
-        var killsBefore = knightKillCount(buffP);
-        buffP.knightKills = killsBefore + wantStacks;
-        var unlockedSkill =
-          (killsBefore < SKILL1_UNLOCK_KILLS &&
-           buffP.knightKills >= SKILL1_UNLOCK_KILLS) ? 1
-          : (killsBefore < SKILL2_UNLOCK_KILLS &&
-             buffP.knightKills >= SKILL2_UNLOCK_KILLS) ? 2 : 0;
+        /* 머리 위 표시용 처치 수: 엘리트는 3마리로 센다 */
+        buffP.knightKills = knightKillCount(buffP) + wantStacks;
         var gainedStacks = Math.min(wantStacks,
           MONSTER_BUFF_MAX_STACKS - monsterBuffStacks(buffP));
         buffP.monsterBuff = monsterBuffStacks(buffP) + gainedStacks;
@@ -4103,7 +4050,7 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
                    stacks:monsterBuffStacks(buffP),
                    capped:gainedStacks <= 0 ? 1 : 0,
                    gained:gainedStacks, elite:minion.elite ? 1 : 0,
-                   kills:buffP.knightKills, unlocked:unlockedSkill,
+                   kills:buffP.knightKills,
                    amt:Math.round(buffHeal)});
       }
     }
@@ -4906,7 +4853,7 @@ function stepStaffFlurryHold(i, input, dt){
     p.staffFlurryLeft = 0;
     return;
   }
-  var blocked = !skill1Unlocked(p) || !p.alive ||
+  var blocked = !p.alive ||
                 (p.stunT || 0) > 0 || p.rootT > 0 ||
                 (p.launchT || 0) > 0 || (p.guardT || 0) > 0 ||
                 p.castT > 0 || p.charging || p.airT > 0 ||
@@ -5297,7 +5244,6 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
      준비가 끝날 때까지 상대 현재 위치를 따라가고, 수동 조준이면
      정한 방향·위치 그대로 발동한다. 준비 중 쓰러지면 발동하지 않는다. */
   var p = sim.players[i];
-  if (!skill1Unlocked(p)) return false; /* 기사 3마리 전에는 액티브1 잠김 */
   if (!p.alive || p.skillCd > 0 || skillMotionBusy(p) ||
       (p.guardT || 0) > 0 ||
       (p.atkT > 0 && !p.atkFired) ||
@@ -5378,7 +5324,6 @@ function autoSkill2Aim(i, fallbackAngle){
 }
 function tryUseSkill2(i, aimAngle, skillDist, autoAim){
   var p = sim.players[i];
-  if (!skill2Unlocked(p)) return false; /* 기사 6마리 전에는 액티브2 잠김 */
   if (wolfForm(p)) return false; /* 늑대 수인 변신 중 스킬 봉인 */
   if ((p.moveLockT || 0) > 0 && MOVE_SKILLS[p.active2]) return false;
   if (!p.active2 || !p.alive ||
@@ -6612,7 +6557,7 @@ function stepMonster(m, dt){
     tx = home.x; ty = home.y; speed = mChase*0.9;
     if (eliteWindup) speed = 0;
     if (homeDist < 80 && m.hp < m.maxHp)
-      m.hp = Math.min(m.maxHp, m.hp + (m.elite ? 36 : 22)*dt);
+      m.hp = Math.min(m.maxHp, m.hp + (m.elite ? 24 : 14)*dt);
   } else {
     m.wanderT = (m.wanderT || 0) - dt;
     if (m.wanderT <= 0 ||
@@ -6628,7 +6573,7 @@ function stepMonster(m, dt){
     speed = eliteWindup ? 0
       : (m.elite ? ELITE_WANDER_SPEED : MONSTER_WANDER_SPEED);
     if (homeDist < 80 && m.hp < m.maxHp)
-      m.hp = Math.min(m.maxHp, m.hp + (m.elite ? 36 : 22)*dt);
+      m.hp = Math.min(m.maxHp, m.hp + (m.elite ? 24 : 14)*dt);
   }
   if (m.rootT > 0 || m.stunT > 0) speed = 0;
   else if (m.slowT > 0) speed *= AXE_THROW_SLOW_MULT;
@@ -8287,14 +8232,13 @@ function botInput(dt){
      잡아 능력치 버프를 쌓는다. 상대가 가까워지면 사냥을 접는다 */
   var farmMonster = null;
   if (!kitTarget && !scrapTarget && foe.alive && foeDist0 > 640 &&
-      (monsterBuffStacks(me) < MONSTER_BUFF_MAX_STACKS ||
-       knightKillCount(me) < SKILL2_UNLOCK_KILLS) &&
+      monsterBuffStacks(me) < MONSTER_BUFF_MAX_STACKS &&
       me.hp > maxHpForPlayer(me)*0.5){
     var farmBestD = 560;
     for (var fmi=0; fmi<sim.minions.length; fmi++){
       var fm = sim.minions[fmi];
       if (fm.kind !== "monster" || fm.hp <= 0) continue;
-      /* 엘리트는 세니 체력이 넉넉할 때만 노린다 (잡으면 처치 수 3개) */
+      /* 엘리트는 세니 체력이 넉넉할 때만 노린다 (잡으면 강화 3단계) */
       if (fm.elite && me.hp < maxHpForPlayer(me)*0.82) continue;
       var fmd = len(fm.x-me.x, fm.y-me.y);
       if (fmd >= farmBestD) continue;
@@ -12633,7 +12577,6 @@ function canUseSkillInput(){
 }
 function startSkillHold(angle, auto){
   if (skillHoldState || !canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   skillHoldState = { angle:angle, auto:false, dragged:false,
                      released:false, startSent:0 };
 }
@@ -12642,7 +12585,6 @@ function releaseSkillHold(){
 }
 function pressSkill(){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   /* 폴은 톡 누르면 상대 바로 뒤로 순간이동하고(상대가 없으면 조준 방향),
      비치·제티는 방향과 무관하게 발동하므로 몸을 돌리지 않는다.
      앵콜 즉시 사격은 톡 누르면 상대 현재 위치로 자동 조준한다.
@@ -12666,7 +12608,6 @@ function pressSkill(){
 }
 function pressSkillManual(angle, dist){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   lastAim = angle;
   skillFirePending = { auto:false, angle:angle, dist:dist, sentAt:0 };
 }
@@ -20834,7 +20775,6 @@ function canUseSkillInput(){
 }
 function startSkillHold(angle, auto){
   if (skillHoldState || !canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   skillHoldState = { angle:angle, auto:false, dragged:false,
                      released:false, startSent:0 };
 }
@@ -20843,7 +20783,6 @@ function releaseSkillHold(){
 }
 function pressSkill(){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   /* 폴은 톡 누르면 상대 바로 뒤로 순간이동하고(상대가 없으면 조준 방향),
      비치·제티는 방향과 무관하게 발동하므로 몸을 돌리지 않는다.
      앵콜 즉시 사격은 톡 누르면 상대 현재 위치로 자동 조준한다.
@@ -20867,7 +20806,6 @@ function pressSkill(){
 }
 function pressSkillManual(angle, dist){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   lastAim = angle;
   skillFirePending = { auto:false, angle:angle, dist:dist, sentAt:0 };
 }
@@ -29122,7 +29060,6 @@ function canUseSkillInput(){
 }
 function startSkillHold(angle, auto){
   if (skillHoldState || !canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   skillHoldState = { angle:angle, auto:false, dragged:false,
                      released:false, startSent:0 };
 }
@@ -29131,7 +29068,6 @@ function releaseSkillHold(){
 }
 function pressSkill(){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   /* 폴은 톡 누르면 상대 바로 뒤로 순간이동하고(상대가 없으면 조준 방향),
      비치·제티는 방향과 무관하게 발동하므로 몸을 돌리지 않는다.
      앵콜 즉시 사격은 톡 누르면 상대 현재 위치로 자동 조준한다.
@@ -29155,7 +29091,6 @@ function pressSkill(){
 }
 function pressSkillManual(angle, dist){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   lastAim = angle;
   skillFirePending = { auto:false, angle:angle, dist:dist, sentAt:0 };
 }
@@ -37323,7 +37258,6 @@ function canUseSkillInput(){
 }
 function startSkillHold(angle, auto){
   if (skillHoldState || !canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   skillHoldState = { angle:angle, auto:false, dragged:false,
                      released:false, startSent:0 };
 }
@@ -37332,7 +37266,6 @@ function releaseSkillHold(){
 }
 function pressSkill(){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   /* 폴은 톡 누르면 상대 바로 뒤로 순간이동하고(상대가 없으면 조준 방향),
      비치·제티는 방향과 무관하게 발동하므로 몸을 돌리지 않는다.
      앵콜 즉시 사격은 톡 누르면 상대 현재 위치로 자동 조준한다.
@@ -37356,7 +37289,6 @@ function pressSkill(){
 }
 function pressSkillManual(angle, dist){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   lastAim = angle;
   skillFirePending = { auto:false, angle:angle, dist:dist, sentAt:0 };
 }
@@ -45578,7 +45510,6 @@ function canUseSkillInput(){
 }
 function startSkillHold(angle, auto){
   if (skillHoldState || !canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   skillHoldState = { angle:angle, auto:false, dragged:false,
                      released:false, startSent:0 };
 }
@@ -45587,7 +45518,6 @@ function releaseSkillHold(){
 }
 function pressSkill(){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   /* 폴은 톡 누르면 상대 바로 뒤로 순간이동하고(상대가 없으면 조준 방향),
      비치·제티는 방향과 무관하게 발동하므로 몸을 돌리지 않는다.
      앵콜 즉시 사격은 톡 누르면 상대 현재 위치로 자동 조준한다.
@@ -45611,7 +45541,6 @@ function pressSkill(){
 }
 function pressSkillManual(angle, dist){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   lastAim = angle;
   skillFirePending = { auto:false, angle:angle, dist:dist, sentAt:0 };
 }
@@ -53779,7 +53708,6 @@ function canUseSkillInput(){
 }
 function startSkillHold(angle, auto){
   if (skillHoldState || !canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   skillHoldState = { angle:angle, auto:false, dragged:false,
                      released:false, startSent:0 };
 }
@@ -53788,7 +53716,6 @@ function releaseSkillHold(){
 }
 function pressSkill(){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   /* 폴은 톡 누르면 상대 바로 뒤로 순간이동하고(상대가 없으면 조준 방향),
      비치·제티는 방향과 무관하게 발동하므로 몸을 돌리지 않는다.
      앵콜 즉시 사격은 톡 누르면 상대 현재 위치로 자동 조준한다.
@@ -53812,7 +53739,6 @@ function pressSkill(){
 }
 function pressSkillManual(angle, dist){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   lastAim = angle;
   skillFirePending = { auto:false, angle:angle, dist:dist, sentAt:0 };
 }
@@ -62067,7 +61993,6 @@ function canUseSkillInput(){
 }
 function startSkillHold(angle, auto){
   if (skillHoldState || !canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   skillHoldState = { angle:angle, auto:false, dragged:false,
                      released:false, startSent:0 };
 }
@@ -62076,7 +62001,6 @@ function releaseSkillHold(){
 }
 function pressSkill(){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   /* 폴은 톡 누르면 상대 바로 뒤로 순간이동하고(상대가 없으면 조준 방향),
      비치·제티는 방향과 무관하게 발동하므로 몸을 돌리지 않는다.
      앵콜 즉시 사격은 톡 누르면 상대 현재 위치로 자동 조준한다.
@@ -62100,7 +62024,6 @@ function pressSkill(){
 }
 function pressSkillManual(angle, dist){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   lastAim = angle;
   skillFirePending = { auto:false, angle:angle, dist:dist, sentAt:0 };
 }
@@ -69243,17 +69166,6 @@ function handleEvent(ev){
                    Math.round(MONSTER_BUFF_AS*100)*gainedN + "% 방어+" +
                    Math.round(MONSTER_BUFF_DEF*100)*gainedN + "%p",
                     buffCol, 16);
-    if (ev.unlocked){
-      spawnFloater(ev.x, ev.y - 88,
-                   "🔓 액티브" + ev.unlocked + " 해방!",
-                   ev.who === myIndex ? "#7dd3fc" : "#fca5a5", 27);
-      spawnRing(ev.x, ev.y, "rgba(125,211,252,.95)", 104, 0.65, 7);
-      if (ev.who === myIndex){
-        tone(660, 990, 0.16, "sine", 0.05);
-        tone(880, 1320, 0.2, "sine", 0.045, 0.09);
-        if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
-      }
-    }
   } else if (ev.t === "bugExplode"){
     var exR = ev.radius || BUG_EXPLODE_RADIUS;
     spawnImpactFlash(ev.x, ev.y, "#bef264", 58, Math.random()*Math.PI, 0.85);
@@ -70195,7 +70107,7 @@ function applySnapshot(snap){
     p.skillLockT = a[117] || 0;
     p.arrowStormT = a[118] || 0; p.moveLockT = a[119] || 0;
     p.monsterBuff = a[69] | 0; /* 몬스터 버프 단계 동기화 */
-    p.knightKills = a[70] | 0; /* 기사 처치 수(액티브 해방) 동기화 */
+    p.knightKills = a[70] | 0; /* 기사 처치 수(머리 위 표시) 동기화 */
     p.burnT = a[44] || 0; p.rootT = a[45] || 0; p.castDist = a[46] || 0;
     p.divineShield = a[29] || 0;
     p.airT = a[17] || 0; p.airDur = a[18] || 0;
@@ -70882,7 +70794,6 @@ function canUseSkillInput(){
 }
 function startSkillHold(angle, auto){
   if (skillHoldState || !canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   skillHoldState = { angle:angle, auto:false, dragged:false,
                      released:false, startSent:0 };
 }
@@ -70891,7 +70802,6 @@ function releaseSkillHold(){
 }
 function pressSkill(){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   /* 폴은 톡 누르면 상대 바로 뒤로 순간이동하고(상대가 없으면 조준 방향),
      비치·제티는 방향과 무관하게 발동하므로 몸을 돌리지 않는다.
      앵콜 즉시 사격은 톡 누르면 상대 현재 위치로 자동 조준한다.
@@ -70915,7 +70825,6 @@ function pressSkill(){
 }
 function pressSkillManual(angle, dist){
   if (!canUseSkillInput()) return;
-  if (!skill1Unlocked(sim.players[myIndex])){ skillLockFeedback(1); return; }
   lastAim = angle;
   skillFirePending = { auto:false, angle:angle, dist:dist, sentAt:0 };
 }
@@ -75987,8 +75896,7 @@ function drawPlayer(i, pos, isMe, clone){
     ctx.save();
     ctx.fillStyle = "rgba(5,8,15,.85)";
     roundRect(badgeL, badgeY-11, badgeW, 22, 11); ctx.fill();
-    ctx.strokeStyle = knightKills >= SKILL2_UNLOCK_KILLS
-      ? "rgba(253,224,71,.98)" : "rgba(250,204,21,.75)";
+    ctx.strokeStyle = "rgba(250,204,21,.85)";
     ctx.lineWidth = 1.7;
     roundRect(badgeL, badgeY-11, badgeW, 22, 11); ctx.stroke();
     /* 보라 깃털 (미니 기사 진영색) */
@@ -80862,7 +80770,6 @@ function updateSkillButton(){
   var icon = me.active;
   var cls = "ready", cdCover = 0, cdText = "";
   var dots = -1, dotsTotal = 3, elColor = "", ariaState = "준비 완료";
-  var skillBadge = "";
   var cdLeft = 0, cdTotal = def.cd;
   if (me.char === "paul"){
     dots = me.skillCharges;
@@ -80976,19 +80883,10 @@ function updateSkillButton(){
       cls = "aiming"; ariaState = skillDrag.active ? "놓으면 발동" : "자동 조준";
     }
   }
-  if (!skill1Unlocked(me)){
-    /* 해방 전: 회색 잠김 + 🔒 처치 수/3 배지, 덮개는 진행만큼 차오른다 */
-    cls = "locked"; icon = me.active; elColor = ""; dots = -1;
-    cdCover = (1 - knightKillCount(me)/SKILL1_UNLOCK_KILLS)*100;
-    skillBadge = "🔒 " + knightKillCount(me) + "/" + SKILL1_UNLOCK_KILLS;
-    ariaState = "잠김 · 미니 기사 " + knightKillCount(me) + "/" +
-      SKILL1_UNLOCK_KILLS + " · " + SKILL1_UNLOCK_KILLS +
-      "마리 잡으면 해방 (엘리트는 3마리)";
-  }
   var aria = def.name + " · " + ariaState;
   var iconScale = (me.char === "ray" && me.charging)
     ? 1 + orbChargeFrac(me)*0.5 : 1;
-  var key = me.char + "|" + icon + "|" + cls + "|" + dots + "/" + dotsTotal + "|" + skillBadge + "|" + elColor + "|" + aria +
+  var key = me.char + "|" + icon + "|" + cls + "|" + dots + "/" + dotsTotal + "|" + elColor + "|" + aria +
     "|" + Math.round(iconScale*20);
   if (key !== skillBtnCache){
     skillBtnCache = key;
@@ -81012,11 +80910,6 @@ function updateSkillButton(){
       }
     }
     btn.setAttribute("aria-label", aria);
-    var skillCountEl = $("skillCount");
-    if (skillCountEl){
-      skillCountEl.hidden = !skillBadge;
-      if (skillBadge) skillCountEl.textContent = skillBadge;
-    }
   }
   setCdFill("skill", clamp(cdCover,0,100)/100);
 }
@@ -81096,15 +80989,6 @@ function updateSkill2Button(){
     if (skill2Drag.cancel){ icon = "cancel"; cls = "cancel"; ariaState = "놓으면 취소"; }
     else { cls = "aiming"; ariaState = skill2Drag.active ? "놓으면 발동" : "자동 조준"; }
   }
-  var locked2 = !skill2Unlocked(me);
-  if (locked2){
-    /* 해방 전: 회색 잠김 + 🔒 처치 수/6 배지 */
-    cls = "locked"; icon = key2; dots2 = -1; lilyOn = false; trapN = 0;
-    badge2Text = "🔒 " + knightKillCount(me) + "/" + SKILL2_UNLOCK_KILLS;
-    ariaState = "잠김 · 미니 기사 " + knightKillCount(me) + "/" +
-      SKILL2_UNLOCK_KILLS + " · " + SKILL2_UNLOCK_KILLS +
-      "마리 잡으면 해방 (엘리트는 3마리)";
-  }
   var aria = def.name + " · " + ariaState;
   var key = me.char + "|" + icon + "|" + cls + "|" + trapN + "|" + badge2Text + "|" + dots2 + "/" + dots2Total + "|" + (lilyOn?1:0) + "|" + aria;
   if (key !== skill2BtnCache){
@@ -81123,13 +81007,8 @@ function updateSkill2Button(){
       }
     }
     btn.setAttribute("aria-label", aria);
-    var countEl = $("skill2Count");
-    countEl.hidden = trapN < 0 || !badge2Text;
-    if (trapN >= 0 && badge2Text) countEl.textContent = badge2Text;
   }
-  setCdFill("skill2", locked2
-    ? clamp(1 - knightKillCount(me)/SKILL2_UNLOCK_KILLS, 0, 1)
-    : wolfForm(me) ? 1
+  setCdFill("skill2", wolfForm(me) ? 1
     : clamp(cdLeft > 0 ? cdLeft/(isHolyMove ? HOLY_MOVE_RECHARGE : def.cd) : 0, 0, 1));
 }
 
@@ -81178,8 +81057,8 @@ function updateSpellButton(){
    캐릭터를 고르면 그 캐릭터의 기본 공격 + 액티브 1개 + 패시브 1개가 고정으로 따라온다. */
 function skillKindLabel(kind){
   return kind === "basic" ? "기본 공격"
-    : (kind === "active" ? "액티브 1 · 🔒 기사 " + SKILL1_UNLOCK_KILLS
-    : (kind === "active2" ? "액티브 2 · 🔒 기사 " + SKILL2_UNLOCK_KILLS
+    : (kind === "active" ? "액티브 1"
+    : (kind === "active2" ? "액티브 2"
        : "패시브"));
 }
 function skillRowHtml(key, kind, charId){
@@ -83027,8 +82906,6 @@ document.addEventListener("visibilitychange", function(){
       endDrag(skillDrag.id, false);
     }
     var me = sim.players[myIndex];
-    if (mode !== "lobby" && me.alive && sim.phase === "playing" &&
-        !skill1Unlocked(me)){ skillLockFeedback(1); return; }
     if (mode === "lobby" || !me.alive || me.skillCd > 0 ||
         (me.char === "paul" && me.skillCharges <= 0) ||
         (me.char === "junbong" && (me.staffCharges || 0) <= 0) ||
@@ -83107,7 +82984,6 @@ var skill2Drag = null;
 var skill2DragEnd = null;
 function pressSkill2(){
   if (!canUseSkillInput() || !skill2Of(myCharacter)) return;
-  if (!skill2Unlocked(sim.players[myIndex])){ skillLockFeedback(2); return; }
   var fallback = lastAim;
   var foe = sim.players[1-myIndex];
   if (foe && foe.alive && foe.stealthT <= 0 && mode !== "lobby"){
@@ -83121,7 +82997,6 @@ function pressSkill2(){
 }
 function pressSkill2Manual(angle, dist){
   if (!canUseSkillInput() || !skill2Of(myCharacter)) return;
-  if (!skill2Unlocked(sim.players[myIndex])){ skillLockFeedback(2); return; }
   lastAim = angle;
   skill2FirePending = { auto:false, angle:angle, dist:dist, sentAt:0 };
 }
@@ -83158,9 +83033,6 @@ function pressSkill2Manual(angle, dist){
       endDrag(skill2Drag.id, false);
     }
     var me = sim.players[myIndex];
-    if (mode !== "lobby" && me.alive && me.active2 &&
-        sim.phase === "playing" &&
-        !skill2Unlocked(me)){ skillLockFeedback(2); return; }
     if (mode === "lobby" || !me.alive || !me.active2 ||
         (me.skill2Cd || 0) > 0 || sim.phase !== "playing") return;
     var rect = btn.getBoundingClientRect();
