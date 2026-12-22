@@ -11428,6 +11428,11 @@ function drawCharacterFinish(g, c, empoweredReady, altState){
 function drawBugMinion(m, pos){
   /* 작은 군체 곤충: 초록+검정 마디 몸통, 다리 6개와 큰턱 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.35)*0.5 : 1;
+  var motionK = reducedMotionFx ? 0.35 : 1;
+  var hitK = (m.hitT || 0) > 0
+    ? Math.pow(clamp(m.hitT/0.28, 0, 1), 0.7) * (m.hitPower || 1) : 0;
+  var hitOff = hitK * 7 * motionK;
+  var roll = Math.sin(nowMs()/90 + pos.x*0.05) * 0.04 * motionK;
   if ((m.chargeT || 0) > 0){
     /* 돌진 중: 속도선 잔상과 맥동 링 */
     if (Math.random() < 0.85)
@@ -19531,6 +19536,11 @@ function drawCharacterFinish(g, c, empoweredReady, altState){
 function drawBugMinion(m, pos){
   /* 작은 군체 곤충: 초록+검정 마디 몸통, 다리 6개와 큰턱 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.35)*0.5 : 1;
+  var motionK = reducedMotionFx ? 0.35 : 1;
+  var hitK = (m.hitT || 0) > 0
+    ? Math.pow(clamp(m.hitT/0.28, 0, 1), 0.7) * (m.hitPower || 1) : 0;
+  var hitOff = hitK * 7 * motionK;
+  var roll = Math.sin(nowMs()/90 + pos.x*0.05) * 0.04 * motionK;
   if ((m.chargeT || 0) > 0){
     /* 돌진 중: 속도선 잔상과 맥동 링 */
     if (Math.random() < 0.85)
@@ -27722,6 +27732,11 @@ function drawCharacterFinish(g, c, empoweredReady, altState){
 function drawBugMinion(m, pos){
   /* 작은 군체 곤충: 초록+검정 마디 몸통, 다리 6개와 큰턱 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.35)*0.5 : 1;
+  var motionK = reducedMotionFx ? 0.35 : 1;
+  var hitK = (m.hitT || 0) > 0
+    ? Math.pow(clamp(m.hitT/0.28, 0, 1), 0.7) * (m.hitPower || 1) : 0;
+  var hitOff = hitK * 7 * motionK;
+  var roll = Math.sin(nowMs()/90 + pos.x*0.05) * 0.04 * motionK;
   if ((m.chargeT || 0) > 0){
     /* 돌진 중: 속도선 잔상과 맥동 링 */
     if (Math.random() < 0.85)
@@ -35825,6 +35840,11 @@ function drawCharacterFinish(g, c, empoweredReady, altState){
 function drawBugMinion(m, pos){
   /* 작은 군체 곤충: 초록+검정 마디 몸통, 다리 6개와 큰턱 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.35)*0.5 : 1;
+  var motionK = reducedMotionFx ? 0.35 : 1;
+  var hitK = (m.hitT || 0) > 0
+    ? Math.pow(clamp(m.hitT/0.28, 0, 1), 0.7) * (m.hitPower || 1) : 0;
+  var hitOff = hitK * 7 * motionK;
+  var roll = Math.sin(nowMs()/90 + pos.x*0.05) * 0.04 * motionK;
   if ((m.chargeT || 0) > 0){
     /* 돌진 중: 속도선 잔상과 맥동 링 */
     if (Math.random() < 0.85)
@@ -43982,6 +44002,11 @@ function drawCharacterFinish(g, c, empoweredReady, altState){
 function drawBugMinion(m, pos){
   /* 작은 군체 곤충: 초록+검정 마디 몸통, 다리 6개와 큰턱 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.35)*0.5 : 1;
+  var motionK = reducedMotionFx ? 0.35 : 1;
+  var hitK = (m.hitT || 0) > 0
+    ? Math.pow(clamp(m.hitT/0.28, 0, 1), 0.7) * (m.hitPower || 1) : 0;
+  var hitOff = hitK * 7 * motionK;
+  var roll = Math.sin(nowMs()/90 + pos.x*0.05) * 0.04 * motionK;
   if ((m.chargeT || 0) > 0){
     /* 돌진 중: 속도선 잔상과 맥동 링 */
     if (Math.random() < 0.85)
@@ -52085,6 +52110,11 @@ function drawCharacterFinish(g, c, empoweredReady, altState){
 function drawBugMinion(m, pos){
   /* 작은 군체 곤충: 초록+검정 마디 몸통, 다리 6개와 큰턱 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.35)*0.5 : 1;
+  var motionK = reducedMotionFx ? 0.35 : 1;
+  var hitK = (m.hitT || 0) > 0
+    ? Math.pow(clamp(m.hitT/0.28, 0, 1), 0.7) * (m.hitPower || 1) : 0;
+  var hitOff = hitK * 7 * motionK;
+  var roll = Math.sin(nowMs()/90 + pos.x*0.05) * 0.04 * motionK;
   if ((m.chargeT || 0) > 0){
     /* 돌진 중: 속도선 잔상과 맥동 링 */
     if (Math.random() < 0.85)
@@ -60276,6 +60306,11 @@ function drawCharacterFinish(g, c, empoweredReady, altState){
 function drawBugMinion(m, pos){
   /* 작은 군체 곤충: 초록+검정 마디 몸통, 다리 6개와 큰턱 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.35)*0.5 : 1;
+  var motionK = reducedMotionFx ? 0.35 : 1;
+  var hitK = (m.hitT || 0) > 0
+    ? Math.pow(clamp(m.hitT/0.28, 0, 1), 0.7) * (m.hitPower || 1) : 0;
+  var hitOff = hitK * 7 * motionK;
+  var roll = Math.sin(nowMs()/90 + pos.x*0.05) * 0.04 * motionK;
   if ((m.chargeT || 0) > 0){
     /* 돌진 중: 속도선 잔상과 맥동 링 */
     if (Math.random() < 0.85)
@@ -68379,6 +68414,11 @@ function drawCharacterFinish(g, c, empoweredReady, altState){
 function drawBugMinion(m, pos){
   /* 작은 군체 곤충: 초록+검정 마디 몸통, 다리 6개와 큰턱 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.35)*0.5 : 1;
+  var motionK = reducedMotionFx ? 0.35 : 1;
+  var hitK = (m.hitT || 0) > 0
+    ? Math.pow(clamp(m.hitT/0.28, 0, 1), 0.7) * (m.hitPower || 1) : 0;
+  var hitOff = hitK * 7 * motionK;
+  var roll = Math.sin(nowMs()/90 + pos.x*0.05) * 0.04 * motionK;
   if ((m.chargeT || 0) > 0){
     /* 돌진 중: 속도선 잔상과 맥동 링 */
     if (Math.random() < 0.85)
@@ -72395,9 +72435,9 @@ function render(dt){
     ctx.beginPath(); ctx.moveTo(trc.x, trc.y); ctx.lineTo(trEx, trEy); ctx.stroke();
     ctx.restore();
   }
-  /* 기본 공격 방향 표시: 긴 조준선 없이 캐릭터 앞 짧은 셰브론 두 개로만
-     방향을 보여준다. 실제 범위·판정은 공격 이펙트(궤적 밴드·투사체)가
-     그대로 보여준다. 앵콜도 마찬가지라 조준 중 긴 선은 없다. */
+  /* 기본 공격 방향 표시: 원거리 캐릭터만 내 화면에 옅은 조준선을 그리고
+     (상대 조준선은 보이지 않는다), 근접 캐릭터는 조준선 없이 캐릭터 앞
+     짧은 셰브론 두 개로만 방향을 보여준다. */
   if (mode !== "lobby" && me.alive && sim.phase === "playing" &&
       (len(joyState.R.x,joyState.R.y) > 0.32 ||
        ((me.char === "encore" || me.char === "atakan")
@@ -72432,6 +72472,29 @@ function render(dt){
     var aimPx = -aimUy, aimPy = aimUx;
     var aimBase = playerRadius(me) + 16 + aimPulse*4;
     ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (!isMeleeChar(me.char)){
+      /* 원거리 조준선: 모든 원거리 캐릭터가 같은 모양으로, 옅게 그린다.
+         벽·엄폐물에서 끊기고 은신한 상대 위치는 드러내지 않는다 */
+      var foeAim = sim.players[1-myIndex], foeAimPos = positions[1-myIndex];
+      var aimLen = rayBlockDist(myIndex, mp.x, mp.y, lastAim,
+        basicRangeFor(me.char), { wall:true, pad:2, hitPad:2,
+          blockPlayer:true, playerX:foeAimPos.x, playerY:foeAimPos.y,
+          playerR:playerRadius(foeAim),
+          playerAlive:foeAim.alive && foeAim.stealthT <= 0 });
+      if (aimLen > playerRadius(me) + 20){
+        var aimEx = mp.x + aimUx*aimLen, aimEy = mp.y + aimUy*aimLen;
+        ctx.strokeStyle = "rgba(255,255,255,.30)"; ctx.lineWidth = 3;
+        ctx.setLineDash([10,9]);
+        ctx.beginPath();
+        ctx.moveTo(mp.x + aimUx*(playerRadius(me)+14),
+                   mp.y + aimUy*(playerRadius(me)+14));
+        ctx.lineTo(aimEx, aimEy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(255,255,255,.45)";
+        ctx.beginPath(); ctx.arc(aimEx, aimEy, 3.5, 0, Math.PI*2); ctx.fill();
+      }
+    } else {
     /* 강화 공격이면 금빛 후광을 깔아 한눈에 구분한다 */
     if (empoweredAim){
       ctx.strokeStyle = "rgba(250,204,21,.35)"; ctx.lineWidth = 13;
@@ -72456,6 +72519,7 @@ function render(dt){
       ctx.lineTo(mp.x + aimUx*(chvD-9) - aimPx*chvW,
                  mp.y + aimUy*(chvD-9) - aimPy*chvW);
       ctx.stroke();
+    }
     }
     ctx.globalAlpha = 1;
     /* 앵콜 발사 준비 완료: 몸 둘레 링으로만 알린다 */
@@ -74706,6 +74770,7 @@ var ROOM_INVITE_BASE = "https://bbitty9797-dotcom.github.io/character-arena/";
 var intentionalLeave = false, connectTimeout = null, hiResendAt = 0;
 var lastSnapAt = 0, lastGuestInputAt = 0, pingMs = null;
 var guestLeftShown = false;
+var joinRetryTimer = null, guestFailHandler = null;
 
 function lobbyError(msg){
   var el = $("lobbyErr"); el.textContent = msg || ""; el.classList.toggle("show", !!msg);
@@ -74720,6 +74785,8 @@ function webrtcSupported(){
 function cleanupConnection(){
   resetAllInputs();
   clearTimeout(connectTimeout); connectTimeout = null;
+  clearTimeout(joinRetryTimer); joinRetryTimer = null;
+  guestFailHandler = null;
   peerSession++; /* 진행 중이던 PeerJS 콜백을 무효화한다 */
   if (conn){ try { conn.close(); } catch(e){} conn = null; }
   dc = null;
@@ -74739,6 +74806,8 @@ function leaveToLobby(msg){
   }, 80);
   roomCode = ""; roomInviteLinkValue = "";
   clearTimeout(connectTimeout);
+  clearTimeout(joinRetryTimer); joinRetryTimer = null;
+  guestFailHandler = null;
   mode = "lobby"; myIndex = 0;
   hostWaiting = false; guestWelcomed = false; guestWaiting = false;
   guestLeftShown = false;
@@ -74902,6 +74971,8 @@ function handleGuestData(msg){
       lastSnapSeq = -1;
       statusOverride = "";
       clearTimeout(connectTimeout);
+      clearTimeout(joinRetryTimer); joinRetryTimer = null;
+      guestFailHandler = null;
       clearFragment();
       clearRoomParam();
       resetSeries();
@@ -74943,7 +75014,25 @@ function guestDisconnected(byChoice){
    링크로 바로 붙는다. PeerJS 라이브러리는 방을 만들거나 참가할 때만
    CDN에서 불러온다. */
 var ROOM_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; /* 헷갈리는 I·L·O·0·1 제외 */
-var PEERJS_CDN = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+var PEERJS_CDNS = [
+  "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
+  "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"
+];
+/* 기본 STUN/TURN(UDP)만으로는 와이파이·모바일망 조합에서 직접 연결이
+   막혀 '참가 중'에서 멈추는 경우가 있어, TCP·TLS(443) TURN을 함께 둔다 */
+var PEER_ICE_SERVERS = [
+  { urls:"stun:stun.l.google.com:19302" },
+  { urls:"stun:stun1.l.google.com:19302" },
+  { urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],
+    username:"peerjs", credential:"peerjsp" },
+  { urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443",
+          "turns:openrelay.metered.ca:443"],
+    username:"openrelayproject", credential:"openrelayproject" }
+];
+function peerOptions(){
+  return { debug:0, config:{ iceServers:PEER_ICE_SERVERS } };
+}
 function roomHostError(msg){
   var el = $("roomHostErr"); el.textContent = msg || ""; el.classList.toggle("show", !!msg);
 }
@@ -75008,23 +75097,33 @@ function loadPeerJs(){
   if (window.Peer) return Promise.resolve(window.Peer);
   if (peerJsLoading) return peerJsLoading;
   peerJsLoading = new Promise(function(resolve, reject){
-    var script = document.createElement("script");
-    script.src = PEERJS_CDN;
-    var timer = setTimeout(function(){
-      peerJsLoading = null;
-      reject(new Error("peerjs-timeout"));
-    }, 15000);
-    script.onload = function(){
-      clearTimeout(timer);
-      if (window.Peer) resolve(window.Peer);
-      else { peerJsLoading = null; reject(new Error("peerjs-missing")); }
-    };
-    script.onerror = function(){
-      clearTimeout(timer);
-      peerJsLoading = null;
-      reject(new Error("peerjs-load"));
-    };
-    document.head.appendChild(script);
+    var idx = 0;
+    function tryNext(){
+      if (idx >= PEERJS_CDNS.length){
+        peerJsLoading = null;
+        reject(new Error("peerjs-load"));
+        return;
+      }
+      var script = document.createElement("script");
+      script.src = PEERJS_CDNS[idx++];
+      var done = false;
+      var timer = setTimeout(function(){
+        if (!done){ done = true; tryNext(); }
+      }, 8000);
+      script.onload = function(){
+        if (done) return;
+        done = true; clearTimeout(timer);
+        if (window.Peer) resolve(window.Peer);
+        else tryNext();
+      };
+      script.onerror = function(){
+        if (done) return;
+        done = true; clearTimeout(timer);
+        tryNext();
+      };
+      document.head.appendChild(script);
+    }
+    tryNext();
   });
   return peerJsLoading;
 }
@@ -75050,20 +75149,24 @@ function attachPeerConn(pconn, role){
   conn = wrapper;
   pconn.on("open", function(){
     wrapper.open = true;
-    clearTimeout(connectTimeout);
     if (role === "guest"){
+      /* 입장 확인(welcome)까지의 마감은 joinRoom 타이머가 맡는다 */
       wrapper.send({k:"hi", name:names[1], skill:myLoadout()});
       hiResendAt = nowMs() + 800;
-      if (guestWaiting) $("roomGuestWaitText").textContent = "연결됐어요. 대결을 시작합니다…";
-      connectTimeout = setTimeout(function(){
-        if (guestWaiting && !guestWelcomed && conn === wrapper){
-          roomGuestError("상대 화면에서 연결 확인이 안 돼요. 상대가 방 화면을 열어두고 있는지 확인하고 다시 시도해 주세요.");
-          $("roomGuestWaitText").textContent = "연결 대기 중…";
-          $("retryRoomJoinBtn").hidden = false;
-        }
-      }, 15000);
+      if (guestWaiting) $("roomGuestWaitText").textContent = "연결됐어요. 입장 확인 중…";
     } else if (hostWaiting){
       $("roomHostWaitText").textContent = "연결됐어요. 상대 입장 확인 중…";
+      /* 연결만 되고 입장 신호가 안 오면(상대 화면이 멈춘 경우) 연결을
+         비워 같은 코드로 다시 참가할 수 있게 한다 */
+      setTimeout(function(){
+        if (hostWaiting && conn === wrapper && !wrapper._welcomed){
+          conn = null; dc = null;
+          try { wrapper.close(); } catch(e){}
+          roomHostError("상대 입장 확인이 안 돼요. 상대가 방 화면을 켜둔 채로 같은 코드로 다시 참가해 달라고 해주세요.");
+          $("roomHostWaitText").textContent =
+            "상대가 코드 " + roomCode + " 로 참가하길 기다리는 중…";
+        }
+      }, 12000);
     }
   });
   pconn.on("data", function(data){
@@ -75102,8 +75205,19 @@ function attachPeerConn(pconn, role){
     if (state === "disconnected" && inGame()) statusOverride = "연결이 불안정해요…";
     else if ((state === "connected" || state === "completed") &&
              statusOverride === "연결이 불안정해요…") statusOverride = "";
-    else if (state === "failed" && inGame()){
-      if (role === "host") opponentLeft(false); else guestDisconnected(false);
+    else if (state === "failed"){
+      if (inGame()){
+        if (role === "host") opponentLeft(false); else guestDisconnected(false);
+      } else if (role === "guest" && guestWaiting && !guestWelcomed &&
+                 guestFailHandler){
+        /* 직접 연결 실패를 마감까지 기다리지 않고 바로 재시도한다 */
+        guestFailHandler("ice");
+      } else if (role === "host" && hostWaiting){
+        conn = null; dc = null;
+        roomHostError("상대 연결이 끊겼어요. 같은 방 코드로 다시 참가할 수 있어요.");
+        $("roomHostWaitText").textContent =
+          "상대가 코드 " + roomCode + " 로 참가하길 기다리는 중…";
+      }
     }
   });
   return wrapper;
@@ -75143,9 +75257,9 @@ function createRoom(){
     $("roomInviteLink").value = "";
   });
 }
-function openRoomPeer(PeerCtor, session, attempt){
-  var code = makeRoomCode(), p;
-  try { p = new PeerCtor(roomPeerId(code), { debug:0 }); }
+function openRoomPeer(PeerCtor, session, attempt, fixedCode){
+  var code = fixedCode || makeRoomCode(), p;
+  try { p = new PeerCtor(roomPeerId(code), peerOptions()); }
   catch(e){
     roomHostError(roomPeerErrorText(""));
     $("roomHostWaitText").textContent = "방 만들기에 실패했어요";
@@ -75166,37 +75280,72 @@ function openRoomPeer(PeerCtor, session, attempt){
       "상대가 코드 " + code + " 로 참가하길 기다리는 중…";
   });
   p.on("connection", function(pconn){
-    if (session !== peerSession || peer !== p || (conn && conn.open)){
+    if (session !== peerSession || peer !== p || !hostWaiting){
       try { pconn.close(); } catch(e){}
       return;
     }
+    /* 대기 중 새 참가가 오면 낡은 연결(재시도 전 연결 등)을 교체한다.
+       예전에는 열린 연결이 남아 있으면 새 참가를 거절해, 상대가 다시
+       시도해도 영원히 '참가 중'에서 멈췄다 */
+    if (conn){
+      var stale = conn; conn = null; dc = null;
+      try { stale.close(); } catch(e){}
+    }
     roomHostError("");
     attachPeerConn(pconn, "host");
-    if (hostWaiting) $("roomHostWaitText").textContent = "상대가 들어왔어요. 연결 중…";
+    $("roomHostWaitText").textContent = "상대가 들어왔어요. 연결 중…";
   });
   p.on("disconnected", function(){
     /* 시그널링만 끊긴 경우 기존 게임 연결은 유지하고 서버에만 다시 붙는다 */
-    if (session !== peerSession || peer !== p || p.destroyed) return;
+    if (session !== peerSession || peer !== p) return;
+    if (p.destroyed){
+      if (hostWaiting && roomCode)
+        openRoomPeer(PeerCtor, session, 0, roomCode);
+      return;
+    }
     try { p.reconnect(); } catch(e){}
   });
   p.on("error", function(err){
     if (session !== peerSession || peer !== p) return;
     var type = err && err.type;
     if (type === "unavailable-id" && attempt < 6 && hostWaiting){
-      /* 코드가 겹쳤으면 새 코드를 뽑아 다시 연다 */
       if (peer === p) peer = null;
       try { p.destroy(); } catch(e){}
-      openRoomPeer(PeerCtor, session, attempt + 1);
+      if (roomCode){
+        /* 이미 알려준 코드가 서버에 아직 남아 있는 경우: 코드가 바뀌면
+           상대가 입력한 코드가 무효가 되므로 같은 코드로 다시 연다 */
+        $("roomHostWaitText").textContent = "방 연결을 다시 여는 중… 코드는 그대로예요";
+        setTimeout(function(){
+          if (session === peerSession && hostWaiting)
+            openRoomPeer(PeerCtor, session, attempt + 1, roomCode);
+        }, 2000);
+      } else {
+        /* 코드가 겹쳤으면 새 코드를 뽑아 다시 연다 */
+        openRoomPeer(PeerCtor, session, attempt + 1);
+      }
       return;
     }
     if (hostWaiting){
       roomHostError(roomPeerErrorText(type));
-      $("roomHostWaitText").textContent = "방을 열지 못했어요";
+      $("roomHostWaitText").textContent = roomCode
+        ? "방 연결이 불안정해요. 다시 연결하는 중…"
+        : "방을 열지 못했어요";
     }
   });
 }
-function joinRoom(rawCode){
+/* 방을 열어두고 다른 앱에 다녀오면 시그널링이 끊겨 코드가 죽을 수 있다.
+   대기 중에는 주기적으로 확인해 같은 코드로 다시 붙는다 */
+setInterval(function(){
+  if (mode !== "host" || !hostWaiting || !peer || !roomCode) return;
+  if (peer.destroyed){
+    if (window.Peer) openRoomPeer(window.Peer, peerSession, 0, roomCode);
+  } else if (peer.disconnected){
+    try { peer.reconnect(); } catch(e){}
+  }
+}, 4000);
+function joinRoom(rawCode, attempt){
   ensureAudio();
+  attempt = attempt || 0;
   var code = cleanRoomCode(rawCode);
   if (!code){
     lobbyError("방 코드 6자리를 정확히 입력해 주세요. (숫자 0·1, 영문 I·L·O는 쓰지 않아요)");
@@ -75218,49 +75367,72 @@ function joinRoom(rawCode){
   endOverlayShown = false; statusOverride = "연결 중…";
   lastAim = Math.PI/2; lastSnapSeq = -1;
   $("roomGuestCodeText").textContent = code;
-  $("roomGuestWaitText").textContent = "방 " + code + " 에 연결 중…";
+  $("roomGuestWaitText").textContent = attempt > 0
+    ? "다시 연결하는 중… (" + (attempt+1) + "/3)"
+    : "방 " + code + " 에 연결 중…";
   $("retryRoomJoinBtn").hidden = true;
   hideOverlay(); refreshChrome();
   var session = ++peerSession;
-  loadPeerJs().then(function(PeerCtor){
-    if (session !== peerSession || mode !== "guest" || !guestWaiting) return;
-    var p;
-    try { p = new PeerCtor({ debug:0 }); }
-    catch(e){ throw e; }
-    peer = p;
+  var settled = false;
+  /* 어느 단계에서 멈춰도 '참가 중'에 머물지 않게: 자동으로 두 번 더
+     시도하고, 그래도 안 되면 이유와 다음 행동을 화면에 보여준다 */
+  function fail(reason){
+    if (settled || session !== peerSession || guestWelcomed || !guestWaiting)
+      return;
+    settled = true;
     clearTimeout(connectTimeout);
-    connectTimeout = setTimeout(function(){
-      if (session !== peerSession || guestWelcomed) return;
-      roomGuestError("연결이 오래 걸리고 있어요. 코드가 맞는지, 상대가 방 화면을 열어두고 있는지 확인해 주세요.");
-      $("roomGuestWaitText").textContent = "연결 대기 중…";
+    if (attempt < 2){
+      $("roomGuestWaitText").textContent = reason === "peer-unavailable"
+        ? "방을 찾는 중… 상대 화면이 켜져 있는지 확인해 주세요 (다시 시도 " +
+          (attempt+2) + "/3)"
+        : "연결이 늦어져 다시 시도하는 중… (" + (attempt+2) + "/3)";
+      joinRetryTimer = setTimeout(function(){
+        if (session !== peerSession || !guestWaiting || guestWelcomed) return;
+        if (conn && conn.open){
+          /* 직접 연결은 됐고 입장 확인만 늦는 중이면 끊지 않고 더 기다린다 */
+          attempt++;
+          settled = false;
+          guestFailHandler = fail;
+          connectTimeout = setTimeout(function(){ fail("timeout"); }, 8000);
+          return;
+        }
+        joinRoom(code, attempt + 1);
+      }, reason === "peer-unavailable" ? 2500 : 800);
+    } else {
+      roomGuestError("연결에 실패했어요. 상대가 방 화면을 열어둔 채로 있는지, " +
+        "두 사람 다 같은 웹사이트를 새로고침했는지 확인하고 ‘다시 시도’를 눌러 주세요. " +
+        "그래도 안 되면 한쪽이 와이파이와 모바일 데이터를 바꿔 보세요.");
+      $("roomGuestWaitText").textContent = "연결에 실패했어요";
       $("retryRoomJoinBtn").hidden = false;
-    }, 20000);
+    }
+  }
+  guestFailHandler = fail;
+  clearTimeout(connectTimeout);
+  connectTimeout = setTimeout(function(){ fail("timeout"); }, 13000);
+  loadPeerJs().then(function(PeerCtor){
+    if (session !== peerSession || mode !== "guest" || !guestWaiting || settled)
+      return;
+    $("roomGuestWaitText").textContent = "연결 서버에 접속 중…";
+    var p;
+    try { p = new PeerCtor(peerOptions()); }
+    catch(e){ fail("peer"); return; }
+    peer = p;
     p.on("open", function(){
-      if (session !== peerSession || peer !== p) return;
+      if (session !== peerSession || peer !== p || settled) return;
+      $("roomGuestWaitText").textContent =
+        "방 " + code + " 를 찾았어요. 상대와 직접 연결 중…";
       attachPeerConn(p.connect(roomPeerId(code), { reliable:false }), "guest");
     });
     p.on("disconnected", function(){
-      if (session !== peerSession || peer !== p || p.destroyed) return;
+      if (session !== peerSession || peer !== p || p.destroyed || settled)
+        return;
       try { p.reconnect(); } catch(e){}
     });
     p.on("error", function(err){
       if (session !== peerSession || peer !== p || guestWelcomed) return;
-      var type = err && err.type;
-      clearTimeout(connectTimeout);
-      if (type === "peer-unavailable"){
-        roomGuestError("방 코드 " + code + " 를 찾지 못했어요. 코드가 맞는지, 상대가 방 화면을 열어두고 있는지 확인해 주세요.");
-      } else {
-        roomGuestError(roomPeerErrorText(type));
-      }
-      $("roomGuestWaitText").textContent = "연결에 실패했어요";
-      $("retryRoomJoinBtn").hidden = false;
+      fail(err && err.type ? err.type : "peer");
     });
-  }).catch(function(){
-    if (session !== peerSession) return;
-    roomGuestError("방 코드 연결 서버(PeerJS)에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
-    $("roomGuestWaitText").textContent = "연결에 실패했어요";
-    $("retryRoomJoinBtn").hidden = false;
-  });
+  }).catch(function(){ fail("cdn"); });
 }
 
 /* ---- 복사 / 공유 ---- */
