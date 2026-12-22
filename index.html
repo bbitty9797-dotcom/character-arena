@@ -15,6 +15,7 @@
     --joy:clamp(92px,29vw,128px);
     --skill:clamp(72px,22vw,96px);
     --spell:clamp(50px,15vw,64px);
+    --skill2:clamp(56px,17.5vw,72px);
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body{ height:100%; overflow:hidden; overscroll-behavior:none; }
@@ -215,11 +216,48 @@
   #skillBtn.cancel{ background:linear-gradient(180deg,rgba(127,29,29,.72),rgba(69,10,10,.72)); color:#fecaca;
     border-color:#f87171; box-shadow:0 0 18px rgba(239,68,68,.6); }
   #skillBtn.cooldown{ color:#e2e8f0; }
-  /* 소환사 스펠 버튼: 스킬 버튼 왼쪽 옆에 8px 간격으로 붙이고 세로
-     중심을 스킬과 맞춘다. 조준 스틱·화면 가장자리와 겹치지 않는다. */
+  /* 버튼 배치 (롤 모바일식 오른손 엄지 아크): 조준 스틱 위쪽에 큰
+     액티브 1, 그 왼쪽 위 대각선에 액티브 2, 더 왼쪽 아래 대각선에
+     소환사 스펠을 둬 한 손 엄지로 부채꼴로 닿게 한다. 조이스틱과는
+     세로로 떨어져 겹치지 않는다. 액티브 2가 없는 캐릭터는 스펠이
+     액티브 1 왼쪽 대각선으로 당겨진다. */
+  #skill2Btn{ position:absolute; z-index:6; pointer-events:auto;
+    right:calc(var(--skill) + 10px);
+    bottom:calc(var(--skill) * .58);
+    width:var(--skill2); height:var(--skill2);
+    display:none; border-radius:50%; padding:0; overflow:hidden;
+    flex-direction:column; align-items:center; justify-content:center;
+    background:linear-gradient(180deg,rgba(54,40,92,.58),rgba(30,22,58,.58));
+    color:#f0e6d2;
+    border:2.5px solid rgba(196,181,253,.9);
+    box-shadow:0 6px 18px rgba(0,0,0,.4), 0 0 14px rgba(167,139,250,.35);
+    touch-action:none; user-select:none; -webkit-user-select:none; }
+  #stage.playing #skill2Btn{ display:flex; }
+  #skill2Btn.absent{ display:none !important; }
+  #skill2Btn:active{ transform:none; }
+  #skill2Btn .skillIcon{ font-size:calc(var(--skill2) * .46); line-height:1; position:relative; z-index:1;
+    pointer-events:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.65)); }
+  #skill2Btn .skillCdFill{ position:absolute; left:0; right:0; top:0; height:100%; z-index:2;
+    transform:scaleY(0); transform-origin:50% 0; will-change:transform;
+    background:rgba(2,6,23,.55); box-shadow:inset 0 -3px 0 #c4b5fd; pointer-events:none; }
+  #skill2Btn.ready{ background:linear-gradient(180deg,rgba(91,33,182,.62),rgba(59,20,120,.62)); color:#fff;
+    border-color:#ddd6fe; }
+  #skill2Btn.aiming{ background:linear-gradient(180deg,rgba(180,83,9,.72),rgba(146,64,14,.72)); color:#fff;
+    border-color:#fde68a; box-shadow:0 0 22px rgba(245,197,66,.7); }
+  #skill2Btn.cancel{ background:linear-gradient(180deg,rgba(127,29,29,.72),rgba(69,10,10,.72)); color:#fecaca;
+    border-color:#f87171; box-shadow:0 0 18px rgba(239,68,68,.6); }
+  #skill2Btn.cooldown{ color:#e2e8f0; }
+  #skill2Btn.cooldown .skillIcon{ opacity:.45; filter:grayscale(.6); }
+  #skill2Count{ position:absolute; right:2px; bottom:2px; z-index:3;
+    min-width:19px; height:19px; padding:0 4px; border-radius:99px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11.5px; font-weight:900; color:#ecfdf5;
+    background:rgba(4,80,42,.82); border:1.5px solid rgba(167,243,208,.85);
+    pointer-events:none; font-variant-numeric:tabular-nums; }
+  #skill2Count[hidden]{ display:none; }
   #spellBtn{ position:absolute; z-index:6; pointer-events:auto;
-    right:calc(var(--skill) + 8px);
-    bottom:calc((var(--skill) - var(--spell)) / 2);
+    right:calc(var(--skill) + var(--skill2) + 20px);
+    bottom:calc(var(--skill) * .06);
     width:var(--spell); height:var(--spell);
     display:none; border-radius:50%; padding:0; overflow:hidden;
     flex-direction:column; align-items:center; justify-content:center;
@@ -229,6 +267,8 @@
     box-shadow:0 6px 18px rgba(0,0,0,.4), 0 0 12px rgba(200,170,110,.3);
     touch-action:none; user-select:none; -webkit-user-select:none; }
   #stage.playing #spellBtn{ display:flex; }
+  #skillCol:not(.has2) #spellBtn{ right:calc(var(--skill) + 10px);
+    bottom:calc(var(--skill) * .34); }
   #spellBtn:active{ transform:none; }
   #spellBtn .spellIcon{ font-size:calc(var(--spell) * .46); line-height:1; position:relative; z-index:1;
     pointer-events:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.65)); }
@@ -409,6 +449,7 @@
   .sType{ font-size:10.5px; font-weight:700; line-height:1; padding:3px 6px; border-radius:5px; }
   .sType.basic{ color:#f1f5f9; background:rgba(226,232,240,.12); border:1px solid rgba(226,232,240,.4); }
   .sType.active{ color:#93c5fd; background:rgba(59,130,246,.16); border:1px solid rgba(96,165,250,.45); }
+  .sType.active2{ color:#c4b5fd; background:rgba(139,92,246,.18); border:1px solid rgba(167,139,250,.5); }
   .sType.passive{ color:#e8c476; background:rgba(200,170,110,.14); border:1px solid rgba(200,170,110,.45); }
   .skillCard .sInfo{ flex:none; font-size:17px; line-height:1; color:#8a744a; }
   .skillCard[aria-expanded="true"]{ border-color:#c8aa6e;
@@ -546,12 +587,12 @@
     .buyBtn{ min-width:68px; }
   }
   @media (max-height:520px){
-    :root{ --skill:clamp(68px,21vw,78px); --spell:clamp(48px,14vw,56px); }
+    :root{ --skill:clamp(68px,21vw,78px); --spell:clamp(48px,14vw,56px); --skill2:clamp(54px,16.5vw,64px); }
     .panel{ padding:16px 18px 14px; } .panel h1{ font-size:20px; }
   }
   @media (orientation:landscape) and (max-height:560px){
     :root{ --joy:min(128px,36vh); --skill:min(84px,24vh);
-      --spell:min(60px,17vh); }
+      --spell:min(60px,17vh); --skill2:min(66px,20vh); }
     /* 가로 화면에서도 맵이 화면 전체를 채우고 스틱은 양쪽 가운데에
        겹친다. 스킬은 조준 스틱(오른쪽 가운데) 바로 위쪽에 중심을
        맞춰 10px 간격으로 두고, 스펠은 그 왼쪽 옆에 그대로 붙는다. */
@@ -754,6 +795,11 @@
           <span class="skillCdFill" id="skillCdFill" aria-hidden="true"></span>
           <span id="skillDots" aria-hidden="true" hidden><i></i><i></i><i></i></span>
         </button>
+        <button id="skill2Btn" aria-label="두 번째 액티브 스킬 사용">
+          <span class="skillIcon" id="skill2BtnIcon" aria-hidden="true">💢</span>
+          <span class="skillCdFill" id="skill2CdFill" aria-hidden="true"></span>
+          <span id="skill2Count" aria-hidden="true" hidden></span>
+        </button>
         <button id="spellBtn" aria-label="소환사 스펠 사용">
           <span class="spellIcon" id="spellBtnIcon" aria-hidden="true">⚡</span>
           <span class="spellCdFill" id="spellCdFill" aria-hidden="true"></span>
@@ -799,7 +845,7 @@
         </div>
         <div class="note" id="roomInviteNote" hidden></div>
         <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
-        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b> 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>나무·벽·부쉬</b>가 투사체를 막아줘요 · 중앙 다리 위 <b>✚ 회복 오브</b>는 체력 +52 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
+        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b> 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>나무·벽·부쉬</b>가 투사체를 막아줘요 · 중앙 다리 위 큰 <b>✚ 체력 키트</b>는 체력 +52, 양옆 작은 다리 위 작은 키트는 +26 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
         <p style="margin:10px 0 0"><b>3판 2선승제</b>예요 · 한 판에서 한 명이 죽으면 그 판이 끝나고 <b>둘 다 시작 위치·풀피·스킬 초기화</b>로 다시 시작해요 · 구역·폭발 통·회복 오브도 판마다 새로 시작해요 · 먼저 <b>2판</b>을 이기면 최종 승리해요.</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
@@ -921,7 +967,7 @@ var SKILLS = {
   scrapCollect:{ name:"고철 대폭발", short:"고철 대폭발", icon:"🧲", cd:0 },
   encoreBasic:{ name:"저격 탄환", short:"저격 탄환", icon:"🎯", cd:0 },
   oneShot:{ name:"즉시 사격", short:"즉시 사격", icon:"💥", cd:12.6 },
-  killingIntent:{ name:"살의", short:"살의", icon:"💀", cd:0 },
+  killingIntent:{ name:"매의 눈", short:"매의 눈", icon:"🦅", cd:0 },
   lejinBasic:{ name:"피의 창술", short:"피의 창술", icon:"🔱", cd:0 },
   bloodAwaken:{ name:"피의 진노", short:"피의 진노", icon:"🩸", cd:11.9 },
   lifesteal:{ name:"흡혈", short:"흡혈", icon:"🦇", cd:0 },
@@ -933,7 +979,12 @@ var SKILLS = {
   abandonDefense:{ name:"해방", short:"해방", icon:"⚔", cd:0 },
   atakanBasic:{ name:"공허의 숨결", short:"공허의 숨결", icon:"🐲", cd:0 },
   voidChain:{ name:"공허의 속박", short:"공허의 속박", icon:"⛓", cd:11.0 },
-  voidClone:{ name:"공허의 환술", short:"공허의 환술", icon:"👥", cd:0 }
+  voidClone:{ name:"공허의 환술", short:"공허의 환술", icon:"👥", cd:0 },
+  concussion:{ name:"뇌진탕", short:"뇌진탕", icon:"💢", cd:13.0 },
+  soulTrap:{ name:"영혼 덫", short:"영혼 덫", icon:"🪤", cd:5.5 },
+  darkVeil:{ name:"암흑 장막", short:"암흑 장막", icon:"🌫️", cd:16.0 },
+  rockThrow:{ name:"돌 던지기", short:"돌 던지기", icon:"🪨", cd:10.0 },
+  holyWave:{ name:"신의 가호", short:"신의 가호", icon:"🔆", cd:9.0 }
 };
 /* 밸런스 (2026-12-22 봇 자동 대전 728판으로 조정: 앵콜·레진·재히 하향,
    폴·제논·타이론·아타칸·미니·칸 상향):
@@ -1135,7 +1186,8 @@ var SNIPER_INTERVAL = 1.0;                    /* 한 발 쏘고 1초 재장전 *
 var ENCORE_MIN_AIM_TIME = 0.22;               /* 조준 스틱을 이만큼은 누르고 있어야 놓을 때 발사된다 (톡 눌러 바로 나가지 않게) */
 var SNIPER_SPEED = 2350, SNIPER_R = 6, SNIPER_RANGE = 1700;
 var SNIPER_DAMAGE = 29;                       /* 거리 비례 없이 고정 */
-var ENCORE_EXECUTE_FRAC = 0.15;               /* 살의: 상대 체력 15% 미만이면 즉사 */
+var ENCORE_EXECUTE_FRAC = 0.10;               /* 매의 눈: 상대 체력 10% 이하이면 즉사 */
+var ENCORE_VIEW_SCALE = 0.68;                 /* 매의 눈: 카메라 배율을 낮춰 시야를 대폭 넓힌다 */
 var SNIPER_RECOIL = 190;
 /* 즉시 사격: 피해 48 고정, 기사 관통, 평타보다 빠르고 굵은 탄환에
    훨씬 강한 반동이 붙는다. 쿨타임 12.6초는 SKILLS.oneShot.cd가 정한다.
@@ -1209,11 +1261,40 @@ var VOID_CHAIN_BREAK_RANGE = 640, VOID_CHAIN_SLOW = 0.80;
 var VOID_CHAIN_ROOT_TIME = 1.4, VOID_CHAIN_ROOT_DAMAGE = 27;
 var VOID_CLONE_HP_FRAC = 0.5, VOID_CLONE_STEALTH_TIME = 1.6;
 var VOID_CLONE_DURATION = 6, VOID_CLONE_SPEED_MULT = 1.30;
+/* ---- 두 번째 액티브 (미니·재히·레이·타이탄·칸만) ----
+   기존 액티브보다 한 단계 약하게 잡았다: 피해는 기존 액티브의
+   절반 안팎이고, 대신 기절·속박·실명 같은 변수나 짧은 쿨타임으로
+   값을 한다. 캐릭터 선택 설명 수치도 이 상수를 그대로 쓴다.
+   - 미니 뇌진탕: 빠르게 뛰어올라 착지 지점을 찍어 피해+기절.
+     휩쓸기(58)보다 약하지만 접근과 기절을 함께 준다.
+   - 재히 영혼 덫: 짧은 거리에 투명한 덫을 최대 4개 깔아, 밟은
+     상대를 속박한다. 설치 쿨타임이 짧아 미리 깔아두는 스킬이다.
+   - 레이 암흑 장막: 넓은 장막 안 상대는 근처밖에 보이지 않는다.
+     피해는 없지만 쿨타임이 가장 길다. 시야 차단이라 타이탄도 걸린다.
+   - 타이탄 돌 던지기: 두꺼운 돌을 던지는 원거리 견제. 느리지만
+     굵고 넉백이 세다. 벽·소환수에 막힌다.
+   - 칸 신의 가호: 빠른 신성 파동. 소환수는 관통하고 벽에 막힌다. */
+var CONCUSSION_DAMAGE = 30, CONCUSSION_RADIUS = 92, CONCUSSION_STUN = 0.9;
+var CONCUSSION_MIN_DIST = 90, CONCUSSION_MAX_DIST = 360, CONCUSSION_TAP_DIST = 240;
+var CONCUSSION_AIR_TIME = 0.36;
+var TRAP_DAMAGE = 14, TRAP_ROOT_TIME = 1.15, TRAP_MAX = 4;
+var TRAP_MIN_DIST = 40, TRAP_MAX_DIST = 200, TRAP_TAP_DIST = 130;
+var TRAP_TRIGGER_R = 46, TRAP_LIFE = 30, TRAP_ARM_TIME = 0.5;
+var VEIL_RADIUS = 300, VEIL_TIME = 3.4, VEIL_MIN_DIST = 60;
+var VEIL_MAX_DIST = 430, VEIL_TAP_DIST = 300, BLIND_VISION = 165;
+var ROCK_DAMAGE = 36, ROCK_SPEED = 780, ROCK_R = 27, ROCK_RANGE = 580;
+var HOLY_DAMAGE = 30, HOLY_SPEED = 1550, HOLY_R = 17, HOLY_RANGE = 660;
 /* 아레나 정중앙 회복 오브: 닿으면 체력 40 회복, 18초 뒤 재생성.
    중앙은 엄폐물이 비어 있어 먹으러 가면 싸움이 붙고, 회복량은
    기본 공격 두 방쯤을 되돌리는 수준이라 쟁탈 가치가 있다. */
 var HEAL_KIT_HEAL = 52, HEAL_KIT_RESPAWN = 18, HEAL_KIT_PICKUP_DIST = 58;
 var HEAL_KIT_X = ARENA_CX, HEAL_KIT_Y = ARENA_CY;
+/* 양옆 작은 다리 위 작은 회복 키트: 중앙 큰 키트(52)보다 적게
+   회복하고 조금 빨리 다시 생긴다. 다리 위라 건너는 길목에서
+   챙길 수 있지만 그만큼 노출된다. */
+var SIDE_KIT_HEAL = 26, SIDE_KIT_RESPAWN = 14, SIDE_KIT_PICKUP_DIST = 48;
+var SIDE_KIT_POS = [ {x:ARENA_CX-430, y:ARENA_CY},
+                     {x:ARENA_CX+430, y:ARENA_CY} ];
 /* 좁아지는 구역: 판 시작부터의 시간 기준 단계 축소. 처음 40초는
    아레나 전체가 안전하고, 이후 560 → 380 → 260까지 좁아진다.
    판이 바뀌면 처음부터 다시 시작한다. 구역 밖에서는
@@ -1361,27 +1442,33 @@ var CAST = {
   bloodAwaken: { windup:0.18, recovery:0.22, slow:0.55 }, /* 피의 진노: 짧게 기를 모으고 각성한다 */
   axeStrike:  { windup:0.20, recovery:0.26, slow:0.55 }, /* 회전 베기 / 돌진 참격 1타·2타 공통 */
   guardStance:{ windup:0.14, recovery:0.20, slow:0.5 },  /* 방어 태세 */
-  voidChain:  { windup:0.22, recovery:0.26, slow:0.5 }   /* 공허의 속박 */
+  voidChain:  { windup:0.22, recovery:0.26, slow:0.5 },  /* 공허의 속박 */
+  concussion: { windup:0.16, recovery:0.24, slow:0.55 }, /* 뇌진탕: 빠르게 뛰어오른다 */
+  soulTrap:   { windup:0.18, recovery:0.20, slow:0.65 }, /* 영혼 덫 설치 */
+  darkVeil:   { windup:0.30, recovery:0.26, slow:0.5 },  /* 암흑 장막 */
+  rockThrow:  { windup:0.30, recovery:0.30, slow:0.4 },  /* 돌 던지기: 묵직하게 든다 */
+  holyWave:   { windup:0.18, recovery:0.22, slow:0.55 }  /* 신의 가호 */
 };
 var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon",
                   "paulBlink","elementSwitch","scrapBoom","oneShot","bloodAwaken",
-                  "axeStrike","guardStance","voidChain"];
+                  "axeStrike","guardStance","voidChain",
+                  "concussion","soulTrap","darkVeil","rockThrow","holyWave"];
 /* 캐릭터는 열네 명. 각 캐릭터의 기본 공격·액티브 1개·패시브 1개가 고정이다. */
 var CHARACTERS = [
   { id:"mini",  name:"미니", title:"기사단장",
-    basic:"miniBasic", active:"bigswing", passive:"stunStrike",
+    basic:"miniBasic", active:"bigswing", active2:"concussion", passive:"stunStrike",
     color:"#a9bcd8", dark:"#26364f", accent:"#ffd23f", shape:"mini", speed:1.07, maxHp:240, defense:0.07, radius:25 },
   { id:"jaehi", name:"재히", title:"엘프 궁수",
-    basic:"jaehiBasic", active:"triple", passive:"poisonArrow",
+    basic:"jaehiBasic", active:"triple", active2:"soulTrap", passive:"poisonArrow",
     color:"#00d95f", dark:"#04502a", accent:"#d8ff7a", shape:"jaehi", speed:1.01, maxHp:112, defense:0.02, radius:25 },
   { id:"ray", name:"레이", title:"흑마법사",
-    basic:"rayBasic", active:"chargeOrb", passive:"empoweredOrb",
+    basic:"rayBasic", active:"chargeOrb", active2:"darkVeil", passive:"empoweredOrb",
     color:"#8b2bff", dark:"#2a065e", accent:"#f0abfc", shape:"ray", speed:1, maxHp:118, defense:0.03, radius:25 },
   { id:"titan", name:"타이탄", title:"거인의 후예",
-    basic:"titanBasic", active:"slam", passive:"stoneArmor",
+    basic:"titanBasic", active:"slam", active2:"rockThrow", passive:"stoneArmor",
     color:"#97836c", dark:"#2c241c", accent:"#ffb020", shape:"titan", speed:0.94, maxHp:250, defense:0.20, radius:31 },
   { id:"khan", name:"칸", title:"성기사",
-    basic:"khanBasic", active:"divine", passive:"divineShield",
+    basic:"khanBasic", active:"divine", active2:"holyWave", passive:"divineShield",
     color:"#f4f8ff", dark:"#54698c", accent:"#ffd60a", shape:"khan", speed:1.03, maxHp:220, defense:0.08, radius:25 },
   { id:"miller", name:"밀러", title:"군체의 왕",
     basic:"millerBasic", active:"bigBugSummon", passive:"swarm",
@@ -1600,11 +1687,12 @@ function updateBushStealth(dt){
     if (hidden) q.stealthT = Math.max(q.stealthT, 0.22);
   }
 }
-/* 앵콜 패시브 살의: 상대 체력이 최대 체력의 15% 미만이면 즉사 구간이다.
-   체력바 해골 표시·봇 판단·실제 즉사 판정이 모두 이 기준을 공유한다 */
+/* 앵콜 패시브 매의 눈: 시야가 대폭 넓어지고, 상대 체력이 최대
+   체력의 10% 이하이면 즉사 구간이다. 체력바 표시·봇 판단·실제
+   즉사 판정이 모두 이 기준을 공유한다 */
 function encoreExecuteReady(target){
   return !!target && target.alive && target.hp > 0 &&
-         target.hp < maxHpForPlayer(target) * ENCORE_EXECUTE_FRAC;
+         target.hp <= maxHpForPlayer(target) * ENCORE_EXECUTE_FRAC;
 }
 /* 제논 대검 형태 여부 (체력 50% 이하에서 변신한 5초 동안) */
 function zenonSwordForm(p){
@@ -1657,6 +1745,17 @@ function skillDistRange(charId){
   return [80, 270, 155];
 }
 function tapSkillDist(charId){ return skillDistRange(charId)[2]; }
+/* 두 번째 액티브 거리 범위 (미니·재히·레이·타이탄·칸만 있다) */
+function skill2DistRange(charId){
+  if (charId === "mini") return [CONCUSSION_MIN_DIST, CONCUSSION_MAX_DIST, CONCUSSION_TAP_DIST];
+  if (charId === "jaehi") return [TRAP_MIN_DIST, TRAP_MAX_DIST, TRAP_TAP_DIST];
+  if (charId === "ray") return [VEIL_MIN_DIST, VEIL_MAX_DIST, VEIL_TAP_DIST];
+  if (charId === "titan") return [80, ROCK_RANGE, ROCK_RANGE];
+  if (charId === "khan") return [80, HOLY_RANGE, HOLY_RANGE];
+  return [80, 270, 155];
+}
+function tapSkill2Dist(charId){ return skill2DistRange(charId)[2]; }
+function skill2Of(charId){ return characterById(charId).active2 || ""; }
 /* 신벌 X자 범위 안에 있는지 (두 대각선 팔 중 하나에 들어가면 명중) */
 function inDivineX(x, y, cx, cy, pad){
   var dx = x-cx, dy = y-cy;
@@ -1868,11 +1967,11 @@ var guestClones = [];  /* 게스트가 스냅샷으로 받는 아타칸 분신 �
 var wolfFx = [null, null]; /* 타이론 늑대 표시 상태 (각 화면에서 부드럽게 따라간다) */
 var beams = [];        /* 신벌 빛광선 이펙트 */
 var tracers = [];      /* 앵콜 저격 궤적선 이펙트 */
-var myCharacter = "mini", myBasic = "miniBasic", myActive = "bigswing", myPassive = "stunStrike";
+var myCharacter = "mini", myBasic = "miniBasic", myActive = "bigswing", myActive2 = "concussion", myPassive = "stunStrike";
 var mySpell = "flash"; /* 소환사 스펠 선택 (점멸·점화 중 하나) */
 function setMyCharacter(id){
   var c = characterById(id);
-  myCharacter = c.id; myBasic = c.basic; myActive = c.active; myPassive = c.passive;
+  myCharacter = c.id; myBasic = c.basic; myActive = c.active; myActive2 = c.active2 || ""; myPassive = c.passive;
 }
 function setMySpell(id){ mySpell = spellById(id).id; }
 function myLoadout(){ return loadoutForCharacter(myCharacter, mySpell); }
@@ -1909,7 +2008,9 @@ function makePlayer(i){
   var c = characterById(lo.c);
   return { x:SPAWNS[i].x, y:SPAWNS[i].y, vx:0, vy:0, angle:SPAWN_ANGLES[i],
            hp:c.maxHp, alive:true, score:0, fireCd:0, respawn:0, prot:0, flash:0,
-           char:c.id, basic:c.basic, active:c.active, passive:c.passive,
+           char:c.id, basic:c.basic, active:c.active, active2:c.active2 || "",
+           passive:c.passive, skill2Cd:0, skill2Prev:false, skill2BufT:0,
+           blindT:0, castIs2:false,
            spell:lo.s, spellCd:0, spellPrev:false,
            igniteT:0, igniteTickT:0, igniteBy:-1,
            skillCd:0, skillBufT:0, spellBufT:0, poisonT:0, poisonTickT:0, poisonBy:-1, attackCount:0, lastHurtAt:-99, regen:false, skillPrev:false, aimHoldPrev:false, aimHoldT:0, aimHoldAngle:SPAWN_ANGLES[i],
@@ -1942,6 +2043,7 @@ function makePlayer(i){
    이 값을 스냅샷으로 보내므로 봇전과 온라인 양쪽에 같은 규칙이 적용된다. */
 function resetSkillState(p){
   p.fireCd = 0; p.skillCd = 0; p.skillBufT = 0; p.spellBufT = 0; p.skillPrev = false; p.aimHoldPrev = false; p.aimHoldT = 0; p.aimHoldAngle = p.angle;
+  p.skill2Cd = 0; p.skill2Prev = false; p.skill2BufT = 0; p.blindT = 0; p.castIs2 = false;
   p.poisonT = 0; p.poisonTickT = 0; p.poisonBy = -1;
   p.attackCount = 0; p.lastHurtAt = -99; p.regen = false;
   p.divineShield = 0; p.divineShieldT = 0; p.divineShieldCdT = 0; p.divineSpeedT = 0;
@@ -1999,7 +2101,11 @@ function freshSim(){
            players:[makePlayer(0), makePlayer(1)], bullets:[], minions:[], strikes:[], zones:[], scraps:[], clones:[], events:[], evSeq:0,
            towers:makeTowers(), waveT:WAVE_FIRST_DELAY, waveCount:0, waveSeq:0,
            barrels:makeBarrels(), zoneT:0, zoneR:ARENA_R, zoneStage:0,
-           healKit:{ active:true, t:0, spawnT:0 } };
+           traps:[], veils:[],
+           healKit:{ active:true, t:0, spawnT:0 },
+           sideKits:SIDE_KIT_POS.map(function(pos){
+             return { x:pos.x, y:pos.y, active:true, t:0, spawnT:0 };
+           }) };
 }
 sim = freshSim();
 
@@ -2011,6 +2117,7 @@ function syncSimCharacters(){
     sim.players[i].char = c.id;
     sim.players[i].basic = c.basic;
     sim.players[i].active = c.active;
+    sim.players[i].active2 = c.active2 || "";
     sim.players[i].passive = c.passive;
     sim.players[i].spell = lo.s;
   }
@@ -2060,7 +2167,7 @@ function resetMatch(countdownSec){
   sim.players[0].prot = SPAWN_PROT_TIME;
   sim.players[1].prot = SPAWN_PROT_TIME;
   if (mode === "bot" && typeof bot !== "undefined" && bot){
-    bot.skillTimer = 2.2; bot.spellTimer = 1.4; bot.pause = 0.4;
+    bot.skillTimer = 2.2; bot.skill2Timer = 2.8; bot.spellTimer = 1.4; bot.pause = 0.4;
     bot.lastSeenX = SPAWNS[0].x; bot.lastSeenY = SPAWNS[0].y;
     bot.cloneFocus = false;
   }
@@ -3961,9 +4068,10 @@ function resolveSummonPos(x, y, angle, dist){
   return resolveTargetPos(x, y, angle, dist, SUMMON_MIN_DIST, SUMMON_MAX_DIST, MINION_R, false);
 }
 function startAir(i, kind, angle, dist, dur){
-  /* 타이탄 점프: 엄폐물 위를 지나 착지 위치까지 이동한다 */
+  /* 타이탄 점프·미니 뇌진탕: 엄폐물 위를 지나 착지 위치까지 이동한다 */
   var p = sim.players[i];
-  var range = skillDistRange(p.char);
+  var range = kind === "concussion" ? skill2DistRange(p.char)
+                                    : skillDistRange(p.char);
   var pos = resolveTargetPos(p.x, p.y, angle, dist, range[0], range[1],
                              playerRadius(p), false);
   p.airKind = kind; p.airDur = dur; p.airT = dur; p.airAngle = angle;
@@ -4003,6 +4111,29 @@ function landAir(i){
         SLAM_RADIUS + TOWER_R)
       damageTower(i, SLAM_DAMAGE, slamTower.x, slamTower.y, {kind:"slam"});
     if (sim.phase !== "playing") return true; /* 곤충 폭발로 판이 끝난 경우 */
+  }
+  if (kind === "concussion"){
+    /* 미니 뇌진탕: 착지 지점을 찍어 범위 안 상대에게 피해+기절 */
+    pushEvent({t:"concussionLand", x:p.x, y:p.y, who:i});
+    var cFoe = sim.players[1-i];
+    if (cFoe.alive && cFoe.airT <= 0 &&
+        len(cFoe.x-p.x, cFoe.y-p.y) <= CONCUSSION_RADIUS + playerRadius(cFoe) &&
+        hasLOS(p.x, p.y, cFoe.x, cFoe.y)){
+      var cRes = damagePlayer(1-i, i, CONCUSSION_DAMAGE, cFoe.x, cFoe.y,
+                              {fromX:p.x, fromY:p.y, knock:0.6, kind:"concussion"});
+      if (cRes === 2) return true;
+      if (cRes === 1 && cFoe.alive)
+        applyStun(1-i, i, cFoe.x, cFoe.y, CONCUSSION_STUN);
+    }
+    var cMins = foeMinionsOf(i).filter(function(m){
+      return len(m.x-p.x, m.y-p.y) <= CONCUSSION_RADIUS + minionRadius(m) &&
+             hasLOS(p.x, p.y, m.x, m.y);
+    });
+    for (var cmi=0; cmi<cMins.length; cmi++)
+      damageMinion(cMins[cmi], i, CONCUSSION_DAMAGE, cMins[cmi].x, cMins[cmi].y, cmi === 0);
+    popCloneInRadius(i, p.x, p.y, CONCUSSION_RADIUS);
+    if (explodeBarrelsInRadius(p.x, p.y, CONCUSSION_RADIUS, i)) return true;
+    if (sim.phase !== "playing") return true;
   }
   return false;
 }
@@ -4076,6 +4207,7 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
     p.skillCd = 0;
   } else p.skillCd = SKILLS[p.active].cd;
   p.castKind = p.active;
+  p.castIs2 = false;
   p.castWindup = cast.windup;
   p.castDur = cast.windup + cast.recovery;
   p.castT = p.castDur;
@@ -4088,9 +4220,166 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
   pushEvent({t:"castStart", x:p.x, y:p.y, who:i, kind:p.active, angle:aimAngle});
   return true;
 }
+/* 두 번째 액티브 자동 조준: 상대 현재 위치 기준 방향·거리.
+   은신한 상대는 찾아내지 못한다. */
+function autoSkill2Aim(i, fallbackAngle){
+  var p = sim.players[i], foe = sim.players[1-i];
+  var range = skill2DistRange(p.char);
+  var fallback = isFinite(fallbackAngle) ? fallbackAngle : p.angle;
+  if (!foe || !foe.alive || foe.stealthT > 0)
+    return { angle:fallback, dist:range[2] };
+  var dx = foe.x-p.x, dy = foe.y-p.y, d = len(dx,dy);
+  return { angle:d > 0.001 ? Math.atan2(dy,dx) : fallback,
+           dist:clamp(d, range[0], range[1]) };
+}
+function tryUseSkill2(i, aimAngle, skillDist, autoAim){
+  var p = sim.players[i];
+  if (!p.active2 || !p.alive || (p.skill2Cd || 0) > 0 || p.airT > 0 ||
+      p.castT > 0 || p.charging || (p.guardT || 0) > 0 ||
+      (p.atkT > 0 && !p.atkFired) ||
+      (p.stunT || 0) > 0 || sim.phase !== "playing") return false;
+  if (p.atkT > 0){ p.atkT = 0; p.atkKind = ""; }
+  if (p.breathFiring){
+    p.breathFiring = false;
+    p.breathRegenDelayT = BREATH_RECHARGE_DELAY;
+  }
+  breakVoidStealth(p);
+  revealFromBush(p); /* 두 번째 액티브도 공격성이라 부쉬 은신을 푼다 */
+  if (autoAim){
+    var auto = autoSkill2Aim(i, aimAngle);
+    aimAngle = auto.angle; skillDist = auto.dist;
+  }
+  if (!isFinite(aimAngle)) aimAngle = p.angle;
+  if (!isFinite(skillDist)) skillDist = tapSkill2Dist(p.char);
+  var cast = CAST[p.active2] || { windup:0.2, recovery:0.2, slow:0.6 };
+  p.skill2Cd = SKILLS[p.active2].cd;
+  p.castKind = p.active2;
+  p.castIs2 = true;
+  p.castWindup = cast.windup;
+  p.castDur = cast.windup + cast.recovery;
+  p.castT = p.castDur;
+  p.castFireT = cast.windup;
+  p.castAngle = aimAngle;
+  p.castDist = skillDist;
+  p.castAuto = !!autoAim;
+  p.castFired = false;
+  p.angle = aimAngle;
+  pushEvent({t:"castStart", x:p.x, y:p.y, who:i, kind:p.active2, angle:aimAngle});
+  return true;
+}
+function shootSkill2Bullet(i, angle){
+  var p = sim.players[i];
+  var rock = p.active2 === "rockThrow";
+  var r = rock ? ROCK_R : HOLY_R;
+  var speed = rock ? ROCK_SPEED : HOLY_SPEED;
+  var range = rock ? ROCK_RANGE : HOLY_RANGE;
+  var off = playerRadius(p) + r + 2;
+  var sp = projectileSpawnPos(i, p.x, p.y, angle, off, r);
+  sim.bullets.push({ x:sp.x, y:sp.y, vx:Math.cos(angle)*speed,
+                     vy:Math.sin(angle)*speed, owner:i,
+                     life:projLife(range, sp.dist, speed),
+                     pierce:!rock, big:true,
+                     dmg:rock ? ROCK_DAMAGE : HOLY_DAMAGE,
+                     kind:rock ? "rock" : "holyWave", r:r });
+  pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:1, angle:angle,
+             kind:rock ? "rock" : "holyWave"});
+}
+function executeSkill2(i){
+  var p = sim.players[i];
+  var skillDist = p.castDist;
+  p.angle = p.castAngle;
+  if (p.active2 === "concussion"){
+    startAir(i, "concussion", p.angle, skillDist, CONCUSSION_AIR_TIME);
+  } else if (p.active2 === "soulTrap"){
+    var tPos = resolveTargetPos(p.x, p.y, p.angle, skillDist,
+                                TRAP_MIN_DIST, TRAP_MAX_DIST, 20, false);
+    /* 최대 4개: 넘으면 가장 오래된 덫부터 사라진다 */
+    var mine = sim.traps.filter(function(t){ return t.owner === i; });
+    while (mine.length >= TRAP_MAX){
+      var oldest = mine.shift();
+      sim.traps.splice(sim.traps.indexOf(oldest), 1);
+      pushEvent({t:"trapExpire", x:oldest.x, y:oldest.y, who:i});
+    }
+    sim.traps.push({ x:tPos.x, y:tPos.y, owner:i, life:TRAP_LIFE,
+                     armT:TRAP_ARM_TIME, seed:Math.random()*Math.PI*2 });
+    pushEvent({t:"trapPlace", x:tPos.x, y:tPos.y, who:i});
+  } else if (p.active2 === "darkVeil"){
+    var vPos = resolveTargetPos(p.x, p.y, p.angle, skillDist,
+                                VEIL_MIN_DIST, VEIL_MAX_DIST, 10, true);
+    sim.veils = sim.veils.filter(function(v){ return v.owner !== i; });
+    sim.veils.push({ x:vPos.x, y:vPos.y, owner:i, t:VEIL_TIME,
+                     r:VEIL_RADIUS, seed:Math.random()*Math.PI*2 });
+    pushEvent({t:"veilCast", x:vPos.x, y:vPos.y, who:i, radius:VEIL_RADIUS});
+  } else if (p.active2 === "rockThrow" || p.active2 === "holyWave"){
+    shootSkill2Bullet(i, p.angle);
+  }
+}
+/* 영혼 덫·암흑 장막 진행. 반환값: 판이 끝났는지 */
+function stepSkill2Fields(dt){
+  if (sim.traps && sim.traps.length){
+    var keptTraps = [];
+    for (var ti=0; ti<sim.traps.length; ti++){
+      var trap = sim.traps[ti];
+      trap.life -= dt;
+      trap.armT = Math.max(0, (trap.armT || 0) - dt);
+      if (trap.life <= 0){
+        pushEvent({t:"trapExpire", x:trap.x, y:trap.y, who:trap.owner});
+        continue;
+      }
+      var tFoe = sim.players[1-trap.owner];
+      if (trap.armT <= 0 && tFoe.alive && tFoe.airT <= 0 &&
+          (tFoe.prot || 0) <= 0 &&
+          len(tFoe.x-trap.x, tFoe.y-trap.y) <=
+            TRAP_TRIGGER_R + playerRadius(tFoe)){
+        pushEvent({t:"trapTrigger", x:trap.x, y:trap.y,
+                   who:1-trap.owner, by:trap.owner});
+        var tRes = damagePlayer(1-trap.owner, trap.owner, TRAP_DAMAGE,
+                                tFoe.x, tFoe.y,
+                                {fromX:trap.x, fromY:trap.y, knock:0,
+                                 kind:"soulTrap"});
+        if (tRes === 2){ sim.traps = keptTraps.concat(sim.traps.slice(ti+1)); return true; }
+        if (tRes !== 0 && tFoe.alive){
+          if (statusImmune(tFoe)){
+            pushImmuneEvent(1-trap.owner, trap.owner, tFoe.x, tFoe.y, "root");
+          } else if ((tFoe.guardT || 0) <= 0){
+            tFoe.rootT = Math.max(tFoe.rootT || 0, TRAP_ROOT_TIME);
+            tFoe.vx *= 0.15; tFoe.vy *= 0.15; tFoe.dashT = 0;
+            pushEvent({t:"trapRoot", x:tFoe.x, y:tFoe.y,
+                       who:1-trap.owner, by:trap.owner, dur:TRAP_ROOT_TIME});
+          }
+        }
+        continue; /* 밟은 덫은 소모된다 */
+      }
+      keptTraps.push(trap);
+    }
+    sim.traps = keptTraps;
+  }
+  if (sim.veils && sim.veils.length){
+    var keptVeils = [];
+    for (var vi=0; vi<sim.veils.length; vi++){
+      var veil = sim.veils[vi];
+      veil.t -= dt;
+      if (veil.t <= 0){
+        pushEvent({t:"veilExpire", x:veil.x, y:veil.y, who:veil.owner});
+        continue;
+      }
+      var vFoe = sim.players[1-veil.owner];
+      if (vFoe.alive &&
+          len(vFoe.x-veil.x, vFoe.y-veil.y) <= veil.r){
+        /* 장막 안에 있는 동안 실명, 빠져나온 뒤에도 잠깐 남는다.
+           시야를 가리는 것이라 상태이상 면역(타이탄)도 걸린다 */
+        vFoe.blindT = Math.max(vFoe.blindT || 0, 0.35);
+      }
+      keptVeils.push(veil);
+    }
+    sim.veils = keptVeils;
+  }
+  return false;
+}
 function executeSkill(i){
   /* 준비 동작이 끝나는 순간 실제 스킬이 발동한다 (피해 판정도 이때) */
   var p = sim.players[i];
+  if (p.castIs2){ executeSkill2(i); return; }
   var skillDist = p.castDist;
   p.angle = p.castAngle;
   if (p.active === "bigswing"){
@@ -5104,6 +5393,7 @@ function stepSim(dt){
     sim.roundEndT -= dt;
     for (i=0;i<2;i++){ p=sim.players[i];
       p.skillPrev = !!inputs[i].skill;
+      p.skill2Prev = !!inputs[i].skill2;
       p.spellPrev = !!inputs[i].spell;
       p.aimHoldPrev = !!inputs[i].fire; p.aimHoldT = 0; }
     if (sim.roundEndT <= 0){
@@ -5121,6 +5411,7 @@ function stepSim(dt){
         p.angle=inputs[i].aim; p.aimHoldAngle=inputs[i].aim;
       }
       p.prot=Math.max(0,p.prot-dt); p.skillPrev=!!inputs[i].skill;
+      p.skill2Prev=!!inputs[i].skill2; p.blindT=0;
       p.spellPrev=!!inputs[i].spell;
       p.aimHoldPrev=!!inputs[i].fire; p.aimHoldT=0;
       p.poisonT=0; p.poisonTickT=0; p.poisonBy=-1;
@@ -5138,6 +5429,8 @@ function stepSim(dt){
     p.prot = Math.max(0, p.prot-dt);
     p.fireCd -= dt;
     p.skillCd = Math.max(0, p.skillCd-dt);
+    p.skill2Cd = Math.max(0, (p.skill2Cd || 0)-dt);
+    p.blindT = Math.max(0, (p.blindT || 0)-dt);
     p.spellCd = Math.max(0, (p.spellCd || 0)-dt);
     p.divineShieldCdT = Math.max(0, p.divineShieldCdT-dt);
     if (p.divineShieldT > 0){
@@ -5223,7 +5516,8 @@ function stepSim(dt){
       if (!p.castFired && p.castAuto && castFoe.alive &&
           castFoe.stealthT <= 0 && p.castKind !== "oneShot"){
         p.castAngle = Math.atan2(castFoe.y-p.y, castFoe.x-p.x);
-        var castRange = skillDistRange(p.char);
+        var castRange = p.castIs2 ? skill2DistRange(p.char)
+                                  : skillDistRange(p.char);
         p.castDist = clamp(len(castFoe.x-p.x, castFoe.y-p.y) +
                            (p.char === "paul" ? 58 : 0),
                            castRange[0], castRange[1]); /* 폴은 상대 뒤까지 */
@@ -5347,6 +5641,7 @@ function stepSim(dt){
       p.y = p.airFromY + (p.airToY-p.airFromY)*ease;
       p.angle = p.airAngle;
       p.skillPrev = !!inputs[i].skill;
+      p.skill2Prev = !!inputs[i].skill2;
       p.spellPrev = !!inputs[i].spell;
       p.aimHoldPrev = !!inputs[i].fire; p.aimHoldT = 0;
       if (p.airT <= 0 && landAir(i)) return; /* 내려 찍기로 판이 끝난 경우 */
@@ -5373,6 +5668,19 @@ function stepSim(dt){
     }
     p.skillPrev = skillPressed;
     if (sim.phase !== "playing") return; /* 휩쓸기로 판이 끝난 경우 */
+    var skill2Pressed = !!inputs[i].skill2;
+    if (skill2Pressed && !p.skill2Prev) p.skill2BufT = 0.18;
+    else p.skill2BufT = Math.max(0, (p.skill2BufT || 0) - dt);
+    if ((p.skill2BufT || 0) > 0){
+      if (tryUseSkill2(i, inputs[i].skill2AimActive ? inputs[i].skill2Aim
+                        : (inputs[i].aimActive ? inputs[i].aim : p.angle),
+                   inputs[i].skill2AimActive ? inputs[i].skill2Dist
+                                             : tapSkill2Dist(p.char),
+                   !!inputs[i].skill2Auto))
+        p.skill2BufT = 0;
+    }
+    p.skill2Prev = skill2Pressed;
+    if (sim.phase !== "playing") return;
     var spellPressed = !!inputs[i].spell;
     if (spellPressed && !p.spellPrev) p.spellBufT = 0.18;
     else p.spellBufT = Math.max(0, (p.spellBufT || 0) - dt);
@@ -5504,6 +5812,43 @@ function stepSim(dt){
       }
     }
   }
+  /* 양옆 작은 다리 위 작은 회복 키트: 중앙 키트와 같은 규칙으로
+     닿은 사람이 회복하고, 일정 시간 뒤 다시 생긴다 */
+  if (sim.sideKits){
+    for (var ski3=0; ski3<sim.sideKits.length; ski3++){
+      var skit = sim.sideKits[ski3];
+      if (!skit.active){
+        skit.t -= dt;
+        if (skit.t <= 0){
+          skit.active = true; skit.t = 0; skit.spawnT = 0.5;
+          pushEvent({t:"healKitSpawn", x:skit.x, y:skit.y, small:1});
+        }
+        continue;
+      }
+      skit.spawnT = Math.max(0, (skit.spawnT || 0) - dt);
+      var skBest = -1, skBestScore = 1e18;
+      for (var skpi=0; skpi<2; skpi++){
+        var skp = sim.players[skpi];
+        if (!skp.alive || skp.airT > 0) continue;
+        var skMissing = maxHpForPlayer(skp) - skp.hp;
+        if (skMissing < 2) continue;
+        var skDist = len(skp.x-skit.x, skp.y-skit.y);
+        if (skDist > SIDE_KIT_PICKUP_DIST) continue;
+        var skScore = skDist - skMissing*0.35;
+        if (skScore < skBestScore){ skBestScore = skScore; skBest = skpi; }
+      }
+      if (skBest >= 0){
+        var skPlayer = sim.players[skBest];
+        var skHeal = Math.min(SIDE_KIT_HEAL,
+                              maxHpForPlayer(skPlayer) - skPlayer.hp);
+        skPlayer.hp += skHeal;
+        skit.active = false; skit.t = SIDE_KIT_RESPAWN; skit.spawnT = 0;
+        pushEvent({t:"healKit", x:skit.x, y:skit.y, who:skBest,
+                   amt:Math.round(skHeal), px:skPlayer.x, py:skPlayer.y,
+                   small:1});
+      }
+    }
+  }
   /* 제티 고철: 주인이 밟으면 체력을 회복하고 누적 수가 오르며,
      누적 8개가 되는 즉시 엄청 큰 대폭발이 일어나고 누적은 0으로 돌아간다.
      7개가 되면 대폭발 임박을 예고한다. 시간이 지나면 사라진다 */
@@ -5549,6 +5894,7 @@ function stepSim(dt){
   stepClones(dt);
   if (stepGrassFields(dt)) return;
   if (stepStrikes(dt)) return;
+  if (stepSkill2Fields(dt)) return; /* 영혼 덫·암흑 장막 */
   /* 타워·미니 기사 웨이브 제거: 캐릭터 소환수만 진행한다 */
   if (stepMinions(dt)) return;
   /* 화살·마법구: 이동 선분 전체를 검사해 성벽·기사·캐릭터 중
@@ -5728,6 +6074,8 @@ function stepSim(dt){
                                      : bl.kind === "orbBig" ? 1.15
                                      : bl.kind === "breath" ? BREATH_KNOCK
                                      : bl.kind === "voidChain" ? 0.35
+                                     : bl.kind === "rock" ? 1.7
+                                     : bl.kind === "holyWave" ? 0.8
                                      : bl.kind === "arrow" ? 0.75 : 0.9,
                                    source:bl.kind === "spit" ? "knight" : undefined});
         if (hitRes === 2) return;
@@ -5756,6 +6104,7 @@ function stepSim(dt){
       /* 사거리 끝: 플레이어 탄환은 옅게 흩어져 빗나감이 읽히게 한다 */
       if (bl.kind === "arrow" || bl.kind === "orb" || bl.kind === "orbBig" ||
           bl.kind === "breath" || bl.kind === "voidChain" ||
+          bl.kind === "rock" || bl.kind === "holyWave" ||
           (bl.kind && bl.kind.indexOf("elem") === 0))
         pushEvent({t:"fizzle", x:bl.x, y:bl.y, who:bl.owner, kind:bl.kind,
                    element:bl.element, angle:Math.atan2(bl.vy, bl.vx)});
@@ -5768,12 +6117,15 @@ function stepSim(dt){
 
 /* ---------------- 연습 봇 ---------------- */
 var bot = { strafeDir:1, strafeTimer:0, aimErr:0, burst:0, pause:0, skillTimer:2.2,
+            skill2Timer:2.8,
             spellTimer:1.4, buyTimer:0.8,
             lastSeenX:SPAWNS[0].x, lastSeenY:SPAWNS[0].y };
 function botInput(dt){
   var me = sim.players[1], foe = sim.players[0];
   var inp = inputs[1];
   inp.mx = 0; inp.my = 0; inp.fire = false; inp.skill = false; inp.spell = false;
+  inp.skill2 = false; inp.skill2AimActive = false; inp.skill2Auto = false;
+  inp.skill2Aim = inp.aim; inp.skill2Dist = tapSkill2Dist(me.char);
   inp.aimActive = true;
   inp.skillAimActive = false; inp.skillAim = inp.aim; inp.skillDist = tapSkillDist(me.char);
   inp.skillAuto = false;
@@ -5792,6 +6144,10 @@ function botInput(dt){
     bot.lastSeenX = foe.x; bot.lastSeenY = foe.y;
   }
   var foeHidden = foe.stealthT > 0 || !foe.alive;
+  /* 암흑 장막 실명: 근처밖에 보이지 않아 먼 상대는 마지막 위치만 쫓는다 */
+  if ((me.blindT || 0) > 0 && foe.alive &&
+      len(foe.x-me.x, foe.y-me.y) > BLIND_VISION)
+    foeHidden = true;
   var tx = foeHidden ? bot.lastSeenX : foe.x;
   var ty = foeHidden ? bot.lastSeenY : foe.y;
   /* 아타칸 분신에 속는다: 은신 중 분신이 있으면 분신을 쫓고, 본체가
@@ -5841,6 +6197,19 @@ function botInput(dt){
     kitTarget = true; /* 곧 나타날 키트 근처에서 대기 */
   }
   if (kitTarget){ tx = HEAL_KIT_X; ty = HEAL_KIT_Y; }
+  /* 양옆 작은 키트: 중앙 키트보다 가깝거나 중앙이 없을 때 챙긴다 */
+  if (!scrapTarget && myMissing >= 14 && sim.sideKits){
+    var sideBest = null, sideBestD = 540;
+    for (var skti=0; skti<sim.sideKits.length; skti++){
+      var skt = sim.sideKits[skti];
+      if (!skt.active) continue;
+      var sktD = len(skt.x-me.x, skt.y-me.y);
+      if (sktD < sideBestD){ sideBestD = sktD; sideBest = skt; }
+    }
+    if (sideBest && (!kitTarget || sideBestD < kitDist - 60)){
+      kitTarget = true; tx = sideBest.x; ty = sideBest.y;
+    }
+  }
   /* 타워 푸시: 아군 소환수가 적 타워 사거리 안에 들어가 있고 상대가
      멀거나 죽었으면 봇도 타워를 때리러 간다. 웨이브 없이 혼자서는
      타워 체력이 낮거나 상대가 죽었을 때만 노린다. */
@@ -6037,6 +6406,19 @@ function botInput(dt){
       mx = -uy*bot.strafeDir*0.38; my = ux*bot.strafeDir*0.38;
     }
   }
+  /* 상대 암흑 장막 안에 있으면 밖으로 빠져나가 시야를 되찾는다 */
+  if (sim.veils){
+    for (var bvi=0; bvi<sim.veils.length; bvi++){
+      var bveil = sim.veils[bvi];
+      if (bveil.owner !== 0) continue;
+      var bvDx = me.x-bveil.x, bvDy = me.y-bveil.y;
+      var bvD = len(bvDx, bvDy);
+      if (bvD < bveil.r - 10){
+        if (bvD < 8){ mx = -ux; my = -uy; }
+        else { mx = bvDx/bvD; my = bvDy/bvD; }
+      }
+    }
+  }
   /* 상대 제논이 대검 형태면 거리를 벌리고, 방어 태세 중에는 때리지 않는다 */
   if (foe.char === "zenon" && zenonSwordForm(foe) && dist < 260 &&
       foe.hp > 30){
@@ -6059,6 +6441,12 @@ function botInput(dt){
       if (ed < 8){ ex = -uy; ey = ux; ed = 1; }
       mx = ex/ed; my = ey/ed;
     }
+  }
+  if (foe.airT > 0 && foe.airKind === "concussion" &&
+      len(me.x-foe.airToX, me.y-foe.airToY) < CONCUSSION_RADIUS + 26){
+    var cx3 = me.x-foe.airToX, cy3 = me.y-foe.airToY, cd3 = len(cx3,cy3);
+    if (cd3 < 8){ cx3 = -uy; cy3 = ux; cd3 = 1; }
+    mx = cx3/cd3; my = cy3/cd3;
   }
   if (foe.airT > 0 && foe.airKind === "slam" &&
       len(me.x-foe.airToX, me.y-foe.airToY) < SLAM_RADIUS + 30){
@@ -6571,6 +6959,64 @@ function botInput(dt){
       inp.skillAim = inp.aim; inp.skillAimActive = true;
       inp.skillAuto = (me.char === "mini" || me.char === "jaehi" ||
                        (me.char === "taikan" && (me.axeStage || 0) === 1));
+    }
+  }
+  /* 봇 두 번째 액티브 (미니·재히·레이·타이탄·칸만) */
+  bot.skill2Timer = Math.max(0, (bot.skill2Timer || 0) - dt);
+  if (me.active2 && (me.skill2Cd || 0) <= 0 && bot.skill2Timer <= 0 &&
+      !foeHidden && !bot.cloneFocus && foe.alive && foe.airT <= 0 &&
+      me.castT <= 0 && me.airT <= 0 && (me.stunT || 0) <= 0 &&
+      (foe.prot || 0) <= 0.3){
+    var s2Aim = null, s2Dist = tapSkill2Dist(me.char);
+    if (me.char === "mini" && realDist >= 165 && realDist < 385 &&
+        (foe.hp <= 78 || (foe.stunT || 0) > 0 || foe.rootT > 0 ||
+         Math.random() < 0.55)){
+      /* 뇌진탕: 상대 조금 앞 위치로 뛰어들어 기절을 노린다 */
+      var leadC = CAST.concussion.windup + CONCUSSION_AIR_TIME*0.55;
+      var cTx = foe.x + foe.vx*leadC, cTy = foe.y + foe.vy*leadC;
+      s2Aim = Math.atan2(cTy-me.y, cTx-me.x);
+      s2Dist = clamp(len(cTx-me.x, cTy-me.y),
+                     CONCUSSION_MIN_DIST, CONCUSSION_MAX_DIST);
+    } else if (me.char === "jaehi" && realDist < 560){
+      /* 영혼 덫: 상대가 다가올 길목에 미리 깐다 (최대 4개) */
+      var trapCount = sim.traps.filter(function(t){
+        return t.owner === 1; }).length;
+      if (trapCount < TRAP_MAX){
+        s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x) +
+                (Math.random()-0.5)*0.5;
+        s2Dist = 120 + Math.random()*70;
+      }
+    } else if (me.char === "ray" && realDist >= 190 && realDist < 640 &&
+               (foe.blindT || 0) <= 0){
+      /* 암흑 장막: 상대 위치를 중심으로 덮어 실명시킨다 */
+      var leadV = CAST.darkVeil.windup*0.6;
+      var vTx = foe.x + foe.vx*leadV, vTy = foe.y + foe.vy*leadV;
+      s2Aim = Math.atan2(vTy-me.y, vTx-me.x);
+      s2Dist = clamp(len(vTx-me.x, vTy-me.y), VEIL_MIN_DIST, VEIL_MAX_DIST);
+    } else if (me.char === "titan" && realDist >= 195 &&
+               realDist < ROCK_RANGE - 15 &&
+               hasLOS(me.x, me.y, foe.x, foe.y)){
+      /* 돌 던지기: 느린 돌이라 비행 시간을 감안해 앞을 노린다 */
+      var leadRk = CAST.rockThrow.windup + realDist/ROCK_SPEED*0.7;
+      s2Aim = Math.atan2(foe.y+foe.vy*leadRk-me.y,
+                         foe.x+foe.vx*leadRk-me.x) + bot.aimErr*0.7;
+      s2Dist = ROCK_RANGE;
+    } else if (me.char === "khan" && realDist >= 175 &&
+               realDist < HOLY_RANGE - 15 &&
+               hasLOS(me.x, me.y, foe.x, foe.y)){
+      /* 신의 가호: 빠른 파동으로 견제한다 */
+      var leadH = CAST.holyWave.windup + realDist/HOLY_SPEED*0.7;
+      s2Aim = Math.atan2(foe.y+foe.vy*leadH-me.y,
+                         foe.x+foe.vx*leadH-me.x) + bot.aimErr*0.6;
+      s2Dist = HOLY_RANGE;
+    }
+    if (s2Aim !== null){
+      inp.aim = s2Aim;
+      inp.skill2 = true;
+      inp.skill2Aim = s2Aim; inp.skill2AimActive = true;
+      inp.skill2Dist = s2Dist; inp.skill2Auto = false;
+      bot.skill2Timer = me.char === "jaehi" ? 2.4 + Math.random()*2.2
+                                            : 1.6 + Math.random()*2.4;
     }
   }
   /* 봇 소환사 스펠: 점멸은 도주·마무리 진입, 점화는 처치각일 때 쓴다 */
@@ -64414,6 +64860,19 @@ function playEventSound(ev){
     tone(110, 38, 0.42, "triangle", mine?0.1:0.08);
     tone(70, 30, 0.5, "sine", 0.07, 0.02);
     if (navigator.vibrate) navigator.vibrate(mine ? 45 : 30);
+  } else if (ev.t === "concussionLand"){
+    noiseBurst(0.3, mine?0.08:0.07, 900, 0, "lowpass", 120);
+    tone(150, 45, 0.36, "triangle", mine?0.09:0.075);
+    if (navigator.vibrate) navigator.vibrate(mine ? 40 : 35);
+  } else if (ev.t === "trapPlace" && mine){
+    tone(520, 760, 0.12, "sine", 0.028);
+  } else if (ev.t === "trapTrigger"){
+    clang(0.05, 900);
+    tone(340, 140, 0.24, "triangle", 0.05);
+    if (navigator.vibrate && ev.who === myIndex) navigator.vibrate(45);
+  } else if (ev.t === "veilCast"){
+    whoosh(0.05, 900, 140, 0.55);
+    tone(196, 98, 0.6, "sine", 0.045);
   } else if (ev.t === "divineWarn"){
     tone(880, 880, 0.16, "sine", mine?0.035:0.045);
     tone(1174, 1174, 0.2, "sine", mine?0.028:0.038, 0.12);
@@ -64737,7 +65196,7 @@ function handleEvent(ev){
       spawnParticles(ev.x, ev.y, "#881337", 16, 260, 0.7, 5.4, "dot",
                      ev.ang + Math.PI, 2.4, {maxDist:66});
       spawnRing(ev.x, ev.y, "rgba(225,29,72,.98)", 96, 0.55, 6.5);
-      spawnFloater(ev.x, ev.y - 28, "💀 살의 즉사!", "#fda4af", 26);
+      spawnFloater(ev.x, ev.y - 28, "🦅 매의 눈 즉사!", "#fda4af", 26);
       shake = Math.max(shake, involved ? 9 : 5);
     }
     if (ev.divineAbsorbed){
@@ -65639,7 +66098,40 @@ function handleEvent(ev){
     spawnParticles(ev.x, ev.y, "#94a3b8", 6, 120, 0.4, 3.4, "dot");
   } else if (ev.t === "scrapExpire"){
     spawnParticles(ev.x, ev.y, "#9aa7b4", 5, 90, 0.4, 3.4, "dot");
-
+  } else if (ev.t === "concussionLand"){
+    spawnImpactFlash(ev.x, ev.y, "#fde68a", 66, Math.random()*Math.PI, 1.0);
+    triggerHitStop(CONCUSSION_DAMAGE, ev.who === myIndex);
+    spawnParticles(ev.x, ev.y, "#f5c542", 18, 340, 0.55, 4.6, "spark");
+    spawnParticles(ev.x, ev.y, "#d6d3d1", 12, 240, 0.6, 4.6, "dot");
+    spawnRing(ev.x, ev.y, "rgba(245,197,66,.95)", CONCUSSION_RADIUS, 0.45, 5.5);
+    spawnFloater(ev.x, ev.y - 30, "💢 뇌진탕!", "#fde68a", 21);
+    shake = Math.max(shake, ev.who === myIndex ? 6 : 8);
+  } else if (ev.t === "trapPlace"){
+    /* 덫 위치는 주인 화면에만 살짝 보여준다 (상대에게는 투명) */
+    if (ev.who === myIndex){
+      spawnParticles(ev.x, ev.y, "#6ee7b7", 9, 120, 0.45, 3.6, "glow");
+      spawnRing(ev.x, ev.y, "rgba(110,231,183,.8)", TRAP_TRIGGER_R, 0.4, 3);
+    }
+  } else if (ev.t === "trapTrigger"){
+    spawnParticles(ev.x, ev.y, "#6ee7b7", 20, 320, 0.5, 4.4, "spark");
+    spawnParticles(ev.x, ev.y, "#a7f3d0", 10, 200, 0.55, 4, "glow");
+    spawnRing(ev.x, ev.y, "rgba(110,231,183,.95)", 62, 0.45, 4.5);
+    spawnFloater(ev.x, ev.y - 34, "🪤 영혼 덫!", "#a7f3d0", 21);
+    if (ev.who === myIndex && navigator.vibrate) navigator.vibrate(45);
+  } else if (ev.t === "trapRoot"){
+    spawnParticles(ev.x, ev.y, "#34d399", 12, 170, 0.6, 4, "glow");
+    spawnFloater(ev.x, ev.y - 18, "속박 " + (ev.dur || TRAP_ROOT_TIME) + "초",
+                 "#6ee7b7", 18);
+  } else if (ev.t === "trapExpire"){
+    if (ev.who === myIndex)
+      spawnParticles(ev.x, ev.y, "#6ee7b7", 5, 80, 0.4, 3.2, "dot");
+  } else if (ev.t === "veilCast"){
+    spawnParticles(ev.x, ev.y, "#7c3aed", 26, 300, 0.8, 5.4, "glow");
+    spawnParticles(ev.x, ev.y, "#2a065e", 18, 200, 0.9, 7, "dot");
+    spawnRing(ev.x, ev.y, "rgba(168,85,247,.9)", ev.radius || VEIL_RADIUS, 0.6, 6);
+    spawnFloater(ev.x, ev.y - 40, "🌫️ 암흑 장막", "#c4b5fd", 22);
+  } else if (ev.t === "veilExpire"){
+    spawnParticles(ev.x, ev.y, "#a78bfa", 12, 160, 0.7, 4.4, "glow");
   }
 }
 var eventErrorLogged = false;
@@ -65699,7 +66191,7 @@ function snapshotData(){
               r1(p.divineShieldT), r1(p.divineShieldCdT), Math.round(p.chargeT*100)/100,
               Math.round(p.airT*100)/100, Math.round(p.airDur*100)/100,
               r1(p.airFromX), r1(p.airFromY), r1(p.airToX), r1(p.airToY),
-              p.airKind === "slam" ? 1 : 0,
+              p.airKind === "slam" ? 1 : (p.airKind === "concussion" ? 2 : 0),
               r1(p.bugT), Math.round(p.dashVx), Math.round(p.dashVy),
               Math.round(p.dashT*100)/100, Math.round(p.atkSlowT*100)/100,
               r1(p.divineShield), r1(p.chargeAngle*1000)/1000,
@@ -65746,7 +66238,10 @@ function snapshotData(){
               p.voidCloneUsed?1:0,
               Math.round((p.voidStealthT || 0)*100)/100,
               p.breathEmpty?1:0, p.bushHidden?1:0,
-              Math.round((p.slowT || 0)*100)/100];
+              Math.round((p.slowT || 0)*100)/100,
+              Math.round((p.skill2Cd || 0)*100)/100,
+              Math.round((p.blindT || 0)*100)/100,
+              p.castIs2 ? 1 : 0];
     }),
     b: sim.bullets.map(function(b){ return [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.owner, b.pierce?1:0, b.big?1:0,
                                              b.kind === "orbCharge" ? 3 : (b.kind === "orbBig" ? 2 : (b.kind === "orb" ? 1
@@ -65754,8 +66249,10 @@ function snapshotData(){
                                              : (b.kind === "sniper" ? 8 : (b.kind === "spit" ? 10
                                              : (b.kind === "towerShot" ? 11
                                              : (b.kind === "voidChain" ? 13
+                                             : (b.kind === "rock" ? 14
+                                             : (b.kind === "holyWave" ? 15
                                              : (b.kind === "breath" ? 12
-                                             : (b.element !== undefined ? 4 + b.element : 0))))))))),
+                                             : (b.element !== undefined ? 4 + b.element : 0))))))))))),
                                              b.element === undefined ? -1 : b.element,
                                              Math.round((b.r || 0)*10)/10]; }),
     m: sim.minions.map(function(m){ return [r1(m.x), r1(m.y), r1(m.angle*100)/100, r1(m.hp), m.owner,
@@ -65813,6 +66310,15 @@ function snapshotData(){
                                                 sw.stunReady?1:0, sw.line || 0, sw.hit?1:0,
                                                 Math.round((sw.maxLife || 0.21)*100)/100,
                                                 sw.blood?1:0]; }),
+    tr: (sim.traps || []).map(function(t){ return [r1(t.x), r1(t.y), t.owner,
+                                                Math.round(t.life*10)/10,
+                                                Math.round((t.armT || 0)*100)/100]; }),
+    vl: (sim.veils || []).map(function(v){ return [r1(v.x), r1(v.y), v.owner,
+                                                Math.round(v.t*100)/100,
+                                                v.r || VEIL_RADIUS]; }),
+    sk: (sim.sideKits || []).map(function(k){
+          return [k.active?1:0, Math.round((k.t || 0)*10)/10,
+                  Math.round((k.spawnT || 0)*100)/100]; }),
     ev: sim.events
   };
 }
@@ -65888,12 +66394,13 @@ function applySnapshot(snap){
     p.voidStealthT = a[87] || 0;
     p.breathEmpty = !!a[88];
     p.bushHidden = !!a[89]; /* 부쉬 은신 동기화 (상대 화면에서 숨김) */
+    p.skill2Cd = a[91] || 0; p.blindT = a[92] || 0; p.castIs2 = !!a[93];
     p.burnT = a[44] || 0; p.rootT = a[45] || 0; p.castDist = a[46] || 0;
     p.divineShield = a[29] || 0;
     p.airT = a[17] || 0; p.airDur = a[18] || 0;
     p.airFromX = a[19] || 0; p.airFromY = a[20] || 0;
     p.airToX = a[21] || 0; p.airToY = a[22] || 0;
-    p.airKind = a[23] === 1 ? "slam" : "";
+    p.airKind = a[23] === 1 ? "slam" : (a[23] === 2 ? "concussion" : "");
     p.airAngle = a[2];
     p.bugT = (a[24] === undefined ? BUG_INTERVAL : a[24]);
     p.dashVx = a[25] || 0; p.dashVy = a[26] || 0;
@@ -65911,7 +66418,8 @@ function applySnapshot(snap){
       var snapChar = CHARACTERS[a[12]] || CHARACTERS[0];
       var snapSpell = SPELL_IDS[a[66]] || "flash";
       p.char = snapChar.id; p.basic = snapChar.basic;
-      p.active = snapChar.active; p.passive = snapChar.passive;
+      p.active = snapChar.active; p.active2 = snapChar.active2 || "";
+      p.passive = snapChar.passive;
       p.spell = snapSpell;
       loadouts[i] = loadoutForCharacter(snapChar.id, snapSpell);
       if (i === myIndex &&
@@ -65983,6 +66491,23 @@ function applySnapshot(snap){
              seed:c[7] || 0, flash:0 };
   });
   sim.clones = guestClones;
+  sim.traps = (snap.tr || []).map(function(t){
+    return { x:t[0], y:t[1], owner:t[2], life:t[3] || 0, armT:t[4] || 0,
+             seed:0 };
+  });
+  sim.veils = (snap.vl || []).map(function(v){
+    return { x:v[0], y:v[1], owner:v[2], t:v[3] || 0,
+             r:v[4] || VEIL_RADIUS, seed:0 };
+  });
+  if (snap.sk){
+    if (!sim.sideKits) sim.sideKits = SIDE_KIT_POS.map(function(pos){
+      return { x:pos.x, y:pos.y, active:true, t:0, spawnT:0 }; });
+    for (var ski4=0; ski4<sim.sideKits.length && ski4<snap.sk.length; ski4++){
+      sim.sideKits[ski4].active = !!snap.sk[ski4][0];
+      sim.sideKits[ski4].t = snap.sk[ski4][1] || 0;
+      sim.sideKits[ski4].spawnT = snap.sk[ski4][2] || 0;
+    }
+  }
   if (snap.hk)
     sim.healKit = { active:!!snap.hk[0], t:snap.hk[1] || 0,
                     spawnT:snap.hk[2] || 0 };
@@ -66063,8 +66588,10 @@ function guestBullets(){
       : (b[7] === 9 ? "oneShot" : (b[7] === 8 ? "sniper"
       : (b[7] === 10 ? "spit" : (b[7] === 11 ? "towerShot"
       : (b[7] === 13 ? "voidChain"
+      : (b[7] === 14 ? "rock"
+      : (b[7] === 15 ? "holyWave"
       : (b[7] === 12 ? "breath"
-      : (b[7] >= 4 && b[7] <= 5 ? "elem" + ELEMENTS[b[7]-4].id : "arrow")))))))));
+      : (b[7] >= 4 && b[7] <= 5 ? "elem" + ELEMENTS[b[7]-4].id : "arrow")))))))))));
     var gx = b[0]+b[2]*age, gy = b[1]+b[3]*age;
     var gSpeed = len(b[2], b[3]);
     if (gSpeed > 1 && kind !== "towerShot"){
@@ -66176,7 +66703,21 @@ function cancelSpellHold(){
     sim.players[myIndex].spellPrev = false;
   }
 }
-function cancelHoldInputs(){ cancelAimHold(); cancelSkillHold(); cancelSpellHold(); }
+function cancelSkill2Hold(){
+  skill2FirePending = null;
+  if (skill2Drag){
+    markDeadPointer(skill2Drag.id);
+    skill2Drag = null;
+    var btn2 = $("skill2Btn");
+    if (btn2) btn2.style.transform = "";
+  }
+  if (mode === "guest"){
+    inputCancelMask |= 8; inputCancelUntil = nowMs() + 200;
+  } else if (sim && sim.players[myIndex]){
+    sim.players[myIndex].skill2Prev = false;
+  }
+}
+function cancelHoldInputs(){ cancelAimHold(); cancelSkillHold(); cancelSpellHold(); cancelSkill2Hold(); }
 function resetAllInputs(){
   clearJoystick(joyState.L);
   clearJoystick(joyState.R);
@@ -66279,6 +66820,8 @@ function finishPointer(id, cancelled){
     skillDragEnd(id, !cancelled);
   if (spellDrag && spellDrag.id === id && spellDragEnd)
     spellDragEnd(id, !cancelled);
+  if (skill2Drag && skill2Drag.id === id && skill2DragEnd)
+    skill2DragEnd(id, !cancelled);
 }
 window.addEventListener("pointerdown", function(e){
   activePointers[e.pointerId] = { type:e.pointerType || "touch",
@@ -66387,6 +66930,10 @@ window.addEventListener("keydown", function(e){
       startSkillHold(lastAim, false);
     else pressSkill();
   }
+  if (!e.repeat && k === "e"){
+    /* E: 두 번째 액티브 (미니·재히·레이·타이탄·칸만) */
+    pressSkill2();
+  }
   if (!e.repeat && k === "f"){
     /* F: 점멸은 지금 보는 방향으로, 점화는 그대로 발동한다 */
     var fMe = sim.players[myIndex];
@@ -66420,9 +66967,13 @@ var canvas = $("game");
 var ctx = canvas.getContext("2d", { alpha:false, desynchronized:true });
 var view = { cw:300, ch:300, scale:0.5, baseScale:0.5, dpr:1, viewW:800, viewH:1000,
              quality:1 }; /* quality: 프레임이 밀리면 렌더 해상도를 단계로 낮춘다 */
-/* 카메라는 모든 캐릭터가 같은 배율을 쓴다 (앵콜 맵 전체 시야는 삭제) */
+/* 카메라는 기본적으로 같은 배율을 쓰되, 앵콜 패시브 매의 눈은
+   배율을 낮춰 시야를 대폭 넓힌다 (내 캐릭터가 앵콜일 때만) */
 function targetViewScale(){
-  return view.baseScale || view.scale;
+  var base = view.baseScale || view.scale;
+  if (mode !== "lobby" && myCharacter === "encore")
+    return base * ENCORE_VIEW_SCALE;
+  return base;
 }
 function resize(force){
   var stage = $("arenaWrap");
@@ -66643,6 +67194,15 @@ function localInput(myPos){
     inp.skillDist = skillFirePending.auto ? tapSkillDist(myCharacter)
                                           : skillFirePending.dist;
   }
+  if (skill2FirePending){
+    inp.skill2 = true;
+    inp.skill2Auto = !!skill2FirePending.auto;
+    inp.skill2Aim = skill2FirePending.auto ? skill2FirePending.fallbackAngle
+                                           : skill2FirePending.angle;
+    inp.skill2AimActive = true;
+    inp.skill2Dist = skill2FirePending.auto ? tapSkill2Dist(myCharacter)
+                                            : skill2FirePending.dist;
+  }
   if (spellFirePending){
     inp.spell = true;
     if (isFinite(spellFirePending.angle))
@@ -66695,8 +67255,10 @@ function localInput(myPos){
       sim.phase === "roundEnd" || sim.phase === "paused" ||
       sim.phase === "idle"){
     inp.mx = 0; inp.my = 0; inp.fire = false; inp.skill = false; inp.spell = false;
+    inp.skill2 = false;
   } else if (sim.phase === "countdown"){
     inp.mx = 0; inp.my = 0; inp.skill = false; inp.spell = false;
+    inp.skill2 = false;
   }
   if (inp.aimActive) lastAim = inp.aim;
   return inp;
@@ -71353,6 +71915,8 @@ function drawCastTelegraphs(positions){
     if (ci !== myIndex &&
         (cp.castKind === "bigswing" || cp.castKind === "triple" ||
          cp.castKind === "slam" || cp.castKind === "divine" ||
+         cp.castKind === "concussion" || cp.castKind === "darkVeil" ||
+         cp.castKind === "soulTrap" ||
          cp.castKind === "bigBugSummon" || cp.castKind === "voidChain" ||
          (cp.castKind === "axeStrike" && (cp.axeStage || 0) === 1)))
       continue;
@@ -71496,6 +72060,33 @@ function drawCastTelegraphs(positions){
       ctx.lineTo(cpos.x + vcUx*(vcBase-9) + vcUy*13,
                  cpos.y + vcUy*(vcBase-9) - vcUx*13);
       ctx.stroke();
+    } else if (cp.castKind === "concussion"){
+      var cp2 = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
+                                 CONCUSSION_MIN_DIST, CONCUSSION_MAX_DIST,
+                                 playerRadius(cp), false);
+      ringAt(cp2.x, cp2.y, CONCUSSION_RADIUS);
+    } else if (cp.castKind === "soulTrap"){
+      var tp2 = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
+                                 TRAP_MIN_DIST, TRAP_MAX_DIST, 20, false);
+      ringAt(tp2.x, tp2.y, TRAP_TRIGGER_R);
+    } else if (cp.castKind === "darkVeil"){
+      var vp2 = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
+                                 VEIL_MIN_DIST, VEIL_MAX_DIST, 10, true);
+      ringAt(vp2.x, vp2.y, VEIL_RADIUS);
+    } else if (cp.castKind === "rockThrow" || cp.castKind === "holyWave"){
+      var s2Ux = Math.cos(ang), s2Uy = Math.sin(ang);
+      var s2Base = playerRadius(cp) + 18;
+      ctx.strokeStyle = cp.castKind === "rockThrow"
+        ? "rgba(214,211,209,"+lineA+")" : "rgba(253,224,71,"+lineA+")";
+      ctx.lineWidth = cp.castKind === "rockThrow" ? 9 : 6.5;
+      ctx.beginPath();
+      ctx.moveTo(cpos.x + s2Ux*(s2Base-9) - s2Uy*14,
+                 cpos.y + s2Uy*(s2Base-9) + s2Ux*14);
+      ctx.lineTo(cpos.x + s2Ux*(s2Base+14), cpos.y + s2Uy*(s2Base+14));
+      ctx.lineTo(cpos.x + s2Ux*(s2Base-9) + s2Uy*14,
+                 cpos.y + s2Uy*(s2Base-9) - s2Ux*14);
+      ctx.stroke();
+      ringAt(cpos.x, cpos.y, playerRadius(cp)+18);
     } else if (cp.castKind === "elementSwitch"){
       var nextEl2 = ELEMENTS[(cp.element+1)%2];
       ctx.strokeStyle = nextEl2.color; ctx.lineWidth = 5;
@@ -71629,13 +72220,24 @@ function drawGrassFields(inView){
 /* 맵 정중앙 치료 키트: 빛나는 십자 상자와 회복량 표시.
    사라진 동안에는 희미한 자리와 재생까지 남은 시간을 보여준다 */
 function drawHealKit(){
-  /* 중앙 회복 오브: 초록 빛 구슬 + 십자. 재생 중에는 차오르는 링 */
-  var hk = sim.healKit || { active:true, t:0, spawnT:0 };
+  /* 중앙 큰 회복 키트 + 양옆 작은 다리 위 작은 회복 키트 */
+  drawOneHealKit(HEAL_KIT_X, HEAL_KIT_Y,
+                 sim.healKit || { active:true, t:0, spawnT:0 },
+                 1, HEAL_KIT_RESPAWN);
+  if (sim.sideKits)
+    for (var ski5=0; ski5<sim.sideKits.length; ski5++){
+      var sk5 = sim.sideKits[ski5];
+      drawOneHealKit(sk5.x, sk5.y, sk5, 0.62, SIDE_KIT_RESPAWN);
+    }
+}
+function drawOneHealKit(kx, ky, hk, kScale, respawn){
+  /* 회복 오브: 초록 빛 구슬 + 십자. 재생 중에는 차오르는 링 */
   var pulse = 0.5 + 0.5*Math.sin(nowMs()/260);
   ctx.save();
-  ctx.translate(HEAL_KIT_X, HEAL_KIT_Y);
+  ctx.translate(kx, ky);
+  ctx.scale(kScale, kScale);
   if (!hk.active){
-    var frac = clamp(1 - (hk.t || 0)/HEAL_KIT_RESPAWN, 0, 1);
+    var frac = clamp(1 - (hk.t || 0)/respawn, 0, 1);
     ctx.fillStyle = "rgba(20,60,38,.35)";
     ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = "rgba(134,239,172,.4)"; ctx.lineWidth = 3;
@@ -72144,6 +72746,92 @@ function drawDynamicMapOverlay(viewL, viewR, viewT, viewB, inView){
     ctx.stroke();
   }
 }
+/* 두 번째 액티브 드래그 미리보기: 착지·설치·장막 위치와
+   투사체 방향을 실제 판정 범위대로 보여준다 (내 화면에만). */
+function drawSkill2Preview(positions){
+  var me = sim.players[myIndex], mp = positions[myIndex];
+  var upSign = mode === "guest" ? 1 : -1;
+  ctx.save();
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  if (skill2Drag.cancel){
+    ctx.strokeStyle = "rgba(248,113,113,.95)"; ctx.lineWidth = 6;
+    var cr2 = playerRadius(me)+16;
+    ctx.beginPath();
+    ctx.moveTo(mp.x-cr2*0.6, mp.y-cr2*0.6); ctx.lineTo(mp.x+cr2*0.6, mp.y+cr2*0.6);
+    ctx.moveTo(mp.x+cr2*0.6, mp.y-cr2*0.6); ctx.lineTo(mp.x-cr2*0.6, mp.y+cr2*0.6);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(248,113,113,.6)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(mp.x, mp.y, cr2, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  var range = skill2DistRange(me.char);
+  var angle = skill2Drag.active ? skill2Drag.angle : lastAim;
+  var dist = skill2Drag.active ? skill2Drag.dist : range[2];
+  var col = "167,139,250";
+  var pulse = 0.5 + 0.5*Math.sin(nowMs()/110);
+  function ring2(tx, ty, r, fillA){
+    ctx.fillStyle = "rgba("+col+","+fillA+")";
+    ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "rgba("+col+","+(0.75+0.25*pulse)+")"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(tx, ty, Math.max(2, r-2), 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(tx-11, ty); ctx.lineTo(tx+11, ty);
+    ctx.moveTo(tx, ty-11); ctx.lineTo(tx, ty+11);
+    ctx.stroke();
+  }
+  if (me.char === "mini"){
+    var cp = resolveTargetPos(mp.x, mp.y, angle, dist,
+                              CONCUSSION_MIN_DIST, CONCUSSION_MAX_DIST,
+                              playerRadius(me), false);
+    ctx.fillStyle = "rgba("+col+",.9)";
+    for (var ai2=1; ai2<10; ai2++){
+      var at2 = ai2/10;
+      var ax2 = mp.x + (cp.x-mp.x)*at2;
+      var ay2 = mp.y + (cp.y-mp.y)*at2 + upSign*Math.sin(at2*Math.PI)*54;
+      ctx.beginPath(); ctx.arc(ax2, ay2, 4.2, 0, Math.PI*2); ctx.fill();
+    }
+    ring2(cp.x, cp.y, CONCUSSION_RADIUS, 0.15);
+  } else if (me.char === "jaehi"){
+    var tp = resolveTargetPos(mp.x, mp.y, angle, dist,
+                              TRAP_MIN_DIST, TRAP_MAX_DIST, 20, false);
+    ring2(tp.x, tp.y, TRAP_TRIGGER_R, 0.14);
+    ctx.font = "900 26px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🪤", tp.x, tp.y);
+    ctx.textBaseline = "alphabetic";
+  } else if (me.char === "ray"){
+    var vp = resolveTargetPos(mp.x, mp.y, angle, dist,
+                              VEIL_MIN_DIST, VEIL_MAX_DIST, 10, true);
+    ctx.fillStyle = "rgba(24,8,48,.42)";
+    ctx.beginPath(); ctx.arc(vp.x, vp.y, VEIL_RADIUS, 0, Math.PI*2); ctx.fill();
+    ring2(vp.x, vp.y, VEIL_RADIUS, 0.05);
+  } else if (me.char === "titan" || me.char === "khan"){
+    var foePv2 = sim.players[1-myIndex], foePv2Pos = positions[1-myIndex];
+    var renderMinionsPv2 = mode === "guest" ? guestMinions : sim.minions;
+    var isRock = me.char === "titan";
+    var lineLen = rayBlockDist(myIndex, mp.x, mp.y, angle,
+      isRock ? ROCK_RANGE : HOLY_RANGE,
+      { wall:true, pad:isRock ? ROCK_R : HOLY_R,
+        hitPad:isRock ? ROCK_R : HOLY_R,
+        blockMinions:isRock, minions:renderMinionsPv2,
+        blockPlayer:true, playerX:foePv2Pos.x, playerY:foePv2Pos.y,
+        playerR:playerRadius(foePv2),
+        playerAlive:foePv2.alive && foePv2.stealthT <= 0 });
+    var ex2 = mp.x + Math.cos(angle)*lineLen;
+    var ey2 = mp.y + Math.sin(angle)*lineLen;
+    ctx.strokeStyle = "rgba("+col+",.28)";
+    ctx.lineWidth = (isRock ? ROCK_R : HOLY_R)*2;
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(ex2, ey2); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(ex2, ey2); ctx.stroke();
+    ctx.setLineDash([]);
+    ring2(ex2, ey2, isRock ? ROCK_R : HOLY_R+6, 0.12);
+  }
+  ctx.restore();
+}
 function render(dt){
   renderDt = Math.max(0.001, dt);
   particleRateScale = clamp(dt*60, 0.45, 1.5);
@@ -72285,6 +72973,80 @@ function render(dt){
   drawBarrels(inView);
   drawHealKit();
   drawGrassFields(inView);
+  /* 암흑 장막: 넓은 어둠 원. 안에 있는 상대는 실명한다 */
+  if (mode !== "lobby" && sim.veils){
+    for (var vdi=0; vdi<sim.veils.length; vdi++){
+      var vd = sim.veils[vdi];
+      if (!inView(vd.x, vd.y, vd.r + 60)) continue;
+      var vFade = clamp(vd.t/0.6, 0, 1);
+      var vPulse = 0.5 + 0.5*Math.sin(nowMs()/300 + (vd.seed || 0));
+      ctx.save();
+      var vGrad = ctx.createRadialGradient(vd.x, vd.y, vd.r*0.25,
+                                           vd.x, vd.y, vd.r);
+      vGrad.addColorStop(0, "rgba(10,4,24,"+(0.62*vFade)+")");
+      vGrad.addColorStop(0.75, "rgba(24,8,48,"+(0.55*vFade)+")");
+      vGrad.addColorStop(1, "rgba(42,6,94,"+(0.28*vFade)+")");
+      ctx.fillStyle = vGrad;
+      ctx.beginPath(); ctx.arc(vd.x, vd.y, vd.r, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "rgba(168,85,247,"+((0.35+0.3*vPulse)*vFade)+")";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([16,12]); ctx.lineDashOffset = -nowMs()/18;
+      ctx.beginPath(); ctx.arc(vd.x, vd.y, vd.r-3, 0, Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      /* 장막 안에서 소용돌이치는 어둠 결 */
+      ctx.strokeStyle = "rgba(192,132,252,"+(0.20*vFade)+")";
+      ctx.lineWidth = 7; ctx.lineCap = "round";
+      for (var vsi=0; vsi<3; vsi++){
+        var vAng = nowMs()/900 + vsi*Math.PI*2/3 + (vd.seed || 0);
+        ctx.beginPath();
+        ctx.arc(vd.x, vd.y, vd.r*(0.42+vsi*0.2), vAng, vAng+1.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+      if (Math.random() < 0.3)
+        spawnParticles(vd.x + (Math.random()-0.5)*vd.r*1.4,
+                       vd.y + (Math.random()-0.5)*vd.r*1.4,
+                       "#7c3aed", 1, 24, 0.7, 4.6, "glow");
+    }
+  }
+  /* 영혼 덫: 주인에게는 옅게, 상대에게는 거의 투명하게 보인다 */
+  if (mode !== "lobby" && sim.traps){
+    for (var tdi=0; tdi<sim.traps.length; tdi++){
+      var td = sim.traps[tdi];
+      if (!inView(td.x, td.y, 80)) continue;
+      var mineTrap = td.owner === myIndex;
+      var tAlpha = mineTrap ? 0.75 : 0.08;
+      var tPulse = 0.5 + 0.5*Math.sin(nowMs()/240 + (td.seed || 0));
+      ctx.save();
+      ctx.translate(td.x, td.y);
+      ctx.globalAlpha = tAlpha;
+      ctx.strokeStyle = mineTrap ? "rgba(110,231,183,.9)"
+                                 : "rgba(167,243,208,.9)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7,6]); ctx.lineDashOffset = -nowMs()/16;
+      ctx.beginPath();
+      ctx.arc(0, 0, TRAP_TRIGGER_R - 6 + 2*tPulse, 0, Math.PI*2);
+      ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      /* 덫 이빨 */
+      ctx.rotate((td.seed || 0) + nowMs()/2600);
+      ctx.fillStyle = mineTrap ? "rgba(52,211,153,.85)"
+                               : "rgba(110,231,183,.8)";
+      for (var tti=0; tti<6; tti++){
+        ctx.save();
+        ctx.rotate(tti*Math.PI/3);
+        ctx.beginPath();
+        ctx.moveTo(10, -5); ctx.lineTo(24, 0); ctx.lineTo(10, 5);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = mineTrap ? "#d1fae5" : "rgba(209,250,229,.9)";
+      ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+      if (mineTrap && Math.random() < 0.12)
+        spawnParticles(td.x, td.y - 8, "#6ee7b7", 1, 20, 0.55, 3, "glow");
+    }
+  }
   var me = sim.players[myIndex];
   /* 제티 고철: 금빛으로 반짝이는 고철 조각 (주인 편 색 링) */
   if (mode !== "lobby"){
@@ -72328,6 +73090,8 @@ function render(dt){
   /* 스킬 드래그 미리보기 (범위·착지 위치를 확실히 보여준다) */
   if (mode !== "lobby" && me.alive && sim.phase === "playing" && skillDrag)
     drawSkillPreview(positions);
+  if (mode !== "lobby" && me.alive && sim.phase === "playing" && skill2Drag)
+    drawSkill2Preview(positions);
   /* 점멸 미리보기: 착지 위치를 벽 보정까지 포함해 그대로 보여준다 */
   if (mode !== "lobby" && me.alive && sim.phase === "playing" && spellDrag)
     drawFlashPreview(positions);
@@ -72435,91 +73199,41 @@ function render(dt){
     ctx.beginPath(); ctx.moveTo(trc.x, trc.y); ctx.lineTo(trEx, trEy); ctx.stroke();
     ctx.restore();
   }
-  /* 기본 공격 방향 표시: 원거리 캐릭터만 내 화면에 옅은 조준선을 그리고
-     (상대 조준선은 보이지 않는다), 근접 캐릭터는 조준선 없이 캐릭터 앞
-     짧은 셰브론 두 개로만 방향을 보여준다. */
+  /* 기본 공격 조준선: 모든 챔피언이 같은 형식으로, 사정거리만큼
+     반투명 점선을 그린다. 내 화면에만 보이고 상대 조준선은
+     그리지 않는다. 벽·엄폐물에서 끊기고 은신한 상대 위치는
+     드러내지 않는다. 칸 5번째 찌르기·제논 대검 형태는 그
+     사정거리를 쓴다. */
   if (mode !== "lobby" && me.alive && sim.phase === "playing" &&
       (len(joyState.R.x,joyState.R.y) > 0.32 ||
        ((me.char === "encore" || me.char === "atakan")
           ? mouse.down : mouse.active))){
     var mp = positions[myIndex];
-    var khanThrust = khanThrustReady(me);
-    var aimColor = me.char === "mini" ? "rgba(245,197,66,.95)"
-                 : me.char === "titan" ? "rgba(214,211,209,.95)"
-                 : me.char === "khan" ? (khanThrust ? "rgba(250,204,21,.98)" : "rgba(226,232,240,.95)")
-                 : me.char === "miller" ? "rgba(163,230,53,.95)"
-                 : me.char === "paul" ? "rgba(196,181,253,.95)"
-                 : me.char === "jetty" ? "rgba(251,191,36,.95)"
-                 : me.char === "taikan" ? "rgba(56,189,248,.95)"
-                 : me.char === "zenon" ? (zenonSwordForm(me)
-                     ? "rgba(232,196,118,.98)" : "rgba(203,213,225,.95)")
-                 : me.char === "atakan" ? "rgba(192,132,252,.98)"
-                 : me.char === "lejin" ? ((me.bloodT || 0) > 0
-                     ? "rgba(251,113,133,.98)" : "rgba(225,29,72,.95)")
-                 : me.char === "beach" ? elementOf(me).color
-                 : me.char === "encore" ? (me.fireCd <= 0 &&
-                       (me.aimHoldT || 0) >= ENCORE_MIN_AIM_TIME
-                     ? "rgba(244,63,94,.98)" : "rgba(253,164,175,.55)")
-                 : (me.char === "ray" ? "rgba(216,180,254,.95)"
-                 : "rgba(147,197,253,.95)");
-    var empoweredAim = (me.char === "zenon" && zenonSwordForm(me)) ||
-                       (me.char === "atakan" && me.breathFiring) ||
-                       (me.char === "ray" && me.attackCount % 3 === 2) ||
-                       grandReady(me) || khanThrust || stunStrikeReady(me) ||
-                       (me.char === "lejin" && (me.bloodT || 0) > 0);
     var aimPulse = 0.5 + 0.5*Math.sin(nowMs()/90);
     var aimUx = Math.cos(lastAim), aimUy = Math.sin(lastAim);
-    var aimPx = -aimUy, aimPy = aimUx;
-    var aimBase = playerRadius(me) + 16 + aimPulse*4;
+    var aimRange = me.char === "khan" && khanThrustReady(me)
+        ? KHAN_THRUST_RANGE
+        : (me.char === "zenon" && zenonSwordForm(me)
+            ? ZENON_SWORD_RANGE : basicRangeFor(me.char));
+    var foeAim = sim.players[1-myIndex], foeAimPos = positions[1-myIndex];
+    var aimLen = rayBlockDist(myIndex, mp.x, mp.y, lastAim,
+      aimRange, { wall:true, pad:2, hitPad:2,
+        blockPlayer:true, playerX:foeAimPos.x, playerY:foeAimPos.y,
+        playerR:playerRadius(foeAim),
+        playerAlive:foeAim.alive && foeAim.stealthT <= 0 });
     ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
-    if (!isMeleeChar(me.char)){
-      /* 원거리 조준선: 모든 원거리 캐릭터가 같은 모양으로, 옅게 그린다.
-         벽·엄폐물에서 끊기고 은신한 상대 위치는 드러내지 않는다 */
-      var foeAim = sim.players[1-myIndex], foeAimPos = positions[1-myIndex];
-      var aimLen = rayBlockDist(myIndex, mp.x, mp.y, lastAim,
-        basicRangeFor(me.char), { wall:true, pad:2, hitPad:2,
-          blockPlayer:true, playerX:foeAimPos.x, playerY:foeAimPos.y,
-          playerR:playerRadius(foeAim),
-          playerAlive:foeAim.alive && foeAim.stealthT <= 0 });
-      if (aimLen > playerRadius(me) + 20){
-        var aimEx = mp.x + aimUx*aimLen, aimEy = mp.y + aimUy*aimLen;
-        ctx.strokeStyle = "rgba(255,255,255,.30)"; ctx.lineWidth = 3;
-        ctx.setLineDash([10,9]);
-        ctx.beginPath();
-        ctx.moveTo(mp.x + aimUx*(playerRadius(me)+14),
-                   mp.y + aimUy*(playerRadius(me)+14));
-        ctx.lineTo(aimEx, aimEy);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = "rgba(255,255,255,.45)";
-        ctx.beginPath(); ctx.arc(aimEx, aimEy, 3.5, 0, Math.PI*2); ctx.fill();
-      }
-    } else {
-    /* 강화 공격이면 금빛 후광을 깔아 한눈에 구분한다 */
-    if (empoweredAim){
-      ctx.strokeStyle = "rgba(250,204,21,.35)"; ctx.lineWidth = 13;
+    if (aimLen > playerRadius(me) + 16){
+      var aimEx = mp.x + aimUx*aimLen, aimEy = mp.y + aimUy*aimLen;
+      ctx.strokeStyle = "rgba(255,255,255,.30)"; ctx.lineWidth = 3;
+      ctx.setLineDash([10,9]);
       ctx.beginPath();
-      ctx.moveTo(mp.x + aimUx*(aimBase-4) + aimPx*15,
-                 mp.y + aimUy*(aimBase-4) + aimPy*15);
-      ctx.lineTo(mp.x + aimUx*(aimBase+16), mp.y + aimUy*(aimBase+16));
-      ctx.lineTo(mp.x + aimUx*(aimBase-4) - aimPx*15,
-                 mp.y + aimUy*(aimBase-4) - aimPy*15);
+      ctx.moveTo(mp.x + aimUx*(playerRadius(me)+12),
+                 mp.y + aimUy*(playerRadius(me)+12));
+      ctx.lineTo(aimEx, aimEy);
       ctx.stroke();
-    }
-    ctx.strokeStyle = aimColor;
-    for (var chv=0; chv<2; chv++){
-      var chvD = aimBase + chv*17;
-      var chvW = 15 - chv*3;
-      ctx.globalAlpha = chv === 0 ? 0.98 : 0.55 + 0.3*aimPulse;
-      ctx.lineWidth = chv === 0 ? 6 : 5;
-      ctx.beginPath();
-      ctx.moveTo(mp.x + aimUx*(chvD-9) + aimPx*chvW,
-                 mp.y + aimUy*(chvD-9) + aimPy*chvW);
-      ctx.lineTo(mp.x + aimUx*(chvD+9), mp.y + aimUy*(chvD+9));
-      ctx.lineTo(mp.x + aimUx*(chvD-9) - aimPx*chvW,
-                 mp.y + aimUy*(chvD-9) - aimPy*chvW);
-      ctx.stroke();
-    }
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(255,255,255,.45)";
+      ctx.beginPath(); ctx.arc(aimEx, aimEy, 3.5, 0, Math.PI*2); ctx.fill();
     }
     ctx.globalAlpha = 1;
     /* 앵콜 발사 준비 완료: 몸 둘레 링으로만 알린다 */
@@ -73081,6 +73795,60 @@ function render(dt){
       ctx.restore();
       continue;
     }
+    if (bl.kind === "rock"){
+      /* 두꺼운 돌: 회전하는 바위 덩어리 */
+      if (Math.random() < 0.7)
+        spawnParticles(bl.x - Math.cos(blAng)*ROCK_R,
+                       bl.y - Math.sin(blAng)*ROCK_R,
+                       "#a8a29e", 1, 30, 0.4, 4.4, "dot");
+      ctx.save(); ctx.translate(bl.x, bl.y);
+      ctx.fillStyle = "rgba(0,0,0,.30)";
+      ctx.beginPath(); ctx.ellipse(3, ROCK_R*0.92, ROCK_R*0.9, 8, 0, 0, Math.PI*2); ctx.fill();
+      ctx.rotate(nowMs()/130 + bl.x*0.01);
+      var rockGrad = ctx.createRadialGradient(-8,-9,3,0,0,ROCK_R);
+      rockGrad.addColorStop(0, "#d6d3d1"); rockGrad.addColorStop(0.55, "#97836c");
+      rockGrad.addColorStop(1, "#57534e");
+      ctx.fillStyle = rockGrad;
+      ctx.beginPath();
+      for (var rki=0; rki<8; rki++){
+        var rkAng = rki*Math.PI/4;
+        var rkR = ROCK_R*(rki%2 ? 0.88 : 1);
+        var rkX = Math.cos(rkAng)*rkR, rkY = Math.sin(rkAng)*rkR;
+        if (rki === 0) ctx.moveTo(rkX, rkY); else ctx.lineTo(rkX, rkY);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#44403c"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = "rgba(68,64,60,.75)"; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-14, -6); ctx.lineTo(-3, 2); ctx.lineTo(7, -4);
+      ctx.moveTo(-3, 2); ctx.lineTo(2, 13);
+      ctx.stroke();
+      ctx.restore();
+      continue;
+    }
+    if (bl.kind === "holyWave"){
+      /* 신성 파동: 금빛 초승달 파동이 빠르게 날아간다 */
+      if (Math.random() < 0.9)
+        spawnParticles(bl.x - Math.cos(blAng)*14, bl.y - Math.sin(blAng)*14,
+                       "#fde68a", 2, 34, 0.34, 3.8, "glow");
+      ctx.save(); ctx.translate(bl.x, bl.y); ctx.rotate(blAng);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(250,204,21,.35)"; ctx.lineWidth = 26;
+      ctx.beginPath(); ctx.moveTo(-64, 0); ctx.lineTo(-6, 0); ctx.stroke();
+      ctx.strokeStyle = "rgba(253,224,71,.75)"; ctx.lineWidth = 11;
+      ctx.beginPath(); ctx.moveTo(-52, 0); ctx.lineTo(0, 0); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(4, 0); ctx.stroke();
+      /* 초승달 머리 */
+      ctx.strokeStyle = "#fef9c3"; ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(2, 0, HOLY_R+4, -Math.PI*0.62, Math.PI*0.62);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(254,249,195,.9)";
+      ctx.beginPath(); ctx.arc(6, 0, 6.5, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+      continue;
+    }
     var shaft = bl.big ? 40 : 36;
     var soul = !bl.big; /* 기본 영혼 화살: 반투명한 푸른빛 궤적 */
     /* 화살 궤적 잔상선 */
@@ -73629,9 +74397,29 @@ function render(dt){
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, view.cw, view.ch);
   /* 화면 밖 상대 방향 표시 + 피격 비네트는 화면 좌표로 그린다 */
+  /* 암흑 장막 실명: 내 주변 근처만 보이고 나머지는 어둠에 잠긴다.
+     실명 중에는 화면 밖 상대 방향 표시도 숨긴다. */
+  if (mode !== "lobby" && me.alive && (me.blindT || 0) > 0 &&
+      sim.phase === "playing"){
+    var blindScr = worldToScreen(positions[myIndex].x, positions[myIndex].y);
+    var blindR = BLIND_VISION * view.scale;
+    var blindGrad = ctx.createRadialGradient(
+      blindScr.x, blindScr.y, blindR*0.55,
+      blindScr.x, blindScr.y, blindR*1.25);
+    blindGrad.addColorStop(0, "rgba(5,2,14,0)");
+    blindGrad.addColorStop(0.7, "rgba(5,2,14,.72)");
+    blindGrad.addColorStop(1, "rgba(3,1,10,.96)");
+    ctx.fillStyle = blindGrad;
+    ctx.fillRect(0, 0, view.cw, view.ch);
+    ctx.strokeStyle = "rgba(168,85,247,.35)"; ctx.lineWidth = 2.5;
+    ctx.setLineDash([8,8]); ctx.lineDashOffset = -nowMs()/20;
+    ctx.beginPath(); ctx.arc(blindScr.x, blindScr.y, blindR, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
   if (mode !== "lobby" && sim.phase !== "ended"){
     var foeP = sim.players[1-myIndex];
-    if (foeP.alive && foeP.stealthT <= 0){
+    if (foeP.alive && foeP.stealthT <= 0 && (me.blindT || 0) <= 0){
       var foeScr = worldToScreen(positions[1-myIndex].x, positions[1-myIndex].y);
       var edgePad = 42;
       if (foeScr.x < edgePad || foeScr.x > view.cw-edgePad ||
@@ -73812,6 +74600,7 @@ function updateHud(){
   updateZonePill();
   updateRoundBanner();
   updateSkillButton();
+  updateSkill2Button();
   updateSpellButton();
   updateVsIntro();
   /* 플레이 중 글자는 최소로: 시작 카운트다운 숫자는 표시하지 않는다 */
@@ -73827,7 +74616,8 @@ function setCdFill(which, frac){
   if (Math.abs((cdFillVals[which] || 0) - frac) < 0.002) return;
   cdFillVals[which] = frac;
   var el = cdFillEls[which] ||
-    (cdFillEls[which] = $(which === "skill" ? "skillCdFill" : "spellCdFill"));
+    (cdFillEls[which] = $(which === "skill" ? "skillCdFill"
+                          : which === "skill2" ? "skill2CdFill" : "spellCdFill"));
   el.style.transform = "scaleY(" + frac.toFixed(3) + ")";
 }
 var skillBtnCache = "";
@@ -73945,6 +74735,53 @@ function updateSkillButton(){
   setCdFill("skill", clamp(cdCover,0,100)/100);
 }
 
+var skill2BtnCache = "";
+/* 두 번째 액티브 버튼: 미니·재히·레이·타이탄·칸만 보인다.
+   재히는 설치한 덫 개수를 작은 배지로 보여준다. */
+function updateSkill2Button(){
+  var me = sim.players[myIndex];
+  var key2 = skill2Of(me.char);
+  var col = $("skillCol");
+  if (col) col.classList.toggle("has2", !!key2);
+  var btn = $("skill2Btn");
+  if (!btn) return;
+  if (!key2){
+    if (skill2BtnCache !== "absent"){
+      skill2BtnCache = "absent";
+      btn.className = "absent";
+    }
+    return;
+  }
+  var def = SKILLS[key2];
+  var cdLeft = me.skill2Cd || 0;
+  var cls = cdLeft > 0 ? "cooldown" : "ready";
+  var icon = def.icon;
+  var ariaState = cdLeft > 0 ? "쿨타임 " + Math.ceil(cdLeft) + "초" : "준비 완료";
+  var trapN = -1;
+  if (me.char === "jaehi"){
+    trapN = (sim.traps || []).filter(function(t){
+      return t.owner === myIndex; }).length;
+    ariaState += " · 설치한 덫 " + trapN + "/" + TRAP_MAX;
+  }
+  if ((me.blindT || 0) > 0) ariaState += " · 실명 중";
+  if (skill2Drag){
+    if (skill2Drag.cancel){ icon = "✕"; cls = "cancel"; ariaState = "놓으면 취소"; }
+    else { cls = "aiming"; ariaState = skill2Drag.active ? "놓으면 발동" : "자동 조준"; }
+  }
+  var aria = def.name + " · " + ariaState;
+  var key = me.char + "|" + icon + "|" + cls + "|" + trapN + "|" + aria;
+  if (key !== skill2BtnCache){
+    skill2BtnCache = key;
+    $("skill2BtnIcon").textContent = icon;
+    btn.className = cls;
+    btn.setAttribute("aria-label", aria);
+    var countEl = $("skill2Count");
+    countEl.hidden = trapN < 0;
+    if (trapN >= 0) countEl.textContent = trapN + "/" + TRAP_MAX;
+  }
+  setCdFill("skill2", clamp(cdLeft > 0 ? cdLeft/def.cd : 0, 0, 1));
+}
+
 var spellBtnCache = "";
 /* 스펠 버튼: 아이콘 + 쿨타임 덮개만 (숫자 없음) */
 function updateSpellButton(){
@@ -73989,7 +74826,9 @@ function updateSpellButton(){
 /* ---------------- 캐릭터 선택 UI ----------------
    캐릭터를 고르면 그 캐릭터의 기본 공격 + 액티브 1개 + 패시브 1개가 고정으로 따라온다. */
 function skillKindLabel(kind){
-  return kind === "basic" ? "기본 공격" : (kind === "active" ? "액티브" : "패시브");
+  return kind === "basic" ? "기본 공격"
+    : (kind === "active" ? "액티브"
+    : (kind === "active2" ? "액티브 2" : "패시브"));
 }
 function skillRowHtml(key, kind, charId){
   var def = SKILLS[key];
@@ -74013,6 +74852,7 @@ function buildCharacterPickers(){
         btn.dataset.character = c.id;
         btn.setAttribute("aria-label", c.name + ", " + c.title + " · 기본 공격 " +
           SKILLS[c.basic].name + " · 액티브 " + SKILLS[c.active].name +
+          (c.active2 ? " · 액티브 2 " + SKILLS[c.active2].name : "") +
           " · 패시브 " + SKILLS[c.passive].name);
         btn.innerHTML = '<canvas width="120" height="120" aria-hidden="true"></canvas>' +
           '<span class="cName"></span>' +
@@ -74053,6 +74893,7 @@ function syncCharacterPickers(){
       '<span class="statValue">' + st.speed + '</span></div></div>' +
     skillRowHtml(c.basic, "basic", c.id) +
     skillRowHtml(c.active, "active", c.id) +
+    (c.active2 ? skillRowHtml(c.active2, "active2", c.id) : "") +
     skillRowHtml(c.passive, "passive", c.id) +
     '<div class="spellPickLabel">소환사 스펠 · 하나 선택</div>' +
     '<div class="spellPick" role="group" aria-label="소환사 스펠 선택">' +
@@ -74202,9 +75043,9 @@ function skillInfo(key){
       stats:"공격력 " + ONE_SHOT_DAMAGE + " | 사정거리 " + ONE_SHOT_RANGE +
         " | 쿨타임 " + SKILLS.oneShot.cd + "초 | 기사·벽 관통 ○" };
     case "killingIntent": return {
-      desc:"상대 체력이 최대 체력의 " + Math.round(ENCORE_EXECUTE_FRAC*100) + "% 미만일 때 앵콜의 공격이 맞으면 방어력과 보호막을 무시하고 즉사해요. 즉사 구간인 상대 머리 위에는 해골 표시가 떠요.",
-      stats:"즉사 체력 " + Math.round(ENCORE_EXECUTE_FRAC*100) +
-        "% 미만 | 기본 공격·즉시 사격 모두 적용" };
+      desc:"매처럼 멀리까지 보여 시야가 대폭 넓어져요. 상대 체력이 최대 체력의 " + Math.round(ENCORE_EXECUTE_FRAC*100) + "% 이하일 때 앵콜의 공격이 맞으면 방어력과 보호막을 무시하고 즉사해요. 즉사 구간인 상대 머리 위에는 표시가 떠요.",
+      stats:"시야 대폭 증가 | 즉사 체력 " + Math.round(ENCORE_EXECUTE_FRAC*100) +
+        "% 이하 | 기본 공격·즉시 사격 모두 적용" };
     case "taikanBasic": return {
       desc:"사거리는 짧지만 빠르게 도끼를 베어 " + TAIKAN_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + TAIKAN_BASIC_DAMAGE + " | 사정거리 " + TAIKAN_BASIC_RANGE +
@@ -74268,6 +75109,29 @@ function skillInfo(key){
       stats:"회복 " + SCRAP_HEAL + "/개 | 대폭발 피해 " + SCRAP_MEGA_DAMAGE +
         " | 필요 고철 " + SCRAP_MEGA_NEED + "개 | 범위 " + SCRAP_MEGA_RADIUS +
         " | 자해 " + SCRAP_MEGA_SELF_DAMAGE };
+    case "concussion": return {
+      desc:"빠르게 뛰어올라 착지한 자리를 머리로 찍어 주변 적에게 " + CONCUSSION_DAMAGE + "의 피해를 입히고 " + CONCUSSION_STUN + "초 동안 기절시켜요. 짧게 누르면 상대 쪽으로, 드래그하면 원하는 곳으로 뛰어올라요.",
+      stats:"공격력 " + CONCUSSION_DAMAGE + " | 이동 거리 " + CONCUSSION_MIN_DIST + "~" + CONCUSSION_MAX_DIST +
+        " | 착지 범위 " + CONCUSSION_RADIUS + " | 기절 " + CONCUSSION_STUN +
+        "초 | 쿨타임 " + SKILLS.concussion.cd + "초 | 벽 관통 ✕" };
+    case "soulTrap": return {
+      desc:"짧은 거리 안에 투명한 영혼 덫을 설치해요. 최대 " + TRAP_MAX + "개까지 깔 수 있고, 밟은 상대는 " + TRAP_DAMAGE + "의 피해를 입고 " + TRAP_ROOT_TIME + "초 동안 속박돼요. 상대에게는 거의 보이지 않아요.",
+      stats:"공격력 " + TRAP_DAMAGE + " | 설치 거리 " + TRAP_MIN_DIST + "~" + TRAP_MAX_DIST +
+        " | 속박 " + TRAP_ROOT_TIME + "초 | 최대 " + TRAP_MAX + "개 | 지속 " + TRAP_LIFE +
+        "초 | 쿨타임 " + SKILLS.soulTrap.cd + "초" };
+    case "darkVeil": return {
+      desc:"넓은 암흑 장막을 만들어, 장막 안에 있는 상대는 근처밖에 보이지 않게 실명시켜요. 피해는 없지만 장막 밖으로 나와도 잠깐 시야가 돌아오지 않아요.",
+      stats:"범위 " + VEIL_RADIUS + " | 시전 거리 " + VEIL_MIN_DIST + "~" + VEIL_MAX_DIST +
+        " | 지속시간 " + VEIL_TIME + "초 | 실명 시야 " + BLIND_VISION +
+        " | 쿨타임 " + SKILLS.darkVeil.cd + "초" };
+    case "rockThrow": return {
+      desc:"두꺼운 돌을 던져 맞은 적에게 " + ROCK_DAMAGE + "의 피해를 입히고 멀리 밀쳐내요. 돌이 굵어 맞히기 쉽지만 날아가는 속도는 느리고, 벽과 소환수에 막혀요.",
+      stats:"공격력 " + ROCK_DAMAGE + " | 사정거리 " + ROCK_RANGE +
+        " | 쿨타임 " + SKILLS.rockThrow.cd + "초 | 벽 관통 ✕" };
+    case "holyWave": return {
+      desc:"신성한 에너지 파를 빠르게 발사해 맞은 적에게 " + HOLY_DAMAGE + "의 피해를 입혀요. 소환수는 관통하지만 벽에는 막혀요.",
+      stats:"공격력 " + HOLY_DAMAGE + " | 사정거리 " + HOLY_RANGE +
+        " | 쿨타임 " + SKILLS.holyWave.cd + "초 | 기사 관통 ○ · 벽 관통 ✕" };
   }
   return { desc:"", stats:"" };
 }
@@ -74337,7 +75201,9 @@ function showSkillTip(key, icon, name, typeHtml, info, anchor){
 }
 function openSkillTip(charId, kind, anchor){
   var c = characterById(charId);
-  var key = kind === "basic" ? c.basic : (kind === "active" ? c.active : c.passive);
+  var key = kind === "basic" ? c.basic
+    : (kind === "active" ? c.active
+    : (kind === "active2" ? c.active2 : c.passive));
   if (skillTipState.key === key && skillTipState.anchor === anchor){
     closeSkillTip(); return; /* 같은 스킬을 다시 누르면 닫힌다 */
   }
@@ -74394,6 +75260,7 @@ function applyMyLoadoutToSim(idx){
   sp.char = myCharacter;
   sp.basic = myBasic;
   sp.active = myActive;
+  sp.active2 = myActive2;
   sp.passive = myPassive;
   sp.spell = mySpell;
   resetSkillState(sp);
@@ -74889,7 +75756,11 @@ function handleHostData(c, msg){
                   skillAim:+msg.ska||0, skillAimActive:!!msg.skaa,
                   skillAuto:!!msg.skauto, spell:!!msg.sp,
                   spellAngle:typeof msg.spa === "number" ? msg.spa : undefined,
-                  skillDist:clamp(+msg.skd||tapSkillDist(sim.players[1].char), 40, DIVINE_MAX_DIST) };
+                  skillDist:clamp(+msg.skd||tapSkillDist(sim.players[1].char), 40, DIVINE_MAX_DIST),
+                  skill2:!!msg.sk2,
+                  skill2Aim:+msg.sk2a||0, skill2AimActive:!!msg.sk2aa,
+                  skill2Auto:!!msg.sk2auto,
+                  skill2Dist:clamp(+msg.sk2d||tapSkill2Dist(sim.players[1].char), 40, HOLY_RANGE) };
     if (msg.cx){
       /* 게스트 쪽 취소(터치 취소·죽음·연출 등): 발사 없이 홀드만 끊는다 */
       var guestP = sim.players[1];
@@ -74906,6 +75777,10 @@ function handleHostData(c, msg){
         inputs[1].spell = false;
         guestP.spellPrev = false;
       }
+      if (msg.cx & 8){
+        inputs[1].skill2 = false; inputs[1].skill2AimActive = false;
+        guestP.skill2Prev = false;
+      }
       if (msg.cx === 3){ inputs[1].mx = 0; inputs[1].my = 0; }
     }
   } else if (msg.k === "skill"){
@@ -74915,6 +75790,7 @@ function handleHostData(c, msg){
       sim.players[1].char = guestChar.id;
       sim.players[1].basic = guestChar.basic;
       sim.players[1].active = guestChar.active;
+      sim.players[1].active2 = guestChar.active2 || "";
       sim.players[1].passive = guestChar.passive;
       sim.players[1].spell = loadouts[1].s;
       sim.players[1].poisonT = 0; sim.players[1].poisonTickT = 0; sim.players[1].poisonBy = -1;
@@ -75469,7 +76345,7 @@ function startBot(){
   lastAim = -Math.PI/2;
   inputs[1] = {mx:0,my:0,aim:Math.PI/2,aimActive:false,fire:false,skill:false,spell:false};
   bot = { strafeDir:1, strafeTimer:0, aimErr:0, burst:0, pause:0.4, skillTimer:2.2,
-          spellTimer:1.4,
+          skill2Timer:2.8, spellTimer:1.4,
           lastSeenX:SPAWNS[0].x, lastSeenY:SPAWNS[0].y };
   resetSeries();
   beginMatch();
@@ -75651,6 +76527,114 @@ document.addEventListener("visibilitychange", function(){
   btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 })();
 
+/* 두 번째 액티브 조작: 액티브 1과 같은 방식이다.
+   짧게 터치하면 상대 쪽으로 자동 조준, 드래그하면 방향·위치를
+   미리보기로 조종하고 손을 떼면 발동, 버튼 쪽으로 되돌리면 취소. */
+var skill2FirePending = null;
+var skill2Drag = null;
+var skill2DragEnd = null;
+function pressSkill2(){
+  if (!canUseSkillInput() || !skill2Of(myCharacter)) return;
+  var fallback = lastAim;
+  var foe = sim.players[1-myIndex];
+  if (foe && foe.alive && foe.stealthT <= 0 && mode !== "lobby"){
+    var positions = mode === "guest" ? guestRenderPositions()
+      : sim.players.map(function(pl){ return {x:pl.x, y:pl.y}; });
+    var mePos = positions[myIndex], foePos = positions[1-myIndex];
+    if (len(foePos.x-mePos.x, foePos.y-mePos.y) > 0.001)
+      lastAim = Math.atan2(foePos.y-mePos.y, foePos.x-mePos.x);
+  }
+  skill2FirePending = { auto:true, fallbackAngle:fallback, sentAt:0 };
+}
+function pressSkill2Manual(angle, dist){
+  if (!canUseSkillInput() || !skill2Of(myCharacter)) return;
+  lastAim = angle;
+  skill2FirePending = { auto:false, angle:angle, dist:dist, sentAt:0 };
+}
+(function(){
+  var btn = $("skill2Btn");
+  var AIM_PX = 20, CANCEL_PX = 15, MAX_PX = 112;
+  function endDrag(id, fire){
+    if (!skill2Drag || skill2Drag.id !== id) return;
+    var drag = skill2Drag;
+    skill2Drag = null;
+    btn.style.transform = "";
+    if (!fire) return;
+    if (drag.cancel){
+      tone(320, 200, 0.09, "sine", 0.03);
+      return;
+    }
+    if (drag.active) pressSkill2Manual(drag.angle, drag.dist);
+    else pressSkill2();
+  }
+  skill2DragEnd = endDrag;
+  btn.addEventListener("pointerdown", function(e){
+    e.preventDefault(); ensureAudio();
+    if (deadPointers[e.pointerId]) return;
+    if (joyState.L.id === e.pointerId || joyState.R.id === e.pointerId) return;
+    if (skillDrag && skillDrag.id === e.pointerId) return;
+    if (spellDrag && spellDrag.id === e.pointerId) return;
+    if (skill2Drag){
+      if (skill2Drag.id === e.pointerId) return;
+      var stale = !activePointers[skill2Drag.id] ||
+                  deadPointers[skill2Drag.id] ||
+                  nowMs() - skill2Drag.lastAt > 2500;
+      if (!stale) return;
+      markDeadPointer(skill2Drag.id);
+      endDrag(skill2Drag.id, false);
+    }
+    var me = sim.players[myIndex];
+    if (mode === "lobby" || !me.alive || !me.active2 ||
+        (me.skill2Cd || 0) > 0 || sim.phase !== "playing") return;
+    var rect = btn.getBoundingClientRect();
+    skill2Drag = { id:e.pointerId, type:e.pointerType || "touch",
+                   cx:rect.left+rect.width/2, cy:rect.top+rect.height/2,
+                   active:false, everActive:false, cancel:false,
+                   angle:lastAim, dist:tapSkill2Dist(myCharacter),
+                   lastX:e.clientX, lastY:e.clientY, lastAt:nowMs() };
+    try { btn.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  function onDragMove(e){
+    if (!skill2Drag || skill2Drag.id !== e.pointerId) return;
+    e.preventDefault();
+    if (e.buttons === 0){ endDrag(e.pointerId, true); return; }
+    skill2Drag.lastX = e.clientX; skill2Drag.lastY = e.clientY;
+    skill2Drag.lastAt = nowMs();
+    var dx = e.clientX-skill2Drag.cx, dy = e.clientY-skill2Drag.cy;
+    var d = len(dx, dy);
+    if (d > AIM_PX){
+      skill2Drag.active = true;
+      skill2Drag.everActive = true;
+      skill2Drag.cancel = false;
+      var range = skill2DistRange(myCharacter);
+      var t = clamp((d-AIM_PX)/(MAX_PX-AIM_PX), 0, 1);
+      skill2Drag.angle = Math.atan2(dy, dx) + (mode === "guest" ? Math.PI : 0);
+      skill2Drag.dist = range[0] + (range[1]-range[0])*t;
+      lastAim = skill2Drag.angle;
+    } else if (skill2Drag.active && d < CANCEL_PX){
+      skill2Drag.cancel = true;
+    }
+    var knobD = Math.min(d, 8);
+    btn.style.transform = d > 1
+      ? "translate("+(dx/d*knobD)+"px,"+(dy/d*knobD)+"px)" : "";
+  }
+  btn.addEventListener("pointermove", onDragMove);
+  btn.addEventListener("pointerup", function(e){
+    if (!skill2Drag || skill2Drag.id !== e.pointerId) return;
+    e.preventDefault();
+    endDrag(e.pointerId, true);
+  });
+  btn.addEventListener("pointercancel", function(e){
+    endDrag(e.pointerId, false);
+  });
+  btn.addEventListener("lostpointercapture", function(e){
+    if (skill2Drag && skill2Drag.id === e.pointerId &&
+        activePointers[e.pointerId])
+      endDrag(e.pointerId, false);
+  });
+  btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+})();
+
 (function(){
   var btn = $("spellBtn");
   /* 점멸 조작: 짧게 터치하면 지금 보는 방향으로, 꾹 누른 채 드래그하면
@@ -75787,7 +76771,7 @@ function frame(){
       catch (botErr){
         inputs[1].mx = 0; inputs[1].my = 0;
         inputs[1].fire = false; inputs[1].skill = false;
-        inputs[1].spell = false;
+        inputs[1].spell = false; inputs[1].skill2 = false;
         if (!window._botErrorLogged){
           window._botErrorLogged = true;
           if (window.console && console.error)
@@ -75800,10 +76784,12 @@ function frame(){
       /* 게스트 입력이 끊기면 마지막 방향·조준·홀드가 남지 않게 전부 지운다 */
       inputs[1].mx = 0; inputs[1].my = 0;
       inputs[1].fire = false; inputs[1].skill = false; inputs[1].spell = false;
+      inputs[1].skill2 = false; inputs[1].skill2AimActive = false;
       inputs[1].aimActive = false; inputs[1].skillAimActive = false;
       inputs[1].skillAuto = false;
       sim.players[1].aimHoldPrev = false;
       sim.players[1].skillPrev = false;
+      sim.players[1].skill2Prev = false;
       sim.players[1].spellPrev = false;
       cancelCharging(sim.players[1], 1);
     }
@@ -75813,6 +76799,7 @@ function frame(){
       drainLocalEvents();
     }
     skillFirePending = null; /* 호스트/봇은 발동 예약을 그 프레임에 소비한다 */
+    skill2FirePending = null;
     spellFirePending = null;
     if (mode === "host" && conn && conn.open &&
         t - lastSnapSent >= (sim.phase === "ended" ? 250 : 40)){
@@ -75857,7 +76844,16 @@ function frame(){
       gtp.voidStealthT = Math.max(0, (gtp.voidStealthT || 0) - dt);
       gtp.stealthT = Math.max(0, (gtp.stealthT || 0) - dt);
       gtp.rootT = Math.max(0, (gtp.rootT || 0) - dt);
+      gtp.skill2Cd = Math.max(0, (gtp.skill2Cd || 0) - dt);
+      gtp.blindT = Math.max(0, (gtp.blindT || 0) - dt);
     }
+    if (sim.sideKits) for (var gski=0; gski<sim.sideKits.length; gski++){
+      var gsk = sim.sideKits[gski];
+      if (!gsk.active) gsk.t = Math.max(0, (gsk.t || 0) - dt);
+      gsk.spawnT = Math.max(0, (gsk.spawnT || 0) - dt);
+    }
+    if (sim.veils) for (var gvi=0; gvi<sim.veils.length; gvi++)
+      sim.veils[gvi].t = Math.max(0, (sim.veils[gvi].t || 0) - dt);
     if (sim.phase === "roundEnd")
       sim.roundEndT = Math.max(0, (sim.roundEndT || 0) - dt);
     if (sim.healKit && !sim.healKit.active)
@@ -75893,8 +76889,9 @@ function frame(){
        발동 예약·홀드가 걸린 동안은 유실 대비로 계속 보낸다 */
     var inputKey = inp.mx.toFixed(2) + "|" + inp.my.toFixed(2) + "|" +
       inp.aim.toFixed(3) + "|" + (inp.aimActive?1:0) + (inp.fire?1:0) +
-      (inp.skill?1:0) + (inp.spell?1:0);
+      (inp.skill?1:0) + (inp.spell?1:0) + (inp.skill2?1:0);
     var inputForced = !!(skillFirePending || spellFirePending ||
+                         skill2FirePending ||
                          skillHoldState || encoreAimLatch);
     if (conn && conn.open && t - lastInputSent >= 33 &&
         (inputForced || inputKey !== lastInputKey ||
@@ -75910,7 +76907,11 @@ function frame(){
                   sp:inp.spell?1:0,
                   spa:inp.spell && isFinite(inp.spellAngle)
                       ? r1(inp.spellAngle*1000)/1000 : null,
-                  skd:inp.skillAimActive ? Math.round(inp.skillDist||tapSkillDist(myCharacter)) : 0 });
+                  skd:inp.skillAimActive ? Math.round(inp.skillDist||tapSkillDist(myCharacter)) : 0,
+                  sk2:inp.skill2?1:0,
+                  sk2a:inp.skill2AimActive ? r1(inp.skill2Aim*1000)/1000 : 0,
+                  sk2aa:inp.skill2AimActive?1:0, sk2auto:inp.skill2Auto?1:0,
+                  sk2d:inp.skill2AimActive ? Math.round(inp.skill2Dist||tapSkill2Dist(myCharacter)) : 0 });
       if (skillHoldState && inp.skill) skillHoldState.startSent++;
       if (encoreAimLatch && inp.fire) encoreAimLatch.startSent++;
       if (skillFirePending){
@@ -75920,6 +76921,10 @@ function frame(){
       if (spellFirePending){
         if (!spellFirePending.sentAt) spellFirePending.sentAt = t;
         else if (t - spellFirePending.sentAt > 150) spellFirePending = null;
+      }
+      if (skill2FirePending){
+        if (!skill2FirePending.sentAt) skill2FirePending.sentAt = t;
+        else if (t - skill2FirePending.sentAt > 150) skill2FirePending = null;
       }
     }
     if (conn && conn.open && t - lastPingSent >= 2000){
