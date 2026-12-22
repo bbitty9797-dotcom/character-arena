@@ -1118,7 +1118,7 @@ var SKILLS = {
   bigswing:{ name:"휩쓸기", short:"휩쓸기", icon:"🌀", cd:10.0 },
   stunStrike:{ name:"강타", short:"강타", icon:"💫", cd:6.3 },
   jaehiBasic:{ name:"영혼 화살", short:"영혼 화살", icon:"👻", cd:0 },
-  triple:{ name:"난사", short:"난사", icon:"🎯", cd:11.0 },
+  triple:{ name:"봉쇄 화살", short:"봉쇄 화살", icon:"🎯", cd:11.0 },
   rayBasic:{ name:"흑마법", short:"흑마법", icon:"🔮", cd:0 },
   chargeOrb:{ name:"흑마법 폭발", short:"흑마법 폭발", icon:"☄", cd:11.6 },
   empoweredOrb:{ name:"흑마법 강화", short:"흑마법 강화", icon:"✨", cd:0 },
@@ -1157,7 +1157,7 @@ var SKILLS = {
   voidChain:{ name:"공허의 속박", short:"공허의 속박", icon:"⛓", cd:11.5 },
   voidClone:{ name:"공허의 환술", short:"공허의 환술", icon:"👥", cd:0 },
   concussion:{ name:"뇌진탕", short:"뇌진탕", icon:"💢", cd:12.0 },
-  soulTrap:{ name:"영혼 덫", short:"영혼 덫", icon:"🪤", cd:6.0 },
+  arrowStorm:{ name:"화살폭풍", short:"화살폭풍", icon:"🌪", cd:13.0 },
   darkVeil:{ name:"암흑 장막", short:"암흑 장막", icon:"🌫️", cd:14.5 },
   rockCharge:{ name:"돌 돌진", short:"돌 돌진", icon:"🪨", cd:12.0 },
   holyMove:{ name:"신성 이동", short:"신성 이동", icon:"🪽", cd:5.0 },
@@ -1177,7 +1177,27 @@ var SKILLS = {
   junbongBasic:{ name:"봉 휘두르기", short:"봉 휘두르기", icon:"🪵", cd:0 },
   staffFlurry:{ name:"봉 난타", short:"봉 난타", icon:"💥", cd:0.45 },
   staffPush:{ name:"타구 봉법", short:"타구 봉법", icon:"🪵", cd:10 },
-  beggarEvasion:{ name:"거지 동냥", short:"거지 동냥", icon:"🍚", cd:0 }
+  beggarEvasion:{ name:"거지 동냥", short:"거지 동냥", icon:"🍚", cd:0 },
+  gomuPistol:{ name:"고무고무 총", short:"고무고무 총", icon:"👊", cd:0 },
+  bazooka:{ name:"고무고무 바주카", short:"바주카", icon:"👐", cd:11.0 },
+  gearSecond:{ name:"기어 세컨드", short:"기어 세컨드", icon:"💨", cd:13.5 },
+  elasticity:{ name:"탄성", short:"탄성", icon:"🎈", cd:0 },
+  santoryu:{ name:"삼도류 베기", short:"삼도류", icon:"⚔", cd:0 },
+  shishiSonson:{ name:"시시오손손", short:"시시오손손", icon:"🦁", cd:10.5 },
+  sanzenSekai:{ name:"삼천세계", short:"삼천세계", icon:"🌪", cd:12.5 },
+  kiki:{ name:"귀기", short:"귀기", icon:"👹", cd:0 },
+  naginata:{ name:"나기나타 휘두르기", short:"나기나타", icon:"🔱", cd:0 },
+  quakeWave:{ name:"지진파", short:"지진파", icon:"🌋", cd:11.5 },
+  airCrack:{ name:"공기 균열", short:"공기 균열", icon:"💥", cd:13.0 },
+  worldStrongest:{ name:"세계 최강", short:"세계 최강", icon:"👑", cd:0 },
+  iceSpear:{ name:"얼음 창", short:"얼음 창", icon:"🧊", cd:0 },
+  iceAge:{ name:"아이스 에이지", short:"아이스 에이지", icon:"❄", cd:12.0 },
+  iceBall:{ name:"아이스 볼", short:"아이스 볼", icon:"🔮", cd:13.0 },
+  freeze:{ name:"빙결", short:"빙결", icon:"🥶", cd:0 },
+  darkFist:{ name:"어둠 주먹", short:"어둠 주먹", icon:"🌑", cd:0 },
+  blackHole:{ name:"블랙홀", short:"블랙홀", icon:"🕳", cd:12.5 },
+  darkRelease:{ name:"어둠 해방", short:"어둠 해방", icon:"🌌", cd:13.0 },
+  darkness:{ name:"어둠어둠", short:"어둠어둠", icon:"🦇", cd:0 }
 };
 /* 밸런스 (2026-12-22 봇 자동 대전 728판으로 조정: 앵콜·레진·재히 하향,
    폴·제논·타이론·아타칸·미니·칸 상향):
@@ -1276,6 +1296,9 @@ var BIG_SWING_DAMAGE = 54, BIG_SWING_RANGE = 230, BIG_SWING_HALF_ARC = 1.35;
 var MINI_STUN_CD = 5.6, MINI_STUN_TIME = 0.75; /* 강타: 5.6초마다 준비, 명중 시 0.75초 기절 */
 var ARROW_DAMAGE = 18, ARROW_INTERVAL = 0.62, ARROW_SPEED = 1290, ARROW_R = 8, ARROW_RANGE = 620; /* 일반 원거리 중 가장 길다 */
 var TRIPLE_DAMAGE = 17, TRIPLE_SPEED = 1430, TRIPLE_SPREAD = 0.16, TRIPLE_RANGE = 850;
+var TRIPLE_MOVE_LOCK_TIME = 2.5; /* 봉쇄 화살 명중 시 이동기 봉쇄 시간 */
+var ARROW_STORM_TIME = 3, ARROW_STORM_AS_MULT = 2.2, ARROW_STORM_ARROWS = 3;
+var ARROW_STORM_DAMAGE = 10, ARROW_STORM_SPREAD = 0.16; /* 화살폭풍: 발당 피해·퍼짐 */
 var POISON_TIME = 3, POISON_TICK_INTERVAL = 0.5, POISON_TICK_DAMAGE = 1.5; /* 초당 2, 총 6 */
 var POISON_SLOW_MULT = 0.85; /* 독에 걸린 동안 이동 속도 15% 감소 (약한 슬로우) */
 var ORB_DAMAGE = 19, ORB_INTERVAL = 0.78, ORB_SPEED = 1180, ORB_R = 13, ORB_RANGE = 610; /* 재히보다 살짝 짧은 대신 크고 기절이 있다 */
@@ -1433,9 +1456,10 @@ var AXE_DASH_SPEED = 640, AXE_DASH_TIME = 0.18;
    돌아오지 않는다), 액티브 스킬 2개가 봉인되는 대신 기본 공격이
    빠른 할퀴기로 바뀌어 입힌 피해의 50%를 흡혈한다 */
 var TAIKAN_CLAW_HP_FRAC = 0.10;
-var TAIKAN_CLAW_DAMAGE = 19, TAIKAN_CLAW_INTERVAL = 0.30;
-var TAIKAN_CLAW_RANGE = 122, TAIKAN_CLAW_LINE_HALF_W = 38;
+var TAIKAN_CLAW_DAMAGE = 23, TAIKAN_CLAW_INTERVAL = 0.27;
+var TAIKAN_CLAW_RANGE = 138, TAIKAN_CLAW_LINE_HALF_W = 42;
 var TAIKAN_CLAW_LEECH_FRAC = 0.50;
+var TAIKAN_CLAW_SPEED_MULT = 1.18; /* 변신 중 이동 속도 +18% */
 /* 제논(철의 기사): 기본 보호막을 두른 방어 형태와, 보호막이
    깨지는 순간 갑주를 뭉쳐 만든 대검으로 해방돼 싸우는 5초의
    공격 형태를 오간다. 방어 형태 기본 공격은 약한 대신 둔화가
@@ -1549,6 +1573,42 @@ var STAFF_FLURRY_LINE_HALF_W = 34, STAFF_FLURRY_RECHARGE = 0.45;
 var STAFF_THRUST_RANGE = 360, STAFF_THRUST_LINE_HALF_W = 24;
 var STAFF_THRUST_DAMAGE = 30;
 var JUNBONG_EVASION_CHANCE = 0.20;
+/* 원피스 5인방 (루피·조로·흰수염·아오키지·검은수염) 수치 단일 기준.
+   전투 판정·스킬 설명·봇 판단이 모두 이 값을 공유한다. */
+var LUFFY_BASIC_DAMAGE = 30, LUFFY_BASIC_INTERVAL = 0.78,
+    LUFFY_BASIC_RANGE = 285, LUFFY_BASIC_LINE_HALF_W = 27, LUFFY_BASIC_KNOCK = 1.15;
+var BAZOOKA_DAMAGE = 48, BAZOOKA_RANGE = 265, BAZOOKA_LINE_HALF_W = 74,
+    BAZOOKA_KNOCK = 1.8;
+var GEAR_SECOND_TIME = 4, GEAR_SECOND_SPEED_MULT = 1.35, GEAR_SECOND_AS_MULT = 1.35;
+var ELASTICITY_KNOCK_MULT = 0.4; /* 받는 넉백 60% 감소 */
+var ZORO_BASIC_DAMAGE = 31, ZORO_BASIC_INTERVAL = 0.72,
+    ZORO_BASIC_RANGE = 155, ZORO_BASIC_LINE_HALF_W = 36;
+var SHISHI_DAMAGE = 46, SHISHI_DASH_DIST = 330, SHISHI_DASH_TIME = 0.20,
+    SHISHI_RANGE = 340, SHISHI_LINE_HALF_W = 40;
+var SANZEN_DAMAGE = 52, SANZEN_RADIUS = 190;
+var KIKI_MAX_BONUS = 0.35; /* 체력이 없을수록 직접 피해 최대 +35% */
+var WHITEBEARD_BASIC_DAMAGE = 40, WHITEBEARD_BASIC_INTERVAL = 1.02,
+    WHITEBEARD_BASIC_RANGE = 190, WHITEBEARD_BASIC_LINE_HALF_W = 44;
+var QUAKE_DAMAGE = 44, QUAKE_RADIUS = 235,
+    QUAKE_SLOW_MULT = 0.70, QUAKE_SLOW_TIME = 1.2;
+var AIR_CRACK_DAMAGE = 56, AIR_CRACK_RANGE = 350, AIR_CRACK_LINE_HALF_W = 82,
+    AIR_CRACK_KNOCK = 2.0;
+var ICE_SPEAR_DAMAGE = 24, ICE_SPEAR_INTERVAL = 0.82, ICE_SPEAR_RANGE = 630,
+    ICE_SPEAR_SPEED = 1320, ICE_SPEAR_R = 10,
+    ICE_SPEAR_SLOW_MULT = 0.65, ICE_SPEAR_SLOW_TIME = 1.1;
+var ICE_AGE_RADIUS = 175, ICE_AGE_DURATION = 3.6, ICE_AGE_TICK = 0.5,
+    ICE_AGE_TICK_DAMAGE = 6, ICE_AGE_SLOW_MULT = 0.55,
+    ICE_AGE_MIN_DIST = 80, ICE_AGE_MAX_DIST = 430, ICE_AGE_TAP_DIST = 300;
+var ICE_BALL_DAMAGE = 30, ICE_BALL_RANGE = 580, ICE_BALL_SPEED = 1150,
+    ICE_BALL_R = 16, ICE_BALL_ROOT_TIME = 1.3;
+var BLACKBEARD_BASIC_DAMAGE = 33, BLACKBEARD_BASIC_INTERVAL = 0.88,
+    BLACKBEARD_BASIC_RANGE = 160, BLACKBEARD_BASIC_LINE_HALF_W = 40,
+    DARK_FIST_PULL = 260;
+var BLACK_HOLE_RADIUS = 240, BLACK_HOLE_DURATION = 2.4, BLACK_HOLE_TICK = 0.5,
+    BLACK_HOLE_TICK_DAMAGE = 7, BLACK_HOLE_PULL = 620,
+    BLACK_HOLE_MIN_DIST = 80, BLACK_HOLE_MAX_DIST = 380, BLACK_HOLE_TAP_DIST = 260;
+var DARK_RELEASE_DAMAGE = 52, DARK_RELEASE_RADIUS = 225, DARK_RELEASE_KNOCK = 1.8;
+var DARKNESS_SEAL_TIME = 1.1, DARKNESS_SEAL_CD = 7;
 /* 아레나 정중앙 회복 오브: 닿으면 체력 40 회복, 18초 뒤 재생성.
    중앙은 엄폐물이 비어 있어 먹으러 가면 싸움이 붙고, 회복량은
    기본 공격 두 방쯤을 되돌리는 수준이라 쟁탈 가치가 있다. */
@@ -1678,7 +1738,8 @@ function spellById(id){ return SPELLS[id] || SPELLS.flash; }
 function botSpellFor(charId, foeCharId){
   if (foeCharId === "titan") return "flash";
   if (charId === "jaehi" || charId === "ray" || charId === "beach" ||
-      charId === "paul" || charId === "atakan" || charId === "lily")
+      charId === "paul" || charId === "atakan" || charId === "lily" ||
+      charId === "aokiji")
     return "ignite";
   return "flash";
 }
@@ -1714,12 +1775,18 @@ var BASIC_MOTION = {
   greatsword:{ windup:0.18, recovery:0.26, slow:0.07 }, /* 제논 대검 */
   breathRec:{ windup:0,    recovery:0.30, slow:0.10 }, /* 아타칸 브레스 발사 후딜 */
   water:    { windup:0.13, recovery:0.20, slow:0.08 }, /* 릴리 물 마법 */
-  staff:    { windup:0.15, recovery:0.22, slow:0.09 }  /* 준봉 봉 휘두르기 */
+  staff:    { windup:0.15, recovery:0.22, slow:0.09 }, /* 준봉 봉 휘두르기 */
+  gomu:     { windup:0.16, recovery:0.22, slow:0.08 }, /* 루피 길게 뻗는 주먹 */
+  santoryu: { windup:0.09, recovery:0.15, slow:0.13 }, /* 조로 삼도류 */
+  naginata: { windup:0.20, recovery:0.28, slow:0.06 }, /* 흰수염 묵직한 휘두르기 */
+  iceSpear: { windup:0.13, recovery:0.20, slow:0.08 }, /* 아오키지 얼음 창 */
+  darkFist: { windup:0.14, recovery:0.22, slow:0.08 }  /* 검은수염 어둠 주먹 */
 };
 var ATK_KINDS = ["sword","arrow","orb","orbBig","punch","slash","thrust",
                  "claw","dagger","elem","grand","scrapPunch","sniper",
                  "orbChargeRec","thrustBig","spear","axe","shieldBash",
-                 "greatsword","breathRec","millerSpit","water","staff"];
+                 "greatsword","breathRec","millerSpit","water","staff",
+                 "gomu","santoryu","naginata","iceSpear","darkFist"];
 var REGEN_DELAY = 5, REGEN_RATE = 6;
 /* 액티브 시전 모션: 짧은 준비 동작(windup) 뒤 발동하고 짧은 후딜(recovery)이
    남는다. 준비 중에는 이동이 둔해지고 기본 공격을 쓸 수 없지만, 전체가
@@ -1741,7 +1808,7 @@ var CAST = {
   guardStance:{ windup:0.14, recovery:0.20, slow:0.5 },  /* 방어 태세 */
   voidChain:  { windup:0.22, recovery:0.26, slow:0.5 },  /* 공허의 속박 */
   concussion: { windup:0.16, recovery:0.24, slow:0.55 }, /* 뇌진탕: 빠르게 뛰어오른다 */
-  soulTrap:   { windup:0.18, recovery:0.20, slow:0.65 }, /* 영혼 덫 설치 */
+  arrowStorm: { windup:0.15, recovery:0.15, slow:0.70 }, /* 화살폭풍 */
   darkVeil:   { windup:0.30, recovery:0.26, slow:0.5 },  /* 암흑 장막 */
   rockCharge:  { windup:0.30, recovery:0.30, slow:0.4 },  /* 돌 돌진: 몸을 웅크린다 */
   holyMove:   { windup:0.06, recovery:0.14, slow:0.7 },  /* 신성 이동: 거의 즉시 출발 */
@@ -1757,22 +1824,35 @@ var CAST = {
   wave:{ windup:0.26, recovery:0.30, slow:0.5 },       /* 릴리 파도 */
   bubbleOrbit:{ windup:0.18, recovery:0.22, slow:0.65 }, /* 릴리 방울방울 */
   staffFlurry:{ windup:0.12, recovery:0.20, slow:0.5 },  /* 준봉 봉 난타 */
-  staffPush:{ windup:0.22, recovery:0.26, slow:0.55 }    /* 준봉 타구 봉법 */
+  staffPush:{ windup:0.22, recovery:0.26, slow:0.55 },   /* 준봉 타구 봉법 */
+  bazooka:{ windup:0.24, recovery:0.28, slow:0.5 },       /* 루피 바주카 */
+  gearSecond:{ windup:0.14, recovery:0.16, slow:0.8 },    /* 루피 기어 세컨드 */
+  shishiSonson:{ windup:0.20, recovery:0.24, slow:0.55 }, /* 조로 시시오손손 */
+  sanzenSekai:{ windup:0.24, recovery:0.28, slow:0.5 },   /* 조로 삼천세계 */
+  quakeWave:{ windup:0.26, recovery:0.30, slow:0.45 },    /* 흰수염 지진파 */
+  airCrack:{ windup:0.28, recovery:0.30, slow:0.45 },     /* 흰수염 공기 균열 */
+  iceAge:{ windup:0.26, recovery:0.26, slow:0.55 },       /* 아오키지 아이스 에이지 */
+  iceBall:{ windup:0.22, recovery:0.26, slow:0.55 },      /* 아오키지 아이스 볼 */
+  blackHole:{ windup:0.26, recovery:0.26, slow:0.55 },    /* 검은수염 블랙홀 */
+  darkRelease:{ windup:0.24, recovery:0.28, slow:0.5 }    /* 검은수염 어둠 해방 */
 };
 var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon",
                   "paulBlink","elementSwitch","scrapBoom","oneShot","bloodAwaken",
                   "axeStrike","guardStance","voidChain",
-                  "concussion","soulTrap","darkVeil","rockCharge","holyMove","rangedBugSummon",
+                  "concussion","arrowStorm","darkVeil","rockCharge","holyMove","rangedBugSummon",
                   "shadowFlurry","midMagic","scrapUppercut","surprise","batForm",
                   "axeThrow","zenonSkill2","voidWave",
-                  "wave","bubbleOrbit","staffFlurry","staffPush"];
-/* 캐릭터는 열다섯 명. 각 캐릭터의 기본 공격·액티브 1개·패시브 1개가 고정이다. */
+                  "wave","bubbleOrbit","staffFlurry","staffPush",
+                  "bazooka","gearSecond","shishiSonson","sanzenSekai",
+                  "quakeWave","airCrack","iceAge","iceBall",
+                  "blackHole","darkRelease"];
+/* 캐릭터는 스무 명. 각 캐릭터의 기본 공격·액티브 2개·패시브 1개가 고정이다. */
 var CHARACTERS = [
   { id:"mini",  name:"미니", title:"기사단장",
     basic:"miniBasic", active:"bigswing", active2:"concussion", passive:"stunStrike",
     color:"#a9bcd8", dark:"#26364f", accent:"#ffd23f", shape:"mini", speed:1.07, maxHp:240, defense:0.07, radius:25 },
   { id:"jaehi", name:"재히", title:"엘프 궁수",
-    basic:"jaehiBasic", active:"triple", active2:"soulTrap", passive:"poisonArrow",
+    basic:"jaehiBasic", active:"triple", active2:"arrowStorm", passive:"poisonArrow",
     color:"#00d95f", dark:"#04502a", accent:"#d8ff7a", shape:"jaehi", speed:1.01, maxHp:112, defense:0.02, radius:25 },
   { id:"ray", name:"레이", title:"흑마법사",
     basic:"rayBasic", active:"chargeOrb", active2:"darkVeil", passive:"empoweredOrb",
@@ -1812,7 +1892,22 @@ var CHARACTERS = [
     color:"#38bdf8", dark:"#075985", accent:"#bae6fd", shape:"lily", speed:1.02, maxHp:144, defense:0.03, radius:24 },
   { id:"junbong", name:"준봉", title:"은둔 고수",
     basic:"junbongBasic", active:"staffFlurry", active2:"staffPush", passive:"beggarEvasion",
-    color:"#78716c", dark:"#292524", accent:"#facc15", shape:"junbong", speed:1.09, maxHp:208, defense:0.04, radius:24 }
+    color:"#78716c", dark:"#292524", accent:"#facc15", shape:"junbong", speed:1.09, maxHp:208, defense:0.04, radius:24 },
+  { id:"luffy", name:"루피", title:"고무 인간",
+    basic:"gomuPistol", active:"bazooka", active2:"gearSecond", passive:"elasticity",
+    color:"#e23b3b", dark:"#5b1a12", accent:"#f5d76e", shape:"luffy", speed:1.10, maxHp:198, defense:0.04, radius:24 },
+  { id:"zoro", name:"조로", title:"삼도류 검사",
+    basic:"santoryu", active:"shishiSonson", active2:"sanzenSekai", passive:"kiki",
+    color:"#2e8b57", dark:"#10231a", accent:"#c9f2d8", shape:"zoro", speed:1.06, maxHp:204, defense:0.06, radius:24 },
+  { id:"whitebeard", name:"흰수염", title:"흰수염 해적단 선장",
+    basic:"naginata", active:"quakeWave", active2:"airCrack", passive:"worldStrongest",
+    color:"#f3ead8", dark:"#4a3421", accent:"#8e44ad", shape:"whitebeard", speed:0.93, maxHp:254, defense:0.14, radius:30 },
+  { id:"aokiji", name:"아오키지", title:"얼음 대장",
+    basic:"iceSpear", active:"iceAge", active2:"iceBall", passive:"freeze",
+    color:"#7fd4f7", dark:"#123a5c", accent:"#e8fbff", shape:"aokiji", speed:1.00, maxHp:158, defense:0.04, radius:24 },
+  { id:"blackbeard", name:"검은수염", title:"어둠의 사나이",
+    basic:"darkFist", active:"blackHole", active2:"darkRelease", passive:"darkness",
+    color:"#3b2d4d", dark:"#120a1e", accent:"#b388ff", shape:"blackbeard", speed:0.97, maxHp:226, defense:0.07, radius:27 }
 ];
 var CHARACTER_BY_ID = {};
 CHARACTERS.forEach(function(c, idx){ c.index = idx; CHARACTER_BY_ID[c.id] = c; });
@@ -1854,7 +1949,19 @@ function maxHpForPlayer(p){
 function atkMultFor(p){
   var mult = 1 + monsterBuffStacks(p) * MONSTER_BUFF_ATK;
   if (p && (p.crownT || 0) > 0) mult *= CROWN_ATK_MULT;
+  /* 조로 패시브 귀기: 체력이 낮을수록 직접 피해가 최대 +35%까지 오른다 */
+  if (p && p.char === "zoro"){
+    var maxHp = maxHpForPlayer(p) || 1;
+    mult *= 1 + KIKI_MAX_BONUS * clamp(1 - p.hp/maxHp, 0, 1);
+  }
   return mult;
+}
+/* 받는 넉백 배율: 루피 탄성은 60% 감소, 흰수염 세계 최강은 면역 */
+function knockFactorFor(p){
+  if (!p) return 1;
+  if (p.char === "whitebeard") return 0;
+  if (p.char === "luffy") return ELASTICITY_KNOCK_MULT;
+  return 1;
 }
 function defenseFor(p){
   return Math.min(0.45, (characterById(p && p.char).defense || 0) +
@@ -1878,7 +1985,9 @@ function playerRadius(p){
 function isMeleeChar(id){
   return id === "mini" || id === "titan" || id === "khan" ||
          id === "paul" || id === "jetty" || id === "lejin" ||
-         id === "taikan" || id === "zenon" || id === "junbong";
+         id === "taikan" || id === "zenon" || id === "junbong" ||
+         id === "luffy" || id === "zoro" || id === "whitebeard" ||
+         id === "blackbeard";
 }
 /* 기본 공격 사거리(캐릭터 중심 기준)의 단일 기준. 조준선 길이·봇 발사
    판단·투사체 도달 거리가 모두 이 값을 공유해 서로 어긋나지 않는다.
@@ -1901,6 +2010,11 @@ function basicRangeFor(charId){
     case "atakan": return BREATH_RANGE;
     case "lily": return LILY_BASIC_RANGE;
     case "junbong": return JUNBONG_BASIC_RANGE;
+    case "luffy": return LUFFY_BASIC_RANGE;
+    case "zoro": return ZORO_BASIC_RANGE;
+    case "whitebeard": return WHITEBEARD_BASIC_RANGE;
+    case "aokiji": return ICE_SPEAR_RANGE;
+    case "blackbeard": return BLACKBEARD_BASIC_RANGE;
     default: return ARROW_RANGE;
   }
 }
@@ -1916,6 +2030,10 @@ function basicLineHalfWFor(charId, thrust){
     case "taikan": return TAIKAN_BASIC_LINE_HALF_W;
     case "zenon": return ZENON_BASH_LINE_HALF_W;
     case "junbong": return JUNBONG_BASIC_LINE_HALF_W;
+    case "luffy": return LUFFY_BASIC_LINE_HALF_W;
+    case "zoro": return ZORO_BASIC_LINE_HALF_W;
+    case "whitebeard": return WHITEBEARD_BASIC_LINE_HALF_W;
+    case "blackbeard": return BLACKBEARD_BASIC_LINE_HALF_W;
     default: return 0;
   }
 }
@@ -2077,6 +2195,13 @@ function characterStats(c){
     case "lily": atk = LILY_BASIC_DAMAGE; interval = LILY_BASIC_INTERVAL; break;
     case "junbong": atk = JUNBONG_BASIC_DAMAGE;
                     interval = JUNBONG_BASIC_INTERVAL; break;
+    case "luffy": atk = LUFFY_BASIC_DAMAGE; interval = LUFFY_BASIC_INTERVAL; break;
+    case "zoro": atk = ZORO_BASIC_DAMAGE; interval = ZORO_BASIC_INTERVAL; break;
+    case "whitebeard": atk = WHITEBEARD_BASIC_DAMAGE;
+                       interval = WHITEBEARD_BASIC_INTERVAL; break;
+    case "aokiji": atk = ICE_SPEAR_DAMAGE; interval = ICE_SPEAR_INTERVAL; break;
+    case "blackbeard": atk = BLACKBEARD_BASIC_DAMAGE;
+                       interval = BLACKBEARD_BASIC_INTERVAL; break;
     default: atk = "-"; interval = "-";
   }
   return { hp:c.maxHp, atk:String(atk),
@@ -2096,6 +2221,13 @@ function skillDistRange(charId){
     return [80, VOID_CHAIN_RANGE, 320]; /* 사슬은 방향 스킬이라 거리는 표시용 */
   if (charId === "lily") return [80, WAVE_RIVER_RANGE, WAVE_RANGE];
   if (charId === "junbong") return [80, STAFF_FLURRY_RANGE, STAFF_FLURRY_RANGE];
+  if (charId === "luffy") return [80, BAZOOKA_RANGE, BAZOOKA_RANGE];
+  if (charId === "zoro") return [80, SHISHI_DASH_DIST, SHISHI_DASH_DIST];
+  if (charId === "whitebeard") return [40, QUAKE_RADIUS, QUAKE_RADIUS];
+  if (charId === "aokiji")
+    return [ICE_AGE_MIN_DIST, ICE_AGE_MAX_DIST, ICE_AGE_TAP_DIST];
+  if (charId === "blackbeard")
+    return [BLACK_HOLE_MIN_DIST, BLACK_HOLE_MAX_DIST, BLACK_HOLE_TAP_DIST];
   /* 레이 흑마법 폭발·비치 원소 전환·제티 자폭·레진 피의 진노은 방향/거리 값을 쓰지 않는다 */
   return [80, 270, 155];
 }
@@ -2103,7 +2235,7 @@ function tapSkillDist(charId){ return skillDistRange(charId)[2]; }
 /* 두 번째 액티브 거리 범위 (미니·재히·레이·타이탄·칸·밀러) */
 function skill2DistRange(charId){
   if (charId === "mini") return [CONCUSSION_MIN_DIST, CONCUSSION_MAX_DIST, CONCUSSION_TAP_DIST];
-  if (charId === "jaehi") return [TRAP_MIN_DIST, TRAP_MAX_DIST, TRAP_TAP_DIST];
+  if (charId === "jaehi") return [0, 0, 0]; /* 화살폭풍은 자기 버프 */
   if (charId === "ray") return [VEIL_MIN_DIST, VEIL_MAX_DIST, VEIL_TAP_DIST];
   if (charId === "titan") return [80, 620, 620];
   if (charId === "khan") return [HOLY_MOVE_MIN_DIST, HOLY_MOVE_MAX_DIST, HOLY_MOVE_TAP_DIST];
@@ -2118,6 +2250,12 @@ function skill2DistRange(charId){
   if (charId === "atakan") return [40, VOID_WAVE_RADIUS, VOID_WAVE_RADIUS];
   if (charId === "lily") return [40, 120, 120]; /* 방울방울은 방향·거리 값을 쓰지 않는다 */
   if (charId === "junbong") return [80, STAFF_THRUST_RANGE, STAFF_THRUST_RANGE];
+  if (charId === "luffy") return [40, 120, 120]; /* 기어 세컨드는 방향·거리 값을 쓰지 않는다 */
+  if (charId === "zoro") return [40, SANZEN_RADIUS, SANZEN_RADIUS];
+  if (charId === "whitebeard") return [80, AIR_CRACK_RANGE, AIR_CRACK_RANGE];
+  if (charId === "aokiji") return [80, ICE_BALL_RANGE, 420];
+  if (charId === "blackbeard")
+    return [40, DARK_RELEASE_RADIUS, DARK_RELEASE_RADIUS];
   return [80, 270, 155];
 }
 function tapSkill2Dist(charId){ return skill2DistRange(charId)[2]; }
@@ -2173,10 +2311,20 @@ var VOID_SEGMENTS = []; /* 낭떠러지 없음: 원 밖은 pointInVoid가 판정
 /* 집: 내부 직사각형(벽 포함). 안에 들어가면 부쉬처럼 상대에게
    보이지 않고, 공격하면 잠시 드러난다. 지붕은 반투명으로 그려
    안에 있는 본인은 자기 위치를 볼 수 있다. */
-var HOUSE_W = 300, HOUSE_H = 224, HOUSE_WALL = 22;
-var HOUSES = [ [675,600],[-675,-600],[-675,600],[675,-600] ].map(function(c){
-  return { x:ARENA_CX+c[0]-HOUSE_W/2, y:ARENA_CY+c[1]-HOUSE_H/2,
-           w:HOUSE_W, h:HOUSE_H, cx:ARENA_CX+c[0], cy:ARENA_CY+c[1] };
+var HOUSE_WALL = 22;
+/* 집 4채는 모양·크기가 서로 다르다. 다만 대각선 반대편 집끼리는
+   같은 크기·모양이라 180도 대칭이 유지돼 어느 쪽도 유리하지 않다.
+   - 오두막(cabin): 가로로 긴 집, 붉은 박공지붕
+   - 탑집(tower): 세로로 긴 집, 푸른 지붕 + 다락 창 */
+var HOUSES = [
+  { dx:675, dy:600, w:348, h:208, style:"cabin" },
+  { dx:-675, dy:-600, w:348, h:208, style:"cabin" },
+  { dx:-675, dy:600, w:252, h:292, style:"tower" },
+  { dx:675, dy:-600, w:252, h:292, style:"tower" }
+].map(function(c){
+  return { x:ARENA_CX+c.dx-c.w/2, y:ARENA_CY+c.dy-c.h/2,
+           w:c.w, h:c.h, cx:ARENA_CX+c.dx, cy:ARENA_CY+c.dy,
+           style:c.style };
 });
 var OBSTACLES = (function(){
   var obs = [];
@@ -2345,6 +2493,7 @@ var guestMinions = []; /* 게스트가 스냅샷으로 받는 소환수 표시 �
 var renderMinionList = []; /* 이번 프레임에 그리는 소환수 목록 (막타 표시 판정용) */
 var guestStrikes = []; /* 게스트가 스냅샷으로 받는 신벌·운석 예고 표시 상태 */
 var guestZones = [];   /* 게스트가 스냅샷으로 받는 비치 풀밭 표시 상태 */
+var guestFields = [];  /* 게스트가 스냅샷으로 받는 아이스 에이지·블랙홀 장판 */
 var guestScraps = [];  /* 게스트가 스냅샷으로 받는 제티 고철 표시 상태 */
 var guestClones = [];  /* 게스트가 스냅샷으로 받는 아타칸 분신 표시 상태 */
 var wolfFx = [null, null]; /* 타이론 늑대 표시 상태 (각 화면에서 부드럽게 따라간다) */
@@ -2421,6 +2570,7 @@ function makePlayer(i){
            staffCharges:STAFF_FLURRY_MAX, staffChargeT:0,
            staffFlurryLeft:0, staffFlurryT:0,
            staffFlurryHeld:false, staffFlurryEmpty:false,
+           gearT:0, darkSealCdT:0, arrowStormT:0, moveLockT:0,
            staffFlurryAngle:SPAWN_ANGLES[i], staffFlurryAuto:false,
            parryT:0, tankT:0, tankHitDone:false, slowMult:1,
            rockChargeT:0, rockChargeAngle:0, rockChargeHitDone:false,
@@ -2476,6 +2626,7 @@ function resetSkillState(p){
   p.staffCharges = STAFF_FLURRY_MAX; p.staffChargeT = 0;
   p.staffFlurryLeft = 0; p.staffFlurryT = 0; p.staffFlurryAuto = false;
   p.staffFlurryHeld = false; p.staffFlurryEmpty = false;
+  p.gearT = 0; p.darkSealCdT = 0; p.arrowStormT = 0; p.moveLockT = 0;
   p.parryT = 0; p.tankT = 0; p.tankHitDone = false; p.slowMult = 1;
   p.rockChargeT = 0; p.rockChargeAngle = p.angle; p.rockChargeHitDone = false;
   p.airT = 0; p.airDur = 0; p.airKind = ""; p.airAngle = 0;
@@ -2506,7 +2657,7 @@ function freshSim(){
            players:[makePlayer(0), makePlayer(1)], bullets:[], minions:[], strikes:[], zones:[], scraps:[], clones:[], events:[], evSeq:0,
            towers:makeTowers(), waveT:WAVE_FIRST_DELAY, waveCount:0, waveSeq:0,
            barrels:makeBarrels(), zoneT:0, zoneR:ARENA_R, zoneStage:0,
-           traps:[], veils:[], axes:[],
+           traps:[], veils:[], axes:[], fields:[],
            crown:{ active:false, t:CROWN_FIRST_SPAWN, spawnT:0,
                    total:CROWN_FIRST_SPAWN },
            monsterHomes:MONSTER_HOMES.map(function(h){
@@ -2572,7 +2723,7 @@ function resetMatch(countdownSec){
       if (sim.players[bi].char === "miller") spawnStartingBugs(bi);
     for (var moi=0;moi<MONSTER_HOMES.length;moi++) spawnMonster(moi);
   }
-  visualSwings = []; rings = []; floaters = []; guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; beams = []; tracers = []; wolfFx = [null, null];
+  visualSwings = []; rings = []; floaters = []; guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
   impactFlashes = []; flashBursts = []; hitStopT = 0; shake = 0; hitVignette = 0;
   killFx = []; killScreen = null; killSlowT = 0;
   sim.phase = "countdown";
@@ -2714,7 +2865,9 @@ function movePlayer(p, input, dt){
   if ((p.uppercutT || 0) > 0) spd *= UPPERCUT_SPEED_MULT; /* 고철 어퍼컷 가속 */
   if ((p.flurryT || 0) > 0) spd *= 1.08; /* 그림자 난무 중에도 움직일 수 있다 */
   if ((p.batT || 0) > 0) spd *= BAT_SPEED_MULT; /* 박쥐술: 매우 빠른 비행 */
-  if (lilyInRiver(p)) spd *= LILY_RIVER_SPEED_MULT; /* 릴리: 물속에서 헤엄치듯 빨라진다 */
+  if (lilyInRiver(p)) spd *= LILY_RIVER_SPEED_MULT;
+  if ((p.gearT || 0) > 0) spd *= GEAR_SECOND_SPEED_MULT; /* 루피 기어 세컨드 */
+  if (wolfForm(p)) spd *= TAIKAN_CLAW_SPEED_MULT; /* 타이론 푸른 갈퀴 변신 */ /* 릴리: 물속에서 헤엄치듯 빨라진다 */
   if ((p.staffFlurryLeft || 0) > 0) spd *= 0.45; /* 봉 난타 중에는 느리게 움직인다 */
   if ((p.poisonT || 0) > 0) spd *= POISON_SLOW_MULT; /* 재히 독 약한 슬로우 */
   if (p.rootT > 0 || (p.stunT || 0) > 0 || (p.launchT || 0) > 0){ mx = 0; my = 0; } /* 속박·기절·에어본: 이동 불가 */
@@ -3202,7 +3355,9 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
   var meleeKinds = {sword:1,bigswing:1,punch:1,slash:1,thrust:1,claw:1,
     dagger:1,scrapPunch:1,spear:1,axe:1,axeSpin:1,axeDash:1,shieldBash:1,
     greatsword:1,zenonSlash:1,shadowFlurry:1,voidWave:1,zenonTank:1,
-    staff:1,staffFlurry:1,staffPush:1,wave:1};
+    staff:1,staffFlurry:1,staffPush:1,wave:1,
+    gomu:1,bazooka:1,santoryu:1,shishi:1,sanzen:1,naginata:1,
+    quake:1,airCrack:1,darkFist:1,darkRelease:1};
   if (!dotTick && attackerIdx !== targetIdx && !(opts && opts.source) &&
       (target.parryT || 0) > 0 && opts && meleeKinds[opts.kind]){
     target.parryT = 0;
@@ -3330,7 +3485,8 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
                bx:shieldBug.x, by:shieldBug.y, who:targetIdx, amt:shieldAmt});
   /* 타격감: 직접 피해를 입으면 공격 반대 방향으로 짧게 밀려난다.
      독 틱과 자체 넉백이 있는 내려 찍기는 제외하고, 타이탄은 넉백도 무시한다. */
-  var knockScale = (opts && opts.knock !== undefined) ? opts.knock : 1;
+  var knockScale = ((opts && opts.knock !== undefined) ? opts.knock : 1) *
+                   knockFactorFor(target); /* 탄성·세계 최강 */
   if (!dotTick && knockScale > 0 && target.hp > 0 && hpDmg > 0 &&
       !statusImmune(target)){
     var fromX = (opts && opts.fromX !== undefined) ? opts.fromX : attacker.x;
@@ -3378,6 +3534,18 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     if (agTower &&
         len(attacker.x-agTower.x, attacker.y-agTower.y) <= TOWER_RANGE)
       agTower.aggroT = 2.5;
+  }
+  /* 검은수염 패시브 어둠어둠: 직접 공격이 체력 피해를 입히면
+     상대 액티브 스킬을 잠깐 봉인한다 (내부 쿨타임 있음).
+     지속 피해·소환수 피해·보호막에 전부 흡수된 타격은 발동하지 않는다 */
+  if (!dotTick && hpDmg > 0 && target.hp > 0 && attacker &&
+      attacker.char === "blackbeard" && attackerIdx !== targetIdx &&
+      !(opts && opts.source) && (attacker.darkSealCdT || 0) <= 0 &&
+      !statusImmune(target)){
+    attacker.darkSealCdT = DARKNESS_SEAL_CD;
+    target.skillLockT = Math.max(target.skillLockT || 0, DARKNESS_SEAL_TIME);
+    pushEvent({t:"opFx", kind:"darkSeal", x:target.x, y:target.y,
+               who:targetIdx, by:attackerIdx, dur:DARKNESS_SEAL_TIME});
   }
   if (target.hp > 0){
     /* 제논 패시브 해방: 보호막이 깨진 그 순간 바로 검 형태로 해방 */
@@ -3434,6 +3602,23 @@ function applyPoison(targetIdx, attackerIdx, hx, hy){
 /* 비치 원소 효과: 불=지속 피해, 풀=속박. 다시 맞으면 갱신만 된다.
    grand면 운석 화상처럼 더 길게 건다. 풀 대마법은 속박 대신 풀밭
    장판을 깔므로 이 함수를 쓰지 않는다. */
+/* 재히 봉쇄 화살: 맞으면 이동기(점멸·돌진·순간이동 계열)를 봉쇄한다.
+   진행 중인 대시도 끊긴다. 상태이상 면역·방어 태세에는 걸리지 않는다. */
+var MOVE_SKILLS = { paulBlink:1, slam:1, shishiSonson:1, concussion:1,
+                    rockCharge:1, holyMove:1, batForm:1, zenonSkill2:1 };
+function applyMoveLock(targetIdx, attackerIdx, hx, hy){
+  var target = sim.players[targetIdx];
+  if (!target.alive || sim.phase !== "playing") return;
+  if ((target.guardT || 0) > 0) return;
+  if (statusImmune(target)){
+    pushImmuneEvent(targetIdx, attackerIdx, hx, hy, "moveLock"); return;
+  }
+  var fresh = (target.moveLockT || 0) <= 0;
+  target.moveLockT = TRIPLE_MOVE_LOCK_TIME;
+  target.dashT = 0;
+  pushEvent({t:"opFx", kind:"moveLock", x:target.x, y:target.y,
+             who:targetIdx, by:attackerIdx, fresh:fresh?1:0});
+}
 function applyElementEffect(targetIdx, attackerIdx, element, hx, hy, grand){
   var target = sim.players[targetIdx];
   if (!target.alive || sim.phase !== "playing") return;
@@ -3574,6 +3759,11 @@ function tryUseSpell(i, input){
       (p.stunT || 0) > 0 || sim.phase !== "playing") return "wait";
   var spell = spellById(p.spell);
   if (spell.id === "flash"){
+    if ((p.moveLockT || 0) > 0){
+      pushEvent({t:"spellFail", x:p.x, y:p.y, who:i, spell:"flash",
+                 reason:"moveLock"});
+      return "fail";
+    }
     if (p.rootT > 0){
       pushEvent({t:"spellFail", x:p.x, y:p.y, who:i, spell:"flash",
                  reason:"root"});
@@ -3730,7 +3920,8 @@ function explodeBarrel(bar, by){
     var ux, uy;
     if (d < 0.01){ ux = 0; uy = i === 0 ? 1 : -1; }
     else { ux = dx/d; uy = dy/d; }
-    var power = BARREL_KNOCK * (0.5 + 0.5*frac);
+    var power = BARREL_KNOCK * (0.5 + 0.5*frac) * knockFactorFor(p);
+    if (power <= 0) continue; /* 흰수염은 폭발 통에도 밀리지 않는다 */
     p.vx = ux*power; p.vy = uy*power; /* 순간 이동 없이 날려 보낸다 */
     pushEvent({t:"barrelKnock", x:p.x, y:p.y, who:i, by:by,
                ang:Math.atan2(uy, ux)});
@@ -4365,6 +4556,100 @@ function shootBubble(i, angle){
   pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:0, angle:angle,
              kind:"bubble"});
 }
+/* 아오키지 얼음 창 / 아이스 볼 투사체 */
+function shootIceSpear(i, angle){
+  var p = sim.players[i];
+  var off = playerRadius(p)+ICE_SPEAR_R+2;
+  var sp = projectileSpawnPos(i,p.x,p.y,angle,off,ICE_SPEAR_R);
+  sim.bullets.push({ x:sp.x, y:sp.y,
+                     vx:Math.cos(angle)*ICE_SPEAR_SPEED,
+                     vy:Math.sin(angle)*ICE_SPEAR_SPEED, owner:i,
+                     life:projLife(ICE_SPEAR_RANGE, sp.dist, ICE_SPEAR_SPEED),
+                     pierce:false, big:false, dmg:ICE_SPEAR_DAMAGE,
+                     kind:"iceSpear", r:ICE_SPEAR_R });
+  pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:0, angle:angle,
+             kind:"iceSpear"});
+}
+function shootIceBall(i, angle){
+  var p = sim.players[i];
+  var off = playerRadius(p)+ICE_BALL_R+2;
+  var sp = projectileSpawnPos(i,p.x,p.y,angle,off,ICE_BALL_R);
+  sim.bullets.push({ x:sp.x, y:sp.y,
+                     vx:Math.cos(angle)*ICE_BALL_SPEED,
+                     vy:Math.sin(angle)*ICE_BALL_SPEED, owner:i,
+                     life:projLife(ICE_BALL_RANGE, sp.dist, ICE_BALL_SPEED),
+                     pierce:false, big:true, dmg:ICE_BALL_DAMAGE,
+                     kind:"iceBall", r:ICE_BALL_R });
+  pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:1, angle:angle,
+             kind:"iceBall"});
+}
+/* 아이스 에이지·블랙홀 장판 진행. 풀밭(sim.zones)과 분리해 서로
+   간섭하지 않는다. 벽 뒤 상대에게는 효과가 닿지 않는다.
+   반환값: 판이 끝났는지 */
+function stepOpFields(dt){
+  if (!sim.fields || !sim.fields.length) return false;
+  var kept = [];
+  for (var fi=0; fi<sim.fields.length; fi++){
+    var f = sim.fields[fi];
+    f.t -= dt;
+    if (f.t <= 0){
+      pushEvent({t:"opFx", kind:f.kind+"End", x:f.x, y:f.y,
+                 who:f.owner, radius:f.r});
+      continue;
+    }
+    var foe = sim.players[1-f.owner];
+    var foeIn = foe.alive && foe.airT <= 0 &&
+      len(foe.x-f.x, foe.y-f.y) <= f.r + playerRadius(foe)*0.4 &&
+      hasLOS(f.x, f.y, foe.x, foe.y);
+    if (f.kind === "blackHole" && foeIn && (foe.prot || 0) <= 0 &&
+        (foe.guardT || 0) <= 0 && !statusImmune(foe)){
+      /* 중심으로 끌어당긴다. 루피는 탄성만큼 덜 끌리고 흰수염은 안 끌린다 */
+      var pdx = f.x-foe.x, pdy = f.y-foe.y, pd = len(pdx, pdy) || 1;
+      var pull = BLACK_HOLE_PULL * knockFactorFor(foe) * dt;
+      foe.vx += pdx/pd*pull; foe.vy += pdy/pd*pull;
+      foe.dashT = 0;
+    }
+    f.tickT -= dt;
+    if (f.tickT <= 0){
+      f.tickT += f.kind === "iceAge" ? ICE_AGE_TICK : BLACK_HOLE_TICK;
+      if (foeIn){
+        var tickDmg = f.kind === "iceAge" ? ICE_AGE_TICK_DAMAGE
+                                          : BLACK_HOLE_TICK_DAMAGE;
+        var tickRes = damagePlayer(1-f.owner, f.owner, tickDmg,
+                                   foe.x, foe.y,
+                                   {fromX:f.x, fromY:f.y, knock:0,
+                                    kind:f.kind, source:"field"});
+        if (tickRes === 2){ sim.fields = kept.concat(sim.fields.slice(fi+1)); return true; }
+        if (f.kind === "iceAge" && foe.alive && sim.phase === "playing" &&
+            (foe.prot || 0) <= 0 && (foe.guardT || 0) <= 0){
+          if (statusImmune(foe)){
+            /* 면역 안내는 틱마다 반복하지 않는다 */
+          } else {
+            foe.slowT = Math.max(foe.slowT || 0, ICE_AGE_TICK + 0.15);
+            foe.slowMult = Math.min(foe.slowT > ICE_AGE_TICK + 0.16
+              ? (foe.slowMult || 1) : 1, ICE_AGE_SLOW_MULT);
+          }
+        }
+      }
+      /* 장판 안 적 소환수에게도 같은 틱 피해를 준다 */
+      var fmins = foeMinionsOf(f.owner).filter(function(m){
+        return len(m.x-f.x, m.y-f.y) <= f.r + minionRadius(m)*0.4 &&
+               hasLOS(f.x, f.y, m.x, m.y);
+      });
+      for (var fmi=0; fmi<fmins.length; fmi++){
+        if (f.kind === "iceAge") fmins[fmi].slowT = Math.max(fmins[fmi].slowT || 0, 0.7);
+        damageMinion(fmins[fmi], f.owner,
+                     f.kind === "iceAge" ? ICE_AGE_TICK_DAMAGE
+                                         : BLACK_HOLE_TICK_DAMAGE,
+                     fmins[fmi].x, fmins[fmi].y, false);
+        if (sim.phase !== "playing"){ sim.fields = kept.concat(sim.fields.slice(fi+1)); return true; }
+      }
+    }
+    kept.push(f);
+  }
+  sim.fields = kept;
+  return false;
+}
 /* 준봉 봉 난타 한 타: 지금 조준한 방향으로 빠르게 찌른다 */
 function staffFlurryStrike(i){
   var p = sim.players[i];
@@ -4771,6 +5056,8 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
   if (wolfForm(sim.players[i])) return false;
   /* 봉 난타는 시전이 아니라 홀드 입력으로 처리한다 (stepStaffFlurryHold) */
   if (sim.players[i].active === "staffFlurry") return false;
+  if ((sim.players[i].moveLockT || 0) > 0 &&
+      MOVE_SKILLS[sim.players[i].active]) return false; /* 봉쇄 화살 */
   /* 액티브는 바로 터지지 않고 짧은 준비 동작을 거친다. 자동 조준이면
      준비가 끝날 때까지 상대 현재 위치를 따라가고, 수동 조준이면
      정한 방향·위치 그대로 발동한다. 준비 중 쓰러지면 발동하지 않는다. */
@@ -4856,6 +5143,7 @@ function autoSkill2Aim(i, fallbackAngle){
 function tryUseSkill2(i, aimAngle, skillDist, autoAim){
   var p = sim.players[i];
   if (wolfForm(p)) return false; /* 늑대 수인 변신 중 스킬 봉인 */
+  if ((p.moveLockT || 0) > 0 && MOVE_SKILLS[p.active2]) return false;
   if (!p.active2 || !p.alive ||
       (p.active2 === "holyMove" ? (p.skill2Charges || 0) <= 0
                                 : (p.skill2Cd || 0) > 0) ||
@@ -4931,19 +5219,11 @@ function executeSkill2(i){
   p.angle = p.castAngle;
   if (p.active2 === "concussion"){
     startAir(i, "concussion", p.angle, skillDist, CONCUSSION_AIR_TIME);
-  } else if (p.active2 === "soulTrap"){
-    var tPos = resolveTargetPos(p.x, p.y, p.angle, skillDist,
-                                TRAP_MIN_DIST, TRAP_MAX_DIST, 20, false);
-    /* 최대 4개: 넘으면 가장 오래된 덫부터 사라진다 */
-    var mine = sim.traps.filter(function(t){ return t.owner === i; });
-    while (mine.length >= TRAP_MAX){
-      var oldest = mine.shift();
-      sim.traps.splice(sim.traps.indexOf(oldest), 1);
-      pushEvent({t:"trapExpire", x:oldest.x, y:oldest.y, who:i});
-    }
-    sim.traps.push({ x:tPos.x, y:tPos.y, owner:i, life:TRAP_LIFE,
-                     armT:TRAP_ARM_TIME, seed:Math.random()*Math.PI*2 });
-    pushEvent({t:"trapPlace", x:tPos.x, y:tPos.y, who:i});
+  } else if (p.active2 === "arrowStorm"){
+    /* 화살폭풍: 3초간 기본 공격이 매우 빨라지고 한 번에 3발을 쏜다 */
+    p.arrowStormT = ARROW_STORM_TIME;
+    pushEvent({t:"opFx", kind:"arrowStorm", x:p.x, y:p.y, who:i,
+               angle:p.angle});
   } else if (p.active2 === "darkVeil"){
     var vPos = resolveTargetPos(p.x, p.y, p.angle, skillDist,
                                 VEIL_MIN_DIST, VEIL_MAX_DIST, 10, true);
@@ -5102,6 +5382,32 @@ function executeSkill2(i){
                        spawnT:0.4, chargeT:0,
                        lastSeenX:sFoe.x, lastSeenY:sFoe.y });
     pushEvent({t:"summon", x:sPos.x, y:sPos.y, who:i, kind:"spitBug"});
+  } else if (p.active2 === "gearSecond"){
+    /* 피를 빠르게 돌려 이동·공격 속도를 올린다. 이미 돌고 있는
+       기본 공격 간격도 같은 비율로 줄여 바로 체감되게 한다 */
+    p.gearT = GEAR_SECOND_TIME;
+    if (p.fireCd > 0) p.fireCd /= GEAR_SECOND_AS_MULT;
+    pushEvent({t:"opFx", kind:"gearSecond", x:p.x, y:p.y, who:i,
+               dur:GEAR_SECOND_TIME});
+  } else if (p.active2 === "sanzenSekai"){
+    /* 제자리에서 회전하며 둘레를 크게 벤다 */
+    pushEvent({t:"opFx", kind:"sanzenSekai", x:p.x, y:p.y, who:i,
+               radius:SANZEN_RADIUS});
+    areaSkillHit(i, p.x, p.y, SANZEN_RADIUS, SANZEN_DAMAGE, "sanzen", 1.2);
+  } else if (p.active2 === "airCrack"){
+    /* 앞쪽 공기를 깨뜨려 넓은 충격파를 보낸다 */
+    meleeAttack(i, AIR_CRACK_RANGE, 0, AIR_CRACK_DAMAGE, "airCrack", true,
+                AIR_CRACK_LINE_HALF_W, { knockScale:AIR_CRACK_KNOCK });
+    pushEvent({t:"opFx", kind:"airCrack", x:p.x, y:p.y, who:i,
+               angle:p.angle, range:AIR_CRACK_RANGE});
+  } else if (p.active2 === "iceBall"){
+    shootIceBall(i, p.angle);
+  } else if (p.active2 === "darkRelease"){
+    /* 모아 둔 어둠을 둘레로 터뜨려 강하게 밀어낸다 */
+    pushEvent({t:"opFx", kind:"darkRelease", x:p.x, y:p.y, who:i,
+               radius:DARK_RELEASE_RADIUS});
+    areaSkillHit(i, p.x, p.y, DARK_RELEASE_RADIUS,
+                 DARK_RELEASE_DAMAGE, "darkRelease", DARK_RELEASE_KNOCK);
   }
 }
 /* 영혼 덫·암흑 장막 진행. 반환값: 판이 끝났는지 */
@@ -5370,6 +5676,52 @@ function executeSkill(i){
                                 DIVINE_MIN_DIST, DIVINE_MAX_DIST, 10, true);
     sim.strikes.push({ x:dpos.x, y:dpos.y, owner:i, t:DIVINE_DELAY, dur:DIVINE_DELAY });
     pushEvent({t:"divineWarn", x:dpos.x, y:dpos.y, who:i});
+  } else if (p.active === "bazooka"){
+    /* 양손을 길게 뻗어 넓게 밀어낸다 */
+    meleeAttack(i, BAZOOKA_RANGE, 0, BAZOOKA_DAMAGE, "bazooka", true,
+                BAZOOKA_LINE_HALF_W, { knockScale:BAZOOKA_KNOCK });
+  } else if (p.active === "shishiSonson"){
+    /* 빠르게 돌진하며 경로를 벤다 */
+    p.dashT = SHISHI_DASH_TIME;
+    p.dashVx = Math.cos(p.angle) * SHISHI_DASH_DIST / SHISHI_DASH_TIME;
+    p.dashVy = Math.sin(p.angle) * SHISHI_DASH_DIST / SHISHI_DASH_TIME;
+    meleeAttack(i, SHISHI_RANGE, 0, SHISHI_DAMAGE, "shishi", true,
+                SHISHI_LINE_HALF_W, { knockScale:0.8 });
+    pushEvent({t:"opFx", kind:"shishi", x:p.x, y:p.y, who:i, angle:p.angle});
+  } else if (p.active === "quakeWave"){
+    /* 자기 둘레 지진을 일으켜 피해+둔화 */
+    pushEvent({t:"opFx", kind:"quakeWave", x:p.x, y:p.y, who:i,
+               radius:QUAKE_RADIUS});
+    var quakeFoe = sim.players[1-i];
+    var quakeRes = areaSkillHit(i, p.x, p.y, QUAKE_RADIUS,
+                                QUAKE_DAMAGE, "quake", 1.1);
+    if (quakeRes === 1 && quakeFoe.alive && sim.phase === "playing")
+      applySlow(1-i, i, quakeFoe.x, quakeFoe.y,
+                QUAKE_SLOW_TIME, QUAKE_SLOW_MULT);
+  } else if (p.active === "iceAge"){
+    /* 지정 위치 바닥을 얼리는 장판을 깐다 (한 번에 하나) */
+    var icePos = resolveTargetPos(p.x, p.y, p.angle, skillDist,
+                                  ICE_AGE_MIN_DIST, ICE_AGE_MAX_DIST,
+                                  10, true);
+    sim.fields = (sim.fields || []).filter(function(f){
+      return !(f.owner === i && f.kind === "iceAge"); });
+    sim.fields.push({ x:icePos.x, y:icePos.y, owner:i, kind:"iceAge",
+                      t:ICE_AGE_DURATION, r:ICE_AGE_RADIUS,
+                      tickT:0.25, seed:Math.random()*Math.PI*2 });
+    pushEvent({t:"opFx", kind:"iceAge", x:icePos.x, y:icePos.y, who:i,
+               radius:ICE_AGE_RADIUS});
+  } else if (p.active === "blackHole"){
+    /* 지정 위치에 끌어당기는 블랙홀을 연다 (한 번에 하나) */
+    var holePos = resolveTargetPos(p.x, p.y, p.angle, skillDist,
+                                   BLACK_HOLE_MIN_DIST, BLACK_HOLE_MAX_DIST,
+                                   10, true);
+    sim.fields = (sim.fields || []).filter(function(f){
+      return !(f.owner === i && f.kind === "blackHole"); });
+    sim.fields.push({ x:holePos.x, y:holePos.y, owner:i, kind:"blackHole",
+                      t:BLACK_HOLE_DURATION, r:BLACK_HOLE_RADIUS,
+                      tickT:0.25, seed:Math.random()*Math.PI*2 });
+    pushEvent({t:"opFx", kind:"blackHole", x:holePos.x, y:holePos.y,
+               who:i, radius:BLACK_HOLE_RADIUS});
   }
 }
 /* 예고 스킬이 끝나면 범위 안의 상대와 소환수에게 피해.
@@ -6249,7 +6601,17 @@ function basicAttackPlan(p){
     case "atakan": return { kind:"breathRec", interval:BREATH_INTERVAL };
     case "lily": return { kind:"water", interval:LILY_BASIC_INTERVAL };
     case "junbong": return { kind:"staff", interval:JUNBONG_BASIC_INTERVAL };
-    default: return { kind:"arrow", interval:ARROW_INTERVAL };
+    case "luffy": return { kind:"gomu",
+      interval:LUFFY_BASIC_INTERVAL /
+        ((p.gearT || 0) > 0 ? GEAR_SECOND_AS_MULT : 1) };
+    case "zoro": return { kind:"santoryu", interval:ZORO_BASIC_INTERVAL };
+    case "whitebeard": return { kind:"naginata",
+                               interval:WHITEBEARD_BASIC_INTERVAL };
+    case "aokiji": return { kind:"iceSpear", interval:ICE_SPEAR_INTERVAL };
+    case "blackbeard": return { kind:"darkFist",
+                               interval:BLACKBEARD_BASIC_INTERVAL };
+    default: return { kind:"arrow", interval:ARROW_INTERVAL /
+        ((p.arrowStormT || 0) > 0 ? ARROW_STORM_AS_MULT : 1) };
   }
 }
 function tryStartBasic(i, angle){
@@ -6361,11 +6723,50 @@ function executeBasic(i){
     meleeAttack(i, JUNBONG_BASIC_RANGE, 0, JUNBONG_BASIC_DAMAGE,
                 "staff", false, JUNBONG_BASIC_LINE_HALF_W,
                 { knockScale:0.7 });
+  } else if (kind === "gomu"){
+    meleeAttack(i, LUFFY_BASIC_RANGE, 0, LUFFY_BASIC_DAMAGE,
+                "gomu", false, LUFFY_BASIC_LINE_HALF_W,
+                { knockScale:LUFFY_BASIC_KNOCK });
+  } else if (kind === "santoryu"){
+    meleeAttack(i, ZORO_BASIC_RANGE, 0, ZORO_BASIC_DAMAGE,
+                "santoryu", false, ZORO_BASIC_LINE_HALF_W,
+                { knockScale:0.8 });
+  } else if (kind === "naginata"){
+    meleeAttack(i, WHITEBEARD_BASIC_RANGE, 0, WHITEBEARD_BASIC_DAMAGE,
+                "naginata", true, WHITEBEARD_BASIC_LINE_HALF_W,
+                { knockScale:1.25 });
+  } else if (kind === "iceSpear"){
+    shootIceSpear(i, p.angle);
+  } else if (kind === "darkFist"){
+    var darkRes = meleeAttack(i, BLACKBEARD_BASIC_RANGE, 0,
+                BLACKBEARD_BASIC_DAMAGE, "darkFist", false,
+                BLACKBEARD_BASIC_LINE_HALF_W, { knockScale:0.35 });
+    /* 어둠이 상대를 자기 쪽으로 끌어당긴다 (탄성·세계 최강만큼 약해진다) */
+    if (darkRes && darkRes.playerRes === 1 && sim.phase === "playing"){
+      var darkFoe = sim.players[1-i];
+      if (darkFoe.alive && !statusImmune(darkFoe)){
+        var pullF = knockFactorFor(darkFoe);
+        if (pullF > 0){
+          var ddx = p.x-darkFoe.x, ddy = p.y-darkFoe.y;
+          var dd = len(ddx, ddy) || 1;
+          darkFoe.vx += ddx/dd*DARK_FIST_PULL*pullF;
+          darkFoe.vy += ddy/dd*DARK_FIST_PULL*pullF;
+          darkFoe.dashT = 0;
+        }
+      }
+    }
   } else if (kind === "sniper"){
     shootSniper(i, p.atkAngle);
   } else {
-    var spread = (Math.random()-0.5)*0.03;
-    shootArrow(i, p.angle + spread, false, ARROW_DAMAGE, false); /* 영혼 화살: 기본 공격이라 기사에게 막힌다 */
+    if ((p.arrowStormT || 0) > 0){
+      /* 화살폭풍: 한 번에 3발을 부채꼴로 쏜다 (발당 피해는 낮다) */
+      for (var asI=0; asI<ARROW_STORM_ARROWS; asI++)
+        shootArrow(i, p.angle + (asI-(ARROW_STORM_ARROWS-1)/2)*ARROW_STORM_SPREAD,
+                   false, ARROW_STORM_DAMAGE, false);
+    } else {
+      var spread = (Math.random()-0.5)*0.03;
+      shootArrow(i, p.angle + spread, false, ARROW_DAMAGE, false); /* 영혼 화살: 기본 공격이라 기사에게 막힌다 */
+    }
   }
 }
 
@@ -6587,6 +6988,10 @@ function stepSim(dt){
     }
     p.divineSpeedT = Math.max(0, (p.divineSpeedT || 0)-dt);
     p.bloodT = Math.max(0, (p.bloodT || 0)-dt); /* 레진 피의 진노 남은 시간 */
+    p.gearT = Math.max(0, (p.gearT || 0)-dt); /* 루피 기어 세컨드 남은 시간 */
+    p.darkSealCdT = Math.max(0, (p.darkSealCdT || 0)-dt); /* 검은수염 봉인 내부 쿨타임 */
+    p.arrowStormT = Math.max(0, (p.arrowStormT || 0)-dt); /* 재히 화살폭풍 남은 시간 */
+    p.moveLockT = Math.max(0, (p.moveLockT || 0)-dt); /* 봉쇄 화살 이동기 봉쇄 남은 시간 */
     p.uppercutT = Math.max(0, (p.uppercutT || 0)-dt);
     if (p.uppercutT <= 0) p.uppercutReady = false;
     p.crownT = Math.max(0, (p.crownT || 0)-dt); /* 왕관 보물 버프 남은 시간 */
@@ -7188,6 +7593,7 @@ function stepSim(dt){
   if (stepGrassFields(dt)) return;
   if (stepStrikes(dt)) return;
   if (stepSkill2Fields(dt)) return; /* 영혼 덫·암흑 장막 */
+  if (stepOpFields(dt)) return; /* 아이스 에이지·블랙홀 장판 */
   /* 타워·미니 기사 웨이브 제거: 캐릭터 소환수만 진행한다 */
   if (stepMinions(dt)) return;
   /* 화살·마법구: 이동 선분 전체를 검사해 성벽·기사·캐릭터 중
@@ -7388,6 +7794,8 @@ function stepSim(dt){
                                      : bl.kind === "rock" ? 1.7
                                      : bl.kind === "holyWave" ? 0.8
                                      : bl.kind === "water" ? 0.7
+                                     : bl.kind === "iceBall" ? 0.5
+                                     : bl.kind === "iceSpear" ? 0.6
                                      : bl.kind === "bubble" ? 0.45
                                      : bl.kind === "arrow" ? 0.75 : 0.9,
                                    source:bl.kind === "spit" ? "knight" : undefined});
@@ -7395,6 +7803,8 @@ function stepSim(dt){
         if (bl.kind === "orbCharge" && explodeChargedOrb(bl, true, null)) return;
         if (hitRes === 1 && bl.kind === "arrow")
           applyPoison(1-bl.owner, bl.owner, bl.x, bl.y);
+        if (hitRes === 1 && bl.kind === "arrow" && bl.big)
+          applyMoveLock(1-bl.owner, bl.owner, bl.x, bl.y); /* 봉쇄 화살 */
         if (hitRes === 1 && bl.element !== undefined)
           applyElementEffect(1-bl.owner, bl.owner, bl.element, bl.x, bl.y,
                              false);
@@ -7419,6 +7829,23 @@ function stepSim(dt){
             applySlow(1-bl.owner, bl.owner, bl.x, bl.y,
                       BREATH_SLOW_TIME, BREATH_SLOW_MULT);
         }
+        /* 아오키지 빙결: 얼음 창은 둔화, 아이스 볼은 얼음에 가둔다 */
+        if (hitRes === 1 && bl.kind === "iceSpear" &&
+            target.alive && sim.phase === "playing")
+          applySlow(1-bl.owner, bl.owner, bl.x, bl.y,
+                    ICE_SPEAR_SLOW_TIME, ICE_SPEAR_SLOW_MULT);
+        if (hitRes === 1 && bl.kind === "iceBall" &&
+            target.alive && sim.phase === "playing"){
+          if (statusImmune(target)){
+            pushImmuneEvent(1-bl.owner, bl.owner, bl.x, bl.y, "root");
+          } else if ((target.guardT || 0) <= 0){
+            target.rootT = Math.max(target.rootT || 0, ICE_BALL_ROOT_TIME);
+            target.vx *= 0.15; target.vy *= 0.15; target.dashT = 0;
+            pushEvent({t:"opFx", kind:"iceBallRoot", x:target.x,
+                       y:target.y, who:1-bl.owner, by:bl.owner,
+                       dur:ICE_BALL_ROOT_TIME});
+          }
+        }
         if (hitRes === 1 && bl.kind === "voidChain" &&
             target.alive && sim.phase === "playing"){
           target.chainT = VOID_CHAIN_TETHER_TIME;
@@ -7436,6 +7863,7 @@ function stepSim(dt){
           bl.kind === "breath" || bl.kind === "voidChain" ||
           bl.kind === "rock" || bl.kind === "holyWave" ||
           bl.kind === "water" || bl.kind === "bubble" ||
+          bl.kind === "iceSpear" || bl.kind === "iceBall" ||
           (bl.kind && bl.kind.indexOf("elem") === 0))
         pushEvent({t:"fizzle", x:bl.x, y:bl.y, who:bl.owner, kind:bl.kind,
                    element:bl.element, angle:Math.atan2(bl.vy, bl.vx)});
@@ -7457,6 +7885,8 @@ function stepSim(dt){
 
 /* ---------------- 연습 봇 ---------------- */
 var bot = { strafeDir:1, strafeTimer:0, aimErr:0, burst:0, pause:0, skillTimer:1.0,
+            moodTimer:0, aggression:1, reactT:0.16, moveX:0, moveY:0,
+            hesitateT:0, skillHoldRolled:false, foePrevVx:0, foePrevVy:0,
             skill2Timer:1.4,
             spellTimer:0.8, buyTimer:0.8,
             lastSeenX:SPAWNS[0].x, lastSeenY:SPAWNS[0].y };
@@ -7643,7 +8073,25 @@ function botInput(dt){
   var dx = tx-me.x, dy = ty-me.y, dist = Math.max(1, len(dx,dy));
   var ux = dx/dist, uy = dy/dist;
   bot.strafeTimer -= dt;
-  if (bot.strafeTimer <= 0){ bot.strafeTimer = 0.55+Math.random()*0.6; /* 방향 전환을 잦게 해 덜 읽히게 */ bot.strafeDir = Math.random()<0.5?-1:1; }
+  if (bot.strafeTimer <= 0){
+    /* 사람처럼 가끔은 같은 방향으로 길게 돌고, 가끔은 잦게 꺾는다 */
+    bot.strafeTimer = 0.35+Math.random()*1.05;
+    if (Math.random() < 0.62) bot.strafeDir = -bot.strafeDir;
+  }
+  /* 기분·템포: 몇 초마다 공격성이 오르내려 같은 패턴으로만 싸우지 않는다.
+     상대 체력이 낮으면 마무리 욕심에 공격성이 오르고, 내 체력이 낮으면
+     조심스러워진다 */
+  bot.moodTimer -= dt;
+  if (bot.moodTimer <= 0){
+    bot.moodTimer = 5+Math.random()*6;
+    bot.aggression = 0.78+Math.random()*0.5;
+    bot.reactT = 0.10+Math.random()*0.13; /* 반응 속도도 그때그때 다르다 */
+  }
+  var botAggro = bot.aggression || 1;
+  if (foe.alive && foe.hp < maxHpForPlayer(foe)*0.3) botAggro += 0.22;
+  if (me.hp < maxHpForPlayer(me)*0.3) botAggro -= 0.18;
+  botAggro = clamp(botAggro, 0.62, 1.45);
+  bot.hesitateT = Math.max(0, (bot.hesitateT || 0) - dt);
   var myShield = me.divineShield > 0 && me.divineShieldT > 0;
   var foeShield = foe.divineShield > 0 && foe.divineShieldT > 0;
   var radial, strafeAmt;
@@ -7761,6 +8209,30 @@ function botInput(dt){
       radial = dist > 182 ? 1 : (dist < 118 ? -0.55 : 0);
       strafeAmt = 0.7;
     }
+  } else if (me.char === "luffy"){
+    /* 긴 고무 주먹 사거리를 살리되 바주카 각까지는 파고든다.
+       기어 세컨드 중에는 더 적극적으로 붙는다 */
+    radial = (me.gearT || 0) > 0
+      ? (dist > 190 ? 1 : (dist < 105 ? -0.4 : 0))
+      : (dist > 238 ? 1 : (dist < 140 ? -0.55 : 0));
+    strafeAmt = 0.7;
+  } else if (me.char === "zoro"){
+    /* 삼도류 사거리 안쪽을 유지하고, 시시오손손 각이면 조금 떨어진다 */
+    radial = me.skillCd <= 0 && dist > 150 && dist < 320
+      ? 0.25 : (dist > 128 ? 1 : (dist < 76 ? -0.45 : 0));
+    strafeAmt = 0.75;
+  } else if (me.char === "whitebeard"){
+    /* 나기나타 가장자리를 유지하며 묵직하게 휘두른다 */
+    radial = dist > 162 ? 1 : (dist < 104 ? -0.45 : 0);
+    strafeAmt = 0.6;
+  } else if (me.char === "aokiji"){
+    /* 얼음 창 사거리 안에서 거리를 유지하며 둔화를 건다 */
+    radial = dist > 545 ? 1 : (dist < 320 ? -1 : 0);
+    strafeAmt = 0.82;
+  } else if (me.char === "blackbeard"){
+    /* 어둠 주먹으로 끌어당길 거리까지 붙는다 */
+    radial = dist > 132 ? 1 : (dist < 82 ? -0.4 : 0);
+    strafeAmt = 0.65;
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
     radial = dist > 530 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 610 안 */
@@ -7818,8 +8290,24 @@ function botInput(dt){
       radial = 1; strafeAmt *= 0.45;
     }
   }
+  /* 공격성 반영: 적극적일 땐 더 파고들고, 조심스러울 땐 거리를 둔다 */
+  if (radial > 0) radial *= botAggro;
+  else if (radial < 0) radial *= (2 - botAggro);
+  strafeAmt *= 0.85 + botAggro*0.2;
   var mx = ux*radial + (-uy)*bot.strafeDir*strafeAmt;
   var my = uy*radial + ( ux)*bot.strafeDir*strafeAmt;
+  /* 망설임·페인트: 상대 큰 스킬이 준비됐고 가까우면 가끔 멈칫하며
+     각을 재거나 살짝 물러났다가 다시 들어간다 */
+  if (!kitTarget && !scrapTarget && !targetTower && foe.alive &&
+      foe.skillCd <= 0 && foeDist0 > 150 && foeDist0 < 420 &&
+      bot.hesitateT <= 0 && Math.random() < dt*0.35){
+    bot.hesitateT = 0.35+Math.random()*0.55;
+    bot.feintDir = Math.random() < 0.5 ? -1 : 1;
+  }
+  if (bot.hesitateT > 0 && !kitTarget && !botWp){
+    mx = mx*0.25 - uy*bot.strafeDir*(bot.feintDir || 1)*0.85;
+    my = my*0.25 + ux*bot.strafeDir*(bot.feintDir || 1)*0.85;
+  }
   if (kitTarget){
     /* 키트까지 곧장 가되, 상대가 가까우면 지그재그로 피하며 접근한다 */
     var kitWiggle = foeDist0 < 340 ? Math.sin(sim.time*5.2)*0.55 : 0.12*bot.strafeDir;
@@ -7916,6 +8404,19 @@ function botInput(dt){
       mx = ownFieldDx/ownFieldD; my = ownFieldDy/ownFieldD;
     } else {
       mx = -uy*bot.strafeDir*0.38; my = ux*bot.strafeDir*0.38;
+    }
+  }
+  /* 상대 아이스 에이지·블랙홀 장판 안에 있으면 밖으로 빠져나간다 */
+  if (sim.fields){
+    for (var bfi=0; bfi<sim.fields.length; bfi++){
+      var bfield = sim.fields[bfi];
+      if (bfield.owner !== 0) continue;
+      var bfDx = me.x-bfield.x, bfDy = me.y-bfield.y;
+      var bfD = len(bfDx, bfDy);
+      if (bfD < bfield.r - 6){
+        if (bfD < 8){ mx = -ux; my = -uy; }
+        else { mx = bfDx/bfD; my = bfDy/bfD; }
+      }
     }
   }
   /* 상대 암흑 장막 안에 있으면 밖으로 빠져나가 시야를 되찾는다 */
@@ -8031,6 +8532,11 @@ function botInput(dt){
     : me.char === "lily" ? LILY_BASIC_DAMAGE +
         ((me.bubbleCount || 0) > 0 ? BUBBLE_DAMAGE : 0)
     : me.char === "junbong" ? JUNBONG_BASIC_DAMAGE
+    : me.char === "luffy" ? LUFFY_BASIC_DAMAGE
+    : me.char === "zoro" ? ZORO_BASIC_DAMAGE
+    : me.char === "whitebeard" ? WHITEBEARD_BASIC_DAMAGE
+    : me.char === "aokiji" ? ICE_SPEAR_DAMAGE
+    : me.char === "blackbeard" ? BLACKBEARD_BASIC_DAMAGE
     : ARROW_DAMAGE;
   for (var bgi=0; bgi<sim.minions.length; bgi++){
     var bg = sim.minions[bgi];
@@ -8186,6 +8692,10 @@ function botInput(dt){
       if (dbSp2 < 90000) continue; /* 느린 탄환은 걸어서 피한다 */
       var dbT = ((me.x-db.x)*db.vx + (me.y-db.y)*db.vy) / dbSp2;
       if (dbT < 0.05 || dbT > 0.42) continue;
+      /* 반응 지연: 너무 늦게 본 탄환은 가끔 그대로 맞는다.
+         큰 피해 탄환은 그래도 본능적으로 피하려 한다 */
+      if (dbT < (bot.reactT || 0.16) && (db.dmg || 12) < 30 &&
+          Math.random() < 0.55) continue;
       var dbOffX = me.x - (db.x + db.vx*dbT);
       var dbOffY = me.y - (db.y + db.vy*dbT);
       if (len(dbOffX, dbOffY) > playerRadius(me) + (db.r || 10) + 16)
@@ -8199,6 +8709,8 @@ function botInput(dt){
     }
     if (dodgeSide !== 0){
       var dChosen = 0;
+      /* 가끔 반대쪽으로 먼저 피하려다 늦는다 */
+      if (Math.random() < 0.10) dodgeSide = -dodgeSide;
       for (var dti=0; dti<2; dti++){
         var dSide = dti === 0 ? dodgeSide : -dodgeSide;
         var dPx = me.x + dodgePerpX*dSide*86;
@@ -8216,8 +8728,26 @@ function botInput(dt){
     }
   }
   var m = len(mx,my)||1;
-  inp.mx = mx/m; inp.my = my/m; /* 사람과 같은 이동 속도 (예전엔 0.92배로 느렸다) */
-  bot.aimErr += ((Math.random()-0.5)*0.07 - bot.aimErr) * Math.min(1, dt*5);
+  /* 이동 관성: 방향을 순간적으로 꺾지 못하고 손가락을 미는 것처럼
+     부드럽게 따라간다. 급한 회피 방향 전환은 조금 늦게 반영된다 */
+  var wantMx = mx/m, wantMy = my/m;
+  var moveK = 1 - Math.exp(-dt*(6.5 + botAggro*2.5));
+  bot.moveX = (bot.moveX || 0) + (wantMx - (bot.moveX || 0))*moveK;
+  bot.moveY = (bot.moveY || 0) + (wantMy - (bot.moveY || 0))*moveK;
+  var moveLen = len(bot.moveX, bot.moveY);
+  if (moveLen > 0.05){
+    inp.mx = bot.moveX/Math.max(1, moveLen);
+    inp.my = bot.moveY/Math.max(1, moveLen);
+  } else { inp.mx = wantMx; inp.my = wantMy; }
+  /* 조준 흔들림: 상대가 급히 방향을 바꾸거나 대시하면 잠깐 조준이
+     크게 흔들리고, 천천히 원래 오차로 돌아온다 */
+  var foeTurn = len((foe.vx || 0)-(bot.foePrevVx || 0),
+                    (foe.vy || 0)-(bot.foePrevVy || 0));
+  bot.foePrevVx = foe.vx || 0; bot.foePrevVy = foe.vy || 0;
+  var aimSpread = 0.07 + Math.min(0.10, foeTurn*0.00022) +
+                  (foe.dashT > 0 ? 0.05 : 0);
+  bot.aimErr += ((Math.random()-0.5)*aimSpread*2 - bot.aimErr) *
+                Math.min(1, dt*5);
   inp.aim = Math.atan2(dy,dx) + bot.aimErr;
   var realDist = len(foe.x-me.x, foe.y-me.y);
   /* 상대 큰 군체 곤충이 가까우면 큰 곤충부터 처치하려 한다 */
@@ -8370,6 +8900,18 @@ function botInput(dt){
                 bot.aimErr*0.55;
       inp.fire = true;
     }
+  } else if (me.char === "aokiji"){
+    /* 얼음 창으로 견제한다. 명중하면 둔화가 걸린다 */
+    if (bot.pause > 0){ bot.pause -= dt; }
+    else {
+      bot.burst -= dt;
+      if (bot.burst <= 0){ bot.burst = 1.2+Math.random()*0.65; bot.pause = 0.16+Math.random()*0.18; }
+      else if (aimDist < ICE_SPEAR_RANGE - 6 && hasLOS(me.x, me.y, aimTx, aimTy)){
+        var leadIce = aimDist/ICE_SPEAR_SPEED*0.85;
+        inp.aim = Math.atan2(aimTy+aimVy*leadIce-me.y, aimTx+aimVx*leadIce-me.x) + bot.aimErr;
+        inp.fire = true;
+      }
+    }
   } else {
     /* 활로 견제한다. 명중하면 독이 걸려 지속 피해가 들어간다 */
     if (bot.pause > 0){ bot.pause -= dt; }
@@ -8395,6 +8937,15 @@ function botInput(dt){
     inp.fire = false;
   /* 봇 액티브 사용 */
   bot.skillTimer -= dt;
+  /* 스킬 아끼기: 쿨타임이 돌아와도 가끔 더 좋은 각을 기다리며
+     잠깐 아낀다 (상대가 묶였거나 체력이 낮으면 바로 쓴다) */
+  if (me.skillCd > 0) bot.skillHoldRolled = false;
+  else if (!bot.skillHoldRolled && bot.skillTimer <= 0 && foe.alive &&
+           (foe.stunT || 0) <= 0 && foe.rootT <= 0 &&
+           foe.hp > 55 && Math.random() < 0.16){
+    bot.skillHoldRolled = true;
+    bot.skillTimer = 0.35 + Math.random()*0.65;
+  } else if (me.skillCd <= 0) bot.skillHoldRolled = true;
   if ((foe.prot || 0) > 0.45 && me.char !== "paul" && me.char !== "beach" &&
       me.char !== "miller" && me.char !== "zenon")
     bot.skillTimer = Math.max(bot.skillTimer, foe.prot - 0.35);
@@ -8576,6 +9127,41 @@ function botInput(dt){
       /* 봉 난타: 충전이 쌓이고 사거리 안이면 쏟아붓는다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x) + bot.aimErr*0.3;
       inp.skill = true;
+    } else if (me.char === "luffy" && realDist < BAZOOKA_RANGE + 14 &&
+               hasLOS(me.x, me.y, foe.x, foe.y)){
+      /* 바주카: 넓은 판정이라 붙었을 때 밀어내기까지 노린다 */
+      inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x) + bot.aimErr*0.35;
+      inp.skill = true;
+    } else if (me.char === "zoro" && realDist >= 135 &&
+               realDist < SHISHI_DASH_DIST + 30 &&
+               hasLOS(me.x, me.y, foe.x, foe.y)){
+      /* 시시오손손: 돌진 경로로 베며 파고든다 */
+      var leadSh = CAST.shishiSonson.windup + realDist/1650*0.7;
+      inp.aim = Math.atan2(foe.y+foe.vy*leadSh-me.y,
+                           foe.x+foe.vx*leadSh-me.x) + bot.aimErr*0.45;
+      inp.skill = true;
+    } else if (me.char === "whitebeard" && realDist < QUAKE_RADIUS + 16){
+      /* 지진파: 둘레 범위 안이면 피해+둔화를 건다 */
+      inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
+      inp.skill = true;
+    } else if (me.char === "aokiji" && realDist >= 170 && realDist < 600 &&
+               hasLOS(me.x, me.y, foe.x, foe.y)){
+      /* 아이스 에이지: 상대 예측 위치에 얼음 장판을 깐다 */
+      var leadAge = CAST.iceAge.windup*0.8;
+      var ageTx = foe.x + foe.vx*leadAge, ageTy = foe.y + foe.vy*leadAge;
+      inp.aim = Math.atan2(ageTy-me.y, ageTx-me.x);
+      inp.skillDist = clamp(len(ageTx-me.x, ageTy-me.y),
+                            ICE_AGE_MIN_DIST, ICE_AGE_MAX_DIST);
+      inp.skill = true;
+    } else if (me.char === "blackbeard" && realDist >= 140 &&
+               realDist < 540 && hasLOS(me.x, me.y, foe.x, foe.y)){
+      /* 블랙홀: 상대 예측 위치에 열어 끌어당긴다 */
+      var leadHole = CAST.blackHole.windup*0.8;
+      var holeTx = foe.x + foe.vx*leadHole, holeTy = foe.y + foe.vy*leadHole;
+      inp.aim = Math.atan2(holeTy-me.y, holeTx-me.x);
+      inp.skillDist = clamp(len(holeTx-me.x, holeTy-me.y),
+                            BLACK_HOLE_MIN_DIST, BLACK_HOLE_MAX_DIST);
+      inp.skill = true;
     } else if (me.char === "jaehi" && realDist >= 220 && realDist < TRIPLE_RANGE - 10 &&
                (!hasLOS(me.x, me.y, foe.x, foe.y) || realDist > 320 || me.hp < 45)){
       var lead2 = realDist/TRIPLE_SPEED*0.85;
@@ -8594,6 +9180,8 @@ function botInput(dt){
       inp.skillAim = inp.aim; inp.skillAimActive = true;
       inp.skillAuto = (me.char === "mini" || me.char === "jaehi" ||
                        me.char === "lily" || me.char === "junbong" ||
+                       me.char === "luffy" || me.char === "zoro" ||
+                       me.char === "whitebeard" ||
                        (me.char === "taikan" && (me.axeStage || 0) === 1));
     }
   }
@@ -8627,15 +9215,11 @@ function botInput(dt){
       s2Aim = Math.atan2(cTy-me.y, cTx-me.x);
       s2Dist = clamp(len(cTx-me.x, cTy-me.y),
                      CONCUSSION_MIN_DIST, CONCUSSION_MAX_DIST);
-    } else if (me.char === "jaehi" && realDist < 560){
-      /* 영혼 덫: 상대가 다가올 길목에 미리 깐다 (최대 4개) */
-      var trapCount = sim.traps.filter(function(t){
-        return t.owner === 1; }).length;
-      if (trapCount < TRAP_MAX){
-        s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x) +
-                (Math.random()-0.5)*0.5;
-        s2Dist = 120 + Math.random()*70;
-      }
+    } else if (me.char === "jaehi" && realDist >= 170 &&
+               realDist < ARROW_RANGE - 30 && foeVisible){
+      /* 화살폭풍: 화살이 닿는 거리에서 켜고 몰아 쏜다 */
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x);
+      s2Dist = 0;
     } else if (me.char === "ray" && realDist >= 190 && realDist < 640 &&
                (foe.blindT || 0) <= 0){
       /* 암흑 장막: 상대 위치를 중심으로 덮어 실명시킨다 */
@@ -8713,6 +9297,36 @@ function botInput(dt){
       s2Aim = Math.atan2(foe.y+foe.vy*leadThrust-me.y,
                          foe.x+foe.vx*leadThrust-me.x) + bot.aimErr*0.5;
       s2Dist = STAFF_THRUST_RANGE;
+    } else if (me.char === "luffy" && (me.gearT || 0) <= 0 &&
+               realDist < 430 &&
+               (realDist < 260 || me.hp < maxHpForPlayer(me)*0.55 ||
+                foe.hp < 70 || Math.random() < 0.5)){
+      /* 기어 세컨드: 붙었거나 추격·마무리 각일 때 켠다 */
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = 120;
+    } else if (me.char === "zoro" && realDist < SANZEN_RADIUS + 20){
+      /* 삼천세계: 둘레 범위 안이면 회전 베기를 쓴다 */
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = SANZEN_RADIUS;
+    } else if (me.char === "whitebeard" && realDist < AIR_CRACK_RANGE + 10 &&
+               hasLOS(me.x, me.y, foe.x, foe.y)){
+      /* 공기 균열: 넓은 충격파로 강하게 밀어낸다 */
+      var leadCrack = CAST.airCrack.windup*0.8;
+      s2Aim = Math.atan2(foe.y+foe.vy*leadCrack-me.y,
+                         foe.x+foe.vx*leadCrack-me.x) + bot.aimErr*0.4;
+      s2Dist = AIR_CRACK_RANGE;
+    } else if (me.char === "aokiji" && realDist >= 170 &&
+               realDist < ICE_BALL_RANGE - 15 &&
+               hasLOS(me.x, me.y, foe.x, foe.y) &&
+               (foe.rootT || 0) <= 0){
+      /* 아이스 볼: 비행 시간을 감안해 앞을 노려 얼음에 가둔다 */
+      var leadBall = CAST.iceBall.windup + realDist/ICE_BALL_SPEED*0.88;
+      s2Aim = Math.atan2(foe.y+foe.vy*leadBall-me.y,
+                         foe.x+foe.vx*leadBall-me.x) + bot.aimErr*0.55;
+      s2Dist = clamp(realDist, 80, ICE_BALL_RANGE);
+    } else if (me.char === "blackbeard" &&
+               realDist < DARK_RELEASE_RADIUS + 18){
+      /* 어둠 해방: 둘레 범위 안이면 터뜨려 밀어낸다 */
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x);
+      s2Dist = DARK_RELEASE_RADIUS;
     } else if (me.char === "miller" && realDist >= 170 && realDist < 640){
       /* 원거리 곤충: 상대 쪽에 불러 견제하게 한다 (이미 있으면 다시 부르지 않음) */
       var hasSpitBug = sim.minions.some(function(m){
@@ -8727,8 +9341,9 @@ function botInput(dt){
       inp.skill2 = true;
       inp.skill2Aim = s2Aim; inp.skill2AimActive = true;
       inp.skill2Dist = s2Dist; inp.skill2Auto = false;
-      bot.skill2Timer = me.char === "jaehi" ? 1.5 + Math.random()*1.3
-                                            : 0.9 + Math.random()*1.4;
+      bot.skill2Timer = (me.char === "jaehi" ? 1.5 + Math.random()*1.3
+                                            : 0.9 + Math.random()*1.4) /
+                        (botAggro || 1);
     }
   }
   /* 봇 소환사 스펠: 점멸은 도주·마무리 진입, 점화는 처치각일 때 쓴다 */
@@ -8800,7 +9415,7 @@ function spawnRing(x,y,color,maxR,life,width){
 }
 function spawnFloater(x,y,text,color,size,power){
   /* 플레이 중 글자는 상태이상·코인·아이템 알림만 남긴다 */
-  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!)$/.test(String(text).trim()) &&
+  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!|봉인!|빙결!|기어 세컨드!|삼천세계!|지진파!|공기 균열!|아이스 에이지!|블랙홀!|어둠 해방!|화살폭풍!|이동기 봉쇄!)$/.test(String(text).trim()) &&
       !/코인|태초의|물약|타워|분신|사슬/.test(String(text))) return;
   var upOff = mode === "guest" ? 34 : -34; /* 게스트는 월드 아래가 화면 위 */
   floaters.push({ x:x+(Math.random()-0.5)*16, y:y+upOff, text:text, color:color,
@@ -10873,7 +11488,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -16998,7 +17613,7 @@ function spawnRing(x,y,color,maxR,life,width){
 }
 function spawnFloater(x,y,text,color,size,power){
   /* 플레이 중 글자는 상태이상·코인·아이템 알림만 남긴다 */
-  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!)$/.test(String(text).trim()) &&
+  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!|봉인!|빙결!|기어 세컨드!|삼천세계!|지진파!|공기 균열!|아이스 에이지!|블랙홀!|어둠 해방!|화살폭풍!|이동기 봉쇄!)$/.test(String(text).trim()) &&
       !/코인|태초의|물약|타워|분신|사슬/.test(String(text))) return;
   var upOff = mode === "guest" ? 34 : -34; /* 게스트는 월드 아래가 화면 위 */
   floaters.push({ x:x+(Math.random()-0.5)*16, y:y+upOff, text:text, color:color,
@@ -19071,7 +19686,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -25283,7 +25898,7 @@ function spawnRing(x,y,color,maxR,life,width){
 }
 function spawnFloater(x,y,text,color,size,power){
   /* 플레이 중 글자는 상태이상·코인·아이템 알림만 남긴다 */
-  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!)$/.test(String(text).trim()) &&
+  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!|봉인!|빙결!|기어 세컨드!|삼천세계!|지진파!|공기 균열!|아이스 에이지!|블랙홀!|어둠 해방!|화살폭풍!|이동기 봉쇄!)$/.test(String(text).trim()) &&
       !/코인|태초의|물약|타워|분신|사슬/.test(String(text))) return;
   var upOff = mode === "guest" ? 34 : -34; /* 게스트는 월드 아래가 화면 위 */
   floaters.push({ x:x+(Math.random()-0.5)*16, y:y+upOff, text:text, color:color,
@@ -27356,7 +27971,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -33481,7 +34096,7 @@ function spawnRing(x,y,color,maxR,life,width){
 }
 function spawnFloater(x,y,text,color,size,power){
   /* 플레이 중 글자는 상태이상·코인·아이템 알림만 남긴다 */
-  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!)$/.test(String(text).trim()) &&
+  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!|봉인!|빙결!|기어 세컨드!|삼천세계!|지진파!|공기 균열!|아이스 에이지!|블랙홀!|어둠 해방!|화살폭풍!|이동기 봉쇄!)$/.test(String(text).trim()) &&
       !/코인|태초의|물약|타워|분신|사슬/.test(String(text))) return;
   var upOff = mode === "guest" ? 34 : -34; /* 게스트는 월드 아래가 화면 위 */
   floaters.push({ x:x+(Math.random()-0.5)*16, y:y+upOff, text:text, color:color,
@@ -35554,7 +36169,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -41733,7 +42348,7 @@ function spawnRing(x,y,color,maxR,life,width){
 }
 function spawnFloater(x,y,text,color,size,power){
   /* 플레이 중 글자는 상태이상·코인·아이템 알림만 남긴다 */
-  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!)$/.test(String(text).trim()) &&
+  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!|봉인!|빙결!|기어 세컨드!|삼천세계!|지진파!|공기 균열!|아이스 에이지!|블랙홀!|어둠 해방!|화살폭풍!|이동기 봉쇄!)$/.test(String(text).trim()) &&
       !/코인|태초의|물약|타워|분신|사슬/.test(String(text))) return;
   var upOff = mode === "guest" ? 34 : -34; /* 게스트는 월드 아래가 화면 위 */
   floaters.push({ x:x+(Math.random()-0.5)*16, y:y+upOff, text:text, color:color,
@@ -43806,7 +44421,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -49931,7 +50546,7 @@ function spawnRing(x,y,color,maxR,life,width){
 }
 function spawnFloater(x,y,text,color,size,power){
   /* 플레이 중 글자는 상태이상·코인·아이템 알림만 남긴다 */
-  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!)$/.test(String(text).trim()) &&
+  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!|봉인!|빙결!|기어 세컨드!|삼천세계!|지진파!|공기 균열!|아이스 에이지!|블랙홀!|어둠 해방!|화살폭풍!|이동기 봉쇄!)$/.test(String(text).trim()) &&
       !/코인|태초의|물약|타워|분신|사슬/.test(String(text))) return;
   var upOff = mode === "guest" ? 34 : -34; /* 게스트는 월드 아래가 화면 위 */
   floaters.push({ x:x+(Math.random()-0.5)*16, y:y+upOff, text:text, color:color,
@@ -52004,7 +52619,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -58216,7 +58831,7 @@ function spawnRing(x,y,color,maxR,life,width){
 }
 function spawnFloater(x,y,text,color,size,power){
   /* 플레이 중 글자는 상태이상·코인·아이템 알림만 남긴다 */
-  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!)$/.test(String(text).trim()) &&
+  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!|봉인!|빙결!|기어 세컨드!|삼천세계!|지진파!|공기 균열!|아이스 에이지!|블랙홀!|어둠 해방!|화살폭풍!|이동기 봉쇄!)$/.test(String(text).trim()) &&
       !/코인|태초의|물약|타워|분신|사슬/.test(String(text))) return;
   var upOff = mode === "guest" ? 34 : -34; /* 게스트는 월드 아래가 화면 위 */
   floaters.push({ x:x+(Math.random()-0.5)*16, y:y+upOff, text:text, color:color,
@@ -60289,7 +60904,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -66414,7 +67029,7 @@ function spawnRing(x,y,color,maxR,life,width){
 }
 function spawnFloater(x,y,text,color,size,power){
   /* 플레이 중 글자는 상태이상·코인·아이템 알림만 남긴다 */
-  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!)$/.test(String(text).trim()) &&
+  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!|봉인!|빙결!|기어 세컨드!|삼천세계!|지진파!|공기 균열!|아이스 에이지!|블랙홀!|어둠 해방!|화살폭풍!|이동기 봉쇄!)$/.test(String(text).trim()) &&
       !/코인|태초의|물약|타워|분신|사슬/.test(String(text))) return;
   var upOff = mode === "guest" ? 34 : -34; /* 게스트는 월드 아래가 화면 위 */
   floaters.push({ x:x+(Math.random()-0.5)*16, y:y+upOff, text:text, color:color,
@@ -67815,6 +68430,10 @@ function handleEvent(ev){
                      ev.angle, 0.5, {maxDist:56});
     else if (ev.kind === "voidChain")
       spawnImpactFlash(ev.x, ev.y, "#c084fc", 42, ev.angle, 0.8);
+    else if (ev.kind === "iceBall")
+      spawnImpactFlash(ev.x, ev.y, "#bae6fd", 46, ev.angle, 0.85);
+    else if (ev.kind === "iceSpear")
+      spawnImpactFlash(ev.x, ev.y, "#7dd3fc", 30, ev.angle, 0.55);
     else if (ev.kind === "orbBig")
       spawnImpactFlash(ev.x, ev.y, "#e879f9", 38, ev.angle, 0.7);
     else if (ev.big)
@@ -67937,11 +68556,16 @@ function handleEvent(ev){
       : ev.kind === "axe" ? "#38bdf8"
       : ev.kind === "shieldBash" ? "#cbd5e1"
       : ev.kind === "greatsword" ? "#e8c476"
+      : ev.kind === "gomu" ? "#fca5a5"
+      : ev.kind === "santoryu" ? "#86efac"
+      : ev.kind === "naginata" ? "#e9d5ff"
+      : ev.kind === "iceSpear" ? "#7dd3fc"
+      : ev.kind === "darkFist" ? "#c084fc"
       : "#fef9c3";
     var heavyPrep = ev.kind === "punch" || ev.kind === "grand" ||
                     ev.kind === "orbBig" || ev.kind === "thrustBig" ||
                     ev.kind === "spear" || ev.kind === "greatsword" ||
-                    ev.kind === "shieldBash";
+                    ev.kind === "shieldBash" || ev.kind === "naginata";
     var prepX = ev.x + Math.cos(ev.angle)*32,
         prepY = ev.y + Math.sin(ev.angle)*32;
     var prepT = Math.max(0.06, ev.windup || 0.12);
@@ -68021,6 +68645,12 @@ function handleEvent(ev){
       : (ev.kind === "axe" || ev.kind === "axeSpin" || ev.kind === "axeDash") ? "#38bdf8"
       : ev.kind === "shieldBash" ? "#cbd5e1"
       : ev.kind === "greatsword" ? "#e8c476"
+      : (ev.kind === "gomu" || ev.kind === "bazooka") ? "#fca5a5"
+      : (ev.kind === "santoryu" || ev.kind === "shishi" ||
+         ev.kind === "sanzen") ? "#86efac"
+      : (ev.kind === "naginata" || ev.kind === "quake" ||
+         ev.kind === "airCrack") ? "#e9d5ff"
+      : (ev.kind === "darkFist" || ev.kind === "darkRelease") ? "#c084fc"
       : ev.stunReady ? "#fde047"
       : (ev.big ? "#f5c542" : "#eef2f7");
     var n = ev.hit ? (ev.big && !ev.line ? 20 : 11) : 5; /* 빗나가면 궤적 입자도 적게 */
@@ -68118,6 +68748,11 @@ function handleEvent(ev){
       : ev.kind === "axeStrike" ? "#38bdf8"
       : ev.kind === "guardStance" ? "#e8c476"
       : ev.kind === "voidChain" ? "#a855f7"
+      : (ev.kind === "bazooka" || ev.kind === "gearSecond") ? "#f87171"
+      : (ev.kind === "shishiSonson" || ev.kind === "sanzenSekai") ? "#4ade80"
+      : (ev.kind === "quakeWave" || ev.kind === "airCrack") ? "#c084fc"
+      : (ev.kind === "iceAge" || ev.kind === "iceBall") ? "#7dd3fc"
+      : (ev.kind === "blackHole" || ev.kind === "darkRelease") ? "#a855f7"
       : "#a3e635";
     spawnParticles(ev.x, ev.y, castColor, 10, 150, 0.42, 3.8, "glow");
     spawnRing(ev.x, ev.y, castColor, 54, 0.36, 3.5);
@@ -68366,7 +69001,8 @@ function handleEvent(ev){
   } else if (ev.t === "spellFail"){
     if (ev.who === myIndex)
       spawnFloater(ev.x, ev.y - 16,
-        ev.reason === "root" ? "속박 중에는 점멸 불가!"
+        ev.reason === "moveLock" ? "이동기 봉쇄 중에는 점멸 불가!"
+          : ev.reason === "root" ? "속박 중에는 점멸 불가!"
           : igniteBlockText(ev.reason) + "!",
         "#fca5a5", 19);
   } else if (ev.t === "bloodAwaken"){
@@ -68724,6 +69360,99 @@ function handleEvent(ev){
     shake = Math.max(shake, 8);
   } else if (ev.t === "veilExpire"){
     spawnParticles(ev.x, ev.y, "#a78bfa", 12, 160, 0.7, 4.4, "glow");
+  } else if (ev.t === "opFx"){
+    /* 원피스 캐릭터 전용 연출 (호스트·게스트 공통 이벤트) */
+    if (ev.kind === "gearSecond"){
+      spawnParticles(ev.x, ev.y, "#ffffff", 22, 210, 0.6, 5, "dot");
+      spawnParticles(ev.x, ev.y, "#fca5a5", 14, 160, 0.5, 4.2, "glow");
+      spawnRing(ev.x, ev.y, "rgba(248,113,113,.95)", 72, 0.45, 5);
+      spawnFloater(ev.x, ev.y - 16, "💨 기어 세컨드!",
+                   ev.who === myIndex ? "#fecaca" : "#fca5a5", 24, 1.6);
+      tone(320, 880, 0.22, "sawtooth", 0.05);
+    } else if (ev.kind === "shishi"){
+      spawnParticles(ev.x, ev.y, "#bbf7d0", 16, 260, 0.4, 4.2, "spark",
+                     ev.angle, 0.7);
+      spawnRing(ev.x, ev.y, "rgba(74,222,128,.9)", 58, 0.36, 4);
+      whoosh(0.09, 1400, 500, 0.2);
+    } else if (ev.kind === "sanzenSekai"){
+      spawnParticles(ev.x, ev.y, "#bbf7d0", 30, 330, 0.5, 4.6, "spark");
+      spawnParticles(ev.x, ev.y, "#ffffff", 16, 240, 0.42, 4, "glow");
+      spawnRing(ev.x, ev.y, "rgba(74,222,128,.95)", ev.radius || SANZEN_RADIUS, 0.42, 6);
+      spawnFloater(ev.x, ev.y - 16, "🌪 삼천세계!",
+                   ev.who === myIndex ? "#bbf7d0" : "#86efac", 24, 1.6);
+      whoosh(0.11, 900, 2400, 0.3);
+      shake = Math.max(shake, ev.who === myIndex ? 6 : 8);
+    } else if (ev.kind === "quakeWave"){
+      spawnParticles(ev.x, ev.y, "#d6d3d1", 34, 340, 0.55, 5, "dot");
+      spawnParticles(ev.x, ev.y, "#fbbf24", 18, 260, 0.45, 4.4, "spark");
+      spawnRing(ev.x, ev.y, "rgba(251,191,36,.95)", ev.radius || QUAKE_RADIUS, 0.48, 7);
+      spawnRing(ev.x, ev.y, "rgba(255,255,255,.85)", (ev.radius || QUAKE_RADIUS)*0.62, 0.4, 5);
+      spawnFloater(ev.x, ev.y - 18, "🌋 지진파!",
+                   ev.who === myIndex ? "#fde68a" : "#fca5a5", 25, 1.8);
+      thump(0.16, 62, 0.4);
+      shake = Math.max(shake, ev.who === myIndex ? 9 : 12);
+    } else if (ev.kind === "airCrack"){
+      var crackX = ev.x + Math.cos(ev.angle)*(ev.range || AIR_CRACK_RANGE)*0.55;
+      var crackY = ev.y + Math.sin(ev.angle)*(ev.range || AIR_CRACK_RANGE)*0.55;
+      spawnParticles(crackX, crackY, "#ffffff", 30, 360, 0.45, 4.8, "spark",
+                     ev.angle, 1.1);
+      spawnParticles(ev.x, ev.y, "#e9d5ff", 18, 240, 0.4, 4.4, "glow");
+      spawnImpactFlash(crackX, crackY, "#ffffff", 84, ev.angle, 1.3);
+      spawnFloater(ev.x, ev.y - 18, "💥 공기 균열!",
+                   ev.who === myIndex ? "#e9d5ff" : "#fca5a5", 25, 1.8);
+      thump(0.15, 74, 0.36);
+      shake = Math.max(shake, ev.who === myIndex ? 8 : 11);
+    } else if (ev.kind === "iceAge"){
+      spawnParticles(ev.x, ev.y, "#bae6fd", 34, 300, 0.65, 4.8, "glow");
+      spawnParticles(ev.x, ev.y, "#ffffff", 20, 200, 0.55, 4, "dot");
+      spawnRing(ev.x, ev.y, "rgba(125,211,252,.95)", ev.radius || ICE_AGE_RADIUS, 0.5, 6);
+      spawnFloater(ev.x, ev.y - 16, "❄ 아이스 에이지!",
+                   ev.who === myIndex ? "#bae6fd" : "#fca5a5", 24, 1.6);
+      tone(880, 1560, 0.3, "sine", 0.05);
+    } else if (ev.kind === "iceAgeEnd"){
+      spawnParticles(ev.x, ev.y, "#bae6fd", 14, 160, 0.6, 4.2, "glow");
+    } else if (ev.kind === "iceBallRoot"){
+      spawnParticles(ev.x, ev.y, "#bae6fd", 24, 240, 0.55, 4.8, "glow");
+      spawnRing(ev.x, ev.y, "rgba(125,211,252,.95)", 62, 0.42, 5);
+      spawnFloater(ev.x, ev.y - 10, "🥶 빙결!", "#bae6fd", 24, 1.5);
+      tone(1180, 620, 0.24, "sine", 0.055);
+    } else if (ev.kind === "blackHole"){
+      spawnParticles(ev.x, ev.y, "#c084fc", 30, 300, 0.6, 4.8, "glow");
+      spawnParticles(ev.x, ev.y, "#170b2e", 18, 200, 0.55, 5.4, "dot");
+      spawnRing(ev.x, ev.y, "rgba(168,85,247,.95)", ev.radius || BLACK_HOLE_RADIUS, 0.5, 6);
+      spawnFloater(ev.x, ev.y - 16, "🕳 블랙홀!",
+                   ev.who === myIndex ? "#d8b4fe" : "#fca5a5", 25, 1.7);
+      tone(520, 110, 0.42, "sawtooth", 0.06);
+    } else if (ev.kind === "blackHoleEnd"){
+      spawnParticles(ev.x, ev.y, "#c084fc", 16, 200, 0.55, 4.4, "glow");
+    } else if (ev.kind === "darkRelease"){
+      spawnParticles(ev.x, ev.y, "#c084fc", 34, 380, 0.55, 5, "glow");
+      spawnParticles(ev.x, ev.y, "#170b2e", 22, 300, 0.5, 5.6, "dot");
+      spawnRing(ev.x, ev.y, "rgba(168,85,247,.98)", ev.radius || DARK_RELEASE_RADIUS, 0.46, 7);
+      spawnFloater(ev.x, ev.y - 18, "🌌 어둠 해방!",
+                   ev.who === myIndex ? "#d8b4fe" : "#fca5a5", 25, 1.8);
+      thump(0.14, 68, 0.38);
+      shake = Math.max(shake, ev.who === myIndex ? 8 : 11);
+    } else if (ev.kind === "arrowStorm"){
+      spawnParticles(ev.x, ev.y, "#bef264", 24, 300, 0.5, 4.4, "spark");
+      spawnParticles(ev.x, ev.y, "#ffffff", 14, 220, 0.42, 4, "glow");
+      spawnRing(ev.x, ev.y, "rgba(163,230,53,.95)", 74, 0.45, 5);
+      spawnFloater(ev.x, ev.y - 16, "🌪 화살폭풍!",
+                   ev.who === myIndex ? "#d9f99d" : "#fca5a5", 24, 1.6);
+      whoosh(0.12, 700, 2100, 0.28);
+    } else if (ev.kind === "moveLock"){
+      spawnParticles(ev.x, ev.y, "#a3e635", 16, 230, 0.45, 4.2, "spark");
+      spawnRing(ev.x, ev.y, "rgba(163,230,53,.95)", 56, 0.4, 5);
+      if (ev.fresh)
+        spawnFloater(ev.x, ev.y - 12, "⛓ 이동기 봉쇄!",
+                     ev.who === myIndex ? "#fca5a5" : "#d9f99d", 22, 1.4);
+      tone(740, 380, 0.18, "square", 0.045);
+    } else if (ev.kind === "darkSeal"){
+      spawnParticles(ev.x, ev.y, "#c084fc", 18, 220, 0.5, 4.4, "glow");
+      spawnRing(ev.x, ev.y, "rgba(168,85,247,.95)", 58, 0.4, 5);
+      spawnFloater(ev.x, ev.y - 10, "🌑 봉인!", "#d8b4fe", 23, 1.4);
+      tone(660, 220, 0.22, "square", 0.04);
+    }
   }
 }
 var eventErrorLogged = false;
@@ -68752,10 +69481,12 @@ function drainLocalEvents(){
 /* ---------------- 게스트 표시 상태 (보간/예측) ---------------- */
 var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
               predX:SPAWNS[1].x, predY:SPAWNS[1].y, predVx:0, predVy:0, predInit:false };
-var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword","zenonSlash","staff","staffFlurry","staffPush","wave"];
+var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword","zenonSlash","staff","staffFlurry","staffPush","wave",
+                  "gomu","bazooka","santoryu","shishi","sanzen","naginata",
+                  "quake","airCrack","darkFist","darkRelease"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -68766,6 +69497,53 @@ var CAST_KIND_IDX = kindIndexMap(CAST_KINDS);
 var ATK_KIND_IDX = kindIndexMap(ATK_KINDS);
 var SWING_KIND_IDX = kindIndexMap(SWING_KINDS);
 var SPELL_IDX = kindIndexMap(SPELL_IDS);
+/* 투사체 종류 코드: 기존 코드는 그대로 두고 얼음 창 21·아이스 볼 22를 뒤에 붙였다 */
+function bulletKindCode(b){
+  if (b.kind === "iceSpear") return 21;
+  if (b.kind === "iceBall") return 22;
+  if (b.kind === "orbCharge") return 3;
+  if (b.kind === "orbBig") return 2;
+  if (b.kind === "orb") return 1;
+  if (b.kind === "oneShot") return 9;
+  if (b.kind === "sniper") return 8;
+  if (b.kind === "spit") return 10;
+  if (b.kind === "towerShot") return 11;
+  if (b.kind === "voidChain") return 13;
+  if (b.kind === "rock") return 14;
+  if (b.kind === "holyWave") return 15;
+  if (b.kind === "thrownAxe") return 16;
+  if (b.kind === "water") return 19;
+  if (b.kind === "bubble") return 20;
+  if (b.kind === "acidSpit") return 18;
+  if (b.kind === "parryReflect") return 17;
+  if (b.kind === "breath") return 12;
+  if (b.element !== undefined) return 4 + b.element;
+  return 0;
+}
+function bulletKindFromCode(code){
+  switch (code){
+    case 21: return "iceSpear";
+    case 22: return "iceBall";
+    case 3: return "orbCharge";
+    case 2: return "orbBig";
+    case 1: return "orb";
+    case 9: return "oneShot";
+    case 8: return "sniper";
+    case 10: return "spit";
+    case 11: return "towerShot";
+    case 13: return "voidChain";
+    case 14: return "rock";
+    case 15: return "holyWave";
+    case 16: return "thrownAxe";
+    case 19: return "water";
+    case 20: return "bubble";
+    case 18: return "acidSpit";
+    case 17: return "parryReflect";
+    case 12: return "breath";
+    case 4: case 5: return "elem" + ELEMENTS[code-4].id;
+    default: return "arrow";
+  }
+}
 function snapshotData(){
   return {
     k:"snap", q:++snapSeq, ph:sim.phase, cd:r1(sim.countdown), win:sim.winner,
@@ -68852,23 +69630,15 @@ function snapshotData(){
               Math.round((p.staffChargeT || 0)*100)/100,
               p.staffFlurryLeft|0,
               Math.round((p.wavePushT || 0)*100)/100,
-              lilyInRiver(p) ? 1 : 0];
+              lilyInRiver(p) ? 1 : 0,
+              Math.round((p.gearT || 0)*100)/100,
+              Math.round((p.darkSealCdT || 0)*100)/100,
+              Math.round((p.skillLockT || 0)*100)/100,
+              Math.round((p.arrowStormT || 0)*100)/100,
+              Math.round((p.moveLockT || 0)*100)/100];
     }),
     b: sim.bullets.map(function(b){ return [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.owner, b.pierce?1:0, b.big?1:0,
-                                             b.kind === "orbCharge" ? 3 : (b.kind === "orbBig" ? 2 : (b.kind === "orb" ? 1
-                                             : (b.kind === "oneShot" ? 9
-                                             : (b.kind === "sniper" ? 8 : (b.kind === "spit" ? 10
-                                             : (b.kind === "towerShot" ? 11
-                                             : (b.kind === "voidChain" ? 13
-                                             : (b.kind === "rock" ? 14
-                                             : (b.kind === "holyWave" ? 15
-                                             : (b.kind === "thrownAxe" ? 16
-                                             : (b.kind === "water" ? 19
-                                             : (b.kind === "bubble" ? 20
-                                             : (b.kind === "acidSpit" ? 18
-                                             : (b.kind === "parryReflect" ? 17
-                                             : (b.kind === "breath" ? 12
-                                             : (b.element !== undefined ? 4 + b.element : 0)))))))))))))))),
+                                             bulletKindCode(b),
                                              b.element === undefined ? -1 : b.element,
                                              Math.round((b.r || 0)*10)/10]; }),
     m: sim.minions.map(function(m){ return [r1(m.x), r1(m.y), r1(m.angle*100)/100, r1(m.hp), m.owner,
@@ -68942,6 +69712,11 @@ function snapshotData(){
     hk2: (sim.houseKits || []).map(function(k){
           return [k.active?1:0, Math.round((k.t || 0)*10)/10,
                   Math.round((k.spawnT || 0)*100)/100]; }),
+    fd: (sim.fields || []).map(function(f){
+          return [r1(f.x), r1(f.y), f.owner,
+                  Math.round(f.t*100)/100, f.r,
+                  f.kind === "blackHole" ? 1 : 0,
+                  Math.round((f.seed || 0)*100)/100]; }),
     ax: (sim.axes || []).map(function(a){
           return [r1(a.x), r1(a.y), a.owner,
                   Math.round((a.life || 0)*10)/10,
@@ -69035,6 +69810,9 @@ function applySnapshot(snap){
     p.staffCharges = a[110] === undefined ? STAFF_FLURRY_MAX : a[110]|0;
     p.staffChargeT = a[111] || 0; p.staffFlurryLeft = a[112] | 0;
     p.wavePushT = a[113] || 0; p.riverWas = !!a[114];
+    p.gearT = a[115] || 0; p.darkSealCdT = a[116] || 0;
+    p.skillLockT = a[117] || 0;
+    p.arrowStormT = a[118] || 0; p.moveLockT = a[119] || 0;
     p.monsterBuff = a[69] | 0; /* 몬스터 버프 단계 동기화 */
     p.burnT = a[44] || 0; p.rootT = a[45] || 0; p.castDist = a[46] || 0;
     p.divineShield = a[29] || 0;
@@ -69167,6 +69945,11 @@ function applySnapshot(snap){
       sim.houseKits[hki4].spawnT = snap.hk2[hki4][2] || 0;
     }
   }
+  guestFields = (snap.fd || []).map(function(f){
+    return { x:f[0], y:f[1], owner:f[2], t:f[3] || 0, r:f[4] || 0,
+             kind:f[5] === 1 ? "blackHole" : "iceAge", seed:f[6] || 0 };
+  });
+  sim.fields = guestFields;
   sim.axes = (snap.ax || []).map(function(a){
     return { x:a[0], y:a[1], owner:a[2], life:a[3] || 0, angle:a[4] || 0 };
   });
@@ -69246,20 +70029,7 @@ function guestBullets(){
   var age = Math.min(0.12, (nowMs()-guest.latestAt)/1000);
   var foeIdx = 1-myIndex, foeP = sim.players[foeIdx], meP = sim.players[myIndex];
   return guest.latest.b.map(function(b){
-    var kind = b[7] === 3 ? "orbCharge"
-      : (b[7] === 2 ? "orbBig" : (b[7] === 1 ? "orb"
-      : (b[7] === 9 ? "oneShot" : (b[7] === 8 ? "sniper"
-      : (b[7] === 10 ? "spit" : (b[7] === 11 ? "towerShot"
-      : (b[7] === 13 ? "voidChain"
-      : (b[7] === 14 ? "rock"
-      : (b[7] === 15 ? "holyWave"
-      : (b[7] === 16 ? "thrownAxe"
-      : (b[7] === 19 ? "water"
-      : (b[7] === 20 ? "bubble"
-      : (b[7] === 18 ? "acidSpit"
-      : (b[7] === 17 ? "parryReflect"
-      : (b[7] === 12 ? "breath"
-      : (b[7] >= 4 && b[7] <= 5 ? "elem" + ELEMENTS[b[7]-4].id : "arrow"))))))))))))))));
+    var kind = bulletKindFromCode(b[7]);
     var gx = b[0]+b[2]*age, gy = b[1]+b[3]*age;
     var gSpeed = len(b[2], b[3]);
     if (gSpeed > 1 && kind !== "towerShot"){
@@ -69291,11 +70061,13 @@ function guestBullets(){
                : (kind === "towerShot" ? 13
                : (kind === "orbCharge" ? ORB_CHARGE_R
                : (kind === "orbBig" ? ORB_BIG_R : (kind === "orb" ? ORB_R
+               : (kind === "iceSpear" ? ICE_SPEAR_R
+               : (kind === "iceBall" ? ICE_BALL_R
                : (kind === "water" ? LILY_BASIC_R
                : (kind === "bubble" ? BUBBLE_R
                : (kind === "oneShot" ? ONE_SHOT_R
                : (kind === "sniper" ? SNIPER_R
-               : (kind.indexOf("elem") === 0 ? BEACH_BOLT_R : ARROW_R)))))))))) };
+               : (kind.indexOf("elem") === 0 ? BEACH_BOLT_R : ARROW_R)))))))))))) };
   });
 }
 
@@ -71674,6 +72446,224 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.beginPath(); g.arc(-8,-24,7.5,0,Math.PI*2); g.stroke();
     g.fillStyle = "rgba(255,255,255,.55)";
     g.beginPath(); g.arc(-11,-27,2.4,0,Math.PI*2); g.fill();
+  } else if (c.shape === "luffy"){
+    /* 루피: 빨간 조끼 + 밀짚모자. 기어 세컨드면 피부가 붉어지고 김이 난다 */
+    var lfR = c.radius || PLAYER_R;
+    var lfGrad = g.createRadialGradient(7,-8,4,0,0,lfR);
+    lfGrad.addColorStop(0, altState ? "#f87171" : "#ef4444");
+    lfGrad.addColorStop(0.6, "#dc2626"); lfGrad.addColorStop(1, "#7f1d1d");
+    g.fillStyle = lfGrad;
+    g.beginPath(); g.arc(0,0,lfR,0,Math.PI*2); g.fill();
+    g.strokeStyle = teamColor; g.lineWidth = 4.5;
+    g.beginPath(); g.arc(0,0,lfR-2.2,0,Math.PI*2); g.stroke();
+    /* 조끼 사이 가슴 */
+    g.fillStyle = altState ? "#fca5a5" : "#f2c49b";
+    g.beginPath(); g.ellipse(6,0,12,9,0,0,Math.PI*2); g.fill();
+    g.strokeStyle = "#991b1b"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-2,-13); g.quadraticCurveTo(8,0,-2,13); g.stroke();
+    /* X자 흉터 */
+    g.strokeStyle = "rgba(120,53,15,.9)"; g.lineWidth = 2.4; g.lineCap = "round";
+    g.beginPath(); g.moveTo(2,-6); g.lineTo(11,5); g.stroke();
+    g.beginPath(); g.moveTo(11,-6); g.lineTo(2,5); g.stroke();
+    /* 얼굴 */
+    g.fillStyle = altState ? "#fca5a5" : "#f2c49b";
+    g.beginPath(); g.arc(7,0,10.5,0,Math.PI*2); g.fill();
+    g.fillStyle = "#1c1917";
+    g.beginPath(); g.arc(12,-4,2.1,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(12,4,2.1,0,Math.PI*2); g.fill();
+    g.strokeStyle = "#7c2d12"; g.lineWidth = 2.2;
+    g.beginPath(); g.arc(10,0,5.5,-Math.PI*0.45,Math.PI*0.45); g.stroke();
+    /* 밀짚모자 */
+    g.fillStyle = "#f5d76e";
+    g.beginPath(); g.ellipse(-3,0,17,20,0,0,Math.PI*2); g.fill();
+    g.strokeStyle = "#b45309"; g.lineWidth = 2.8; g.stroke();
+    g.fillStyle = "#fbbf24";
+    g.beginPath(); g.ellipse(-3,0,10,12,0,0,Math.PI*2); g.fill();
+    g.strokeStyle = "#dc2626"; g.lineWidth = 4;
+    g.beginPath(); g.ellipse(-3,0,11.5,13.5,0,Math.PI*0.55,Math.PI*1.45); g.stroke();
+    if (altState){
+      /* 기어 세컨드 김 */
+      g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 3; g.lineCap = "round";
+      var steamPh = nowMs()/160;
+      [-14,0,14].forEach(function(off, si){
+        g.beginPath();
+        g.moveTo(-16, off);
+        g.quadraticCurveTo(-26, off + Math.sin(steamPh+si*2)*5, -36, off*1.2);
+        g.stroke();
+      });
+    }
+  } else if (c.shape === "zoro"){
+    /* 조로: 초록 머리 + 검은 복대 + 귀걸이 */
+    var zoR = c.radius || PLAYER_R;
+    var zoGrad = g.createRadialGradient(7,-8,4,0,0,zoR);
+    zoGrad.addColorStop(0,"#3f6212"); zoGrad.addColorStop(0.6,"#365314");
+    zoGrad.addColorStop(1,"#1a2e05");
+    g.fillStyle = zoGrad;
+    g.beginPath(); g.arc(0,0,zoR,0,Math.PI*2); g.fill();
+    g.strokeStyle = teamColor; g.lineWidth = 4.5;
+    g.beginPath(); g.arc(0,0,zoR-2.2,0,Math.PI*2); g.stroke();
+    /* 가슴 흉터 */
+    g.strokeStyle = "rgba(242,196,155,.95)"; g.lineWidth = 3.4; g.lineCap = "round";
+    g.beginPath(); g.moveTo(-4,-14); g.lineTo(12,10); g.stroke();
+    /* 복대 */
+    g.strokeStyle = "#14532d"; g.lineWidth = 7;
+    g.beginPath(); g.arc(0,0,zoR-6,Math.PI*0.6,Math.PI*1.4); g.stroke();
+    /* 얼굴 */
+    g.fillStyle = "#e8b98a";
+    g.beginPath(); g.arc(7,0,10.5,0,Math.PI*2); g.fill();
+    /* 초록 머리 */
+    g.fillStyle = "#22c55e";
+    [[-2,-10],[-7,-5],[-8,3],[-4,10],[2,12],[3,-13]].forEach(function(pt){
+      g.beginPath(); g.arc(pt[0],pt[1],6.4,0,Math.PI*2); g.fill();
+    });
+    g.fillStyle = "#16a34a";
+    g.beginPath(); g.ellipse(0,0,9,13,0,Math.PI*0.5,Math.PI*1.5); g.fill();
+    /* 눈 (왼쪽 흉터) */
+    g.fillStyle = "#1c1917";
+    g.beginPath(); g.arc(12,4.5,2.1,0,Math.PI*2); g.fill();
+    g.strokeStyle = "#7c2d12"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(10,-8); g.lineTo(14,-1); g.stroke();
+    /* 금 귀걸이 3개 */
+    g.fillStyle = "#facc15";
+    [-16,-12,-8].forEach(function(off){
+      g.beginPath(); g.arc(2,off-2,2,0,Math.PI*2); g.fill();
+    });
+    if (altState){
+      /* 귀기: 보라 오라 */
+      g.strokeStyle = "rgba(168,85,247,.8)"; g.lineWidth = 3.4;
+      g.setLineDash([8,7]); g.lineDashOffset = -nowMs()/11;
+      g.beginPath(); g.arc(0,0,zoR+4,0,Math.PI*2); g.stroke();
+      g.setLineDash([]); g.lineDashOffset = 0;
+    }
+  } else if (c.shape === "whitebeard"){
+    /* 흰수염: 큰 몸집 + 초승달 흰 수염 + 보라 코트 */
+    var wbR = c.radius || PLAYER_R;
+    var wbGrad = g.createRadialGradient(8,-9,5,0,0,wbR);
+    wbGrad.addColorStop(0,"#7e57c2"); wbGrad.addColorStop(0.6,"#5e35b1");
+    wbGrad.addColorStop(1,"#311b92");
+    g.fillStyle = wbGrad;
+    g.beginPath(); g.arc(0,0,wbR,0,Math.PI*2); g.fill();
+    g.strokeStyle = teamColor; g.lineWidth = 4.8;
+    g.beginPath(); g.arc(0,0,wbR-2.4,0,Math.PI*2); g.stroke();
+    /* 맨 가슴 */
+    g.fillStyle = "#e8b98a";
+    g.beginPath(); g.ellipse(8,0,15,13,0,0,Math.PI*2); g.fill();
+    g.strokeStyle = "rgba(120,53,15,.8)"; g.lineWidth = 2.6; g.lineCap = "round";
+    g.beginPath(); g.moveTo(2,-9); g.lineTo(13,7); g.stroke();
+    g.beginPath(); g.moveTo(14,-8); g.lineTo(4,9); g.stroke();
+    /* 얼굴 */
+    g.fillStyle = "#e8b98a";
+    g.beginPath(); g.arc(10,0,11.5,0,Math.PI*2); g.fill();
+    /* 검은 두건 */
+    g.fillStyle = "#1c1917";
+    g.beginPath(); g.ellipse(3,0,10,14,0,Math.PI*0.5,Math.PI*1.5); g.fill();
+    g.fillStyle = "#facc15";
+    g.beginPath(); g.arc(-2,0,3,0,Math.PI*2); g.fill();
+    /* 초승달 흰 수염 */
+    g.strokeStyle = "#ffffff"; g.lineWidth = 7; g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(6,-17);
+    g.quadraticCurveTo(24,-8,26,0);
+    g.quadraticCurveTo(24,8,6,17);
+    g.stroke();
+    g.strokeStyle = "rgba(148,163,184,.9)"; g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(8,-15);
+    g.quadraticCurveTo(22,-7,23.5,0);
+    g.quadraticCurveTo(22,7,8,15);
+    g.stroke();
+    /* 눈 */
+    g.fillStyle = "#1c1917";
+    g.beginPath(); g.arc(15,-5,2.2,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(15,5,2.2,0,Math.PI*2); g.fill();
+  } else if (c.shape === "aokiji"){
+    /* 아오키지: 흰 코트 + 푸른 얼음 + 수면안대 */
+    var aoR = c.radius || PLAYER_R;
+    var aoGrad = g.createRadialGradient(7,-8,4,0,0,aoR);
+    aoGrad.addColorStop(0,"#f8fafc"); aoGrad.addColorStop(0.6,"#bae6fd");
+    aoGrad.addColorStop(1,"#0369a1");
+    g.fillStyle = aoGrad;
+    g.beginPath(); g.arc(0,0,aoR,0,Math.PI*2); g.fill();
+    g.strokeStyle = teamColor; g.lineWidth = 4.5;
+    g.beginPath(); g.arc(0,0,aoR-2.2,0,Math.PI*2); g.stroke();
+    /* 파란 셔츠 */
+    g.fillStyle = "#1d4ed8";
+    g.beginPath(); g.ellipse(7,0,11,9,0,0,Math.PI*2); g.fill();
+    /* 얼음 결정 장식 */
+    g.strokeStyle = "rgba(125,211,252,.95)"; g.lineWidth = 2.6; g.lineCap = "round";
+    [[-12,-14],[-16,8],[-6,16]].forEach(function(pt){
+      for (var ci=0; ci<3; ci++){
+        var ca = ci*Math.PI/3;
+        g.beginPath();
+        g.moveTo(pt[0]-Math.cos(ca)*6, pt[1]-Math.sin(ca)*6);
+        g.lineTo(pt[0]+Math.cos(ca)*6, pt[1]+Math.sin(ca)*6);
+        g.stroke();
+      }
+    });
+    /* 얼굴 */
+    g.fillStyle = "#c98d5e";
+    g.beginPath(); g.arc(7,0,10.5,0,Math.PI*2); g.fill();
+    /* 검은 곱슬머리 */
+    g.fillStyle = "#111827";
+    [[-3,-11],[-8,-6],[-9,2],[-5,10],[1,12],[2,-13]].forEach(function(pt){
+      g.beginPath(); g.arc(pt[0],pt[1],6,0,Math.PI*2); g.fill();
+    });
+    /* 수면안대 */
+    g.fillStyle = "#0ea5e9";
+    rr(g,6,-9,9,18,4); g.fill();
+    g.strokeStyle = "#075985"; g.lineWidth = 2.2; rr(g,6,-9,9,18,4); g.stroke();
+    g.fillStyle = "#e0f2fe";
+    g.beginPath(); g.arc(10.5,-4,2.4,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(10.5,4,2.4,0,Math.PI*2); g.fill();
+  } else if (c.shape === "blackbeard"){
+    /* 검은수염: 검은 코트 + 검은 수염 + 어둠 소용돌이 */
+    var bbR = c.radius || PLAYER_R;
+    var bbGrad = g.createRadialGradient(7,-8,4,0,0,bbR);
+    bbGrad.addColorStop(0,"#4c1d95"); bbGrad.addColorStop(0.6,"#2e1065");
+    bbGrad.addColorStop(1,"#0b0618");
+    g.fillStyle = bbGrad;
+    g.beginPath(); g.arc(0,0,bbR,0,Math.PI*2); g.fill();
+    g.strokeStyle = teamColor; g.lineWidth = 4.6;
+    g.beginPath(); g.arc(0,0,bbR-2.2,0,Math.PI*2); g.stroke();
+    /* 붉은 셔츠 */
+    g.fillStyle = "#991b1b";
+    g.beginPath(); g.ellipse(7,0,12,10,0,0,Math.PI*2); g.fill();
+    /* 목걸이 */
+    g.strokeStyle = "#facc15"; g.lineWidth = 3;
+    g.beginPath(); g.arc(4,0,11,-Math.PI*0.5,Math.PI*0.5); g.stroke();
+    g.fillStyle = "#facc15";
+    [-7,0,7].forEach(function(off){
+      g.beginPath(); g.arc(14,off,2.6,0,Math.PI*2); g.fill();
+    });
+    /* 얼굴 */
+    g.fillStyle = "#d9a066";
+    g.beginPath(); g.arc(8,0,11,0,Math.PI*2); g.fill();
+    /* 검은 수염 */
+    g.fillStyle = "#0b0618";
+    g.beginPath(); g.ellipse(13,0,8,13,0,-Math.PI*0.5,Math.PI*0.5); g.fill();
+    [[16,-10],[19,-4],[19,4],[16,10]].forEach(function(pt){
+      g.beginPath(); g.arc(pt[0],pt[1],4.6,0,Math.PI*2); g.fill();
+    });
+    /* 검은 머리 */
+    g.fillStyle = "#111827";
+    [[-2,-12],[-7,-7],[-8,2],[-4,11],[2,13]].forEach(function(pt){
+      g.beginPath(); g.arc(pt[0],pt[1],6.6,0,Math.PI*2); g.fill();
+    });
+    /* 눈과 이빨 빠진 웃음 */
+    g.fillStyle = "#1c1917";
+    g.beginPath(); g.arc(13,-5,2.1,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(13,5,2.1,0,Math.PI*2); g.fill();
+    g.fillStyle = "#ffffff";
+    rr(g,15,-4,4,8,1.5); g.fill();
+    g.fillStyle = "#0b0618";
+    g.fillRect(15,-1,4,2.4);
+    if (altState){
+      /* 봉인 준비: 어둠 오라 */
+      g.strokeStyle = "rgba(168,85,247,.85)"; g.lineWidth = 3.4;
+      g.setLineDash([9,7]); g.lineDashOffset = nowMs()/12;
+      g.beginPath(); g.arc(0,0,bbR+4,0,Math.PI*2); g.stroke();
+      g.setLineDash([]); g.lineDashOffset = 0;
+    }
   }
   drawCharacterFinish(g, c, empoweredReady, altState);
   drawCharacterWeaponOverlay(g, c, empoweredReady, altState);
@@ -71834,6 +72824,67 @@ function drawCharacterBackSilhouette(g, c, altState){
     g.strokeStyle = "rgba(253,224,71,.8)"; g.lineWidth = 1.7;
     g.setLineDash([3.5,3]); rr(g,-34,-16,11,9,2.5); g.stroke(); g.setLineDash([]);
   }
+  else if (c.shape === "luffy"){
+    /* 밀짚모자 챙이 뒤로 크게 보인다 */
+    g.fillStyle = "#f5d76e";
+    g.beginPath(); g.ellipse(-14,0,22,26,0,0,Math.PI*2); g.fill();
+    g.strokeStyle = "#b45309"; g.lineWidth = 3.4; g.stroke();
+    g.strokeStyle = "rgba(180,83,9,.7)"; g.lineWidth = 2.2;
+    g.beginPath(); g.ellipse(-14,0,15,18,0,0,Math.PI*2); g.stroke();
+    if (altState){
+      g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 4; g.lineCap = "round";
+      [-16,0,16].forEach(function(off){
+        g.beginPath(); g.moveTo(-30,off);
+        g.quadraticCurveTo(-44,off*1.2,-54,off*0.8); g.stroke();
+      });
+    }
+  }
+  else if (c.shape === "zoro"){
+    /* 허리에 찬 검 3자루 자루 */
+    [-1,0,1].forEach(function(side){
+      g.save(); g.translate(-16, side*15); g.rotate(side*0.5);
+      g.fillStyle = side === 0 ? "#f8fafc" : (side < 0 ? "#7f1d1d" : "#111827");
+      rr(g,-26,-3.4,30,6.8,3.4); g.fill();
+      g.strokeStyle = "rgba(3,6,14,.92)"; g.lineWidth = 2.8;
+      rr(g,-26,-3.4,30,6.8,3.4); g.stroke();
+      g.fillStyle = "#facc15";
+      g.beginPath(); g.arc(5,0,4.4,0,Math.PI*2); g.fill();
+      g.restore();
+    });
+    poly([[-6,-17],[-44,-26],[-34,-8],[-50,0],[-34,9],[-44,26],[-6,17]], "#14532d");
+  }
+  else if (c.shape === "whitebeard"){
+    /* 커다란 보라 코트 */
+    cape("#4a148c", "#7e57c2", 62, 27);
+    g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-44,-20);
+    g.quadraticCurveTo(-30,0,-44,20); g.stroke();
+  }
+  else if (c.shape === "aokiji"){
+    /* 얼음 망토 */
+    poly([[-6,-18],[-52,-28],[-40,-9],[-58,0],[-40,10],[-52,28],[-6,18]],
+         "rgba(125,211,252,.88)", "rgba(7,89,133,.92)");
+    g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 2.6;
+    [-14,0,14].forEach(function(off){
+      g.beginPath(); g.moveTo(-12,off);
+      g.lineTo(-46,off*1.25); g.stroke();
+    });
+    g.fillStyle = "rgba(255,255,255,.95)";
+    [[-36,-18],[-46,8],[-32,20]].forEach(function(pt){
+      g.beginPath(); g.arc(pt[0],pt[1],3.4,0,Math.PI*2); g.fill();
+    });
+  }
+  else if (c.shape === "blackbeard"){
+    /* 검은 코트와 어둠 연기 */
+    cape("#120a1e", "#3b2d4d", 58, 24);
+    g.strokeStyle = "rgba(168,85,247,.75)"; g.lineWidth = 3.4; g.lineCap = "round";
+    var smokePh = nowMs()/300;
+    [-16,0,16].forEach(function(off, si){
+      g.beginPath(); g.moveTo(-34,off);
+      g.quadraticCurveTo(-48, off + Math.sin(smokePh+si*2.1)*7, -58, off*1.15);
+      g.stroke();
+    });
+  }
   g.restore();
 }
 /* 캐릭터별 무기 오버레이: 무기를 크게, 진한 외곽선+하이라이트+그림자로 또렷하게.
@@ -71848,7 +72899,8 @@ function drawCharacterWeaponOverlay(g, c, empoweredReady, altState){
   var meleeShape = c.shape === "mini" || c.shape === "titan" ||
     c.shape === "khan" || c.shape === "paul" || c.shape === "jetty" ||
     c.shape === "lejin" || c.shape === "taikan" || c.shape === "zenon" ||
-    c.shape === "junbong";
+    c.shape === "junbong" || c.shape === "luffy" || c.shape === "zoro" ||
+    c.shape === "whitebeard" || c.shape === "blackbeard";
   if (meleeShape){
     var wpPivotX = 8, wpPivotY = 20;
     if (curWeaponPose){
@@ -72172,6 +73224,90 @@ function drawCharacterWeaponOverlay(g, c, empoweredReady, altState){
     g.strokeStyle = "#dc2626"; g.lineWidth = 3.4;
     g.beginPath(); g.moveTo(-46,0);
     g.quadraticCurveTo(-56,8,-52,18); g.stroke();
+    g.restore();
+  } else if (c.shape === "luffy"){
+    /* 길게 뻗는 고무 주먹 */
+    g.save(); g.translate(10,22); g.rotate(0.08);
+    g.strokeStyle = "rgba(2,6,16,.3)"; g.lineWidth = 15; g.lineCap = "round";
+    g.beginPath(); g.moveTo(-6,5); g.lineTo(52,5); g.stroke();
+    g.strokeStyle = altState ? "#fca5a5" : "#f2c49b"; g.lineWidth = 13;
+    g.beginPath(); g.moveTo(-8,0); g.lineTo(50,0); g.stroke();
+    g.strokeStyle = "rgba(180,83,9,.55)"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-4,-4); g.lineTo(46,-4); g.stroke();
+    /* 주먹 */
+    g.fillStyle = altState ? "#fca5a5" : "#f2c49b";
+    g.beginPath(); g.arc(60,0,14,0,Math.PI*2); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 3.6; g.stroke();
+    g.strokeStyle = "rgba(120,53,15,.85)"; g.lineWidth = 2.6;
+    [-7,0,7].forEach(function(off){
+      g.beginPath(); g.moveTo(54,off); g.lineTo(68,off*0.8); g.stroke();
+    });
+    g.fillStyle = "rgba(255,255,255,.55)";
+    g.beginPath(); g.arc(54,-6,4,0,Math.PI*2); g.fill();
+    g.restore();
+    /* 반대쪽 주먹 */
+    g.fillStyle = altState ? "#fca5a5" : "#f2c49b";
+    g.beginPath(); g.arc(14,-26,11,0,Math.PI*2); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 3.2; g.stroke();
+  } else if (c.shape === "zoro"){
+    /* 삼도류: 양손 검 + 입에 문 검 */
+    blade(12,26,66,7,0.12,"#e8eef7");
+    grip(10,26,0.12,"#111827");
+    blade(10,-27,58,6.4,-0.35,"#dbe4f0");
+    grip(8,-27,-0.35,"#7f1d1d");
+    blade(16,0,52,5.6,0,"#ffffff");
+    grip(14,0,0,"#f8fafc");
+  } else if (c.shape === "whitebeard"){
+    /* 나기나타 */
+    g.save(); g.translate(8,24); g.rotate(0.10);
+    g.strokeStyle = "rgba(2,6,16,.32)"; g.lineWidth = 12; g.lineCap = "round";
+    g.beginPath(); g.moveTo(-48,5); g.lineTo(58,5); g.stroke();
+    g.strokeStyle = "#451a03"; g.lineWidth = 9;
+    g.beginPath(); g.moveTo(-50,0); g.lineTo(56,0); g.stroke();
+    g.strokeStyle = "#b45309"; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(-46,-2); g.lineTo(52,-2); g.stroke();
+    g.restore();
+    blade(58,29,52,10,0.10,"#e8eef7");
+    g.fillStyle = "#facc15";
+    g.beginPath(); g.arc(56,29,6,0,Math.PI*2); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 2.8; g.stroke();
+  } else if (c.shape === "aokiji"){
+    /* 얼음 창 */
+    g.save(); g.translate(12,24); g.rotate(0.10);
+    g.strokeStyle = "rgba(2,6,16,.3)"; g.lineWidth = 11; g.lineCap = "round";
+    g.beginPath(); g.moveTo(-34,5); g.lineTo(40,5); g.stroke();
+    g.strokeStyle = "#7dd3fc"; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(-36,0); g.lineTo(38,0); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-32,-2.4); g.lineTo(34,-2.4); g.stroke();
+    g.restore();
+    blade(44,28,46,8,0.10,"#bae6fd","rgba(255,255,255,.98)");
+    /* 반대손 얼음 결정 */
+    orb(12,-27,10,"#7dd3fc","rgba(186,230,253,.9)");
+  } else if (c.shape === "blackbeard"){
+    /* 어둠 소용돌이 주먹 */
+    orb(30,24,17,"#170b2e","rgba(168,85,247,.95)");
+    g.strokeStyle = "rgba(192,132,252,.95)"; g.lineWidth = 3.4; g.lineCap = "round";
+    var swirlPh = nowMs()/220;
+    for (var si2=0; si2<3; si2++){
+      var sa = swirlPh + si2*Math.PI*2/3;
+      g.beginPath();
+      g.arc(30,24,11,sa,sa+1.7);
+      g.stroke();
+    }
+    g.fillStyle = "#d9a066";
+    g.beginPath(); g.arc(14,24,10,0,Math.PI*2); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 3.2; g.stroke();
+    /* 반대손 권총 */
+    g.save(); g.translate(12,-26); g.rotate(-0.2);
+    g.fillStyle = "#334155";
+    rr(g,-4,-4,34,8,3); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 2.8; rr(g,-4,-4,34,8,3); g.stroke();
+    g.fillStyle = "#451a03";
+    rr(g,-12,2,10,13,3); g.fill();
+    g.strokeStyle = OUT; rr(g,-12,2,10,13,3); g.stroke();
+    g.fillStyle = "#facc15";
+    g.beginPath(); g.arc(28,0,3.4,0,Math.PI*2); g.fill();
     g.restore();
   }
   g.restore();
@@ -73602,12 +74738,19 @@ function drawPlayer(i, pos, isMe, clone){
   } else drawCharacterShape(ctx, characterById(p.char), angle, COLORS[i],
                      (p.char === "ray" && p.attackCount % 3 === 2) ||
                      grandReady(p) || stunStrikeReady(p) ||
-                     wolfForm(p),
+                     wolfForm(p) ||
+                     (p.char === "luffy" && (p.gearT || 0) > 0) ||
+                     (p.char === "jaehi" && (p.arrowStormT || 0) > 0),
                      p.char === "khan" ? khanThrustReady(p)
                      : (p.char === "beach" ? p.element
                      : (p.char === "lejin" ? (p.bloodT || 0) > 0
                      : (p.char === "zenon" ? zenonSwordForm(p)
-                     : wolfForm(p)))));
+                     : (p.char === "luffy" ? (p.gearT || 0) > 0
+                     : (p.char === "zoro"
+                         ? p.hp <= maxHpForPlayer(p)*0.45
+                     : (p.char === "blackbeard"
+                         ? (p.darkSealCdT || 0) <= 0
+                     : wolfForm(p))))))));
   curWeaponPose = null;
   /* 입체감: 위쪽 하이라이트 + 아래쪽 그늘 + 림라이트.
      빛 방향은 화면 기준으로 고정해 게스트 회전에서도 같다.
@@ -75473,6 +76616,48 @@ function drawSkillPreview(positions){
     guideLine(mp.x+Math.cos(aim.angle)*STAFF_FLURRY_RANGE,
               mp.y+Math.sin(aim.angle)*STAFF_FLURRY_RANGE);
     ctx.restore();
+  } else if (me.char === "luffy"){
+    /* 바주카: 실제 판정과 같은 넓은 일자 밴드 */
+    ctx.save(); clipObstacleShadow(mp.x, mp.y);
+    ctx.strokeStyle = "rgba(248,113,113,.30)";
+    ctx.lineWidth = BAZOOKA_LINE_HALF_W*2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y);
+    ctx.lineTo(mp.x+Math.cos(aim.angle)*BAZOOKA_RANGE,
+               mp.y+Math.sin(aim.angle)*BAZOOKA_RANGE);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y);
+    ctx.lineTo(mp.x+Math.cos(aim.angle)*BAZOOKA_RANGE,
+               mp.y+Math.sin(aim.angle)*BAZOOKA_RANGE);
+    ctx.stroke();
+    guideLine(mp.x+Math.cos(aim.angle)*BAZOOKA_RANGE,
+              mp.y+Math.sin(aim.angle)*BAZOOKA_RANGE);
+    ctx.restore();
+  } else if (me.char === "zoro"){
+    /* 시시오손손: 돌진 경로 밴드 + 도착 링 */
+    ctx.save(); clipObstacleShadow(mp.x, mp.y);
+    var shEx = mp.x+Math.cos(aim.angle)*SHISHI_DASH_DIST;
+    var shEy = mp.y+Math.sin(aim.angle)*SHISHI_DASH_DIST;
+    ctx.strokeStyle = "rgba(74,222,128,.28)";
+    ctx.lineWidth = SHISHI_LINE_HALF_W*2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(shEx, shEy);
+    ctx.stroke();
+    guideLine(shEx, shEy);
+    targetRing(shEx, shEy, 26, 0.14);
+    ctx.restore();
+  } else if (me.char === "whitebeard"){
+    /* 지진파: 자기 둘레 범위 링 */
+    targetRing(mp.x, mp.y, QUAKE_RADIUS, 0.12);
+  } else if (me.char === "aokiji"){
+    /* 아이스 에이지: 지정 위치 장판 범위 */
+    var ageP = targetPos(10, true);
+    guideLine(ageP.x, ageP.y);
+    targetRing(ageP.x, ageP.y, ICE_AGE_RADIUS, 0.14);
+  } else if (me.char === "blackbeard"){
+    /* 블랙홀: 지정 위치 장판 범위 */
+    var holeP = targetPos(10, true);
+    guideLine(holeP.x, holeP.y);
+    targetRing(holeP.x, holeP.y, BLACK_HOLE_RADIUS, 0.14);
   }
   ctx.restore();
 }
@@ -75545,9 +76730,12 @@ function drawCastTelegraphs(positions){
         (cp.castKind === "bigswing" || cp.castKind === "triple" ||
          cp.castKind === "slam" || cp.castKind === "divine" ||
          cp.castKind === "concussion" || cp.castKind === "darkVeil" ||
-         cp.castKind === "soulTrap" || cp.castKind === "holyMove" ||
+         cp.castKind === "holyMove" ||
          cp.castKind === "bigBugSummon" || cp.castKind === "rangedBugSummon" ||
          cp.castKind === "voidChain" ||
+         cp.castKind === "bazooka" || cp.castKind === "shishiSonson" ||
+         cp.castKind === "iceAge" || cp.castKind === "blackHole" ||
+         cp.castKind === "airCrack" || cp.castKind === "iceBall" ||
          (cp.castKind === "axeStrike" && (cp.axeStage || 0) === 1)))
       continue;
     var windup = cp.castWindup || 0.2;
@@ -75698,10 +76886,8 @@ function drawCastTelegraphs(positions){
                                  CONCUSSION_MIN_DIST, CONCUSSION_MAX_DIST,
                                  playerRadius(cp), false);
       ringAt(cp2.x, cp2.y, concussionHitRadius(sim.players[1-ci]));
-    } else if (cp.castKind === "soulTrap"){
-      var tp2 = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
-                                 TRAP_MIN_DIST, TRAP_MAX_DIST, 20, false);
-      ringAt(tp2.x, tp2.y, TRAP_TRIGGER_R);
+    } else if (cp.castKind === "arrowStorm"){
+      ringAt(cpos.x, cpos.y, playerRadius(cp)+20);
     } else if (cp.castKind === "darkVeil"){
       var vp2 = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
                                  VEIL_MIN_DIST, VEIL_MAX_DIST, 10, true);
@@ -75734,6 +76920,47 @@ function drawCastTelegraphs(positions){
       ctx.stroke();
       ctx.setLineDash([]); ctx.lineDashOffset = 0;
       ctx.globalAlpha = 1;
+    } else if (cp.castKind === "bazooka" ||
+               cp.castKind === "shishiSonson" ||
+               cp.castKind === "airCrack" ||
+               cp.castKind === "iceBall"){
+      /* 방향 스킬 예고 밴드 (내 스킬만 방향이 보인다) */
+      var bandRange = cp.castKind === "bazooka" ? BAZOOKA_RANGE
+        : cp.castKind === "shishiSonson" ? SHISHI_DASH_DIST
+        : cp.castKind === "airCrack" ? AIR_CRACK_RANGE : ICE_BALL_RANGE;
+      var bandHalf = cp.castKind === "bazooka" ? BAZOOKA_LINE_HALF_W
+        : cp.castKind === "shishiSonson" ? SHISHI_LINE_HALF_W
+        : cp.castKind === "airCrack" ? AIR_CRACK_LINE_HALF_W : ICE_BALL_R;
+      clipObstacleShadow(cpos.x, cpos.y);
+      ctx.strokeStyle = "rgba("+col+","+fillA+")";
+      ctx.lineWidth = bandHalf*2; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cpos.x, cpos.y);
+      ctx.lineTo(cpos.x+Math.cos(ang)*bandRange,
+                 cpos.y+Math.sin(ang)*bandRange);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba("+col+","+lineA+")"; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(cpos.x, cpos.y);
+      ctx.lineTo(cpos.x+Math.cos(ang)*bandRange,
+                 cpos.y+Math.sin(ang)*bandRange);
+      ctx.stroke();
+    } else if (cp.castKind === "quakeWave"){
+      ringAt(cpos.x, cpos.y, QUAKE_RADIUS);
+    } else if (cp.castKind === "sanzenSekai"){
+      ringAt(cpos.x, cpos.y, SANZEN_RADIUS);
+    } else if (cp.castKind === "darkRelease"){
+      ringAt(cpos.x, cpos.y, DARK_RELEASE_RADIUS);
+    } else if (cp.castKind === "gearSecond"){
+      ringAt(cpos.x, cpos.y, playerRadius(cp)+20);
+    } else if (cp.castKind === "iceAge"){
+      var ageT = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
+                                  ICE_AGE_MIN_DIST, ICE_AGE_MAX_DIST,
+                                  10, true);
+      ringAt(ageT.x, ageT.y, ICE_AGE_RADIUS);
+    } else if (cp.castKind === "blackHole"){
+      var holeT = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
+                                   BLACK_HOLE_MIN_DIST, BLACK_HOLE_MAX_DIST,
+                                   10, true);
+      ringAt(holeT.x, holeT.y, BLACK_HOLE_RADIUS);
     }
     ctx.restore();
   }
@@ -75849,6 +77076,110 @@ function drawGrassFields(inView){
     ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(zone.x, zone.y, zr+10, -Math.PI/2,
+            -Math.PI/2 + Math.PI*2*timeFrac);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+/* 아이스 에이지·블랙홀 장판: 내 장판은 밝게, 상대 장판은 붉은 경계로 구분 */
+function drawOpFields(inView){
+  if (mode === "lobby") return;
+  var renderFields = mode === "guest" ? guestFields : sim.fields;
+  if (!renderFields) return;
+  for (var fi=0; fi<renderFields.length; fi++){
+    var f = renderFields[fi];
+    if (!inView(f.x, f.y, f.r+90)) continue;
+    var mine = f.owner === myIndex;
+    var dur = f.kind === "iceAge" ? ICE_AGE_DURATION : BLACK_HOLE_DURATION;
+    var fade = f.t < 0.6 ? clamp(f.t/0.6, 0.25, 1) : 1;
+    var timeFrac = clamp(f.t/dur, 0, 1);
+    ctx.save(); clipObstacleRects();
+    ctx.globalAlpha = fade;
+    if (f.kind === "iceAge"){
+      var iceGrad = ctx.createRadialGradient(f.x, f.y, 10, f.x, f.y, f.r);
+      iceGrad.addColorStop(0, "rgba(224,242,254,.55)");
+      iceGrad.addColorStop(0.65, "rgba(125,211,252,.42)");
+      iceGrad.addColorStop(1, "rgba(2,132,199,.18)");
+      ctx.fillStyle = iceGrad;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
+      /* 얼음 균열 */
+      ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      for (var ci=0; ci<9; ci++){
+        var ca = grassHash((f.seed || 0) + ci*13.7)*Math.PI*2;
+        var cd = f.r*(0.35 + grassHash((f.seed || 0) + ci*29.3)*0.55);
+        var cx2 = f.x + Math.cos(ca)*cd*0.4, cy2 = f.y + Math.sin(ca)*cd*0.4;
+        ctx.beginPath();
+        ctx.moveTo(cx2, cy2);
+        ctx.lineTo(f.x + Math.cos(ca)*cd, f.y + Math.sin(ca)*cd);
+        ctx.lineTo(f.x + Math.cos(ca+0.5)*cd*0.8,
+                   f.y + Math.sin(ca+0.5)*cd*0.8);
+        ctx.stroke();
+      }
+      /* 눈송이 */
+      ctx.fillStyle = "rgba(255,255,255,.95)";
+      for (var si=0; si<16; si++){
+        var sa = grassHash((f.seed || 0) + si*41.3)*Math.PI*2;
+        var sd = Math.sqrt(grassHash((f.seed || 0) + si*17.9))*f.r*0.9;
+        var sx = f.x + Math.cos(sa)*sd;
+        var sy = f.y + Math.sin(sa)*sd +
+                 Math.sin(nowMs()/420 + si*1.9)*4;
+        ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.strokeStyle = mine ? "rgba(125,211,252,.98)"
+                             : "rgba(248,113,113,.98)";
+    } else {
+      var holeGrad = ctx.createRadialGradient(f.x, f.y, 8, f.x, f.y, f.r);
+      holeGrad.addColorStop(0, "rgba(5,2,12,.88)");
+      holeGrad.addColorStop(0.45, "rgba(30,10,55,.72)");
+      holeGrad.addColorStop(0.8, "rgba(76,29,149,.45)");
+      holeGrad.addColorStop(1, "rgba(88,28,135,.12)");
+      ctx.fillStyle = holeGrad;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
+      /* 소용돌이 팔 */
+      ctx.lineCap = "round";
+      for (var ai=0; ai<3; ai++){
+        ctx.strokeStyle = ai === 0 ? "rgba(192,132,252,.9)"
+                                   : "rgba(147,51,234,.75)";
+        ctx.lineWidth = 7 - ai*1.6;
+        ctx.beginPath();
+        var baseA = nowMs()/260 + ai*Math.PI*2/3 + (f.seed || 0);
+        for (var st=0; st<=14; st++){
+          var fr = st/14;
+          var rr2 = 14 + fr*(f.r-26);
+          var aa = baseA + fr*2.6;
+          var px = f.x + Math.cos(aa)*rr2, py = f.y + Math.sin(aa)*rr2;
+          if (st === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      /* 빨려드는 입자 */
+      ctx.fillStyle = "rgba(216,180,254,.95)";
+      for (var pi=0; pi<14; pi++){
+        var ph = ((nowMs()/900) + grassHash((f.seed || 0) + pi*23.7)) % 1;
+        var pa2 = grassHash((f.seed || 0) + pi*31.1)*Math.PI*2 +
+                  ph*3.2;
+        var pd2 = f.r*(1-ph*0.92);
+        ctx.beginPath();
+        ctx.arc(f.x + Math.cos(pa2)*pd2, f.y + Math.sin(pa2)*pd2,
+                2.4 + ph*2.6, 0, Math.PI*2);
+        ctx.fill();
+      }
+      /* 검은 중심 */
+      ctx.fillStyle = "#05020c";
+      ctx.beginPath(); ctx.arc(f.x, f.y, 30, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "rgba(192,132,252,.95)"; ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.arc(f.x, f.y, 30, 0, Math.PI*2); ctx.stroke();
+      ctx.strokeStyle = mine ? "rgba(168,85,247,.98)"
+                             : "rgba(248,113,113,.98)";
+    }
+    ctx.lineWidth = 5;
+    ctx.setLineDash([16,10]); ctx.lineDashOffset = -nowMs()/13;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r+10, -Math.PI/2,
             -Math.PI/2 + Math.PI*2*timeFrac);
     ctx.stroke();
     ctx.restore();
@@ -76192,21 +77523,41 @@ function drawHouseFloor(house){
     ctx.moveTo(house.x, fy); ctx.lineTo(house.x+house.w, fy);
   }
   ctx.stroke();
-  /* 러그 */
-  ctx.fillStyle = "rgba(124,45,66,.85)";
-  roundRect(house.cx-58, house.cy-40, 116, 80, 8); ctx.fill();
+  /* 러그 (집 크기에 맞춰) */
+  var rugW = Math.min(150, house.w*0.44), rugH = Math.min(110, house.h*0.42);
+  ctx.fillStyle = house.style === "tower"
+    ? "rgba(30,64,175,.8)" : "rgba(124,45,66,.85)";
+  roundRect(house.cx-rugW/2, house.cy-rugH/2, rugW, rugH, 8); ctx.fill();
   ctx.strokeStyle = "rgba(245,215,138,.65)"; ctx.lineWidth = 2.5;
-  roundRect(house.cx-50, house.cy-32, 100, 64, 6); ctx.stroke();
+  roundRect(house.cx-rugW/2+8, house.cy-rugH/2+8, rugW-16, rugH-16, 6);
+  ctx.stroke();
+  /* 가구 실루엣: 오두막은 긴 식탁, 탑집은 둥근 탁자와 책장 */
+  ctx.fillStyle = "rgba(43,28,14,.55)";
+  if (house.style === "tower"){
+    ctx.beginPath(); ctx.arc(house.cx, house.cy, 26, 0, Math.PI*2); ctx.fill();
+    roundRect(house.x+34, house.y+34, 18, house.h-68, 4); ctx.fill();
+    roundRect(house.x+house.w-52, house.y+34, 18, house.h-68, 4); ctx.fill();
+  } else {
+    roundRect(house.cx-72, house.cy-15, 144, 30, 6); ctx.fill();
+    roundRect(house.x+34, house.y+30, house.w-68, 16, 4); ctx.fill();
+  }
   ctx.restore();
 }
 /* 집 벽 한 토막: 통나무 벽. 충돌·투사체 차단 범위를 그대로 보여준다 */
 function drawHouseWall(ob){
   ctx.fillStyle = "rgba(0,0,0,.38)";
   roundRect(ob.x+4, ob.y+7, ob.w, ob.h, 6); ctx.fill();
+  var houseStyle = (HOUSES[ob.house] || {}).style;
   var grad = ctx.createLinearGradient(ob.x, ob.y, ob.x, ob.y+ob.h);
-  grad.addColorStop(0, "#8a653a");
-  grad.addColorStop(0.5, "#71522e");
-  grad.addColorStop(1, "#573d20");
+  if (houseStyle === "tower"){
+    grad.addColorStop(0, "#8d99ae");
+    grad.addColorStop(0.5, "#6b7a90");
+    grad.addColorStop(1, "#4c5a6e");
+  } else {
+    grad.addColorStop(0, "#8a653a");
+    grad.addColorStop(0.5, "#71522e");
+    grad.addColorStop(1, "#573d20");
+  }
   ctx.fillStyle = grad;
   roundRect(ob.x, ob.y, ob.w, ob.h, 6); ctx.fill();
   ctx.save();
@@ -76236,24 +77587,39 @@ function drawHouseWall(ob){
 function drawHouseRoof(house, alpha){
   var x = house.x-16, y = house.y-16;
   var w = house.w+32, h = house.h+32;
+  var tower = house.style === "tower";
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = "rgba(0,0,0,.4)";
   roundRect(x+6, y+10, w, h, 14); ctx.fill();
-  var roofTop = ctx.createLinearGradient(0, y, 0, house.cy);
-  roofTop.addColorStop(0, "#9a4a3a");
-  roofTop.addColorStop(1, "#7c382a");
-  ctx.fillStyle = roofTop;
-  roundRect(x, y, w, h/2+2, 14); ctx.fill();
-  var roofBot = ctx.createLinearGradient(0, house.cy, 0, y+h);
-  roofBot.addColorStop(0, "#6e3226");
-  roofBot.addColorStop(1, "#54261d");
-  ctx.fillStyle = roofBot;
-  roundRect(x, house.cy-2, w, h/2+2, 14); ctx.fill();
+  if (tower){
+    /* 탑집: 세로 용마루의 푸른 지붕 */
+    var roofL = ctx.createLinearGradient(x, 0, house.cx, 0);
+    roofL.addColorStop(0, "#3d5a80"); roofL.addColorStop(1, "#2c4460");
+    ctx.fillStyle = roofL;
+    roundRect(x, y, w/2+2, h, 14); ctx.fill();
+    var roofR = ctx.createLinearGradient(house.cx, 0, x+w, 0);
+    roofR.addColorStop(0, "#243a52"); roofR.addColorStop(1, "#182a3e");
+    ctx.fillStyle = roofR;
+    roundRect(house.cx-2, y, w/2+2, h, 14); ctx.fill();
+  } else {
+    /* 오두막: 가로 용마루의 붉은 지붕 */
+    var roofTop = ctx.createLinearGradient(0, y, 0, house.cy);
+    roofTop.addColorStop(0, "#9a4a3a");
+    roofTop.addColorStop(1, "#7c382a");
+    ctx.fillStyle = roofTop;
+    roundRect(x, y, w, h/2+2, 14); ctx.fill();
+    var roofBot = ctx.createLinearGradient(0, house.cy, 0, y+h);
+    roofBot.addColorStop(0, "#6e3226");
+    roofBot.addColorStop(1, "#54261d");
+    ctx.fillStyle = roofBot;
+    roundRect(x, house.cy-2, w, h/2+2, 14); ctx.fill();
+  }
   ctx.save();
   roundRect(x, y, w, h, 14); ctx.clip();
   /* 기와 줄 */
-  ctx.strokeStyle = "rgba(40,16,10,.45)"; ctx.lineWidth = 2;
+  ctx.strokeStyle = tower ? "rgba(10,20,36,.5)" : "rgba(40,16,10,.45)";
+  ctx.lineWidth = 2;
   ctx.beginPath();
   for (var sx=x+22; sx<x+w-6; sx+=22){
     ctx.moveTo(sx, y); ctx.lineTo(sx, y+h);
@@ -76264,16 +77630,66 @@ function drawHouseRoof(house, alpha){
   ctx.stroke();
   ctx.restore();
   /* 용마루 */
-  ctx.strokeStyle = "#c97a5e"; ctx.lineWidth = 6; ctx.lineCap = "round";
+  ctx.strokeStyle = tower ? "#7fb2d9" : "#c97a5e";
+  ctx.lineWidth = 6; ctx.lineCap = "round";
   ctx.beginPath();
-  ctx.moveTo(x+12, house.cy); ctx.lineTo(x+w-12, house.cy);
+  if (tower){
+    ctx.moveTo(house.cx, y+12); ctx.lineTo(house.cx, y+h-12);
+  } else {
+    ctx.moveTo(x+12, house.cy); ctx.lineTo(x+w-12, house.cy);
+  }
   ctx.stroke();
-  ctx.strokeStyle = "#3d1c12"; ctx.lineWidth = 3;
+  ctx.strokeStyle = tower ? "#101f30" : "#3d1c12"; ctx.lineWidth = 3;
   roundRect(x, y, w, h, 14); ctx.stroke();
-  /* 굴뚝 */
-  var chX = house.cx + (house.cx > ARENA_CX ? 58 : -82);
-  var chY = house.cy + (house.cy > ARENA_CY ? -66 : 42);
-  ctx.fillStyle = "#7b8ca6";
+  if (tower){
+    /* 다락 둥근 창 + 양쪽 작은 창 */
+    ctx.fillStyle = "#fde68a";
+    ctx.beginPath(); ctx.arc(house.cx, house.cy, 17, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#101f30"; ctx.lineWidth = 3.4; ctx.stroke();
+    ctx.strokeStyle = "rgba(16,31,48,.85)"; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(house.cx-17, house.cy); ctx.lineTo(house.cx+17, house.cy);
+    ctx.moveTo(house.cx, house.cy-17); ctx.lineTo(house.cx, house.cy+17);
+    ctx.stroke();
+    [-1,1].forEach(function(side){
+      var wx = house.cx + side*(w/2-52), wy = house.cy - 74;
+      ctx.fillStyle = "#bae6fd";
+      roundRect(wx-15, wy-19, 30, 38, 5); ctx.fill();
+      ctx.strokeStyle = "#101f30"; ctx.lineWidth = 3;
+      roundRect(wx-15, wy-19, 30, 38, 5); ctx.stroke();
+      ctx.strokeStyle = "rgba(16,31,48,.8)"; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(wx, wy-19); ctx.lineTo(wx, wy+19);
+      ctx.moveTo(wx-15, wy); ctx.lineTo(wx+15, wy);
+      ctx.stroke();
+      /* 창 지붕 */
+      ctx.fillStyle = "#1d3550";
+      ctx.beginPath();
+      ctx.moveTo(wx-21, wy-19); ctx.lineTo(wx, wy-34);
+      ctx.lineTo(wx+21, wy-19); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#101f30"; ctx.lineWidth = 2.4; ctx.stroke();
+    });
+  } else {
+    /* 오두막 창문 두 개 */
+    [-1,1].forEach(function(side){
+      var wx2 = house.cx + side*(w/2-64), wy2 = house.cy + 44;
+      ctx.fillStyle = "#fde68a";
+      roundRect(wx2-19, wy2-15, 38, 30, 5); ctx.fill();
+      ctx.strokeStyle = "#3d1c12"; ctx.lineWidth = 3;
+      roundRect(wx2-19, wy2-15, 38, 30, 5); ctx.stroke();
+      ctx.strokeStyle = "rgba(61,28,18,.85)"; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(wx2, wy2-15); ctx.lineTo(wx2, wy2+15);
+      ctx.moveTo(wx2-19, wy2); ctx.lineTo(wx2+19, wy2);
+      ctx.stroke();
+    });
+  }
+  /* 굴뚝 (집 크기에 맞춰 안쪽으로) */
+  var chX = house.cx + (house.cx > ARENA_CX ? 1 : -1) *
+            Math.min(72, house.w*0.28) - 12;
+  var chY = house.cy + (house.cy > ARENA_CY ? -1 : 1) *
+            Math.min(62, house.h*0.30) - 12;
+  ctx.fillStyle = tower ? "#94a3b8" : "#7b8ca6";
   roundRect(chX, chY, 24, 24, 4); ctx.fill();
   ctx.strokeStyle = "#3d2a16"; ctx.lineWidth = 2.5;
   roundRect(chX, chY, 24, 24, 4); ctx.stroke();
@@ -76444,7 +77860,8 @@ function drawStaticMapLayer(viewL, viewR, viewT, viewB, inView){
   /* 강과 다리, 집 바닥 */
   drawRiverBase();
   for (var hfi=0; hfi<HOUSES.length; hfi++)
-    if (inView(HOUSES[hfi].cx, HOUSES[hfi].cy, 240))
+    if (inView(HOUSES[hfi].cx, HOUSES[hfi].cy,
+               Math.max(HOUSES[hfi].w, HOUSES[hfi].h)/2 + 70))
       drawHouseFloor(HOUSES[hfi]);
   /* 중앙 원 (중앙 다리 위) */
   ctx.fillStyle = "rgba(232,196,118,.1)";
@@ -76576,6 +77993,16 @@ function drawSkill2Preview(positions){
     ctx.fillStyle = "rgba(255,255,255,.45)";
     ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI*2); ctx.fill();
   }
+  function previewBlock2(angle2, range2, pad2){
+    var foePv2 = sim.players[1-myIndex], foePv2Pos = positions[1-myIndex];
+    var renderMinionsPv2 = mode === "guest" ? guestMinions : sim.minions;
+    return rayBlockDist(myIndex, mp.x, mp.y, angle2, range2, {
+      wall:true, pad:pad2, hitPad:pad2,
+      blockMinions:true, minions:renderMinionsPv2,
+      blockPlayer:true, playerX:foePv2Pos.x, playerY:foePv2Pos.y,
+      playerR:playerRadius(foePv2),
+      playerAlive:foePv2.alive && foePv2.stealthT <= 0 });
+  }
   function ring2(tx, ty, r, fillA){
     ctx.fillStyle = "rgba("+col+","+fillA+")";
     ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI*2); ctx.fill();
@@ -76601,13 +78028,10 @@ function drawSkill2Preview(positions){
     guideLine2(cp.x, cp.y);
     ring2(cp.x, cp.y, concussionHitRadius(sim.players[1-myIndex]), 0.15);
   } else if (me.char === "jaehi"){
-    var tp = resolveTargetPos(mp.x, mp.y, angle, dist,
-                              TRAP_MIN_DIST, TRAP_MAX_DIST, 20, false);
-    guideLine2(tp.x, tp.y);
-    ring2(tp.x, tp.y, TRAP_TRIGGER_R, 0.14);
+    ring2(mp.x, mp.y, playerRadius(me)+22, 0.16);
     ctx.font = "900 26px system-ui, sans-serif"; ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("🪤", tp.x, tp.y);
+    ctx.fillText("🌪", mp.x, mp.y - playerRadius(me) - 30);
     ctx.textBaseline = "alphabetic";
   } else if (me.char === "ray"){
     var vp = resolveTargetPos(mp.x, mp.y, angle, dist,
@@ -76747,6 +78171,44 @@ function drawSkill2Preview(positions){
     guideLine2(thrustEx, thrustEy);
     ring2(thrustEx, thrustEy, STAFF_THRUST_LINE_HALF_W, 0.10);
     ctx.restore();
+  } else if (me.char === "luffy"){
+    /* 기어 세컨드: 몸 둘레 붉은 링 */
+    ctx.fillStyle = "rgba(248,113,113,.14)";
+    ctx.beginPath(); ctx.arc(mp.x, mp.y, playerRadius(me)+20, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(248,113,113,"+(0.75+0.25*pulse)+")";
+    ctx.lineWidth = 4.5;
+    ctx.setLineDash([12,9]); ctx.lineDashOffset = -nowMs()/12;
+    ctx.beginPath(); ctx.arc(mp.x, mp.y, playerRadius(me)+20, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  } else if (me.char === "zoro"){
+    ring2(mp.x, mp.y, SANZEN_RADIUS, 0.10);
+  } else if (me.char === "whitebeard"){
+    /* 공기 균열: 넓은 일자 밴드 */
+    ctx.save(); clipObstacleShadow(mp.x, mp.y);
+    var crackEx = mp.x+Math.cos(angle)*AIR_CRACK_RANGE;
+    var crackEy = mp.y+Math.sin(angle)*AIR_CRACK_RANGE;
+    ctx.strokeStyle = "rgba(192,132,252,.26)";
+    ctx.lineWidth = AIR_CRACK_LINE_HALF_W*2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(crackEx, crackEy);
+    ctx.stroke();
+    guideLine2(crackEx, crackEy);
+    ring2(crackEx, crackEy, AIR_CRACK_LINE_HALF_W, 0.10);
+    ctx.restore();
+  } else if (me.char === "aokiji"){
+    /* 아이스 볼: 투사체 궤적 밴드 */
+    var ballLen = previewBlock2(angle, ICE_BALL_RANGE, ICE_BALL_R);
+    var ballEx = mp.x+Math.cos(angle)*ballLen;
+    var ballEy = mp.y+Math.sin(angle)*ballLen;
+    ctx.strokeStyle = "rgba(125,211,252,.30)";
+    ctx.lineWidth = ICE_BALL_R*2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(ballEx, ballEy);
+    ctx.stroke();
+    guideLine2(ballEx, ballEy);
+    ring2(ballEx, ballEy, ICE_BALL_R+8, 0.12);
+  } else if (me.char === "blackbeard"){
+    ring2(mp.x, mp.y, DARK_RELEASE_RADIUS, 0.10);
   }
   ctx.restore();
 }
@@ -76891,6 +78353,7 @@ function render(dt){
   drawBarrels(inView);
   drawHealKit();
   drawGrassFields(inView);
+  drawOpFields(inView);
   /* 암흑 장막: 넓은 어둠 원. 안에 있는 상대는 실명한다 */
   if (mode !== "lobby" && sim.veils){
     for (var vdi=0; vdi<sim.veils.length; vdi++){
@@ -77854,6 +79317,55 @@ function render(dt){
       ctx.restore();
       continue;
     }
+    if (bl.kind === "iceSpear" || bl.kind === "iceBall"){
+      var iceR = bl.r || (bl.kind === "iceBall" ? ICE_BALL_R : ICE_SPEAR_R);
+      if (Math.random() < 0.85)
+        spawnParticles(bl.x-Math.cos(blAng)*iceR, bl.y-Math.sin(blAng)*iceR,
+                       "#bae6fd", 1, 36, 0.4, 3.8, "glow");
+      ctx.save(); ctx.translate(bl.x, bl.y); ctx.rotate(blAng);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(125,211,252,.45)";
+      ctx.lineWidth = iceR*1.15;
+      ctx.beginPath(); ctx.moveTo(-iceR*4.4,0); ctx.lineTo(-iceR*0.4,0); ctx.stroke();
+      ctx.restore();
+      ctx.save(); ctx.translate(bl.x, bl.y); ctx.rotate(blAng);
+      ctx.fillStyle = "rgba(2,6,16,.28)";
+      ctx.beginPath(); ctx.ellipse(3, iceR*0.9, iceR*1.1, iceR*0.42, 0, 0, Math.PI*2); ctx.fill();
+      if (bl.kind === "iceSpear"){
+        /* 길쭉한 얼음 결정 */
+        var spearGrad = ctx.createLinearGradient(-iceR*1.8,0,iceR*2.6,0);
+        spearGrad.addColorStop(0,"#38bdf8"); spearGrad.addColorStop(0.55,"#bae6fd");
+        spearGrad.addColorStop(1,"#ffffff");
+        ctx.fillStyle = spearGrad;
+        ctx.beginPath();
+        ctx.moveTo(iceR*2.7,0); ctx.lineTo(iceR*0.4,-iceR*0.85);
+        ctx.lineTo(-iceR*1.9,-iceR*0.45); ctx.lineTo(-iceR*1.2,0);
+        ctx.lineTo(-iceR*1.9,iceR*0.45); ctx.lineTo(iceR*0.4,iceR*0.85);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#075985"; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(-iceR*1.2,0); ctx.lineTo(iceR*2.2,0); ctx.stroke();
+      } else {
+        /* 큰 얼음 구체 */
+        var ballGrad = ctx.createRadialGradient(-iceR*0.35,-iceR*0.4,2,0,0,iceR);
+        ballGrad.addColorStop(0,"#ffffff"); ballGrad.addColorStop(0.4,"#bae6fd");
+        ballGrad.addColorStop(0.78,"#38bdf8"); ballGrad.addColorStop(1,"#075985");
+        ctx.fillStyle = ballGrad;
+        ctx.beginPath(); ctx.arc(0,0,iceR,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(0,0,iceR-1.3,0,Math.PI*2); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-iceR*0.7,-iceR*0.3); ctx.lineTo(-iceR*0.1,iceR*0.1);
+        ctx.lineTo(iceR*0.45,-iceR*0.35);
+        ctx.moveTo(-iceR*0.1,iceR*0.1); ctx.lineTo(iceR*0.2,iceR*0.7);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,.95)";
+        ctx.beginPath(); ctx.arc(-iceR*0.36,-iceR*0.42,iceR*0.22,0,Math.PI*2); ctx.fill();
+      }
+      ctx.restore();
+      continue;
+    }
     if (bl.kind === "water" || bl.kind === "bubble"){
       var watR = bl.r || (bl.kind === "bubble" ? BUBBLE_R : LILY_BASIC_R);
       if (Math.random() < 0.8)
@@ -78199,7 +79711,8 @@ function render(dt){
     var foeHouse = houseAt(positions[1-myIndex].x, positions[1-myIndex].y);
     for (var hri=0; hri<HOUSES.length; hri++){
       var house = HOUSES[hri];
-      if (!inView(house.cx, house.cy, 260)) continue;
+      if (!inView(house.cx, house.cy,
+                  Math.max(house.w, house.h)/2 + 80)) continue;
       drawHouseRoof(house, house === myHouse ? 0.36
                         : (house === foeHouse ? 0.88 : 0.74));
     }
@@ -78713,7 +80226,7 @@ var SKILL_ICON_ART = {
   jaehiBasic:'<path d="M8 40L34 14" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round"/><path d="M30 6l12 2-2 12-6-8z" fill="#d9f99d" stroke="#14532d" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 40l2-10 6 6zM8 40l10-2-6-6z" fill="#4ade80" stroke="#14532d" stroke-width="2.2" stroke-linejoin="round"/><circle cx="17" cy="31" r="5" fill="#ecfdf5" opacity=".85"/>',
   triple:'<g stroke-linecap="round"><path d="M6 14h26" stroke="#a7f3d0" stroke-width="4"/><path d="M6 24h30" stroke="#d9f99d" stroke-width="4"/><path d="M6 34h26" stroke="#a7f3d0" stroke-width="4"/></g><path d="M32 8l10 6-10 6 2-6zM36 18l10 6-10 6 2-6zM32 28l10 6-10 6 2-6z" fill="#4ade80" stroke="#14532d" stroke-width="2.2" stroke-linejoin="round"/>',
   poisonArrow:'<path d="M8 40L32 16" stroke="#bef264" stroke-width="4" stroke-linecap="round"/><path d="M28 6l14 2-2 14-7-9z" fill="#84cc16" stroke="#365314" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 34c4 5 4 9 0 11-4-2-4-6 0-11z" fill="#a3e635" stroke="#365314" stroke-width="2.2"/><circle cx="36" cy="36" r="3" fill="#d9f99d"/><circle cx="41" cy="29" r="2.2" fill="#d9f99d"/>',
-  soulTrap:'<path d="M8 36a16 12 0 0 1 32 0z" fill="#475569" stroke="#0f172a" stroke-width="2.6"/><path d="M12 36l4-8 4 8 4-9 4 9 4-8 4 8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="18" r="8" fill="#c4b5fd" stroke="#4c1d95" stroke-width="2.4"/><circle cx="21" cy="17" r="1.8" fill="#312e81"/><circle cx="27" cy="17" r="1.8" fill="#312e81"/><path d="M18 24c2 2 10 2 12 0" fill="none" stroke="#4c1d95" stroke-width="2.4" stroke-linecap="round"/><path d="M6 42h36" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>',
+  arrowStorm:'<path d="M10 42L34 18" stroke="#bef264" stroke-width="4" stroke-linecap="round"/><path d="M30 8l13 2-2 13-7-8z" fill="#84cc16" stroke="#365314" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 30L24 12" stroke="#d9f99d" stroke-width="3.4" stroke-linecap="round"/><path d="M20 4l11 2-2 11-6-7z" fill="#a3e635" stroke="#365314" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 44L38 24" stroke="#ecfccb" stroke-width="3.4" stroke-linecap="round"/><path d="M34 15l11 2-2 11-6-7z" fill="#65a30d" stroke="#365314" stroke-width="2.2" stroke-linejoin="round"/><path d="M6 14c8-6 20-7 30-2M4 24c7-5 17-6 26-2" fill="none" stroke="#a3e635" stroke-width="3" stroke-linecap="round"/>',
   rayBasic:'<circle cx="24" cy="24" r="14" fill="#7c3aed" stroke="#2e1065" stroke-width="2.8"/><circle cx="24" cy="24" r="8" fill="#c084fc"/><circle cx="19" cy="18" r="4" fill="#f5d0fe"/><path d="M8 38c6-4 10-4 16 0M24 38c6-4 10-4 16 0" fill="none" stroke="#a855f7" stroke-width="3.4" stroke-linecap="round"/>',
   chargeOrb:'<circle cx="22" cy="26" r="15" fill="#6d28d9" stroke="#2e1065" stroke-width="2.8"/><circle cx="22" cy="26" r="9" fill="#e879f9"/><circle cx="16" cy="19" r="4.5" fill="#fae8ff"/><path d="M36 8l2 6 6-2-5 5 6 3-7 1 2 7-6-4-4 6-1-8-7 2 4-6-6-4 7-1-2-7 6 4z" fill="#f0abfc" stroke="#701a75" stroke-width="2" stroke-linejoin="round"/>',
   empoweredOrb:'<circle cx="24" cy="27" r="13" fill="#8b5cf6" stroke="#2e1065" stroke-width="2.8"/><circle cx="19" cy="21" r="4" fill="#f5d0fe"/><path d="M24 3l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1z" fill="#fde047" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/>',
@@ -78773,6 +80286,26 @@ var SKILL_ICON_ART = {
   staffFlurry:'<path d="M6 42L30 18M14 44L38 20M4 32L26 10M18 42L42 16" stroke="#92400e" stroke-width="5" stroke-linecap="round"/><path d="M30 6l3 7 7-3-5 7 7 3-8 3 2 8-7-5-6 6 1-9-8-2 7-5-4-8 7 4z" fill="#facc15" stroke="#854d0e" stroke-width="2.2" stroke-linejoin="round"/>',
   staffPush:'<path d="M4 42L34 12" stroke="#92400e" stroke-width="6.5" stroke-linecap="round"/><path d="M4 42L34 12" stroke="#d97706" stroke-width="2.8" stroke-linecap="round"/><path d="M31 5l12 3-7 10-5-8z" fill="#facc15" stroke="#854d0e" stroke-width="2.4" stroke-linejoin="round"/><circle cx="13" cy="35" r="8" fill="none" stroke="#fde68a" stroke-width="3.4" stroke-dasharray="5 5" stroke-linecap="round"/>',
   beggarEvasion:'<path d="M8 24h32a16 12 0 0 1-32 0z" fill="#78716c" stroke="#292524" stroke-width="2.8" stroke-linejoin="round"/><path d="M14 24c3-6 17-6 20 0z" fill="#f5f5f4" stroke="#292524" stroke-width="2.4"/><path d="M18 12l4-6M28 12l6-5M36 15l7-3" stroke="#facc15" stroke-width="3.8" stroke-linecap="round"/><circle cx="24" cy="31" r="3.4" fill="#facc15"/>',
+  gomuPistol:'<path d="M4 24h22" stroke="#f2c49b" stroke-width="9" stroke-linecap="round"/><circle cx="34" cy="24" r="10" fill="#f2c49b" stroke="#7c2d12" stroke-width="2.8"/><path d="M29 18v12M35 17v14M41 19v10" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/><path d="M6 12c5 3 8 7 9 12M6 36c5-3 8-7 9-12" fill="none" stroke="#fca5a5" stroke-width="3.4" stroke-linecap="round"/>',
+  bazooka:'<path d="M4 15h20M4 33h20" stroke="#f2c49b" stroke-width="8" stroke-linecap="round"/><circle cx="32" cy="15" r="8.5" fill="#f2c49b" stroke="#7c2d12" stroke-width="2.6"/><circle cx="32" cy="33" r="8.5" fill="#f2c49b" stroke="#7c2d12" stroke-width="2.6"/><path d="M42 8l3 6M45 24h-6M42 40l3-6" stroke="#f87171" stroke-width="3.6" stroke-linecap="round"/>',
+  gearSecond:'<path d="M8 34c8-16 20-24 34-26-4 14-14 26-28 32z" fill="#f87171" stroke="#7f1d1d" stroke-width="2.8" stroke-linejoin="round"/><path d="M6 16h16M4 26h13M10 42h15" stroke="#fecaca" stroke-width="4" stroke-linecap="round"/><path d="M18 34c6-8 13-14 21-18" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>',
+  elasticity:'<circle cx="24" cy="22" r="15" fill="#fca5a5" stroke="#991b1b" stroke-width="2.8"/><path d="M15 14a11 11 0 0 1 9-5" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/><path d="M24 37l-4 7h8z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.2" stroke-linejoin="round"/><path d="M6 22H2M46 22h-4" stroke="#f87171" stroke-width="3.4" stroke-linecap="round"/>',
+  santoryu:'<path d="M8 40L36 12M16 42L42 16M5 30L28 7" stroke="#e8eef7" stroke-width="5" stroke-linecap="round"/><path d="M8 40L36 12M16 42L42 16M5 30L28 7" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="39" r="4" fill="#111827"/><circle cx="17" cy="41" r="4" fill="#7f1d1d"/><circle cx="6" cy="29" r="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>',
+  shishiSonson:'<path d="M6 38L34 10" stroke="#e8eef7" stroke-width="6" stroke-linecap="round"/><path d="M34 4l10 2-6 9-6-6z" fill="#bbf7d0" stroke="#166534" stroke-width="2.4" stroke-linejoin="round"/><path d="M4 18h15M8 28h13" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/><circle cx="8" cy="36" r="4.4" fill="#14532d"/>',
+  sanzenSekai:'<path d="M24 6a18 18 0 1 1-13 29" fill="none" stroke="#4ade80" stroke-width="5.4" stroke-linecap="round"/><path d="M24 42a18 18 0 1 1 13-29" fill="none" stroke="#bbf7d0" stroke-width="5.4" stroke-linecap="round"/><path d="M14 10l-3 9 9-3M34 38l3-9-9 3" fill="none" stroke="#166534" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="5" fill="#14532d"/>',
+  kiki:'<path d="M10 6l7 10M38 6l-7 10" stroke="#7e22ce" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="27" r="14" fill="#3b0764" stroke="#a855f7" stroke-width="2.8"/><path d="M15 24l6 3M33 24l-6 3" stroke="#e9d5ff" stroke-width="3.6" stroke-linecap="round"/><path d="M17 34c4 3 10 3 14 0l-3 6h-8z" fill="#ffffff"/>',
+  naginata:'<path d="M6 42L30 18" stroke="#92400e" stroke-width="6.5" stroke-linecap="round"/><path d="M28 20C30 10 36 4 45 3c-1 9-6 15-14 18z" fill="#e8eef7" stroke="#64748b" stroke-width="2.6" stroke-linejoin="round"/><circle cx="29" cy="19" r="4.6" fill="#facc15" stroke="#854d0e" stroke-width="2.2"/>',
+  quakeWave:'<path d="M4 38l8-10 7 7 8-14 7 10 6-7 4 14z" fill="#78716c" stroke="#292524" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 12a20 20 0 0 1 32 0M13 6a26 26 0 0 1 22 0" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><path d="M24 20v10M18 25h12" stroke="#fde68a" stroke-width="3.6" stroke-linecap="round"/>',
+  airCrack:'<path d="M24 4l3 13 11-8-6 12 12 2-11 6 9 9-13-3-2 12-5-11-10 7 5-12L5 29l12-3-8-10 12 4z" fill="#e9d5ff" stroke="#7e22ce" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="6" fill="#ffffff" stroke="#a855f7" stroke-width="2.6"/>',
+  worldStrongest:'<path d="M7 34l-2-20 12 9 7-15 7 15 12-9-2 20z" fill="#facc15" stroke="#854d0e" stroke-width="2.8" stroke-linejoin="round"/><rect x="7" y="36" width="34" height="6" rx="3" fill="#f59e0b" stroke="#854d0e" stroke-width="2.4"/><circle cx="24" cy="26" r="4" fill="#dc2626"/>',
+  iceSpear:'<path d="M6 42L32 16" stroke="#7dd3fc" stroke-width="6.5" stroke-linecap="round"/><path d="M30 18L44 4l-2 16-8 4z" fill="#e0f2fe" stroke="#075985" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 28l-5 1 3 5M20 20l-5 1 3 5" fill="none" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>',
+  iceAge:'<g stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"><path d="M24 4v40M7 14l34 20M41 14L7 34"/><path d="M24 4l-6 7M24 4l6 7M24 44l-6-7M24 44l6-7"/></g><circle cx="24" cy="24" r="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.6"/>',
+  iceBall:'<circle cx="24" cy="24" r="17" fill="#bae6fd" stroke="#075985" stroke-width="2.8"/><path d="M14 16l8 7 8-5M22 23l3 10" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/><circle cx="17" cy="15" r="4" fill="#ffffff"/><path d="M8 40c10 4 22 4 32 0" fill="none" stroke="#38bdf8" stroke-width="3.6" stroke-linecap="round"/>',
+  freeze:'<path d="M24 5v38M8 13l32 22M40 13L8 35" stroke="#38bdf8" stroke-width="4.4" stroke-linecap="round"/><circle cx="24" cy="24" r="7" fill="#e0f2fe" stroke="#075985" stroke-width="2.6"/><path d="M17 10l7 5 7-5M17 38l7-5 7 5" fill="none" stroke="#bae6fd" stroke-width="3.4" stroke-linecap="round"/>',
+  darkFist:'<circle cx="30" cy="24" r="14" fill="#170b2e" stroke="#a855f7" stroke-width="3"/><path d="M22 14a12 12 0 0 1 12 8M36 34a12 12 0 0 1-12-8" fill="none" stroke="#c084fc" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="24" r="4.6" fill="#05020c"/><path d="M4 18h10M2 30h11" stroke="#7e22ce" stroke-width="4" stroke-linecap="round"/>',
+  blackHole:'<circle cx="24" cy="24" r="9" fill="#05020c" stroke="#a855f7" stroke-width="3"/><path d="M24 5a19 19 0 1 1-15 28" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/><path d="M24 43a19 19 0 1 1 15-28" fill="none" stroke="#7e22ce" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="12" r="3" fill="#d8b4fe"/><circle cx="9" cy="38" r="2.6" fill="#d8b4fe"/>',
+  darkRelease:'<circle cx="24" cy="24" r="8" fill="#170b2e" stroke="#c084fc" stroke-width="3"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10M9 9l7 7M32 32l7 7M39 9l-7 7M16 32l-7 7" stroke="#a855f7" stroke-width="4.4" stroke-linecap="round"/>',
+  darkness:'<path d="M24 14c3-5 10-8 18-6-2 3-2 6 0 9-4-1-7 1-9 4-1-3-4-5-9-7-5 2-8 4-9 7-2-3-5-5-9-4 2-3 2-6 0-9 8-2 15 1 18 6z" fill="#2e1065" stroke="#a855f7" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="24" r="2.4" fill="#e9d5ff"/><circle cx="28" cy="24" r="2.4" fill="#e9d5ff"/><path d="M18 36c4 3 8 3 12 0" fill="none" stroke="#c084fc" stroke-width="3.4" stroke-linecap="round"/>',
   _fallback:'<path d="M24 4l5 14 15 1-12 9 4 15-12-9-12 9 4-15L4 19l15-1z" fill="#fde047" stroke="#92400e" stroke-width="2.6" stroke-linejoin="round"/>'
 };
 function skillIconSvg(key){
@@ -78990,11 +80523,9 @@ function updateSkill2Button(){
     cls = "aiming"; ariaState = "돌 돌진 중 " + me.rockChargeT.toFixed(1) + "초";
   }
   var trapN = -1, badge2Text = "";
-  if (me.char === "jaehi"){
-    trapN = (sim.traps || []).filter(function(t){
-      return t.owner === myIndex; }).length;
-    ariaState += " · 설치한 덫 " + trapN + "/" + TRAP_MAX;
-    badge2Text = trapN + "/" + TRAP_MAX;
+  if (me.char === "jaehi" && (me.arrowStormT || 0) > 0){
+    ariaState += " · 화살폭풍 " + me.arrowStormT.toFixed(1) + "초";
+    badge2Text = me.arrowStormT.toFixed(1);
   }
   var lilyOn = false;
   if (me.char === "lily"){
@@ -79194,8 +80725,9 @@ function skillInfo(key){
       stats:"공격력 " + ARROW_DAMAGE + " | 사정거리 " + ARROW_RANGE +
         " | 공격 간격 " + ARROW_INTERVAL + "초 | 벽 관통 ✕" };
     case "triple": return {
-      desc:"화살 3발을 한 번에 쏘아 발당 " + TRIPLE_DAMAGE + "의 피해를 입히고 독을 걸어요.",
+      desc:"화살 3발을 한 번에 쏘아 발당 " + TRIPLE_DAMAGE + "의 피해를 입히고 독을 걸어요. 맞은 상대는 " + TRIPLE_MOVE_LOCK_TIME + "초 동안 이동기(점멸·돌진·순간이동)를 쓸 수 없어요.",
       stats:"공격력 " + TRIPLE_DAMAGE + "×3발 | 사정거리 " + TRIPLE_RANGE +
+        " | 이동기 봉쇄 " + TRIPLE_MOVE_LOCK_TIME + "초" +
         " | 쿨타임 " + SKILLS.triple.cd + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "poisonArrow": return {
       desc:"화살이 맞은 적은 " + POISON_TIME + "초 동안 독에 걸려 총 " +
@@ -79316,11 +80848,12 @@ function skillInfo(key){
         " | 범위 " + AXE_SPIN_RADIUS + " | 2타 공격력 " + AXE_DASH_DAMAGE +
         " | 쿨타임 " + SKILLS.axeStrike.cd + "초 | 벽 관통 ✕" };
     case "blueBeast": return {
-      desc:"체력이 " + Math.round(TAIKAN_CLAW_HP_FRAC*100) + "% 이하가 되면 푸른 늑대 수인으로 변신해 그 판 동안 유지돼요. 변신 중에는 액티브 스킬이 모두 봉인되고, 기본 공격이 빠른 할퀴기로 바뀌어 입힌 피해의 " + Math.round(TAIKAN_CLAW_LEECH_FRAC*100) + "%를 흡혈해요.",
+      desc:"체력이 " + Math.round(TAIKAN_CLAW_HP_FRAC*100) + "% 이하가 되면 푸른 늑대 수인으로 변신해 그 판 동안 유지돼요. 변신 중에는 액티브 스킬이 모두 봉인되는 대신 이동 속도가 " + Math.round((TAIKAN_CLAW_SPEED_MULT-1)*100) + "% 빨라지고, 기본 공격이 빠른 할퀴기로 바뀌어 입힌 피해의 " + Math.round(TAIKAN_CLAW_LEECH_FRAC*100) + "%를 흡혈해요.",
       stats:"발동 체력 " + Math.round(TAIKAN_CLAW_HP_FRAC*100) + "% 이하 | 할퀴기 공격력 " +
         TAIKAN_CLAW_DAMAGE + " | 사정거리 " + TAIKAN_CLAW_RANGE +
         " | 공격 간격 " + TAIKAN_CLAW_INTERVAL + "초 | 흡혈 " +
-        Math.round(TAIKAN_CLAW_LEECH_FRAC*100) + "% | 액티브 스킬 봉인" };
+        Math.round(TAIKAN_CLAW_LEECH_FRAC*100) + "% | 이동 속도 +" +
+        Math.round((TAIKAN_CLAW_SPEED_MULT-1)*100) + "% | 액티브 스킬 봉인" };
     case "zenonBasic": return {
       desc:"방패로 밀쳐 " + ZENON_BASH_DAMAGE + "의 피해와 " + ZENON_BASH_SLOW_TIME + "초 둔화(이동 속도 " + Math.round((1-ZENON_BASH_SLOW_MULT)*100) + "% 감소)를 줘요. 대검 형태에서는 " + ZENON_SWORD_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ZENON_BASH_DAMAGE + "·대검 " + ZENON_SWORD_DAMAGE +
@@ -79378,11 +80911,11 @@ function skillInfo(key){
       stats:"공격력 " + CONCUSSION_DAMAGE + " | 이동 거리 " + CONCUSSION_MIN_DIST + "~" + CONCUSSION_MAX_DIST +
         " | 명중 범위 착지점 " + CONCUSSION_RADIUS + " + 상대 몸 반경 | 기절 " + CONCUSSION_STUN +
         "초 | 쿨타임 " + SKILLS.concussion.cd + "초 | 벽 관통 ✕" };
-    case "soulTrap": return {
-      desc:"짧은 거리 안에 투명한 영혼 덫을 설치해요. 최대 " + TRAP_MAX + "개까지 깔 수 있고, 밟은 상대는 " + TRAP_DAMAGE + "의 피해를 입고 " + TRAP_ROOT_TIME + "초 동안 속박돼요. 상대에게는 아예 보이지 않아요.",
-      stats:"공격력 " + TRAP_DAMAGE + " | 설치 거리 " + TRAP_MIN_DIST + "~" + TRAP_MAX_DIST +
-        " | 속박 " + TRAP_ROOT_TIME + "초 | 최대 " + TRAP_MAX + "개 | 지속 " + TRAP_LIFE +
-        "초 | 쿨타임 " + SKILLS.soulTrap.cd + "초" };
+    case "arrowStorm": return {
+      desc:"" + ARROW_STORM_TIME + "초 동안 기본 공격이 매우 빨라지고, 한 번 쏠 때마다 화살 " + ARROW_STORM_ARROWS + "발을 부채꼴로 쏴요. 화살폭풍 중에는 발당 피해가 " + ARROW_STORM_DAMAGE + "으로 낮아져요.",
+      stats:"지속시간 " + ARROW_STORM_TIME + "초 | 공격 속도 ×" + ARROW_STORM_AS_MULT +
+        " | 화살 " + ARROW_STORM_ARROWS + "발 | 발당 피해 " + ARROW_STORM_DAMAGE +
+        " | 쿨타임 " + SKILLS.arrowStorm.cd + "초" };
     case "darkVeil": return {
       desc:"암흑 장막을 만들어 안의 상대를 실명시켜요. 피해는 없어요.",
       stats:"범위 " + VEIL_RADIUS + " | 시전 거리 " + VEIL_MIN_DIST + "~" + VEIL_MAX_DIST +
@@ -79478,6 +81011,99 @@ function skillInfo(key){
     case "beggarEvasion": return {
       desc:"직접 공격을 " + Math.round(JUNBONG_EVASION_CHANCE*100) + "% 확률로 회피해요. 지속 피해와 저격 탄환은 회피할 수 없어요.",
       stats:"회피 확률 " + Math.round(JUNBONG_EVASION_CHANCE*100) + "%" };
+    case "gomuPistol": return {
+      desc:"팔을 길게 뻗어 주먹으로 " + LUFFY_BASIC_DAMAGE + "의 피해를 입히고 강하게 밀어내요.",
+      stats:"공격력 " + LUFFY_BASIC_DAMAGE + " | 사정거리 " + LUFFY_BASIC_RANGE +
+        " | 공격 간격 " + LUFFY_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+    case "bazooka": return {
+      desc:"양손을 길게 뻗어 넓은 범위에 " + BAZOOKA_DAMAGE + "의 피해를 입히고 아주 강하게 밀어내요.",
+      stats:"공격력 " + BAZOOKA_DAMAGE + " | 사정거리 " + BAZOOKA_RANGE +
+        " | 폭 " + (BAZOOKA_LINE_HALF_W*2) +
+        " | 쿨타임 " + SKILLS.bazooka.cd + "초 | 강한 넉백" };
+    case "gearSecond": return {
+      desc:GEAR_SECOND_TIME + "초 동안 이동 속도와 공격 속도가 " + Math.round((GEAR_SECOND_SPEED_MULT-1)*100) + "% 빨라져요.",
+      stats:"지속시간 " + GEAR_SECOND_TIME + "초 | 이동·공격 속도 +" +
+        Math.round((GEAR_SECOND_SPEED_MULT-1)*100) +
+        "% | 쿨타임 " + SKILLS.gearSecond.cd + "초" };
+    case "elasticity": return {
+      desc:"고무 몸이라 받는 넉백과 끌어당김이 " + Math.round((1-ELASTICITY_KNOCK_MULT)*100) + "% 줄어들어요.",
+      stats:"받는 넉백 -" + Math.round((1-ELASTICITY_KNOCK_MULT)*100) + "%" };
+    case "santoryu": return {
+      desc:"검 세 자루로 베어 " + ZORO_BASIC_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + ZORO_BASIC_DAMAGE + " | 사정거리 " + ZORO_BASIC_RANGE +
+        " | 공격 간격 " + ZORO_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+    case "shishiSonson": return {
+      desc:"빠르게 돌진하며 경로를 베어 " + SHISHI_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + SHISHI_DAMAGE + " | 돌진 거리 " + SHISHI_DASH_DIST +
+        " | 폭 " + (SHISHI_LINE_HALF_W*2) +
+        " | 쿨타임 " + SKILLS.shishiSonson.cd + "초" };
+    case "sanzenSekai": return {
+      desc:"제자리에서 회전하며 둘레에 " + SANZEN_DAMAGE + "의 큰 피해를 입혀요.",
+      stats:"공격력 " + SANZEN_DAMAGE + " | 범위 " + SANZEN_RADIUS +
+        " | 쿨타임 " + SKILLS.sanzenSekai.cd + "초 | 벽 관통 ✕" };
+    case "kiki": return {
+      desc:"체력이 낮을수록 직접 피해가 강해져, 체력이 없을 때 최대 " + Math.round(KIKI_MAX_BONUS*100) + "%까지 공격력이 올라요.",
+      stats:"공격력 최대 +" + Math.round(KIKI_MAX_BONUS*100) +
+        "% (체력 비례)" };
+    case "naginata": return {
+      desc:"나기나타를 크게 휘둘러 " + WHITEBEARD_BASIC_DAMAGE + "의 묵직한 피해를 입혀요.",
+      stats:"공격력 " + WHITEBEARD_BASIC_DAMAGE + " | 사정거리 " +
+        WHITEBEARD_BASIC_RANGE + " | 공격 간격 " +
+        WHITEBEARD_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+    case "quakeWave": return {
+      desc:"둘레에 지진을 일으켜 " + QUAKE_DAMAGE + "의 피해를 입히고 " + QUAKE_SLOW_TIME + "초 동안 이동 속도를 " + Math.round((1-QUAKE_SLOW_MULT)*100) + "% 늦춰요.",
+      stats:"공격력 " + QUAKE_DAMAGE + " | 범위 " + QUAKE_RADIUS +
+        " | 둔화 " + Math.round((1-QUAKE_SLOW_MULT)*100) + "%·" +
+        QUAKE_SLOW_TIME + "초 | 쿨타임 " + SKILLS.quakeWave.cd + "초" };
+    case "airCrack": return {
+      desc:"앞쪽 공기를 깨뜨려 넓은 충격파로 " + AIR_CRACK_DAMAGE + "의 피해를 입히고 아주 강하게 밀어내요.",
+      stats:"공격력 " + AIR_CRACK_DAMAGE + " | 사정거리 " + AIR_CRACK_RANGE +
+        " | 폭 " + (AIR_CRACK_LINE_HALF_W*2) +
+        " | 쿨타임 " + SKILLS.airCrack.cd + "초 | 강한 넉백" };
+    case "worldStrongest": return {
+      desc:"세계 최강의 사나이답게 넉백과 끌어당김을 전혀 받지 않아요.",
+      stats:"넉백·끌어당김 면역" };
+    case "iceSpear": return {
+      desc:"얼음 창을 던져 " + ICE_SPEAR_DAMAGE + "의 피해를 입히고 " + ICE_SPEAR_SLOW_TIME + "초 동안 이동 속도를 " + Math.round((1-ICE_SPEAR_SLOW_MULT)*100) + "% 늦춰요.",
+      stats:"공격력 " + ICE_SPEAR_DAMAGE + " | 사정거리 " + ICE_SPEAR_RANGE +
+        " | 공격 간격 " + ICE_SPEAR_INTERVAL + "초 | 둔화 " +
+        Math.round((1-ICE_SPEAR_SLOW_MULT)*100) + "%·" +
+        ICE_SPEAR_SLOW_TIME + "초 | 벽 관통 ✕" };
+    case "iceAge": return {
+      desc:"지정한 바닥을 " + ICE_AGE_DURATION + "초 동안 얼려요. 안에 있는 적은 " + ICE_AGE_TICK + "초마다 " + ICE_AGE_TICK_DAMAGE + "의 피해를 받고 이동 속도가 " + Math.round((1-ICE_AGE_SLOW_MULT)*100) + "% 늦어져요.",
+      stats:"범위 " + ICE_AGE_RADIUS + " | 지속시간 " + ICE_AGE_DURATION +
+        "초 | 틱 피해 " + ICE_AGE_TICK_DAMAGE + " | 둔화 " +
+        Math.round((1-ICE_AGE_SLOW_MULT)*100) +
+        "% | 쿨타임 " + SKILLS.iceAge.cd + "초" };
+    case "iceBall": return {
+      desc:"큰 얼음 구체를 던져 " + ICE_BALL_DAMAGE + "의 피해를 입히고 맞은 적을 " + ICE_BALL_ROOT_TIME + "초 동안 얼음에 가둬요.",
+      stats:"공격력 " + ICE_BALL_DAMAGE + " | 사정거리 " + ICE_BALL_RANGE +
+        " | 속박 " + ICE_BALL_ROOT_TIME +
+        "초 | 쿨타임 " + SKILLS.iceBall.cd + "초 | 벽 관통 ✕" };
+    case "freeze": return {
+      desc:"얼음 공격에 맞은 적은 느려져요. 얼음 창은 " + Math.round((1-ICE_SPEAR_SLOW_MULT)*100) + "% 둔화, 아이스 에이지는 " + Math.round((1-ICE_AGE_SLOW_MULT)*100) + "% 둔화를 걸고, 아이스 볼은 얼음에 가둬요.",
+      stats:"얼음 창 둔화 " + Math.round((1-ICE_SPEAR_SLOW_MULT)*100) +
+        "% | 아이스 에이지 둔화 " +
+        Math.round((1-ICE_AGE_SLOW_MULT)*100) + "%" };
+    case "darkFist": return {
+      desc:"어둠을 두른 주먹으로 " + BLACKBEARD_BASIC_DAMAGE + "의 피해를 입히고 상대를 자기 쪽으로 끌어당겨요.",
+      stats:"공격력 " + BLACKBEARD_BASIC_DAMAGE + " | 사정거리 " +
+        BLACKBEARD_BASIC_RANGE + " | 공격 간격 " +
+        BLACKBEARD_BASIC_INTERVAL + "초 | 명중 시 끌어당김" };
+    case "blackHole": return {
+      desc:"지정한 곳에 " + BLACK_HOLE_DURATION + "초 동안 블랙홀을 열어요. 범위 안의 적은 중심으로 끌려가며 " + BLACK_HOLE_TICK + "초마다 " + BLACK_HOLE_TICK_DAMAGE + "의 피해를 받아요.",
+      stats:"범위 " + BLACK_HOLE_RADIUS + " | 지속시간 " +
+        BLACK_HOLE_DURATION + "초 | 틱 피해 " + BLACK_HOLE_TICK_DAMAGE +
+        " | 쿨타임 " + SKILLS.blackHole.cd + "초" };
+    case "darkRelease": return {
+      desc:"모아 둔 어둠을 둘레로 터뜨려 " + DARK_RELEASE_DAMAGE + "의 피해를 입히고 강하게 밀어내요.",
+      stats:"공격력 " + DARK_RELEASE_DAMAGE + " | 범위 " +
+        DARK_RELEASE_RADIUS + " | 쿨타임 " + SKILLS.darkRelease.cd +
+        "초 | 강한 넉백" };
+    case "darkness": return {
+      desc:"직접 공격이 체력 피해를 입히면 상대 액티브 스킬을 " + DARKNESS_SEAL_TIME + "초 동안 봉인해요. 한 번 발동하면 " + DARKNESS_SEAL_CD + "초 동안 다시 발동하지 않아요.",
+      stats:"스킬 봉인 " + DARKNESS_SEAL_TIME + "초 | 내부 쿨타임 " +
+        DARKNESS_SEAL_CD + "초" };
   }
   return { desc:"", stats:"" };
 }
