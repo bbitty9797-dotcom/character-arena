@@ -1018,7 +1018,7 @@
         </div>
         <div class="note" id="roomInviteNote" hidden></div>
         <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
-        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b> 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>성벽·폐허·나무·바위·상자·울타리·부쉬</b>가 투사체를 막아줘요 · 중앙에는 <b>👑 왕관 보물</b>이 나타나고, 양옆 다리 위 <b>✚ 체력 키트</b>는 +26, 집 안 작은 키트는 +18 회복해요 · <b>미니 기사</b>를 잡으면 체력·공격력·이동 속도·공격 속도·방어력이 한 단계씩 쌓여요(최대 5단계, 머리 위 점으로 표시) · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
+        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b>은 ㄴ자·ㄱ자·ㅁ자 모양에 문이 3곳씩 뚫려 있고, 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>성벽·폐허·나무·바위·상자·울타리·부쉬</b>가 투사체를 막아줘요 · 중앙에는 <b>👑 왕관 보물</b>이 나타나고, 양옆 다리 위 <b>✚ 체력 키트</b>는 +16, 집 안 작은 키트는 +11 회복해요 · 단단하고 세게 무는 <b>미니 기사</b>를 잡을 때마다 체력+20·공격력+7%·이동 속도+4%·공격 속도+5%·방어력+2%p씩 쌓여요(최대 5단계, 머리 위 기사 머리 표시 옆 숫자가 늘어나고, 체력도 조금 회복해요) · 동·서 양쪽 원형 둥지의 <b>👑 엘리트 미니 기사</b>는 회전 참격을 쓰지만 잡으면 강화 3단계를 한 번에 줘요 · 가장자리 <b>웅덩이</b>를 밟으면 이동이 조금 느려져요 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
         <p style="margin:10px 0 0"><b>3판 2선승제</b>예요 · 한 판에서 한 명이 죽으면 그 판이 끝나고 <b>둘 다 시작 위치·풀피·스킬 초기화</b>로 다시 시작해요 · 구역·폭발 통·회복 오브도 판마다 새로 시작해요 · 먼저 <b>2판</b>을 이기면 최종 승리해요.</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
@@ -1083,7 +1083,8 @@
    반대편(위·아래)에서 시작한다. 가운데를 가로지르는 강이 양 진영을
    나누고, 강물에는 들어갈 수 없어 다리 세 곳(중앙·좌·우)으로만
    건널 수 있다. 건너는 위치가 읽히므로 다리 입구에서 각 싸움이
-   벌어진다. 네 귀퉁이의 집은 벽이 투사체를 막고 안에 들어가면
+   벌어진다. 네 귀퉁이의 ㄴ자·ㄱ자·ㅁ자 집(문 3곳씩)은 벽이
+   투사체를 막고 안에 들어가면
    상대에게 보이지 않는 엄폐·은신 공간이다(공격하면 드러난다).
    성벽·폐허 벽·나무·기둥·바위·상자·울타리가 대칭으로 배치돼
    투사체를 막아 원거리가 일방적으로 때리지 못하고, 근접은 엄폐물을
@@ -1622,31 +1623,52 @@ var CROWN_X = ARENA_CX, CROWN_Y = ARENA_CY;
    스폰돼 집 주변을 돌아다니고, 가까이 오면 쫓아와 문다. 양쪽 모두
    때릴 수 있고, 죽으면 32초 뒤 자기 집 자리에서 다시 나타난다.
    잡은 쪽은 그 판 동안 능력치가 한 단계 쌓인다(최대 5단계):
-   최대 체력 +12(그만큼 회복), 공격력 +4%, 이동 속도 +2.5%,
-   공격 속도 +3%, 피해 감소 +1%p. 최대 단계에서 또 잡으면
-   체력만 18 회복한다. 판이 바뀌면 쌓인 단계는 초기화된다 */
+   최대 체력 +20(그만큼 회복), 공격력 +7%, 이동 속도 +4%,
+   공격 속도 +5%, 피해 감소 +2%p. 한 마리만 잡아도 차이가
+   확실히 나고, 최대 단계에서 또 잡으면 체력만 30 회복한다.
+   판이 바뀌면 쌓인 단계는 초기화된다. 기사 자체도 단단하고
+   세게 물어, 버프를 노리다 되레 당할 수 있다. 양쪽 원형 둥지의
+   엘리트 미니 기사는 잡으면 강화 3단계를 한 번에 준다 */
 var MONSTER_BUFF_MAX_STACKS = 5;
-var MONSTER_BUFF_HP = 12, MONSTER_BUFF_ATK = 0.04;
-var MONSTER_BUFF_SPEED = 0.025, MONSTER_BUFF_AS = 0.03;
-var MONSTER_BUFF_DEF = 0.01, MONSTER_BUFF_CAP_HEAL = 18;
-var MONSTER_HP = 135, MONSTER_DAMAGE = 11, MONSTER_R = 25;
-var MONSTER_WANDER_SPEED = 64, MONSTER_CHASE_SPEED = 122;
-var MONSTER_AGGRO_RANGE = 235, MONSTER_LEASH_RANGE = 390;
-var MONSTER_ATTACK_RANGE = 64, MONSTER_ATTACK_CD = 1.15;
+var MONSTER_BUFF_HP = 20, MONSTER_BUFF_ATK = 0.07;
+var MONSTER_BUFF_SPEED = 0.04, MONSTER_BUFF_AS = 0.05;
+var MONSTER_BUFF_DEF = 0.02, MONSTER_BUFF_CAP_HEAL = 30;
+var MONSTER_KILL_HEAL = 10; /* 처치 시 추가 회복 (엘리트는 3배) */
+var MONSTER_HP = 175, MONSTER_DAMAGE = 15, MONSTER_R = 25;
+var MONSTER_WANDER_SPEED = 70, MONSTER_CHASE_SPEED = 140;
+var MONSTER_AGGRO_RANGE = 260, MONSTER_LEASH_RANGE = 420;
+var MONSTER_ATTACK_RANGE = 70, MONSTER_ATTACK_CD = 1.0;
 var MONSTER_RESPAWN = 32, MONSTER_WANDER_RADIUS = 190;
+/* 엘리트 미니 기사: 동·서 양쪽 가장자리를 원형으로 뚫은 둥지에
+   한 마리씩 산다(180도 대칭). 일반 기사보다 훨씬 크고 단단하며,
+   잡으면 강화 3단계를 한 번에 준다. 스킬은 예고 뒤 주변을
+   크게 베는 회전 참격으로, 예고 중에 기절시키면 끊긴다 */
+var ELITE_PITS = [ {x:ARENA_CX+1015, y:ARENA_CY+600, r:145},
+                   {x:ARENA_CX-1015, y:ARENA_CY-600, r:145} ];
+var ELITE_HP = 420, ELITE_DAMAGE = 24, ELITE_R = 34;
+var ELITE_WANDER_SPEED = 55, ELITE_CHASE_SPEED = 150;
+var ELITE_AGGRO_RANGE = 300, ELITE_LEASH_RANGE = 320;
+var ELITE_ATTACK_RANGE = 82, ELITE_ATTACK_CD = 1.1;
+var ELITE_RESPAWN = 55, ELITE_WANDER_RADIUS = 92;
+var ELITE_BUFF_STACKS = 3;
+var ELITE_SKILL_CD = 6.5, ELITE_SKILL_FIRST_CD = 3.2;
+var ELITE_SKILL_WINDUP = 0.75, ELITE_SKILL_RADIUS = 158;
+var ELITE_SKILL_TRIGGER = 215, ELITE_SKILL_DAMAGE = 26;
 var MONSTER_HOMES = [ {x:ARENA_CX, y:ARENA_CY},
                       {x:ARENA_CX-780, y:ARENA_CY-360},
                       {x:ARENA_CX+780, y:ARENA_CY+360},
                       {x:ARENA_CX+780, y:ARENA_CY-360},
-                      {x:ARENA_CX-780, y:ARENA_CY+360} ];
-/* 양옆 작은 다리 위 작은 회복 키트: 중앙 큰 키트(52)보다 적게
-   회복하고 조금 빨리 다시 생긴다. 다리 위라 건너는 길목에서
-   챙길 수 있지만 그만큼 노출된다. */
-var SIDE_KIT_HEAL = 26, SIDE_KIT_RESPAWN = 14, SIDE_KIT_PICKUP_DIST = 48;
+                      {x:ARENA_CX-780, y:ARENA_CY+360},
+                      {x:ELITE_PITS[0].x, y:ELITE_PITS[0].y, elite:1},
+                      {x:ELITE_PITS[1].x, y:ELITE_PITS[1].y, elite:1} ];
+/* 양옆 작은 다리 위 작은 회복 키트: 회복량은 적게 잡아
+   미니 기사 사냥으로 버티는 쪽이 더 이득이게 한다. 다리 위라
+   건너는 길목에서 챙길 수 있지만 그만큼 노출된다. */
+var SIDE_KIT_HEAL = 16, SIDE_KIT_RESPAWN = 14, SIDE_KIT_PICKUP_DIST = 48;
 var SIDE_KIT_POS = [ {x:ARENA_CX-645, y:ARENA_CY},
                      {x:ARENA_CX+645, y:ARENA_CY} ];
-/* 집 안 작은 회복 키트: 집마다 가운데에 하나씩, 중앙 키트보다 적게 회복한다 */
-var HOUSE_KIT_HEAL = 18, HOUSE_KIT_RESPAWN = 16, HOUSE_KIT_PICKUP_DIST = 48;
+/* 집 안 작은 회복 키트: 집마다 가운데에 하나씩, 다리 키트보다 적게 회복한다 */
+var HOUSE_KIT_HEAL = 11, HOUSE_KIT_RESPAWN = 16, HOUSE_KIT_PICKUP_DIST = 48;
 /* 좁아지는 구역: 판 시작부터의 시간 기준 단계 축소. 맵이 1.5배로
    커진 만큼 반경도 1.5배(893 → 608 → 413)로, 시간도 조금 늘렸다.
    처음 50초는 아레나 전체가 안전하다. 판이 바뀌면 처음부터 다시
@@ -2065,8 +2087,11 @@ function bushAt(x, y){
 function houseAt(x, y){
   for (var i=0;i<HOUSES.length;i++){
     var h = HOUSES[i];
-    if (x > h.x+6 && x < h.x+h.w-6 && y > h.y+6 && y < h.y+h.h-6)
-      return h;
+    for (var j=0;j<h.parts.length;j++){
+      var r = h.parts[j];
+      if (x > r.x+6 && x < r.x+r.w-6 && y > r.y+6 && y < r.y+r.h-6)
+        return h;
+    }
   }
   return null;
 }
@@ -2289,27 +2314,173 @@ var SPAWN_ANGLES = [ -Math.PI/2, Math.PI/2 ];
    - 스폰 쪽 세로벽·바위: 접근·후퇴 엄폐.
    - 상자·울타리: 집 앞과 양옆 다리 길목의 나무 엄폐.
    - 나무 12그루: 대각선과 가장자리의 굵은 엄폐.
-   - 집 4채: 네 귀퉁이. 강 쪽과 중앙 쪽에 문이 하나씩 있어 들어가
-     숨거나 벽 뒤에서 각을 볼 수 있다. */
+   - 집 4채: 네 귀퉁이. ㄴ자·ㄱ자·ㅁ자 모양에 강 쪽·중앙 쪽·
+     스폰 쪽으로 문이 3곳씩 뚫려 있어 들어가 숨거나 벽 뒤에서
+     각을 볼 수 있다. */
 var ALCOVE_YS = [], ALCOVE_HALF = 0, ALCOVE_L = 0, ALCOVE_R = 0;
 var VOID_SEGMENTS = []; /* 낭떠러지 없음: 원 밖은 pointInVoid가 판정 */
 /* 집: 내부 직사각형(벽 포함). 안에 들어가면 부쉬처럼 상대에게
    보이지 않고, 공격하면 잠시 드러난다. 지붕은 반투명으로 그려
    안에 있는 본인은 자기 위치를 볼 수 있다. */
 var HOUSE_WALL = 22;
-/* 집 4채는 모양·크기가 서로 다르다. 다만 대각선 반대편 집끼리는
-   같은 크기·모양이라 180도 대칭이 유지돼 어느 쪽도 유리하지 않다.
-   - 오두막(cabin): 가로로 긴 집, 붉은 박공지붕
-   - 탑집(tower): 세로로 긴 집, 푸른 지붕 + 다락 창 */
+/* 집 4채는 모양이 서로 다르다. 다만 대각선 반대편 집끼리는
+   180도 돌린 같은 모양이라 대칭이 유지돼 어느 쪽도 유리하지 않다.
+   - ㄴ자 집(cabin, 붉은 지붕): 세로 날개 + 아래 날개. 반대편은
+     180도 돌아 ㄱ자 모양이 된다.
+   - ㅁ자 집(tower, 푸른 지붕): 네모반듯한 정사각형 집.
+   어느 집이든 강 쪽·중앙 쪽·스폰 쪽으로 문이 3곳씩 뚫려 있고
+   바깥 가장자리 쪽 벽만 막혀 있다.
+   parts/kit/doors/ridge/windows/chimney/decor는 집 왼쪽 위 기준
+   로컬 좌표이고, flip이면 180도 돌려 반대편에 놓는다.
+   cx,cy는 날개가 만나는 자리(회복 키트·러그 위치)다. */
 var HOUSES = [
-  { dx:675, dy:600, w:348, h:208, style:"cabin" },
-  { dx:-675, dy:-600, w:348, h:208, style:"cabin" },
-  { dx:-675, dy:600, w:252, h:292, style:"tower" },
-  { dx:675, dy:-600, w:252, h:292, style:"tower" }
+  { dx:695, dy:620, w:336, h:272, style:"cabin", shape:"nieun",
+    parts:[ {x:0,y:0,w:184,h:272}, {x:0,y:108,w:336,h:164} ],
+    kit:{x:92,y:190},
+    doors:[ {side:"top",at:92,gap:110}, {side:"left",at:190,gap:100},
+            {side:"bottom",at:150,gap:110} ],
+    ridge:[ [92,20],[92,190],[316,190] ],
+    windows:[ [46,66],[252,148] ], chimney:{x:138,y:232},
+    decor:[ [42,42],[292,226] ] },
+  { dx:-695, dy:-620, w:336, h:272, style:"cabin", shape:"giyeok",
+    flip:true,
+    parts:[ {x:0,y:0,w:184,h:272}, {x:0,y:108,w:336,h:164} ],
+    kit:{x:92,y:190},
+    doors:[ {side:"top",at:92,gap:110}, {side:"left",at:190,gap:100},
+            {side:"bottom",at:150,gap:110} ],
+    ridge:[ [92,20],[92,190],[316,190] ],
+    windows:[ [46,66],[252,148] ], chimney:{x:138,y:232},
+    decor:[ [42,42],[292,226] ] },
+  { dx:-690, dy:620, w:284, h:284, style:"tower", shape:"mieum",
+    parts:[ {x:0,y:0,w:284,h:284} ],
+    kit:{x:142,y:142},
+    doors:[ {side:"top",at:142,gap:110}, {side:"right",at:142,gap:100},
+            {side:"bottom",at:192,gap:110} ],
+    ridge:[ [142,20],[142,264] ],
+    windows:[ [70,92],[214,192] ], chimney:{x:212,y:62},
+    decor:[ [46,46],[238,238] ] },
+  { dx:690, dy:-620, w:284, h:284, style:"tower", shape:"mieum",
+    flip:true,
+    parts:[ {x:0,y:0,w:284,h:284} ],
+    kit:{x:142,y:142},
+    doors:[ {side:"top",at:142,gap:110}, {side:"right",at:142,gap:100},
+            {side:"bottom",at:192,gap:110} ],
+    ridge:[ [142,20],[142,264] ],
+    windows:[ [70,92],[214,192] ], chimney:{x:212,y:62},
+    decor:[ [46,46],[238,238] ] }
 ].map(function(c){
-  return { x:ARENA_CX+c.dx-c.w/2, y:ARENA_CY+c.dy-c.h/2,
-           w:c.w, h:c.h, cx:ARENA_CX+c.dx, cy:ARENA_CY+c.dy,
-           style:c.style };
+  var x0 = ARENA_CX + c.dx - c.w/2, y0 = ARENA_CY + c.dy - c.h/2;
+  function lx(v){ return x0 + (c.flip ? c.w - v : v); }
+  function ly(v){ return y0 + (c.flip ? c.h - v : v); }
+  var parts = c.parts.map(function(r){
+    return { x: c.flip ? x0 + c.w - r.x - r.w : x0 + r.x,
+             y: c.flip ? y0 + c.h - r.y - r.h : y0 + r.y,
+             w:r.w, h:r.h };
+  });
+  function inParts(x, y){
+    return parts.some(function(r){
+      return x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
+    });
+  }
+  /* 날개들을 합친 외곽선 조각: 안쪽으로 겹친 변은 빼고,
+     같은 직선 위 조각은 하나로 합친다 */
+  var edgeMap = {};
+  parts.forEach(function(r){
+    var raw = [
+      { x1:r.x, y1:r.y, x2:r.x+r.w, y2:r.y, nx:0, ny:-1 },
+      { x1:r.x, y1:r.y+r.h, x2:r.x+r.w, y2:r.y+r.h, nx:0, ny:1 },
+      { x1:r.x, y1:r.y, x2:r.x, y2:r.y+r.h, nx:-1, ny:0 },
+      { x1:r.x+r.w, y1:r.y, x2:r.x+r.w, y2:r.y+r.h, nx:1, ny:0 }
+    ];
+    raw.forEach(function(e){
+      var horiz = e.y1 === e.y2;
+      var cuts = [ horiz ? e.x1 : e.y1, horiz ? e.x2 : e.y2 ];
+      parts.forEach(function(o){
+        [ horiz ? o.x : o.y,
+          horiz ? o.x + o.w : o.y + o.h ].forEach(function(v){
+          if (v > cuts[0] && v < cuts[1]) cuts.push(v);
+        });
+      });
+      cuts.sort(function(a, b){ return a - b; });
+      for (var ci=0; ci<cuts.length-1; ci++){
+        var a = cuts[ci], b = cuts[ci+1];
+        if (b - a < 1) continue;
+        var mx = horiz ? (a+b)/2 : e.x1, my = horiz ? e.y1 : (a+b)/2;
+        if (inParts(mx + e.nx, my + e.ny)) continue; /* 내부 변 */
+        var key = horiz ? "h"+e.y1+","+e.ny : "v"+e.x1+","+e.nx;
+        (edgeMap[key] = edgeMap[key] || []).push(
+          { a:a, b:b, line:horiz ? e.y1 : e.x1,
+            nx:e.nx, ny:e.ny, horiz:horiz });
+      }
+    });
+  });
+  var edges = [];
+  Object.keys(edgeMap).forEach(function(key){
+    var list = edgeMap[key].sort(function(p, q){ return p.a - q.a; });
+    var cur = null;
+    list.forEach(function(seg){
+      if (cur && seg.a <= cur.b + 0.5){ cur.b = Math.max(cur.b, seg.b); }
+      else { cur = { a:seg.a, b:seg.b, line:seg.line,
+                     nx:seg.nx, ny:seg.ny, horiz:seg.horiz };
+             edges.push(cur); }
+    });
+  });
+  edges = edges.map(function(e){
+    return e.horiz
+      ? { x1:e.a, y1:e.line, x2:e.b, y2:e.line, nx:e.nx, ny:e.ny }
+      : { x1:e.line, y1:e.a, x2:e.line, y2:e.b, nx:e.nx, ny:e.ny };
+  });
+  /* 외곽선을 한 바퀴 순서대로 이은 꼭짓점 (바닥·지붕 그리기용) */
+  var adj = {};
+  edges.forEach(function(e, ei){
+    [ [e.x1,e.y1,e.x2,e.y2], [e.x2,e.y2,e.x1,e.y1] ].forEach(function(t){
+      var k = t[0]+","+t[1];
+      (adj[k] = adj[k] || []).push({ ei:ei, x:t[2], y:t[3],
+                                     nx:e.nx, ny:e.ny });
+    });
+  });
+  var pts = [], roofPts = [];
+  if (edges.length){
+    var startX = edges[0].x1, startY = edges[0].y1;
+    var vx = startX, vy = startY, prevEi = -1, guard = 0;
+    do {
+      pts.push({ x:vx, y:vy });
+      var opts = (adj[vx+","+vy] || []).filter(function(o){
+        return o.ei !== prevEi;
+      });
+      if (!opts.length) break;
+      var nxt = opts[0];
+      /* 지붕 꼭짓점: 만나는 두 변을 바깥으로 16씩 밀어낸 교점 */
+      var inEdge = prevEi >= 0 ? edges[prevEi] : edges[nxt.ei];
+      roofPts.push({ x:vx + (inEdge.nx + nxt.nx)*16,
+                     y:vy + (inEdge.ny + nxt.ny)*16 });
+      prevEi = nxt.ei; vx = nxt.x; vy = nxt.y;
+    } while ((vx !== startX || vy !== startY) && ++guard < 64);
+  }
+  var flipSide = { top:"bottom", bottom:"top",
+                   left:"right", right:"left" };
+  var doors = c.doors.map(function(d){
+    var side = c.flip ? flipSide[d.side] : d.side;
+    var at = (side === "top" || side === "bottom")
+      ? lx(d.at) : ly(d.at);
+    return { side:side, at:at, gap:d.gap };
+  });
+  var cx = lx(c.kit.x), cy = ly(c.kit.y);
+  var viewR = 0;
+  [ [x0,y0], [x0+c.w,y0], [x0,y0+c.h], [x0+c.w,y0+c.h] ]
+    .forEach(function(pt){
+      viewR = Math.max(viewR, Math.hypot(pt[0]-cx, pt[1]-cy));
+    });
+  return { x:x0, y:y0, w:c.w, h:c.h, cx:cx, cy:cy,
+           style:c.style, shape:c.shape, parts:parts, edges:edges,
+           pts:pts, roofPts:roofPts, doors:doors, viewR:viewR + 90,
+           ridge:c.ridge.map(function(pt){
+             return { x:lx(pt[0]), y:ly(pt[1]) }; }),
+           windows:c.windows.map(function(pt){
+             return { x:lx(pt[0]), y:ly(pt[1]) }; }),
+           chimney:{ x:lx(c.chimney.x), y:ly(c.chimney.y) },
+           decor:c.decor.map(function(pt){
+             return { x:lx(pt[0]), y:ly(pt[1]) }; }) };
 });
 var OBSTACLES = (function(){
   var obs = [];
@@ -2331,7 +2502,7 @@ var OBSTACLES = (function(){
   /* 집 앞 상자 더미 */
   addSym(465, 560, 64, 64, "crate");
   /* 양옆 다리 길목을 가로지르는 울타리 (양옆으로 돌아갈 틈이 있다) */
-  addSym(645, 430, 150, 26, "fence");
+  addSym(645, 405, 150, 26, "fence");
   /* 바위: 스폰 길 안쪽과 가장자리 */
   addSym(180, 560, 72, 56, "rock");
   addSym(1010, 560, 80, 60, "rock");
@@ -2344,33 +2515,49 @@ var OBSTACLES = (function(){
   addSym(1020, 300, 48, 48, "tree");
   addSym(450, 930, 48, 48, "tree");
   addSym(760, 820, 48, 48, "tree");
-  /* 집 벽: 강 쪽 벽과 중앙 쪽 벽에 문(틈)을 하나씩 낸다 */
+  /* 집 벽: ㄴ·ㄱ·ㅁ자 외곽선을 따라 벽을 세우되, 문 3곳은
+     뚫어 둔다. 벽은 외곽선에서 집 안쪽으로 두께만큼 들어간다 */
   HOUSES.forEach(function(house, hi){
-    var x0 = house.x, y0 = house.y, x1 = house.x+house.w, y1 = house.y+house.h;
     var t = HOUSE_WALL;
-    var riverDoorTop = house.cy > ARENA_CY;   /* 아래쪽 집은 위쪽(강 쪽) 문 */
-    var centerDoorLeft = house.cx > ARENA_CX; /* 오른쪽 집은 왼쪽(중앙 쪽) 문 */
-    function wall(x, y, w, h){
-      obs.push({ x:x, y:y, w:w, h:h, kind:"houseWall", house:hi });
-    }
-    function hWall(y, door){
-      if (!door){ wall(x0, y, house.w, t); return; }
-      var gap = 110, gx = house.cx - gap/2; /* 문을 넓혀 드나들기 쉽게 */
-      wall(x0, y, gx-x0, t);
-      wall(gx+gap, y, x1-(gx+gap), t);
-    }
-    function vWall(x, door){
-      if (!door){ wall(x, y0+t, t, house.h-2*t); return; }
-      var gap = 100, gy = house.cy - gap/2;
-      wall(x, y0+t, t, gy-(y0+t));
-      wall(x, gy+gap, t, (y1-t)-(gy+gap));
-    }
-    hWall(y0, riverDoorTop);
-    hWall(y1-t, !riverDoorTop);
-    vWall(x0, centerDoorLeft);
-    vWall(x1-t, !centerDoorLeft);
+    house.edges.forEach(function(e){
+      var horiz = e.y1 === e.y2;
+      var side = horiz ? (e.ny < 0 ? "top" : "bottom")
+                       : (e.nx < 0 ? "left" : "right");
+      var line = horiz ? e.y1 : e.x1;
+      var doorLine = side === "top" ? house.y
+        : side === "bottom" ? house.y + house.h
+        : side === "left" ? house.x : house.x + house.w;
+      var intervals = [[ horiz ? e.x1 : e.y1, horiz ? e.x2 : e.y2 ]];
+      if (line === doorLine){
+        house.doors.forEach(function(d){
+          if (d.side !== side) return;
+          var g0 = d.at - d.gap/2, g1 = d.at + d.gap/2, kept = [];
+          intervals.forEach(function(iv){
+            if (g0 > iv[0]) kept.push([iv[0], Math.min(iv[1], g0)]);
+            if (g1 < iv[1]) kept.push([Math.max(iv[0], g1), iv[1]]);
+          });
+          intervals = kept;
+        });
+      }
+      intervals.forEach(function(iv){
+        if (iv[1] - iv[0] < 4) return;
+        if (horiz)
+          obs.push({ x:iv[0], y:e.ny < 0 ? line : line - t,
+                     w:iv[1]-iv[0], h:t, kind:"houseWall", house:hi });
+        else
+          obs.push({ x:e.nx < 0 ? line : line - t, y:iv[0],
+                     w:t, h:iv[1]-iv[0], kind:"houseWall", house:hi });
+      });
+    });
   });
-  return obs;
+  /* 엘리트 둥지(원형 공터) 안의 엄폐물은 뚫어 낸다 */
+  return obs.filter(function(o){
+    if (o.kind === "houseWall") return true;
+    var ocx = o.x + o.w/2, ocy = o.y + o.h/2;
+    return !ELITE_PITS.some(function(pit){
+      return Math.hypot(ocx - pit.x, ocy - pit.y) < pit.r - 6;
+    });
+  });
 })();
 /* 부쉬(수풀 은신 지대): 안에 들어가면 상대에게 보이지 않고,
    공격하면 잠시 드러난다. 같은 부쉬에 상대가 함께 있으면 서로 보인다.
@@ -2389,6 +2576,29 @@ var BUSH_ZONES = [
   {x:ARENA_CX+430,y:ARENA_CY-800,rx:88,ry:56},
   {x:ARENA_CX-430,y:ARENA_CY+800,rx:88,ry:56}
 ];
+/* 웅덩이: 맵 가장자리 여덟 곳. 밟으면 이동이 조금 느려지고
+   물결이 퍼진다. 전부 대칭이라 어느 쪽도 유리하지 않다 */
+var PUDDLE_SLOW_MULT = 0.82;
+var PUDDLES = [
+  {dx:1100,dy:430,rx:118,ry:64}, {dx:-1100,dy:-430,rx:118,ry:64},
+  {dx:-1100,dy:430,rx:104,ry:58}, {dx:1100,dy:-430,rx:104,ry:58},
+  {dx:455,dy:1075,rx:112,ry:60}, {dx:-455,dy:-1075,rx:112,ry:60},
+  {dx:-455,dy:1075,rx:96,ry:54}, {dx:455,dy:-1075,rx:96,ry:54}
+].map(function(c){
+  return { x:ARENA_CX+c.dx, y:ARENA_CY+c.dy, rx:c.rx, ry:c.ry,
+           /* 긴 축이 원 가장자리를 따라 눕는다 */
+           a:Math.atan2(c.dy, c.dx) + Math.PI/2 };
+});
+function puddleAt(x, y){
+  for (var i=0;i<PUDDLES.length;i++){
+    var z = PUDDLES[i];
+    var dx = x-z.x, dy = y-z.y;
+    var ca = Math.cos(-z.a), sa = Math.sin(-z.a);
+    var ex = (dx*ca - dy*sa)/z.rx, ey = (dx*sa + dy*ca)/z.ry;
+    if (ex*ex + ey*ey <= 1) return z;
+  }
+  return null;
+}
 var TORCHES = []; /* 횃불 장식 제거 (가시성·렉) */
 /* 이동 충돌 대상: 엄폐물 (원 경계는 collideWalls가 따로 막는다) */
 var COLLIDERS = OBSTACLES.slice();
@@ -2851,6 +3061,8 @@ function movePlayer(p, input, dt){
   if ((p.flurryT || 0) > 0) spd *= 1.08; /* 그림자 난무 중에도 움직일 수 있다 */
   if ((p.batT || 0) > 0) spd *= BAT_SPEED_MULT; /* 박쥐술: 매우 빠른 비행 */
   if (lilyInRiver(p)) spd *= LILY_RIVER_SPEED_MULT;
+  if ((p.airT || 0) <= 0 && puddleAt(p.x, p.y))
+    spd *= PUDDLE_SLOW_MULT; /* 웅덩이: 발이 젖어 조금 느려진다 */
   if ((p.gearT || 0) > 0) spd *= GEAR_SECOND_SPEED_MULT; /* 루피 기어 세컨드 */
   if (wolfForm(p)) spd *= TAIKAN_CLAW_SPEED_MULT; /* 타이론 푸른 갈퀴 변신 */ /* 릴리: 물속에서 헤엄치듯 빨라진다 */
   if ((p.staffFlurryLeft || 0) > 0) spd *= 0.45; /* 봉 난타 중에는 느리게 움직인다 */
@@ -3835,26 +4047,37 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
   if (minion.hp <= 0){
     minion.hp = 0;
     pushEvent({t:"minionDeath", x:minion.x, y:minion.y, who:minion.owner, by:attackerIdx,
-               kind:minion.kind || "bigBug"});
+               kind:minion.kind || "bigBug", elite:minion.elite ? 1 : 0});
     sim.minions = sim.minions.filter(function(m){ return m !== minion; });
     if (minion.kind === "monster" && sim.monsterHomes &&
         sim.monsterHomes[minion.homeIdx])
-      sim.monsterHomes[minion.homeIdx].t = MONSTER_RESPAWN;
+      sim.monsterHomes[minion.homeIdx].t =
+        minion.elite ? ELITE_RESPAWN : MONSTER_RESPAWN;
     if (minion.kind === "monster" &&
         (attackerIdx === 0 || attackerIdx === 1)){
       /* 미니 기사 처치 보상: 막타를 친 쪽(소환수·기사의 주인 포함)이
-         그 판 동안 능력치 한 단계를 쌓고, 늘어난 만큼 회복한다.
-         최대 단계에서는 체력만 회복한다 */
+         그 판 동안 능력치 단계를 쌓고, 늘어난 만큼 회복한다.
+         엘리트는 3단계, 일반 기사는 1단계. 최대 단계를 넘긴
+         몫은 체력 회복으로 바뀐다 */
       var buffP = sim.players[attackerIdx];
       if (buffP && buffP.alive){
-        var capped = monsterBuffStacks(buffP) >= MONSTER_BUFF_MAX_STACKS;
-        if (!capped) buffP.monsterBuff = monsterBuffStacks(buffP) + 1;
-        var buffHeal = Math.min(capped ? MONSTER_BUFF_CAP_HEAL
-                                       : MONSTER_BUFF_HP,
+        var wantStacks = minion.elite ? ELITE_BUFF_STACKS : 1;
+        var gainedStacks = Math.min(wantStacks,
+          MONSTER_BUFF_MAX_STACKS - monsterBuffStacks(buffP));
+        buffP.monsterBuff = monsterBuffStacks(buffP) + gainedStacks;
+        var buffHealAmt = (gainedStacks > 0
+          ? gainedStacks * MONSTER_BUFF_HP +
+            (wantStacks - gainedStacks) * 10
+          : MONSTER_BUFF_CAP_HEAL) +
+          (minion.elite ? MONSTER_KILL_HEAL * ELITE_BUFF_STACKS
+                        : MONSTER_KILL_HEAL);
+        var buffHeal = Math.min(buffHealAmt,
                                 maxHpForPlayer(buffP) - buffP.hp);
         if (buffHeal > 0) buffP.hp += buffHeal;
         pushEvent({t:"monsterBuff", x:buffP.x, y:buffP.y, who:attackerIdx,
-                   stacks:monsterBuffStacks(buffP), capped:capped ? 1 : 0,
+                   stacks:monsterBuffStacks(buffP),
+                   capped:gainedStacks <= 0 ? 1 : 0,
+                   gained:gainedStacks, elite:minion.elite ? 1 : 0,
                    amt:Math.round(buffHeal)});
       }
     }
@@ -6246,15 +6469,20 @@ function stepCaterpillars(dt){
    끝나면 사라지고, 작은 곤충은 처치될 때까지 남는다. */
 function spawnMonster(homeIdx){
   var home = MONSTER_HOMES[homeIdx];
+  var elite = home.elite ? 1 : 0;
   sim.minions.push({ x:home.x, y:home.y, vx:0, vy:0, kind:"monster",
-                     r:MONSTER_R, angle:homeIdx*Math.PI*2/3,
-                     hp:MONSTER_HP, maxHp:MONSTER_HP, owner:2,
+                     elite:elite,
+                     r:elite ? ELITE_R : MONSTER_R,
+                     angle:homeIdx*Math.PI*2/3,
+                     hp:elite ? ELITE_HP : MONSTER_HP,
+                     maxHp:elite ? ELITE_HP : MONSTER_HP, owner:2,
                      homeIdx:homeIdx, life:9999, attackCd:0.6, flash:0,
                      spawnT:0.45, chargeT:0, seed:Math.random(),
                      wanderT:0, wanderX:home.x, wanderY:home.y,
                      aggroBy:-1, rootT:0, stunT:0, slowT:0, burnT:0,
+                     skillCd:ELITE_SKILL_FIRST_CD, skillPhase:0, skillT:0,
                      atkT:0, hitT:0, hitAngle:0, hitPower:1, walkPhase:0 });
-  pushEvent({t:"monsterSpawn", x:home.x, y:home.y});
+  pushEvent({t:"monsterSpawn", x:home.x, y:home.y, elite:elite});
 }
 /* 중립 몬스터 한 마리 진행. 판이 끝나면 true를 돌려준다.
    집 주변을 돌아다니다가 가까이 온 캐릭터를 쫓아 물고, 집에서
@@ -6279,52 +6507,99 @@ function stepMonster(m, dt){
       if (m.hp <= 0) return false;
     }
   }
+  var mAggro = m.elite ? ELITE_AGGRO_RANGE : MONSTER_AGGRO_RANGE;
+  var mLeash = m.elite ? ELITE_LEASH_RANGE : MONSTER_LEASH_RANGE;
+  var mChase = m.elite ? ELITE_CHASE_SPEED : MONSTER_CHASE_SPEED;
+  var mWanderR = m.elite ? ELITE_WANDER_RADIUS : MONSTER_WANDER_RADIUS;
+  var mAtkRange = m.elite ? ELITE_ATTACK_RANGE : MONSTER_ATTACK_RANGE;
   var homeDist = len(m.x-home.x, m.y-home.y);
   var target = null, targetIdx = -1, targetDist = 1e18;
   for (var pi=0; pi<2; pi++){
     var pl = sim.players[pi];
     if (!pl.alive || pl.airT > 0 || pl.stealthT > 0) continue;
     var pd = len(pl.x-m.x, pl.y-m.y);
-    var aggroRange = (m.aggroBy === pi)
-      ? MONSTER_AGGRO_RANGE*1.7 : MONSTER_AGGRO_RANGE;
+    var aggroRange = (m.aggroBy === pi) ? mAggro*1.7 : mAggro;
     if (pd < aggroRange && pd < targetDist){
       target = pl; targetIdx = pi; targetDist = pd;
     }
   }
-  if (homeDist > MONSTER_LEASH_RANGE){ target = null; m.aggroBy = -1; }
+  if (homeDist > mLeash){ target = null; m.aggroBy = -1; }
+  /* 엘리트 스킬 회전 참격: 가까이 붙으면 예고(붉은 원) 뒤
+     주변을 크게 베어 피해+넉백. 예고 중 기절하면 끊긴다 */
+  var eliteWindup = false;
+  if (m.elite){
+    m.skillCd = (m.skillCd === undefined
+      ? ELITE_SKILL_FIRST_CD : m.skillCd) - dt;
+    if (m.skillPhase > 0 && m.stunT > 0){
+      m.skillPhase = 0; m.skillCd = 2.5; /* 기절로 스킬 중단 */
+    } else if (m.skillPhase > 0){
+      eliteWindup = true;
+      m.skillT -= dt;
+      m.angle += dt*11; /* 예고 중 빙글빙글 돈다 */
+      if (m.skillT <= 0){
+        m.skillPhase = 0; m.skillCd = ELITE_SKILL_CD;
+        m.atkT = 0.45;
+        pushEvent({t:"eliteSkill", x:m.x, y:m.y, r:ELITE_SKILL_RADIUS});
+        for (var spi=0; spi<2; spi++){
+          var sp = sim.players[spi];
+          if (!sp.alive || sp.airT > 0) continue;
+          if (len(sp.x-m.x, sp.y-m.y) >
+              ELITE_SKILL_RADIUS + playerRadius(sp)*0.5) continue;
+          var sres = damagePlayer(spi, 1-spi, ELITE_SKILL_DAMAGE,
+                                  sp.x, sp.y,
+                                  {fromX:m.x, fromY:m.y, knock:1.7,
+                                   source:"monster", kind:"eliteSkill"});
+          if (sres === 2) return true;
+        }
+      }
+    } else if (target && targetDist <= ELITE_SKILL_TRIGGER &&
+               m.skillCd <= 0 && m.stunT <= 0 && m.rootT <= 0 &&
+               homeDist <= mLeash){
+      m.skillPhase = 1; m.skillT = ELITE_SKILL_WINDUP;
+      eliteWindup = true;
+      pushEvent({t:"eliteSkillWarn", x:m.x, y:m.y,
+                 r:ELITE_SKILL_RADIUS});
+    }
+  }
   var tx, ty, speed;
   if (target){
-    tx = target.x; ty = target.y; speed = MONSTER_CHASE_SPEED;
-    m.angle = Math.atan2(ty-m.y, tx-m.x);
-    if (targetDist <= MONSTER_ATTACK_RANGE + playerRadius(target)*0.5 &&
+    tx = target.x; ty = target.y; speed = mChase;
+    if (!eliteWindup) m.angle = Math.atan2(ty-m.y, tx-m.x);
+    if (!eliteWindup &&
+        targetDist <= mAtkRange + playerRadius(target)*0.5 &&
         m.attackCd <= 0 && m.stunT <= 0 && m.rootT <= 0){
-      m.attackCd = MONSTER_ATTACK_CD;
+      m.attackCd = m.elite ? ELITE_ATTACK_CD : MONSTER_ATTACK_CD;
       m.atkT = 0.36;
-      var mres = damagePlayer(targetIdx, 1-targetIdx, MONSTER_DAMAGE,
+      var mres = damagePlayer(targetIdx, 1-targetIdx,
+                              m.elite ? ELITE_DAMAGE : MONSTER_DAMAGE,
                               target.x, target.y,
-                              {fromX:m.x, fromY:m.y, knock:0.8,
+                              {fromX:m.x, fromY:m.y,
+                               knock:m.elite ? 1.15 : 0.8,
                                source:"monster", kind:"monsterBite"});
       if (mres === 2) return true;
     }
-    if (targetDist <= MONSTER_ATTACK_RANGE*0.72) speed = 0;
-  } else if (homeDist > MONSTER_WANDER_RADIUS*1.25){
-    tx = home.x; ty = home.y; speed = MONSTER_CHASE_SPEED*0.9;
-    if (homeDist < 70 && m.hp < m.maxHp)
-      m.hp = Math.min(m.maxHp, m.hp + 22*dt); /* 집에 돌아오면 회복 */
+    if (targetDist <= mAtkRange*0.72 || eliteWindup) speed = 0;
+  } else if (homeDist > mWanderR*1.25){
+    tx = home.x; ty = home.y; speed = mChase*0.9;
+    if (eliteWindup) speed = 0;
+    if (homeDist < 80 && m.hp < m.maxHp)
+      m.hp = Math.min(m.maxHp, m.hp + (m.elite ? 36 : 22)*dt);
   } else {
     m.wanderT = (m.wanderT || 0) - dt;
     if (m.wanderT <= 0 ||
         len(m.wanderX-m.x, m.wanderY-m.y) < 26){
       m.wanderT = 2.2 + Math.random()*2.6;
       var wa = Math.random()*Math.PI*2;
-      var wd2 = 40 + Math.random()*MONSTER_WANDER_RADIUS;
+      var wd2 = 30 + Math.random()*mWanderR;
       var wpos = resolveTargetPos(home.x, home.y, wa, wd2,
-                                  0, MONSTER_WANDER_RADIUS, MONSTER_R, false);
+                                  0, mWanderR, minionRadius(m), false);
       m.wanderX = wpos.x; m.wanderY = wpos.y;
     }
-    tx = m.wanderX; ty = m.wanderY; speed = MONSTER_WANDER_SPEED;
-    if (homeDist < 70 && m.hp < m.maxHp)
-      m.hp = Math.min(m.maxHp, m.hp + 22*dt);
+    tx = m.wanderX; ty = m.wanderY;
+    speed = eliteWindup ? 0
+      : (m.elite ? ELITE_WANDER_SPEED : MONSTER_WANDER_SPEED);
+    if (homeDist < 80 && m.hp < m.maxHp)
+      m.hp = Math.min(m.maxHp, m.hp + (m.elite ? 36 : 22)*dt);
   }
   if (m.rootT > 0 || m.stunT > 0) speed = 0;
   else if (m.slowT > 0) speed *= AXE_THROW_SLOW_MULT;
@@ -6340,7 +6615,7 @@ function stepMonster(m, dt){
   m.vx += (dvx-m.vx)*mk; m.vy += (dvy-m.vy)*mk;
   m.x += m.vx*dt; m.y += m.vy*dt;
   m.walkPhase = (m.walkPhase || 0) + len(m.vx, m.vy)*dt*0.055;
-  collideWalls(m, MONSTER_R);
+  collideWalls(m, minionRadius(m));
   return false;
 }
 function stepMinions(dt){
@@ -7989,6 +8264,9 @@ function botInput(dt){
     for (var fmi=0; fmi<sim.minions.length; fmi++){
       var fm = sim.minions[fmi];
       if (fm.kind !== "monster" || fm.hp <= 0) continue;
+      /* 엘리트는 세니 체력이 넉넉하고 강화 여유가 있을 때만 노린다 */
+      if (fm.elite && (me.hp < maxHpForPlayer(me)*0.82 ||
+                       monsterBuffStacks(me) > 2)) continue;
       var fmd = len(fm.x-me.x, fm.y-me.y);
       if (fmd >= farmBestD) continue;
       if (len(fm.x-ARENA_CX, fm.y-ARENA_CY) > botSafeR + 30) continue;
@@ -7996,6 +8274,19 @@ function botInput(dt){
       farmBestD = fmd; farmMonster = fm;
     }
     if (farmMonster){ tx = farmMonster.x; ty = farmMonster.y; }
+  }
+  /* 엘리트 회전 참격 예고 원 안에 있으면 일단 빠져나온다 */
+  for (var esi=0; esi<sim.minions.length; esi++){
+    var em = sim.minions[esi];
+    if (!em.elite || !(em.skillPhase > 0)) continue;
+    var emd = len(me.x-em.x, me.y-em.y);
+    if (emd < ELITE_SKILL_RADIUS + 46){
+      kitTarget = true;
+      tx = me.x + (me.x-em.x)/Math.max(1, emd)*260;
+      ty = me.y + (me.y-em.y)/Math.max(1, emd)*260;
+      farmMonster = null;
+      break;
+    }
   }
   /* 몬스터가 붙어 물려고 하면 상대가 멀 때 일단 빠져나온다
      (사냥 중이면 물러나지 않고 계속 때린다) */
@@ -8360,8 +8651,7 @@ function botInput(dt){
       var hiddenPt = !hasLOS(cp.x, cp.y, foe.x, foe.y) ||
         BUSH_ZONES.some(function(b){
           return Math.abs(cp.x-b.x) < b.rx && Math.abs(cp.y-b.y) < b.ry; }) ||
-        HOUSES.some(function(h){
-          return cp.x > h.x && cp.x < h.x+h.w && cp.y > h.y && cp.y < h.y+h.h; });
+        !!houseAt(cp.x, cp.y);
       if (!hiddenPt) return;
       coverBestD = cd2; coverBest = cp;
     });
@@ -67612,7 +67902,21 @@ function playEventSound(ev){
     return;
   }
   if (ev.t === "monsterSpawn"){
-    tone(196, 147, 0.3, "sawtooth", 0.028, 0, 700);
+    if (ev.elite){
+      tone(147, 98, 0.45, "sawtooth", 0.045, 0, 600);
+      tone(294, 392, 0.3, "triangle", 0.04, 0.12);
+    } else tone(196, 147, 0.3, "sawtooth", 0.028, 0, 700);
+    return;
+  }
+  if (ev.t === "eliteSkillWarn"){
+    tone(880, 1320, 0.32, "square", 0.03);
+    tone(880, 1320, 0.28, "square", 0.03, 0.38);
+    return;
+  }
+  if (ev.t === "eliteSkill"){
+    noiseBurst(0.34, 0.16, 2600);
+    tone(720, 180, 0.34, "sawtooth", 0.055, 0, 1800);
+    thump(0.12, 70, 0.45);
     return;
   }
   if (ev.t === "monsterBuff"){
@@ -68601,8 +68905,24 @@ function handleEvent(ev){
     spawnRing(ev.px, ev.py, "rgba(250,204,21,.98)", 78, 0.55, 6);
     spawnFloater(ev.px, ev.py - 56, "👑 왕관 버프!", "#fde68a", 23, 1.1);
   } else if (ev.t === "monsterSpawn"){
-    spawnParticles(ev.x, ev.y, "#a78bfa", 16, 180, 0.6, 4.4, "glow");
-    spawnRing(ev.x, ev.y, "rgba(139,92,246,.9)", 64, 0.5, 5);
+    spawnParticles(ev.x, ev.y, ev.elite ? "#f5c542" : "#a78bfa",
+                   ev.elite ? 34 : 16, ev.elite ? 300 : 180, 0.7, 5, "glow");
+    spawnRing(ev.x, ev.y,
+              ev.elite ? "rgba(245,197,66,.95)" : "rgba(139,92,246,.9)",
+              ev.elite ? 110 : 64, 0.55, 6);
+    if (ev.elite)
+      spawnFloater(ev.x, ev.y - 64, "👑 엘리트 미니 기사",
+                   "#fde68a", 22);
+  } else if (ev.t === "eliteSkillWarn"){
+    spawnParticles(ev.x, ev.y, "#f87171", 18, 260, 0.5, 4.4, "spark");
+    spawnFloater(ev.x, ev.y - 70, "⚔ 회전 참격!", "#fca5a5", 21);
+  } else if (ev.t === "eliteSkill"){
+    spawnParticles(ev.x, ev.y, "#fde68a", 40, 520, 0.55, 5, "spark");
+    spawnParticles(ev.x, ev.y, "#ffffff", 18, 380, 0.45, 4.2, "dot");
+    spawnRing(ev.x, ev.y, "rgba(248,113,113,.95)", ev.r || 158, 0.42, 8);
+    spawnRing(ev.x, ev.y, "rgba(253,224,71,.9)",
+              (ev.r || 158)*0.66, 0.36, 6);
+    shake = Math.max(shake, 5);
   } else if (ev.t === "healKitSpawn"){
     spawnParticles(ev.x, ev.y, "#4ade80", 14, 170, 0.55, 4.2, "glow");
     spawnParticles(ev.x, ev.y - 6, "#bbf7d0", 8, 70, 0.65, 4, "plus");
@@ -68833,10 +69153,17 @@ function handleEvent(ev){
       spawnParticles(ev.x, ev.y, "#1a2e05", 8, 200, 0.5, 4.4, "dot");
       spawnRing(ev.x, ev.y, "rgba(163,230,53,.85)", 52, 0.45, 4);
     } else if (ev.kind === "monster"){
-      spawnParticles(ev.x, ev.y, "#facc15", 24, 340, 0.7, 5, "spark");
-      spawnParticles(ev.x, ev.y, "#ffffff", 12, 240, 0.55, 4.2, "dot");
-      spawnRing(ev.x, ev.y, "rgba(250,204,21,.92)", 88, 0.55, 6);
-      spawnFloater(ev.x, ev.y - 12, "미니 기사 처치!", "#fde68a", 20);
+      spawnParticles(ev.x, ev.y, "#facc15", ev.elite ? 44 : 24,
+                     ev.elite ? 460 : 340, 0.8, 5.4, "spark");
+      spawnParticles(ev.x, ev.y, "#ffffff", ev.elite ? 22 : 12,
+                     280, 0.6, 4.4, "dot");
+      spawnRing(ev.x, ev.y, "rgba(250,204,21,.95)",
+                ev.elite ? 140 : 88, 0.65, 7);
+      if (ev.elite)
+        spawnRing(ev.x, ev.y, "rgba(255,255,255,.9)", 92, 0.5, 5);
+      spawnFloater(ev.x, ev.y - 12,
+                   ev.elite ? "👑 엘리트 미니 기사 처치!" : "미니 기사 처치!",
+                   "#fde68a", ev.elite ? 25 : 20);
     } else {
       spawnParticles(ev.x, ev.y, "#65a30d", 26, 360, 0.75, 5.2, "spark");
       spawnParticles(ev.x, ev.y, "#1a2e05", 16, 260, 0.7, 5.6, "dot");
@@ -68850,15 +69177,21 @@ function handleEvent(ev){
     spawnParticles(ev.x, ev.y, "#facc15", 22, 240, 0.7, 4.6, "glow");
     spawnParticles(ev.x, ev.y, "#ffffff", 10, 180, 0.55, 3.8, "spark");
     spawnRing(ev.x, ev.y, "rgba(250,204,21,.95)", 74, 0.5, 5);
+    var gainedN = Math.max(1, ev.gained || 1);
     spawnFloater(ev.x, ev.y - 52,
-                 ev.capped ? "⚔ 체력 +" + (ev.amt || 0)
-                           : "⚔ 능력치 상승!",
+                 ev.capped ? "기사 ×" + (ev.stacks || MONSTER_BUFF_MAX_STACKS) +
+                             " 체력 +" + (ev.amt || 0)
+                           : "기사 ×" + (ev.stacks || 1) + " 능력치 상승!" +
+                             (gainedN > 1 ? " (+" + gainedN + "단계)" : "") +
+                             (ev.amt > 0 ? " · 체력 +" + ev.amt : ""),
                  buffCol, 23);
     if (!ev.capped)
       spawnFloater(ev.x, ev.y - 24,
-                   "체력+" + MONSTER_BUFF_HP + " 공격+" +
-                   Math.round(MONSTER_BUFF_ATK*100) + "% 속도+" +
-                   (MONSTER_BUFF_SPEED*100) + "%",
+                   "체력+" + MONSTER_BUFF_HP*gainedN + " 공격+" +
+                   Math.round(MONSTER_BUFF_ATK*100)*gainedN + "% 이속+" +
+                   Math.round(MONSTER_BUFF_SPEED*100)*gainedN + "% 공속+" +
+                   Math.round(MONSTER_BUFF_AS*100)*gainedN + "% 방어+" +
+                   Math.round(MONSTER_BUFF_DEF*100)*gainedN + "%p",
                    buffCol, 16);
   } else if (ev.t === "bugExplode"){
     var exR = ev.radius || BUG_EXPLODE_RADIUS;
@@ -69638,7 +69971,9 @@ function snapshotData(){
                                              Math.round((m.hitT || 0)*100),
                                              Math.round((m.hitAngle || 0)*100),
                                              Math.round((m.attackCd || 0)*100),
-                                             Math.round((m.walkPhase || 0)*100)]; }),
+                                             Math.round((m.walkPhase || 0)*100),
+                                             m.elite ? 1 : 0, m.skillPhase || 0,
+                                             Math.round((m.skillT || 0)*100)]; }),
     st: sim.strikes.map(function(st){ return [r1(st.x), r1(st.y), st.owner,
                                                 Math.round(st.t*100)/100,
                                                 st.kind === "meteor" ? 1
@@ -69866,9 +70201,13 @@ function applySnapshot(snap){
                 : (mKind === "spitCat" ? SPIT_CAT_HP
                 : (mKind === "spitBug" ? SPIT_BUG_HP : (mKind === "monster" ? MONSTER_HP : MINION_HP))))), owner:m[4],
              kind:mKind,
+             elite:m[20] ? 1 : 0, skillPhase:m[21] || 0,
+             skillT:(m[22] || 0)/100,
              r:isBug ? BUG_R : (mKind === "tankCat" ? TANK_CAT_R
                 : (mKind === "spitCat" ? SPIT_CAT_R
-                : (mKind === "spitBug" ? SPIT_BUG_R : (mKind === "monster" ? MONSTER_R : MINION_R)))),
+                : (mKind === "spitBug" ? SPIT_BUG_R
+                   : (mKind === "monster"
+                      ? (m[20] ? ELITE_R : MONSTER_R) : MINION_R)))),
              life:m[5], flash:m[6] || 0, vx:m[7] || 0, vy:m[8] || 0,
              chargeT:m[12] || 0, stunT:m[13] || 0,
              seed:(m[14] || 0)/1000,
@@ -73579,7 +73918,10 @@ function drawCaterpillar(m, pos){
   var lastHitRisk = allyCanKillKnight(m);
   var isTank = m.kind === "tankCat" || m.kind === "monster";
   var mr = minionRadius(m);
-  var team = m.owner === 2 ? "#8b5cf6" : COLORS[m.owner], teamDark = m.owner === 2 ? "#3b2a63" : COLORS_DARK[m.owner];
+  var team = m.elite ? "#f5c542"
+    : (m.owner === 2 ? "#8b5cf6" : COLORS[m.owner]);
+  var teamDark = m.elite ? "#7c4a03"
+    : (m.owner === 2 ? "#3b2a63" : COLORS_DARK[m.owner]);
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.4)*0.45 : 1;
   var speedNow = len(m.vx || 0, m.vy || 0);
   var moving = speedNow > 24;
@@ -73616,6 +73958,19 @@ function drawCaterpillar(m, pos){
                    "rgba(203,213,225,.45)", 1, 26, 0.36, 3.6, "dot");
   ctx.save();
   ctx.translate(pos.x, pos.y);
+  /* 엘리트 회전 참격 예고: 붉은 위험 원이 차오른다 */
+  if (m.elite && (m.skillPhase > 0)){
+    var warnFrac = clamp(1 - (m.skillT || 0)/ELITE_SKILL_WINDUP, 0, 1);
+    ctx.fillStyle = "rgba(220,38,38,.16)";
+    ctx.beginPath(); ctx.arc(0, 0, ELITE_SKILL_RADIUS, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(220,38,38,.30)";
+    ctx.beginPath();
+    ctx.arc(0, 0, ELITE_SKILL_RADIUS*warnFrac, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "rgba(248,113,113,.95)"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, 0, ELITE_SKILL_RADIUS, 0, Math.PI*2);
+    ctx.stroke();
+  }
   ctx.globalAlpha = (m.alphaMul || 1) *
                     (m.spawnT > 0 ? 0.5 + 0.5*(1-m.spawnT/0.4) : 1);
   /* 소속 링 + 그림자 */
@@ -73637,7 +73992,8 @@ function drawCaterpillar(m, pos){
   ctx.beginPath(); ctx.ellipse(2, mr-2, mr+4, 7, 0, 0, Math.PI*2); ctx.fill();
   ctx.save();
   ctx.rotate(m.angle);
-  ctx.scale(spawnScale, spawnScale);
+  var eliteScale = m.elite ? 1.5 : 1;
+  ctx.scale(spawnScale*eliteScale, spawnScale*eliteScale);
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   var bodyR = isTank ? 17 : 14.5;
   /* 부츠: 발걸음에 맞춰 번갈아 나간다 */
@@ -73845,12 +74201,21 @@ function drawCaterpillar(m, pos){
   /* 체력바 */
   ctx.save(); ctx.translate(pos.x, pos.y);
   if (mode === "guest") ctx.rotate(Math.PI);
-  var bw = isTank ? 66 : 52;
-  drawHealthBar(-bw/2, -mr-24, bw, 10, m.hp/(m.maxHp||1),
+  var bw = m.elite ? 96 : (isTank ? 66 : 52);
+  if (m.elite){
+    ctx.font = "900 15px system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.9)";
+    ctx.lineJoin = "round";
+    ctx.strokeText("👑 엘리트", 0, -mr-42);
+    ctx.fillStyle = "#fde68a";
+    ctx.fillText("👑 엘리트", 0, -mr-42);
+  }
+  drawHealthBar(-bw/2, -mr-24, bw, m.elite ? 13 : 10, m.hp/(m.maxHp||1),
     m.owner === myIndex ? ["#86efac","#22c55e","#15803d"]
                         : ["#fca5a5","#ef4444","#991b1b"],
     "", 0, { maxHp:(m.maxHp||1), ghostKey:"m"+m.owner+m.kind+Math.round((m.seed || 0)*1000),
-             border:lastHitRisk ? "#f5c542" : "" });
+             border:(lastHitRisk || m.elite) ? "#f5c542" : "" });
   if (lastHitRisk) drawLastHitMarker(0, -mr-46);
   ctx.restore();
 }
@@ -75529,11 +75894,11 @@ function drawPlayer(i, pos, isMe, clone){
   if ((p.flurryT || 0) > 0) statusIcons.push("🌀");
   if ((p.uppercutT || 0) > 0) statusIcons.push("👊");
   if ((p.crownT || 0) > 0) statusIcons.push("👑");
-  if (monsterBuffStacks(p) > 0) statusIcons.push("⚔");
   if ((p.batT || 0) > 0) statusIcons.push("🦇");
   if ((p.parryT || 0) > 0) statusIcons.push("⚔");
   if ((p.launchT || 0) > 0) statusIcons.push("⬆");
   if ((p.slowMult || 1) < 0.99) statusIcons.push("🐌");
+  if (puddleAt(p.x, p.y)) statusIcons.push("💧");
   if ((p.rockChargeT || 0) > 0) statusIcons.push("🪨");
   if (statusIcons.length){
     ctx.font = "900 15px system-ui, sans-serif"; ctx.textAlign = "center";
@@ -75541,16 +75906,47 @@ function drawPlayer(i, pos, isMe, clone){
       ctx.fillText(statusIcons[sii],
                    (sii-(statusIcons.length-1)/2)*20, barY - 8);
   }
-  /* 몬스터 버프 단계는 숫자 대신 점으로 보여준다 */
+  /* 미니 기사 처치 수: 머리 위에 작은 기사 머리(투구) 표시와
+     숫자를 띄운다. 1마리 잡을 때마다 숫자가 1씩 늘어난다 */
   var buffStacks = monsterBuffStacks(p);
   if (buffStacks > 0){
-    for (var bdi=0; bdi<MONSTER_BUFF_MAX_STACKS; bdi++){
-      var bdx = (bdi-(MONSTER_BUFF_MAX_STACKS-1)/2)*13;
-      ctx.beginPath(); ctx.arc(bdx, barY - 24, 4.2, 0, Math.PI*2);
-      ctx.fillStyle = bdi < buffStacks ? "#facc15" : "rgba(255,255,255,.22)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.lineWidth = 1.4; ctx.stroke();
-    }
+    var badgeY = barY - 27 - (statusIcons.length ? 15 : 0);
+    ctx.save();
+    ctx.fillStyle = "rgba(5,8,15,.85)";
+    roundRect(-21, badgeY-11, 42, 22, 11); ctx.fill();
+    ctx.strokeStyle = buffStacks >= MONSTER_BUFF_MAX_STACKS
+      ? "rgba(253,224,71,.98)" : "rgba(250,204,21,.75)";
+    ctx.lineWidth = 1.7;
+    roundRect(-21, badgeY-11, 42, 22, 11); ctx.stroke();
+    /* 보라 깃털 (미니 기사 진영색) */
+    ctx.fillStyle = "#8b5cf6";
+    ctx.beginPath();
+    ctx.ellipse(-11, badgeY-7.5, 7.5, 3.1, -0.4, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#3b2a63"; ctx.lineWidth = 1.2; ctx.stroke();
+    /* 은색 투구 */
+    var helmGrad = ctx.createLinearGradient(-17, badgeY-8, -2, badgeY+8);
+    helmGrad.addColorStop(0, "#f1f5fa");
+    helmGrad.addColorStop(0.55, "#a9bccd");
+    helmGrad.addColorStop(1, "#647890");
+    ctx.fillStyle = helmGrad;
+    ctx.beginPath();
+    ctx.arc(-9.5, badgeY+0.5, 7.6, Math.PI, 0);
+    ctx.lineTo(-1.9, badgeY+7.6);
+    ctx.lineTo(-17.1, badgeY+7.6);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.6; ctx.stroke();
+    /* 눈구멍 + 세로 홈 (T자 바이저) */
+    ctx.fillStyle = "#141c28";
+    roundRect(-15.6, badgeY-0.6, 12.2, 2.7, 1.3); ctx.fill();
+    roundRect(-10.7, badgeY-0.6, 2.4, 7.4, 1.2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    ctx.beginPath(); ctx.arc(-13.2, badgeY-4.2, 1.7, 0, Math.PI*2); ctx.fill();
+    /* 처치 수 숫자 */
+    ctx.font = "900 15px system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fde68a";
+    ctx.fillText(String(buffStacks), 8.5, badgeY + 0.5);
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -77490,42 +77886,52 @@ function drawRiverFlow(inView){
   ctx.stroke();
   ctx.restore();
 }
-/* 집 바닥(정적): 나무 마루 + 러그. 벽은 엄폐물로 따로 그린다 */
+/* 집 바닥(정적): 나무 마루 + 러그. 벽은 엄폐물로 따로 그린다.
+   ㄴ·ㄱ·ㅁ자 외곽선 다각형 그대로 채운다 */
+function housePolyPath(pts, dx, dy){
+  ctx.beginPath();
+  pts.forEach(function(pt, i){
+    if (i === 0) ctx.moveTo(pt.x + (dx||0), pt.y + (dy||0));
+    else ctx.lineTo(pt.x + (dx||0), pt.y + (dy||0));
+  });
+  ctx.closePath();
+}
 function drawHouseFloor(house){
   ctx.fillStyle = "rgba(0,0,0,.4)";
-  roundRect(house.x+6, house.y+10, house.w, house.h, 10); ctx.fill();
+  housePolyPath(house.pts, 6, 10); ctx.fill();
   var floor = ctx.createLinearGradient(house.x, house.y,
                                        house.x, house.y+house.h);
   floor.addColorStop(0, "#6b5136");
   floor.addColorStop(1, "#54402a");
   ctx.fillStyle = floor;
-  roundRect(house.x, house.y, house.w, house.h, 10); ctx.fill();
+  housePolyPath(house.pts); ctx.fill();
   ctx.save();
-  roundRect(house.x, house.y, house.w, house.h, 10); ctx.clip();
+  housePolyPath(house.pts); ctx.clip();
   ctx.strokeStyle = "rgba(36,24,12,.5)"; ctx.lineWidth = 2;
   ctx.beginPath();
   for (var fy=house.y+24; fy<house.y+house.h-6; fy+=24){
     ctx.moveTo(house.x, fy); ctx.lineTo(house.x+house.w, fy);
   }
   ctx.stroke();
-  /* 러그 (집 크기에 맞춰) */
-  var rugW = Math.min(150, house.w*0.44), rugH = Math.min(110, house.h*0.42);
+  /* 러그: 날개가 만나는 자리(키트 위치)에 깐다 */
+  var rugW = house.shape === "mieum" ? 150 : 138;
+  var rugH = house.shape === "mieum" ? 118 : 104;
   ctx.fillStyle = house.style === "tower"
     ? "rgba(30,64,175,.8)" : "rgba(124,45,66,.85)";
   roundRect(house.cx-rugW/2, house.cy-rugH/2, rugW, rugH, 8); ctx.fill();
   ctx.strokeStyle = "rgba(245,215,138,.65)"; ctx.lineWidth = 2.5;
   roundRect(house.cx-rugW/2+8, house.cy-rugH/2+8, rugW-16, rugH-16, 6);
   ctx.stroke();
-  /* 가구 실루엣: 오두막은 긴 식탁, 탑집은 둥근 탁자와 책장 */
+  /* 가구 실루엣: 둥근 탁자 + 구석 상자 */
   ctx.fillStyle = "rgba(43,28,14,.55)";
-  if (house.style === "tower"){
-    ctx.beginPath(); ctx.arc(house.cx, house.cy, 26, 0, Math.PI*2); ctx.fill();
-    roundRect(house.x+34, house.y+34, 18, house.h-68, 4); ctx.fill();
-    roundRect(house.x+house.w-52, house.y+34, 18, house.h-68, 4); ctx.fill();
-  } else {
-    roundRect(house.cx-72, house.cy-15, 144, 30, 6); ctx.fill();
-    roundRect(house.x+34, house.y+30, house.w-68, 16, 4); ctx.fill();
-  }
+  ctx.beginPath(); ctx.arc(house.cx, house.cy, 25, 0, Math.PI*2); ctx.fill();
+  house.decor.forEach(function(pt){
+    roundRect(pt.x-18, pt.y-18, 36, 36, 5); ctx.fill();
+  });
+  ctx.strokeStyle = "rgba(245,215,138,.35)"; ctx.lineWidth = 2;
+  house.decor.forEach(function(pt){
+    roundRect(pt.x-18, pt.y-18, 36, 36, 5); ctx.stroke();
+  });
   ctx.restore();
 }
 /* 집 벽 한 토막: 통나무 벽. 충돌·투사체 차단 범위를 그대로 보여준다 */
@@ -77568,118 +77974,182 @@ function drawHouseWall(ob){
   roundRect(ob.x, ob.y, ob.w, ob.h, 6); ctx.stroke();
 }
 /* 집 지붕(캐릭터 위): 반투명이라 안에 있는 본인은 비쳐 보이고,
-   밖에 있는 상대에게는 지붕과 은신이 함께 내부를 가린다 */
+   밖에 있는 상대에게는 지붕과 은신이 함께 내부를 가린다.
+   처마는 ㄴ·ㄱ·ㅁ자 외곽선을 따라 나가고, 용마루는 날개를
+   따라 꺾인다 */
 function drawHouseRoof(house, alpha){
-  var x = house.x-16, y = house.y-16;
-  var w = house.w+32, h = house.h+32;
   var tower = house.style === "tower";
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = "rgba(0,0,0,.4)";
-  roundRect(x+6, y+10, w, h, 14); ctx.fill();
+  housePolyPath(house.roofPts, 6, 10); ctx.fill();
+  var roofGrad = ctx.createLinearGradient(house.x, house.y,
+                                          house.x+house.w, house.y+house.h);
   if (tower){
-    /* 탑집: 세로 용마루의 푸른 지붕 */
-    var roofL = ctx.createLinearGradient(x, 0, house.cx, 0);
-    roofL.addColorStop(0, "#3d5a80"); roofL.addColorStop(1, "#2c4460");
-    ctx.fillStyle = roofL;
-    roundRect(x, y, w/2+2, h, 14); ctx.fill();
-    var roofR = ctx.createLinearGradient(house.cx, 0, x+w, 0);
-    roofR.addColorStop(0, "#243a52"); roofR.addColorStop(1, "#182a3e");
-    ctx.fillStyle = roofR;
-    roundRect(house.cx-2, y, w/2+2, h, 14); ctx.fill();
+    roofGrad.addColorStop(0, "#3d5a80");
+    roofGrad.addColorStop(0.55, "#2c4460");
+    roofGrad.addColorStop(1, "#182a3e");
   } else {
-    /* 오두막: 가로 용마루의 붉은 지붕 */
-    var roofTop = ctx.createLinearGradient(0, y, 0, house.cy);
-    roofTop.addColorStop(0, "#9a4a3a");
-    roofTop.addColorStop(1, "#7c382a");
-    ctx.fillStyle = roofTop;
-    roundRect(x, y, w, h/2+2, 14); ctx.fill();
-    var roofBot = ctx.createLinearGradient(0, house.cy, 0, y+h);
-    roofBot.addColorStop(0, "#6e3226");
-    roofBot.addColorStop(1, "#54261d");
-    ctx.fillStyle = roofBot;
-    roundRect(x, house.cy-2, w, h/2+2, 14); ctx.fill();
+    roofGrad.addColorStop(0, "#9a4a3a");
+    roofGrad.addColorStop(0.55, "#7c382a");
+    roofGrad.addColorStop(1, "#54261d");
   }
+  ctx.fillStyle = roofGrad;
+  housePolyPath(house.roofPts); ctx.fill();
   ctx.save();
-  roundRect(x, y, w, h, 14); ctx.clip();
+  housePolyPath(house.roofPts); ctx.clip();
+  /* 한쪽 면 음영 */
+  ctx.fillStyle = "rgba(0,0,0,.22)";
+  if (tower) ctx.fillRect(house.cx, house.y-20, house.w, house.h+40);
+  else ctx.fillRect(house.x-20, house.cy, house.w+40, house.h);
   /* 기와 줄 */
   ctx.strokeStyle = tower ? "rgba(10,20,36,.5)" : "rgba(40,16,10,.45)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  for (var sx=x+22; sx<x+w-6; sx+=22){
-    ctx.moveTo(sx, y); ctx.lineTo(sx, y+h);
+  for (var sx=house.x-10; sx<house.x+house.w+16; sx+=22){
+    ctx.moveTo(sx, house.y-20); ctx.lineTo(sx, house.y+house.h+20);
   }
-  for (var sy=y+22; sy<y+h-6; sy+=22){
-    ctx.moveTo(x, sy); ctx.lineTo(x+w, sy);
+  for (var sy=house.y-10; sy<house.y+house.h+16; sy+=22){
+    ctx.moveTo(house.x-20, sy); ctx.lineTo(house.x+house.w+20, sy);
   }
   ctx.stroke();
   ctx.restore();
-  /* 용마루 */
+  /* 용마루: 날개를 따라 꺾이는 선 */
   ctx.strokeStyle = tower ? "#7fb2d9" : "#c97a5e";
-  ctx.lineWidth = 6; ctx.lineCap = "round";
+  ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round";
   ctx.beginPath();
-  if (tower){
-    ctx.moveTo(house.cx, y+12); ctx.lineTo(house.cx, y+h-12);
-  } else {
-    ctx.moveTo(x+12, house.cy); ctx.lineTo(x+w-12, house.cy);
-  }
+  house.ridge.forEach(function(pt, i){
+    if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+  });
   ctx.stroke();
   ctx.strokeStyle = tower ? "#101f30" : "#3d1c12"; ctx.lineWidth = 3;
-  roundRect(x, y, w, h, 14); ctx.stroke();
-  if (tower){
-    /* 다락 둥근 창 + 양쪽 작은 창 */
-    ctx.fillStyle = "#fde68a";
-    ctx.beginPath(); ctx.arc(house.cx, house.cy, 17, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "#101f30"; ctx.lineWidth = 3.4; ctx.stroke();
-    ctx.strokeStyle = "rgba(16,31,48,.85)"; ctx.lineWidth = 2.6;
+  housePolyPath(house.roofPts); ctx.stroke();
+  /* 창문 두 개 */
+  house.windows.forEach(function(pt){
+    ctx.fillStyle = tower ? "#bae6fd" : "#fde68a";
+    roundRect(pt.x-17, pt.y-14, 34, 28, 5); ctx.fill();
+    ctx.strokeStyle = tower ? "#101f30" : "#3d1c12"; ctx.lineWidth = 3;
+    roundRect(pt.x-17, pt.y-14, 34, 28, 5); ctx.stroke();
+    ctx.strokeStyle = "rgba(16,31,48,.8)"; ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(house.cx-17, house.cy); ctx.lineTo(house.cx+17, house.cy);
-    ctx.moveTo(house.cx, house.cy-17); ctx.lineTo(house.cx, house.cy+17);
+    ctx.moveTo(pt.x, pt.y-14); ctx.lineTo(pt.x, pt.y+14);
+    ctx.moveTo(pt.x-17, pt.y); ctx.lineTo(pt.x+17, pt.y);
     ctx.stroke();
-    [-1,1].forEach(function(side){
-      var wx = house.cx + side*(w/2-52), wy = house.cy - 74;
-      ctx.fillStyle = "#bae6fd";
-      roundRect(wx-15, wy-19, 30, 38, 5); ctx.fill();
-      ctx.strokeStyle = "#101f30"; ctx.lineWidth = 3;
-      roundRect(wx-15, wy-19, 30, 38, 5); ctx.stroke();
-      ctx.strokeStyle = "rgba(16,31,48,.8)"; ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(wx, wy-19); ctx.lineTo(wx, wy+19);
-      ctx.moveTo(wx-15, wy); ctx.lineTo(wx+15, wy);
-      ctx.stroke();
-      /* 창 지붕 */
-      ctx.fillStyle = "#1d3550";
-      ctx.beginPath();
-      ctx.moveTo(wx-21, wy-19); ctx.lineTo(wx, wy-34);
-      ctx.lineTo(wx+21, wy-19); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "#101f30"; ctx.lineWidth = 2.4; ctx.stroke();
-    });
-  } else {
-    /* 오두막 창문 두 개 */
-    [-1,1].forEach(function(side){
-      var wx2 = house.cx + side*(w/2-64), wy2 = house.cy + 44;
-      ctx.fillStyle = "#fde68a";
-      roundRect(wx2-19, wy2-15, 38, 30, 5); ctx.fill();
-      ctx.strokeStyle = "#3d1c12"; ctx.lineWidth = 3;
-      roundRect(wx2-19, wy2-15, 38, 30, 5); ctx.stroke();
-      ctx.strokeStyle = "rgba(61,28,18,.85)"; ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(wx2, wy2-15); ctx.lineTo(wx2, wy2+15);
-      ctx.moveTo(wx2-19, wy2); ctx.lineTo(wx2+19, wy2);
-      ctx.stroke();
-    });
-  }
-  /* 굴뚝 (집 크기에 맞춰 안쪽으로) */
-  var chX = house.cx + (house.cx > ARENA_CX ? 1 : -1) *
-            Math.min(72, house.w*0.28) - 12;
-  var chY = house.cy + (house.cy > ARENA_CY ? -1 : 1) *
-            Math.min(62, house.h*0.30) - 12;
+  });
+  /* 굴뚝 */
   ctx.fillStyle = tower ? "#94a3b8" : "#7b8ca6";
-  roundRect(chX, chY, 24, 24, 4); ctx.fill();
+  roundRect(house.chimney.x-12, house.chimney.y-12, 24, 24, 4); ctx.fill();
   ctx.strokeStyle = "#3d2a16"; ctx.lineWidth = 2.5;
-  roundRect(chX, chY, 24, 24, 4); ctx.stroke();
+  roundRect(house.chimney.x-12, house.chimney.y-12, 24, 24, 4); ctx.stroke();
   ctx.fillStyle = "#2b2118";
-  roundRect(chX+5, chY+5, 14, 14, 3); ctx.fill();
+  roundRect(house.chimney.x-7, house.chimney.y-7, 14, 14, 3); ctx.fill();
+  ctx.restore();
+}
+/* 웅덩이(정적): 진흙 테두리 + 물웅덩이 + 갈대 */
+function drawPuddle(z, idx){
+  ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(z.a);
+  ctx.fillStyle = "rgba(58,44,28,.55)";
+  ctx.beginPath(); ctx.ellipse(3, 6, z.rx+11, z.ry+9, 0, 0, Math.PI*2);
+  ctx.fill();
+  var water = ctx.createRadialGradient(-z.rx*0.25, -z.ry*0.3, 8,
+                                       0, 0, z.rx);
+  water.addColorStop(0, "rgba(125,211,252,.78)");
+  water.addColorStop(0.55, "rgba(56,150,205,.72)");
+  water.addColorStop(1, "rgba(3,80,130,.78)");
+  ctx.fillStyle = water;
+  ctx.beginPath(); ctx.ellipse(0, 0, z.rx, z.ry, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(186,230,253,.65)"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(0, 0, z.rx-2, z.ry-2, 0, 0, Math.PI*2);
+  ctx.stroke();
+  /* 하늘 반사 */
+  ctx.fillStyle = "rgba(224,242,254,.4)";
+  ctx.beginPath();
+  ctx.ellipse(-z.rx*0.32, -z.ry*0.34, z.rx*0.34, z.ry*0.2, -0.25,
+              0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = "rgba(224,242,254,.25)";
+  ctx.beginPath();
+  ctx.ellipse(z.rx*0.3, z.ry*0.3, z.rx*0.22, z.ry*0.14, -0.25,
+              0, Math.PI*2);
+  ctx.fill();
+  /* 테두리 돌멩이 */
+  for (var si=0; si<6; si++){
+    var sa2 = bushHash(idx*47.3 + si*19.7)*Math.PI*2;
+    var sx2 = Math.cos(sa2)*(z.rx+4), sy2 = Math.sin(sa2)*(z.ry+4);
+    ctx.fillStyle = "rgba(141,155,175,.8)";
+    ctx.beginPath();
+    ctx.ellipse(sx2, sy2, 6+bushHash(idx+si*7.1)*5, 4, sa2, 0, Math.PI*2);
+    ctx.fill();
+  }
+  /* 갈대 */
+  ctx.strokeStyle = "rgba(74,160,92,.9)"; ctx.lineWidth = 2.6;
+  ctx.lineCap = "round";
+  for (var gi=0; gi<7; gi++){
+    var ga = bushHash(idx*31.9 + gi*23.3)*Math.PI*2;
+    var gx = Math.cos(ga)*(z.rx-4), gy = Math.sin(ga)*(z.ry-3);
+    var lean = (bushHash(idx*13.7 + gi*5.9) - 0.5)*10;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.quadraticCurveTo(gx+lean*0.4, gy-13, gx+lean, gy-24);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+/* 엘리트 둥지(정적): 가장자리를 원형으로 뚫은 공터.
+   돌 테두리 + 흙바닥 + 금빛 룬 원으로 엘리트 자리임을 알린다 */
+function drawElitePit(pit, idx){
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(ARENA_CX, ARENA_CY, ARENA_R, 0, Math.PI*2);
+  ctx.clip();
+  ctx.translate(pit.x, pit.y);
+  var soil = ctx.createRadialGradient(0, 0, 20, 0, 0, pit.r);
+  soil.addColorStop(0, "#5d4a33");
+  soil.addColorStop(0.72, "#4a3a28");
+  soil.addColorStop(1, "#382b1e");
+  ctx.fillStyle = soil;
+  ctx.beginPath(); ctx.arc(0, 0, pit.r, 0, Math.PI*2); ctx.fill();
+  /* 흙 얼룩 */
+  for (var di=0; di<14; di++){
+    var da = bushHash(idx*61.7 + di*17.3)*Math.PI*2;
+    var dd = Math.sqrt(bushHash(idx*29.1 + di*11.9))*pit.r*0.82;
+    ctx.fillStyle = di % 2 ? "rgba(30,22,14,.35)" : "rgba(140,115,80,.28)";
+    ctx.beginPath();
+    ctx.ellipse(Math.cos(da)*dd, Math.sin(da)*dd,
+                16+bushHash(di*7.7+idx)*26, 9+bushHash(di*3.1)*12,
+                da, 0, Math.PI*2);
+    ctx.fill();
+  }
+  /* 금빛 룬 원 */
+  ctx.strokeStyle = "rgba(245,197,66,.55)"; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.arc(0, 0, pit.r*0.62, 0, Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = "rgba(245,197,66,.3)"; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.arc(0, 0, pit.r*0.44, 0, Math.PI*2); ctx.stroke();
+  for (var ri=0; ri<12; ri++){
+    var ra2 = ri*Math.PI/6;
+    ctx.save();
+    ctx.translate(Math.cos(ra2)*pit.r*0.53, Math.sin(ra2)*pit.r*0.53);
+    ctx.rotate(ra2 + Math.PI/4);
+    ctx.fillStyle = "rgba(245,197,66,.65)";
+    ctx.fillRect(-4.5, -4.5, 9, 9);
+    ctx.restore();
+  }
+  /* 돌 테두리 */
+  for (var si2=0; si2<26; si2++){
+    var sa3 = si2/26*Math.PI*2 + bushHash(idx*13.3+si2)*0.12;
+    var sr = pit.r - 4 + bushHash(si2*5.3+idx)*8;
+    ctx.save();
+    ctx.translate(Math.cos(sa3)*sr, Math.sin(sa3)*sr);
+    ctx.rotate(sa3);
+    ctx.fillStyle = si2 % 2 ? "#6d7c90" : "#55647a";
+    roundRect(-13, -8, 26, 16, 6); ctx.fill();
+    ctx.strokeStyle = "rgba(15,23,42,.65)"; ctx.lineWidth = 2;
+    roundRect(-13, -8, 26, 16, 6); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.22)";
+    roundRect(-10, -6, 20, 5, 3); ctx.fill();
+    ctx.restore();
+  }
   ctx.restore();
 }
 /* 정적 맵 레이어: 숲·잔디·낭떠러지·다리·부쉬·엄폐물처럼 변하지 않는
@@ -77787,10 +78257,10 @@ function drawStaticMapLayer(viewL, viewR, viewT, viewB, inView){
   dirtPath([[0,1090],[0,0],[0,-1090]], 66);            /* 중앙 길 */
   dirtPath([[-645,880],[-645,0],[-645,-880]], 52);     /* 왼쪽 다리 길 */
   dirtPath([[645,880],[645,0],[645,-880]], 52);        /* 오른쪽 다리 길 */
-  dirtPath([[-645,430],[-430,620],[-675,600]], 40);    /* 집 앞 곁길 */
-  dirtPath([[645,430],[430,620],[675,600]], 40);
-  dirtPath([[-645,-430],[-430,-620],[-675,-600]], 40);
-  dirtPath([[645,-430],[430,-620],[675,-600]], 40);
+  dirtPath([[-645,405],[-430,620],[-675,620]], 40);    /* 집 앞 곁길 */
+  dirtPath([[645,405],[430,620],[675,620]], 40);
+  dirtPath([[-645,-405],[-430,-620],[-675,-620]], 40);
+  dirtPath([[645,-405],[430,-620],[675,-620]], 40);
   /* 꽃 초원: 스폰 길 부쉬와 가장자리 쪽 밝은 잔디 덩어리 */
   [[-430,800],[430,800],[-430,-800],[430,-800],
    [-920,620],[920,620],[-920,-620],[920,-620]].forEach(function(mp){
@@ -77842,11 +78312,18 @@ function drawStaticMapLayer(viewL, viewR, viewT, viewB, inView){
     ctx.fill();
   });
   ctx.restore();
+  /* 엘리트 둥지 원형 공터 */
+  for (var epi=0; epi<ELITE_PITS.length; epi++)
+    if (inView(ELITE_PITS[epi].x, ELITE_PITS[epi].y, ELITE_PITS[epi].r + 60))
+      drawElitePit(ELITE_PITS[epi], epi);
+  /* 가장자리 웅덩이 */
+  for (var pdi=0; pdi<PUDDLES.length; pdi++)
+    if (inView(PUDDLES[pdi].x, PUDDLES[pdi].y, PUDDLES[pdi].rx + 50))
+      drawPuddle(PUDDLES[pdi], pdi);
   /* 강과 다리, 집 바닥 */
   drawRiverBase();
   for (var hfi=0; hfi<HOUSES.length; hfi++)
-    if (inView(HOUSES[hfi].cx, HOUSES[hfi].cy,
-               Math.max(HOUSES[hfi].w, HOUSES[hfi].h)/2 + 70))
+    if (inView(HOUSES[hfi].cx, HOUSES[hfi].cy, HOUSES[hfi].viewR))
       drawHouseFloor(HOUSES[hfi]);
   /* 중앙 원 (중앙 다리 위) */
   ctx.fillStyle = "rgba(232,196,118,.1)";
@@ -77913,6 +78390,37 @@ function drawStaticMapLayer(viewL, viewR, viewT, viewB, inView){
 function drawDynamicMapOverlay(viewL, viewR, viewT, viewB, inView){
   /* 강물 흐름 */
   drawRiverFlow(inView);
+  /* 웅덩이 물결: 잔잔히 퍼지는 타원 + 밟고 지나가는 발밑 물결 */
+  for (var pwi=0; pwi<PUDDLES.length; pwi++){
+    var pz = PUDDLES[pwi];
+    if (!inView(pz.x, pz.y, pz.rx + 50)) continue;
+    ctx.save(); ctx.translate(pz.x, pz.y); ctx.rotate(pz.a);
+    for (var pk=0; pk<2; pk++){
+      var phase = (nowMs()/1600 + pwi*0.37 + pk*0.5) % 1;
+      var pr2 = 0.22 + phase*0.68;
+      ctx.strokeStyle = "rgba(186,230,253,"+((1-phase)*0.4)+")";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, pz.rx*pr2, pz.ry*pr2, 0, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (sim && sim.players){
+    for (var ppi=0; ppi<sim.players.length; ppi++){
+      var pp = sim.players[ppi];
+      if (!pp || !pp.alive || (pp.airT || 0) > 0) continue;
+      if (!puddleAt(pp.x, pp.y)) continue;
+      var splashPhase = (nowMs()/520 + ppi*0.5) % 1;
+      ctx.strokeStyle = "rgba(224,242,254,"+((1-splashPhase)*0.75)+")";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(pp.x, pp.y + playerRadius(pp)*0.55,
+                  12 + splashPhase*30, 6 + splashPhase*14,
+                  0, 0, Math.PI*2);
+      ctx.stroke();
+    }
+  }
   /* 좁아지는 구역: 구역 밖을 붉게 덮고 경계 링을 또렷하게 */
   var zoneR = sim.zoneR === undefined ? ARENA_R : sim.zoneR;
   if (zoneR < ARENA_R - 1){
@@ -79696,8 +80204,7 @@ function render(dt){
     var foeHouse = houseAt(positions[1-myIndex].x, positions[1-myIndex].y);
     for (var hri=0; hri<HOUSES.length; hri++){
       var house = HOUSES[hri];
-      if (!inView(house.cx, house.cy,
-                  Math.max(house.w, house.h)/2 + 80)) continue;
+      if (!inView(house.cx, house.cy, house.viewR)) continue;
       drawHouseRoof(house, house === myHouse ? 0.36
                         : (house === foeHouse ? 0.88 : 0.74));
     }
