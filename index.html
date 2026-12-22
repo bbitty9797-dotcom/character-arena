@@ -1417,6 +1417,11 @@ var shake = 0, hitVignette = 0, shakePhase = 0;
 var shakeDirX = 0, shakeDirY = 0; /* 명중 방향으로 밀리는 화면 흔들림 */
 var impactFlashes = []; /* 명중 순간 번쩍이는 충격 섬광 */
 var hitStopT = 0;       /* 아주 짧은 히트스톱 (시뮬레이션만 잠깐 늦춘다) */
+var killFx = [];        /* 처치 연출: 금빛 충격파·빛기둥 (죽인 쪽 화면에만) */
+var killScreen = null;  /* 처치 순간 화면 전체 연출 {kind:"win"|"lose",t,dur} */
+var killSlowT = 0;      /* 죽인 쪽 짧은 슬로모션 느낌 (이펙트 시간만 늦춘다) */
+var reducedMotionFx = !!(window.matchMedia &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 var renderDt = 1/60;    /* 모션 위상 계산용 프레임 간격 */
 var visualMotion = [{phase:0, prevSpeed:0, stopT:0},
                     {phase:2.1, prevSpeed:0, stopT:0}]; /* 달리기·멈춤 모션 상태 */
@@ -1537,6 +1542,7 @@ function resetMatch(){
   }
   visualSwings = []; rings = []; floaters = []; guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; beams = []; tracers = [];
   impactFlashes = []; hitStopT = 0; shake = 0; hitVignette = 0;
+  killFx = []; killScreen = null; killSlowT = 0;
   sim.phase = "countdown"; sim.countdown = 2.4;
   sim.players[0].prot = 1.2; sim.players[1].prot = 1.2;
   particles = [];
@@ -2023,6 +2029,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
   }
   pushEvent({t:"death", x:target.x, y:target.y, who:targetIdx, by:attackerIdx,
              heal:Math.round(killHealAmt),
+             final:attacker.score >= WIN_KILLS ? 1 : 0,
              kx:attacker.x, ky:attacker.y});
   if (attacker.score >= WIN_KILLS){
     sim.phase = "ended"; sim.winner = attackerIdx; sim.bullets = []; sim.minions = []; sim.strikes = []; sim.zones = []; sim.scraps = [];
@@ -5621,18 +5628,40 @@ function playEventSound(ev){
     tone(pickPitch, pickPitch*1.55, 0.12, "triangle", 0.04);
     tone(pickPitch*1.55, pickPitch*2.05, 0.1, "sine", 0.03, 0.05);
   } else if (ev.t === "death"){
-    /* 펑: 짧은 파열음 + 낮은 몸통 울림 + 연기처럼 퍼지는 노이즈 */
-    noiseBurst(0.10, mine?0.16:0.13, 3400, 0, "bandpass", 900);
-    noiseBurst(0.42, mine?0.13:0.105, 780, 0.01, "lowpass", 130);
-    thump(mine?0.14:0.11, 105, 0.5);
+    /* 펑: 짧은 파열음 + 낮은 몸통 울림 + 연기처럼 퍼지는 노이즈.
+       죽인 쪽은 낮은 북 두 번에 짧은 팡파레, 죽은 쪽은 어둡게
+       가라앉는 낮은 음으로 갈라 1초 안에 끝낸다 */
+    var iKilledSnd = !mine && ev.by === myIndex;
+    noiseBurst(0.10, mine?0.16:0.14, 3400, 0, "bandpass", 900);
+    noiseBurst(0.42, mine?0.13:0.11, 780, 0.01, "lowpass", 130);
+    thump(mine?0.14:0.12, 105, 0.5);
     tone(300, 54, 0.42, "triangle", mine?0.065:0.05, 0.015);
-    if (!mine){ /* 처치 성공: 짧은 상승음 + 회복 차임 */
-      tone(784, 784, 0.12, "sine", 0.042, 0.12);
-      tone(1046, 1046, 0.18, "sine", 0.045, 0.22);
-      if (ev.heal > 0){
-        tone(659, 988, 0.2, "sine", 0.04, 0.3);
-        tone(988, 1318, 0.22, "triangle", 0.032, 0.4);
+    if (iKilledSnd){
+      /* 웅장한 북: 깊게 한 번, 이어서 한 번 더 */
+      thump(0.17, 92, 0.55, 0.02);
+      tone(58, 34, 0.6, "sine", 0.15, 0.02);
+      thump(0.12, 110, 0.42, 0.17);
+      tone(73, 41, 0.45, "sine", 0.1, 0.17);
+      if (!ev.final){ /* 최종 킬은 승리 팡파레(end)가 이어받는다 */
+        /* 금관처럼 짧게 찌르는 화음 + 한 음 더 치솟는다 */
+        [392,523,659].forEach(function(f){
+          tone(f, f, 0.34, "sawtooth", 0.027, 0.19, 2400);
+          tone(f*2, f*2, 0.26, "sine", 0.013, 0.19);
+        });
+        tone(784, 784, 0.42, "sawtooth", 0.03, 0.37, 2800);
+        tone(1568, 1568, 0.3, "sine", 0.015, 0.37);
+        noiseBurst(0.35, 0.016, 6500, 0.37, "highpass", 9000);
       }
+      if (ev.heal > 0){ /* 체력 회복 차임은 팡파레 꼬리에 얹는다 */
+        tone(659, 988, 0.2, "sine", 0.036, 0.52);
+        tone(988, 1318, 0.22, "triangle", 0.028, 0.62);
+      }
+    } else if (mine){
+      /* 죽은 쪽: 북 한 번과 함께 음이 바닥으로 가라앉는다 */
+      thump(0.15, 78, 0.7, 0.03);
+      tone(233, 58, 0.85, "sawtooth", 0.048, 0.05, 900);
+      tone(117, 49, 0.9, "triangle", 0.06, 0.05);
+      noiseBurst(0.7, 0.05, 420, 0.08, "lowpass", 90);
     }
   } else if (ev.t === "respawn"){
     tone(440, 660, 0.16, "sine", mine?0.045:0.028);
@@ -5750,19 +5779,61 @@ function handleEvent(ev){
     }
     else if (bigHit) shake = Math.max(shake, 3.5);
   } else if (ev.t === "death"){
-    /* 죽은 자리에서 펑: 섬광 + 연기 구름 + 캐릭터 색 파편 + 충격 링 */
-    spawnImpactFlash(ev.x, ev.y, "#fff7d6", 92, Math.random()*Math.PI, 1.5);
+    /* 죽은 자리에서 펑: 섬광 + 연기 구름 + 캐릭터 색 파편 + 충격 링.
+       그 위에 죽인 쪽 화면은 금빛 충격파·빛기둥·짧은 슬로모션으로
+       웅장하게, 죽은 쪽 화면은 어둡게 가라앉는 연출로 가른다.
+       어느 쪽이든 1초 안팎에 끝나고 체력 80% 회복·2초 무적은 그대로다 */
+    var iDied = ev.who === myIndex;
+    var iKilled = !iDied && ev.by === myIndex;
+    var upAng = mode === "guest" ? Math.PI/2 : -Math.PI/2; /* 화면 위 (월드) */
+    spawnImpactFlash(ev.x, ev.y, iKilled ? "#fde68a" : "#fff7d6",
+                     iKilled ? 112 : 92, Math.random()*Math.PI, 1.5);
     if (ev.who === myIndex || ev.by === myIndex)
       hitStopT = Math.max(hitStopT, 0.11);
-    spawnParticles(ev.x, ev.y, "rgba(203,213,225,.85)", 20, 150, 0.95, 10, "dot");
-    spawnParticles(ev.x, ev.y, "rgba(100,116,139,.8)", 14, 105, 1.05, 12, "dot");
+    spawnParticles(ev.x, ev.y, "rgba(203,213,225,.85)",
+                   iKilled ? 14 : 20, 150, 0.95, 10, "dot");
+    spawnParticles(ev.x, ev.y, iDied ? "rgba(51,65,85,.85)"
+                                      : "rgba(100,116,139,.8)",
+                   14, 105, 1.05, 12, "dot");
     spawnParticles(ev.x, ev.y, COLORS[ev.who], 26, 400, 0.75, 5, "spark");
     spawnParticles(ev.x, ev.y, "#f8fafc", 12, 270, 0.55, 3.5, "glow");
-    spawnParticles(ev.x, ev.y, "#f5c542", 10, 310, 0.6, 3.5, "glow");
+    if (!iDied)
+      spawnParticles(ev.x, ev.y, "#f5c542", 10, 310, 0.6, 3.5, "glow");
     spawnRing(ev.x, ev.y, "rgba(255,255,255,.95)", 112, 0.5, 6);
     spawnRing(ev.x, ev.y, COLORS[ev.who], 88, 0.58, 5);
-    spawnRing(ev.x, ev.y, "#f5c542", 56, 0.45, 3.5);
-    /* 죽인 쪽 보상 표시: 금빛 무적 링 + 회복 십자(회복했을 때만) */
+    spawnRing(ev.x, ev.y, iDied ? "rgba(148,163,184,.8)" : "#f5c542",
+              56, 0.45, 3.5);
+    if (iKilled){
+      /* 금빛 충격파 두 겹 + 죽은 자리에서 솟는 빛기둥 */
+      killFx.push({ kind:"shock", x:ev.x, y:ev.y, delay:0,
+                    maxR:ev.final ? 232 : 196, life:0.8, maxLife:0.8 });
+      killFx.push({ kind:"shock", x:ev.x, y:ev.y, delay:0.15,
+                    maxR:138, life:0.68, maxLife:0.68 });
+      killFx.push({ kind:"pillar", x:ev.x, y:ev.y, delay:0.04,
+                    life:0.95, maxLife:0.95 });
+      if (killFx.length > 9) killFx.splice(0, killFx.length-9);
+      spawnParticles(ev.x, ev.y, "#f5c542", 22, 480, 0.6, 4.2, "spark");
+      spawnParticles(ev.x, ev.y, "#fde68a", 18, 340, 0.85, 4, "glow",
+                     upAng, 0.55);
+      spawnParticles(ev.x, ev.y, "#ffffff", 8, 260, 0.7, 3.4, "glow",
+                     upAng, 0.4);
+      killScreen = { kind:"win", t:0, dur:1.0 };
+      if (!reducedMotionFx) killSlowT = 0.5; /* 이펙트만 잠깐 늦춘다 */
+      shake = Math.max(shake, 7);
+      if (navigator.vibrate) navigator.vibrate([40,45,80]);
+    } else if (iDied){
+      /* 어두운 연기가 아래로 가라앉고 화면이 함께 어두워진다 */
+      spawnParticles(ev.x, ev.y, "rgba(30,41,59,.85)", 16, 90, 1.0, 11,
+                     "dot", upAng + Math.PI, 0.9);
+      killScreen = { kind:"lose", t:0, dur:1.05 };
+      hitVignette = 0.9; shake = 11;
+      if (navigator.vibrate) navigator.vibrate([70,40,90]);
+    } else {
+      shake = Math.max(shake, 6);
+      if (navigator.vibrate) navigator.vibrate(35);
+    }
+    /* 죽인 쪽 보상 표시: 금빛 무적 링 + 회복 십자(회복했을 때만).
+       무적 중이라는 정보라 양쪽 화면 모두에 보여준다 */
     if (isFinite(ev.kx) && isFinite(ev.ky)){
       spawnRing(ev.kx, ev.ky, "rgba(253,224,71,.95)", 68, 0.55, 5);
       spawnParticles(ev.kx, ev.ky, "#fde68a", 14, 190, 0.6, 4, "glow");
@@ -5771,10 +5842,6 @@ function handleEvent(ev){
         spawnParticles(ev.kx, ev.ky, "#bbf7d0", 8, 140, 0.55, 3.6, "glow");
       }
     }
-    if (ev.who === myIndex){ hitVignette = 0.9; shake = 11;
-      if (navigator.vibrate) navigator.vibrate([70,40,90]); }
-    else { shake = Math.max(shake, 6);
-      if (navigator.vibrate) navigator.vibrate(35); }
   } else if (ev.t === "spark"){
     endTracer(ev.who, ev.kind, ev.x, ev.y);
     spawnParticles(ev.x, ev.y, "#c7d0da", 9, 240, 0.26, 2.8, "spark",
@@ -10823,6 +10890,28 @@ function render(dt){
   /* 히트스톱 중에는 이펙트 시간도 함께 늦춰 명중 순간이 한 박자로 걸린다.
      카메라·흔들림은 실제 시간으로 움직여 조작감은 유지한다 */
   var fxDt = hitStopT > 0 ? dt*0.45 : dt;
+  /* 처치 연출 진행: 죽인 쪽은 이펙트 시간만 늦춰 짧은 슬로모션 느낌을
+     내고(시뮬레이션·조작은 그대로), 화면은 살짝 당겨졌다 풀린다.
+     죽은 쪽은 반대로 살짝 멀어지며 어둡게 가라앉는다. 1초 안팎 */
+  if (killSlowT > 0){
+    killSlowT = Math.max(0, killSlowT - dt);
+    fxDt *= 0.38;
+    renderDt *= 0.55;
+  }
+  var killEnv = 0, killKind = "", killZoom = 1;
+  if (killScreen){
+    killScreen.t += dt;
+    var killProg = killScreen.t / killScreen.dur;
+    if (killProg >= 1) killScreen = null;
+    else {
+      killKind = killScreen.kind;
+      killEnv = killProg < 0.18 ? killProg/0.18
+        : Math.pow(1 - (killProg-0.18)/0.82, 1.35);
+      if (!reducedMotionFx)
+        killZoom = killKind === "win" ? 1 + 0.05*killEnv
+                                      : 1 - 0.028*killEnv;
+    }
+  }
   /* 내 캐릭터(게스트는 예측 위치)를 화면 중심에 두는 추적 카메라.
      맵이 움직이는 느낌이 나도록 살짝 부드럽게 따라가되 중심에서 벗어나지 않는다. */
   var positions, bullets;
@@ -10868,6 +10957,7 @@ function render(dt){
   ctx.fillRect(0, 0, view.cw, view.ch);
   ctx.translate(view.cw/2, view.ch/2);
   ctx.scale(view.scale, view.scale);
+  if (killZoom !== 1) ctx.scale(killZoom, killZoom);
   if (mode === "guest") ctx.rotate(Math.PI); /* 게스트: 자기 진영이 아래쪽 */
   ctx.translate(-cam.x, -cam.y);
   if (shake > 0.2 || Math.abs(shakeDirX) > 0.2 || Math.abs(shakeDirY) > 0.2){
@@ -12225,6 +12315,65 @@ function render(dt){
     ctx.restore();
   }
   ctx.globalAlpha = 1;
+  /* 처치 연출 (죽인 쪽 화면): 금빛 충격파와 빛기둥.
+     슬로모션과 무관하게 실제 시간으로 진행해 1초 안에 끝난다 */
+  for (var kfi=killFx.length-1; kfi>=0; kfi--){
+    var kf = killFx[kfi];
+    if (kf.delay > 0){ kf.delay -= dt; continue; }
+    kf.life -= dt;
+    if (kf.life <= 0){ killFx.splice(kfi,1); continue; }
+    var kfProg = 1 - kf.life/kf.maxLife;
+    var kfEnv = kfProg < 0.15 ? kfProg/0.15
+      : Math.pow(1 - (kfProg-0.15)/0.85, 1.3);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    if (kf.kind === "shock"){
+      var kfR = kf.maxR*(1 - Math.pow(1-kfProg, 3));
+      ctx.globalAlpha = (1-kfProg)*0.8;
+      ctx.strokeStyle = "#f5c542";
+      ctx.lineWidth = Math.max(1.5, 11*(1-kfProg) + 2);
+      ctx.beginPath(); ctx.arc(kf.x, kf.y, kfR, 0, Math.PI*2); ctx.stroke();
+      ctx.globalAlpha = (1-kfProg)*0.55;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(1, 4.5*(1-kfProg) + 1);
+      ctx.beginPath(); ctx.arc(kf.x, kf.y, kfR*0.92, 0, Math.PI*2);
+      ctx.stroke();
+    } else { /* pillar: 죽은 자리에서 화면 위로 솟는 금빛 기둥 */
+      var kfUp = mode === "guest" ? 1 : -1;
+      var kfH = 360*(0.5 + 0.5*(1 - Math.pow(1-kfProg, 2)));
+      var kfW = 30*(0.75 + 0.45*kfEnv); /* 반폭: 솟을 때 굵고 풀리며 얇아진다 */
+      var kfTopY = kf.y + kfUp*kfH;
+      var kfGrad = ctx.createLinearGradient(kf.x, kf.y, kf.x, kfTopY);
+      kfGrad.addColorStop(0, "rgba(245,197,66,"+(0.5*kfEnv)+")");
+      kfGrad.addColorStop(0.55, "rgba(253,224,71,"+(0.26*kfEnv)+")");
+      kfGrad.addColorStop(1, "rgba(253,224,71,0)");
+      ctx.fillStyle = kfGrad;
+      ctx.beginPath();
+      ctx.moveTo(kf.x-kfW, kf.y);
+      ctx.lineTo(kf.x-kfW*0.45, kfTopY);
+      ctx.lineTo(kf.x+kfW*0.45, kfTopY);
+      ctx.lineTo(kf.x+kfW, kf.y);
+      ctx.closePath(); ctx.fill();
+      var kfCore = ctx.createLinearGradient(kf.x, kf.y, kf.x, kfTopY);
+      kfCore.addColorStop(0, "rgba(255,255,255,"+(0.65*kfEnv)+")");
+      kfCore.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = kfCore;
+      ctx.beginPath();
+      ctx.moveTo(kf.x-kfW*0.38, kf.y);
+      ctx.lineTo(kf.x-kfW*0.16, kfTopY);
+      ctx.lineTo(kf.x+kfW*0.16, kfTopY);
+      ctx.lineTo(kf.x+kfW*0.38, kf.y);
+      ctx.closePath(); ctx.fill();
+      /* 발밑 빛 웅덩이 */
+      ctx.globalAlpha = 0.5*kfEnv;
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath();
+      ctx.ellipse(kf.x, kf.y, kfW*1.9, kfW*0.72, 0, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
   /* 화면 비네트: 가장자리를 눌러 중앙 전투에 시선을 모은다 */
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   var vig = ctx.createRadialGradient(
@@ -12277,6 +12426,37 @@ function render(dt){
     ctx.lineWidth = 13;
     ctx.strokeRect(0, 0, view.cw, view.ch);
     hitVignette *= Math.exp(-dt*7);
+  }
+  /* 처치 순간 화면 전체 연출: 죽인 쪽은 가장자리에서 금빛이 번지고,
+     죽은 쪽은 아래부터 어둠이 차올라 가라앉는다 */
+  if (killKind && killEnv > 0.01){
+    var killA = killEnv*(reducedMotionFx ? 0.6 : 1);
+    if (killKind === "win"){
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      var killGlow = ctx.createRadialGradient(
+        view.cw/2, view.ch/2, Math.min(view.cw, view.ch)*0.34,
+        view.cw/2, view.ch/2, Math.max(view.cw, view.ch)*0.75);
+      killGlow.addColorStop(0, "rgba(253,224,71,0)");
+      killGlow.addColorStop(1, "rgba(245,197,66,"+(0.22*killA)+")");
+      ctx.fillStyle = killGlow;
+      ctx.fillRect(0, 0, view.cw, view.ch);
+      var killWash = ctx.createLinearGradient(0, 0, 0, view.ch*0.5);
+      killWash.addColorStop(0, "rgba(253,224,71,"+(0.1*killA)+")");
+      killWash.addColorStop(1, "rgba(253,224,71,0)");
+      ctx.fillStyle = killWash;
+      ctx.fillRect(0, 0, view.cw, view.ch*0.5);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "rgba(2,4,12,"+(0.34*killA)+")";
+      ctx.fillRect(0, 0, view.cw, view.ch);
+      var killSink = ctx.createLinearGradient(0, 0, 0, view.ch);
+      killSink.addColorStop(0, "rgba(2,4,12,"+(0.12*killA)+")");
+      killSink.addColorStop(0.55, "rgba(2,4,12,"+(0.3*killA)+")");
+      killSink.addColorStop(1, "rgba(1,2,8,"+(0.62*killA)+")");
+      ctx.fillStyle = killSink;
+      ctx.fillRect(0, 0, view.cw, view.ch);
+    }
   }
 }
 
