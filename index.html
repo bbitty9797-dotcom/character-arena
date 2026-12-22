@@ -71,7 +71,7 @@
   #topRight{ position:absolute; z-index:30; right:18px;
     top:calc(14px + env(safe-area-inset-top,0px));
     display:flex; align-items:center; gap:7px; }
-  /* 킬 스코어: 초록 점=나, 빨강 점=상대. 두 개를 채우면 승리 */
+  /* 킬 스코어: 초록 점=나, 빨강 점=상대. 세 개를 채우면 승리 */
   #killDots{ display:none; align-items:center; gap:7px; padding:9px 10px;
     border-radius:99px; background:rgba(10,20,40,.55);
     border:1px solid rgba(200,170,110,.45); pointer-events:none; }
@@ -84,6 +84,57 @@
   #killDots .kdFoe i.on{ background:#f87171; border-color:#fecaca;
     box-shadow:0 0 7px rgba(248,113,113,.9); }
   #killDots .kdSep{ width:1px; height:12px; background:rgba(240,230,210,.45); }
+  /* 코인·장비·구매 바: 왼쪽 위 소리 버튼 아래에 작게 붙인다.
+     장비 슬롯이 곧 구매 버튼이라 따로 상점을 열 필요가 없고,
+     보유 개수는 슬롯 오른쪽 위 배지로, 살 수 있을 때는 금빛 테두리로 알린다. */
+  #itemBar{ position:absolute; z-index:30; left:18px;
+    top:calc(60px + env(safe-area-inset-top,0px));
+    display:none; align-items:stretch; gap:5px; pointer-events:none; }
+  #stage.playing #itemBar{ display:flex; }
+  #coinChip{ display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-width:40px; padding:3px 5px; border-radius:12px; pointer-events:none;
+    background:rgba(10,20,40,.55); border:1px solid rgba(200,170,110,.45);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 5px 16px rgba(0,0,0,.4); }
+  #coinChip .coinIcon{ font-size:15px; line-height:1.15; }
+  #coinCount{ font-size:12.5px; font-weight:900; color:#f5d78a; line-height:1.15;
+    font-variant-numeric:tabular-nums; text-shadow:0 1px 3px rgba(0,0,0,.9); }
+  #coinChip.canBuy{ border-color:rgba(245,215,138,.95);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 0 12px rgba(245,197,66,.45); }
+  .itemBtn{ position:relative; flex:none; width:42px; height:48px; min-height:48px;
+    padding:3px 0 2px; border-radius:12px; pointer-events:auto; touch-action:none;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+    background:rgba(16,29,51,.62); border:1px solid rgba(200,170,110,.45);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 5px 16px rgba(0,0,0,.4);
+    color:var(--ink); }
+  .itemBtn .itemIcon{ font-size:19px; line-height:1.2; pointer-events:none;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.65)); }
+  .itemBtn .itemName{ font-size:9.5px; font-weight:800; line-height:1.2;
+    color:#e8ddc4; pointer-events:none; text-shadow:0 1px 3px rgba(0,0,0,.9); }
+  .itemBtn .itemCount{ position:absolute; top:-5px; right:-5px; min-width:17px; height:17px;
+    padding:0 4px; border-radius:99px; display:none; align-items:center; justify-content:center;
+    background:linear-gradient(180deg,#e8c476,#b98f45); color:#241a05;
+    font-size:11px; font-weight:900; line-height:1; pointer-events:none;
+    box-shadow:0 2px 6px rgba(0,0,0,.5); font-variant-numeric:tabular-nums; }
+  .itemBtn.owned{ background:rgba(61,79,110,.72); border-color:rgba(232,196,118,.85); }
+  .itemBtn.owned .itemCount{ display:flex; }
+  /* 물약은 장비가 아니라 사면 바로 마신다. 배지에 회복량을 적어 둔다 */
+  .itemBtn.potionBtn .itemCount{ display:flex; background:linear-gradient(180deg,#86efac,#22c55e); }
+  .itemBtn.canBuy{ border-color:#f5d78a;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 0 13px rgba(245,197,66,.55),
+      0 5px 16px rgba(0,0,0,.4); }
+  .itemBtn:disabled{ opacity:.52; }
+  .itemBtn:disabled .itemIcon{ filter:grayscale(.55) drop-shadow(0 2px 3px rgba(0,0,0,.65)); }
+  /* 상대 장비 요약: 킬 점 아래에 한 줄로만, 산 게 있을 때만 보인다 */
+  #foeItems{ position:absolute; z-index:30; right:18px;
+    top:calc(60px + env(safe-area-inset-top,0px));
+    display:none; padding:4px 9px; border-radius:99px; pointer-events:none;
+    background:rgba(10,20,40,.55); border:1px solid rgba(248,113,113,.4);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    font-size:11.5px; font-weight:800; color:#fecaca; white-space:nowrap;
+    font-variant-numeric:tabular-nums; text-shadow:0 1px 3px rgba(0,0,0,.9); }
+  #stage.playing #foeItems.show{ display:block; }
   .hudBtn{ flex:none; width:38px; height:38px; min-height:38px; padding:0;
     border-radius:50%; pointer-events:auto; touch-action:none;
     background:rgba(16,29,51,.72); border:1px solid rgba(200,170,110,.55);
@@ -506,6 +557,10 @@
   @media (max-width:420px){
     #gameTitle{ font-size:11.5px; padding:7px 9px; }
     #killDots{ padding:8px 8px; gap:5px; }
+    #itemBar{ left:12px; gap:4px; }
+    #foeItems{ right:12px; }
+    .itemBtn{ width:38px; }
+    #coinChip{ min-width:34px; }
   }
   @media (max-height:520px){
     :root{ --skill:clamp(68px,21vw,78px); --spell:clamp(48px,14vw,56px); }
@@ -598,9 +653,18 @@
       <button class="hudBtn" id="soundBtn" aria-label="소리 켜기/끄기" aria-pressed="true" title="소리">🔊</button>
     </div>
     <div id="topRight">
-      <div id="killDots" aria-label="킬 스코어 나 0 상대 0"><span class="kdGroup kdMe" id="kdMe"><i></i><i></i></span><span class="kdSep"></span><span class="kdGroup kdFoe" id="kdFoe"><i></i><i></i></span></div>
+      <div id="killDots" aria-label="킬 스코어 나 0 상대 0"><span class="kdGroup kdMe" id="kdMe"><i></i><i></i><i></i></span><span class="kdSep"></span><span class="kdGroup kdFoe" id="kdFoe"><i></i><i></i><i></i></span></div>
       <button class="hudBtn" id="exitBtn" aria-label="게임 나가기" title="나가기" hidden>✕</button>
     </div>
+
+    <div id="itemBar" aria-label="코인과 장비">
+      <div id="coinChip" aria-label="코인 0개"><span class="coinIcon" aria-hidden="true">🪙</span><span id="coinCount">0/5</span></div>
+      <button type="button" class="itemBtn" data-item="0" disabled aria-label="태초의 검 구매, 코인 5개, 공격력 +12%"><span class="itemIcon" aria-hidden="true">⚔️</span><span class="itemName">검</span><span class="itemCount" aria-hidden="true"></span></button>
+      <button type="button" class="itemBtn" data-item="1" disabled aria-label="태초의 방패 구매, 코인 5개, 최대 체력 +25, 방어력 +4%"><span class="itemIcon" aria-hidden="true">🛡️</span><span class="itemName">방패</span><span class="itemCount" aria-hidden="true"></span></button>
+      <button type="button" class="itemBtn" data-item="2" disabled aria-label="태초의 신발 구매, 코인 5개, 이동속도 +8%, 공격속도 +10%"><span class="itemIcon" aria-hidden="true">👟</span><span class="itemName">신발</span><span class="itemCount" aria-hidden="true"></span></button>
+      <button type="button" class="itemBtn potionBtn" data-item="3" disabled aria-label="체력 회복 물약 구매, 코인 1개, 사면 바로 체력 +20 회복"><span class="itemIcon" aria-hidden="true">🧪</span><span class="itemName">물약</span><span class="itemCount" aria-hidden="true">+20</span></button>
+    </div>
+    <div id="foeItems" aria-label="상대 장비"></div>
 
     <div class="edgeGuard left" aria-hidden="true"></div>
     <div class="edgeGuard right" aria-hidden="true"></div>
@@ -632,7 +696,7 @@
         <div class="vsCharTitle" id="vsTitleMe"></div>
         <div class="vsSpell" id="vsSpellMe"></div>
       </div>
-      <div id="vsCenter"><div id="vsText">VS</div><div id="vsSub">3판 2선 전투</div></div>
+      <div id="vsCenter"><div id="vsText">VS</div><div id="vsSub">먼저 3킬 승리</div></div>
       <div class="vsSide vsRight">
         <canvas id="vsCanvasFoe" width="300" height="300" aria-hidden="true"></canvas>
         <div class="vsPlayerName" id="vsNameFoe"></div>
@@ -657,6 +721,7 @@
         <div class="note" id="roomInviteNote" hidden></div>
         <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
         <p style="margin:10px 0 0">넓은 다리 라인에서 <b>기사 웨이브</b>와 함께 대치해요 · 양옆 <b>성벽 뒤 엄폐 공간</b>에 숨을 수 있어요 · <b>타워</b>는 부술 수 없고 공격이 관통해요 · 중앙 <b>✚ 치료 키트</b>는 체력 +32</p>
+        <p style="margin:10px 0 0"><b>먼저 3킬</b>하면 승리해요 · 기사 <b>막타</b>를 치면 🪙 코인 1개, <b>코인 5개</b>로 아이템 1개를 살 수 있어요 (⚔️ 태초의 검 공격력 +12% · 🛡️ 태초의 방패 체력 +25·방어력 +4% · 👟 태초의 신발 이동속도 +8%·공격속도 +10%). 같은 아이템을 겹쳐 살 수 있고, 죽어도 코인과 아이템은 그대로 남아요. 🧪 <b>체력 회복 물약</b>은 코인 1개로 사면 바로 체력이 +20 회복돼요.</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
         <button class="big" id="botBtn">🤖 봇과 연습하기</button>
@@ -726,10 +791,11 @@
    라인에서 대치한다. 카메라는 내 캐릭터를 따라 움직인다. */
 var W = 920, H = 1800, WALL = 30; /* 타워 사거리는 260으로 짧다. 타워 뒤 모서리 쪽은 사거리 밖이라 숨을 수 있다 */
 var LANE_X = 205, LANE_W = 510; /* 다리 라인: x 205~715 (중앙에서 움직일 공간을 조금 넓혔다) */
-var PLAYER_R = 25, SPEED = 190, WIN_KILLS = 2, RESPAWN_TIME = 2.0; /* 기본 이동속도: 템포를 늦추려 221에서 190으로. 캐릭터별 speed 배율과 봇도 이 값을 공유한다 */
+var PLAYER_R = 25, SPEED = 190, WIN_KILLS = 3, RESPAWN_TIME = 2.0; /* 기본 이동속도: 템포를 늦추려 221에서 190으로. 캐릭터별 speed 배율과 봇도 이 값을 공유한다 */
 var KILL_HEAL_FRAC = 0.8, KILL_INVINCIBLE_TIME = 2.0; /* 처치 보상: 체력을 최대의 80%까지 회복(이상이면 그대로) + 2초 무적(prot) */
-/* 한 게임 안에서 먼저 2킬하면 최종 승리. 죽으면 리스폰해 같은 게임에서
-   킬 스코어가 누적되고, 2킬을 먼저 달성하면 바로 승·패가 확정된다. */
+/* 한 게임 안에서 먼저 3킬하면 최종 승리. 죽으면 리스폰해 같은 게임에서
+   킬 스코어가 누적되고, 3킬을 먼저 달성하면 바로 승·패가 확정된다.
+   기사 막타 코인과 아이템도 죽어도 유지돼 한 판 안에서 쌓인다. */
 var SKILLS = {
   miniBasic:{ name:"검 휘두르기", short:"검", icon:"⚔", cd:0 },
   bigswing:{ name:"크게 휘두르기", short:"큰 휘두르기", icon:"🌀", cd:10.4 },
@@ -1092,7 +1158,39 @@ function otherLoadout(id){
   return { c:oc.id, s:botSpellFor(oc.id, id) };
 }
 function maxHpForChar(id){ return characterById(id).maxHp; }
-function regenCapFor(p){ return maxHpForChar(p.char) / 2; }
+/* ---- 코인·아이템 ----
+   기사(방패·석궁) 막타를 직접 친 캐릭터에게 코인 1개. 코인 5개로
+   아이템 1개를 사고, 같은 아이템을 겹쳐 사면 효과가 그대로 쌓인다.
+   한 판이 3킬까지 길어졌으니 한 개만 사도 체감되게 잡았다:
+   검은 기본·스킬 직접 피해 +12%(기사·타워·소환수·지속 피해는 제외),
+   방패는 최대 체력 +25(살 때 그만큼 회복)·방어력 +4%p(총 45% 상한),
+   신발은 이동속도 +8%·기본 공격 속도 +10%(간격이 그만큼 짧아진다).
+   죽어도 코인·아이템은 유지되고 새 판(resetMatch)에서만 초기화된다. */
+var ITEM_COST = 5;
+var ITEMS = [
+  { id:"sword",  name:"태초의 검",   short:"검",   icon:"⚔️", desc:"공격력 +12%" },
+  { id:"shield", name:"태초의 방패", short:"방패", icon:"🛡️", desc:"최대 체력 +25 · 방어력 +4%" },
+  { id:"boots",  name:"태초의 신발", short:"신발", icon:"👟", desc:"이동속도 +8% · 공격속도 +10%" }
+];
+var SWORD_ATK_PER = 0.12;
+var SHIELD_HP_PER = 25, SHIELD_DEF_PER = 0.04, SHIELD_DEF_CAP = 0.45;
+var BOOTS_SPEED_PER = 0.08, BOOTS_ATK_SPEED_PER = 0.10;
+var POTION_COST = 1, POTION_HEAL = 20; /* 물약: 코인 1개, 사면 바로 체력 +20 (기본 공격 한 방쯤) */
+function itemCount(p, idx){ return (p && p.items && p.items[idx]) | 0; }
+function maxHpForPlayer(p){
+  return maxHpForChar(p && p.char) + SHIELD_HP_PER * itemCount(p, 1);
+}
+function atkMultFor(p){ return 1 + SWORD_ATK_PER * itemCount(p, 0); }
+function defenseFor(p){
+  return Math.min(SHIELD_DEF_CAP,
+    (characterById(p && p.char).defense || 0) +
+    SHIELD_DEF_PER * itemCount(p, 1));
+}
+function moveSpeedMultFor(p){ return 1 + BOOTS_SPEED_PER * itemCount(p, 2); }
+function atkIntervalMultFor(p){
+  return 1 / (1 + BOOTS_ATK_SPEED_PER * itemCount(p, 2));
+}
+function regenCapFor(p){ return maxHpForPlayer(p) / 2; }
 function playerRadius(p){ return characterById(p && p.char).radius || PLAYER_R; }
 function isMeleeChar(id){
   return id === "mini" || id === "titan" || id === "khan" || id === "miller" ||
@@ -1428,7 +1526,7 @@ function makePlayer(i){
   var lo = cleanLoadout(loadouts[i]);
   var c = characterById(lo.c);
   return { x:SPAWNS[i].x, y:SPAWNS[i].y, vx:0, vy:0, angle:SPAWN_ANGLES[i],
-           hp:c.maxHp, alive:true, score:0, fireCd:0, respawn:0, prot:0, flash:0,
+           hp:c.maxHp, alive:true, score:0, coins:0, items:[0,0,0], fireCd:0, respawn:0, prot:0, flash:0,
            char:c.id, basic:c.basic, active:c.active, passive:c.passive,
            spell:lo.s, spellCd:0, spellPrev:false,
            igniteT:0, igniteTickT:0, igniteBy:-1,
@@ -1471,7 +1569,8 @@ function resetSkillState(p){
   p.scrapCount = 0; p.autoAimT = 0; p.autoAimAngle = 0; /* 제티 고철 누적 초기화 */
   p.burnT = 0; p.burnTickT = 0; p.burnBy = -1;
   p.igniteT = 0; p.igniteTickT = 0; p.igniteBy = -1; p.spellPrev = false;
-  /* 스펠 쿨타임(spellCd)은 죽어도 초기화하지 않는다 */
+  /* 스펠 쿨타임(spellCd)은 죽어도 초기화하지 않는다.
+     코인(coins)과 아이템(items)도 죽어도 그대로 유지된다 */
   p.rootT = 0;
   p.stunT = 0; p.stunStrikeT = 0; p.lastImmuneAt = -99; /* 기절타는 준비된 채로 리스폰 */
   p.dashT = 0; p.dashVx = 0; p.dashVy = 0; p.bugT = BUG_INTERVAL;
@@ -1593,7 +1692,7 @@ function movePlayer(p, input, dt){
   if (m > 0.15){
     p.lastMoveX = mx/m; p.lastMoveY = my/m; p.lastMoveAt = sim.time;
   }
-  var spd = SPEED * (characterById(p.char).speed || 1);
+  var spd = SPEED * (characterById(p.char).speed || 1) * moveSpeedMultFor(p); /* 태초의 신발 */
   if (p.divineSpeedT > 0) spd *= DIVINE_SPEED_MULT; /* 칸 보호막 소멸 후 속도 증가 */
   if (p.castT > 0) spd *= (CAST[p.castKind] || {slow:0.6}).slow; /* 시전 중 둔화 */
   if (p.atkT > 0) spd *= (p.atkMoveSlow || 0.10); /* 기본 공격 준비·후딜: 거의 멈춘다 */
@@ -1862,6 +1961,11 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
   var igniteTick = !!(opts && opts.igniteTick);
   var grassTick = !!(opts && opts.grassTick);
   var dotTick = poisonTick || burnTick || igniteTick || grassTick;
+  /* 태초의 검: 본인이 직접 입히는 피해(기본 공격·액티브)만 +12%씩 쌓인다.
+     기사·타워·소환수 피해(opts.source)와 지속 피해 틱은 늘지 않는다 */
+  if (!dotTick && !(opts && opts.source) && attackerIdx !== targetIdx &&
+      itemCount(attacker, 0) > 0)
+    dmg = Math.max(1, Math.round(dmg * atkMultFor(attacker)));
   /* 점프 중에는 직접 공격에 맞지 않는다 (독 지속 피해는 계속 들어간다) */
   if (target.airT > 0 && !dotTick) return 0;
   if (target.prot > 0){
@@ -1869,9 +1973,10 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     return 0;
   }
   /* 방어력: 캐릭터마다 받는 직접 피해가 줄어든다 (반올림, 최소 1).
-     타이탄은 돌갑옷으로 20%라 가장 단단하다 */
+     타이탄은 돌갑옷으로 20%라 가장 단단하고, 태초의 방패가 개당
+     +4%p씩 더해진다 (총 45% 상한) */
   var armorReduced = 0;
-  var defenseRate = characterById(target.char).defense || 0;
+  var defenseRate = defenseFor(target);
   if (defenseRate > 0 && dmg > 1){
     var reduced = Math.max(1, Math.round(dmg * (1 - defenseRate)));
     armorReduced = dmg - reduced;
@@ -2014,7 +2119,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
      독 등으로 죽인 쪽이 이미 죽어 있으면 보상은 주지 않는다. */
   var killHealAmt = 0;
   if (attacker.alive && attackerIdx !== targetIdx){
-    var killHealTo = maxHpForChar(attacker.char) * KILL_HEAL_FRAC;
+    var killHealTo = maxHpForPlayer(attacker) * KILL_HEAL_FRAC;
     if (attacker.hp < killHealTo){
       killHealAmt = killHealTo - attacker.hp;
       attacker.hp = killHealTo;
@@ -2027,7 +2132,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
              kx:attacker.x, ky:attacker.y});
   if (attacker.score >= WIN_KILLS){
     sim.phase = "ended"; sim.winner = attackerIdx; sim.bullets = []; sim.minions = []; sim.strikes = []; sim.zones = []; sim.scraps = [];
-    /* 먼저 2킬 달성: 그 즉시 최종 승·패 확정, 재게임 동의 초기화 */
+    /* 먼저 3킬 달성: 그 즉시 최종 승·패 확정, 재게임 동의 초기화 */
     series.wins = [sim.players[0].score, sim.players[1].score];
     series.results = [attackerIdx];
     series.ready = [false, false];
@@ -2176,10 +2281,21 @@ function tryUseSpell(i, input){
     return "fail";
   }
 }
+/* 기사·타워·소환수가 낸 피해인지 (atkKind로 구분). 이런 피해는
+   태초의 검 배율도, 기사 막타 코인도 받지 않는다 */
+function isUnitDamage(opts){
+  var k = opts && opts.atkKind;
+  return !!(opts && opts.shield) || k === "tankCat" || k === "spit" ||
+         k === "towerShot" || k === "bug" || k === "bigBug";
+}
 function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
   /* 소환수(큰·작은 군체 곤충)도 공격해서 처치할 수 있다.
      반환값: 피해가 적용됐는지 */
   if (!minion || minion.hp <= 0 || sim.phase === "ended") return false;
+  var byPlayer = !isUnitDamage(opts) && attackerIdx !== minion.owner;
+  /* 태초의 검: 캐릭터가 직접 입히는 피해만 늘어난다 */
+  if (byPlayer && itemCount(sim.players[attackerIdx], 0) > 0)
+    dmg = Math.max(1, Math.round(dmg * atkMultFor(sim.players[attackerIdx])));
   minion.hp -= dmg; minion.flash = 0.14;
   pushEvent({t:"minionHit", x:hx, y:hy, who:minion.owner, by:attackerIdx, dmg:dmg,
              ang:Math.atan2(minion.y-sim.players[attackerIdx].y,
@@ -2188,16 +2304,27 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
              atkKind:(opts && opts.atkKind) || ""});
   if (minion.hp <= 0){
     minion.hp = 0;
+    /* 기사 막타 코인: 방패·석궁 기사를 캐릭터가 직접 처치하면 코인 1개.
+       아군 기사·타워·소환수가 막타를 치면 코인이 나오지 않는다.
+       호스트 시뮬레이션에서 처리하므로 봇전·온라인 공통이고,
+       코인 수는 스냅샷으로 게스트에게도 동기화된다 */
+    var coinGain = 0;
+    if (byPlayer && isCaterpillar(minion) && sim.phase === "playing"){
+      sim.players[attackerIdx].coins =
+        (sim.players[attackerIdx].coins | 0) + 1;
+      coinGain = 1;
+    }
     pushEvent({t:"minionDeath", x:minion.x, y:minion.y, who:minion.owner, by:attackerIdx,
-               kind:minion.kind || "bigBug"});
+               kind:minion.kind || "bigBug", coin:coinGain,
+               coins:sim.players[attackerIdx].coins | 0});
     sim.minions = sim.minions.filter(function(m){ return m !== minion; });
     if (minion.kind === "bug"){
       /* 군체 곤충이 죽으면 밀러 체력이 조금 회복된다 (최대 체력까지만) */
       var bugOwner = sim.players[minion.owner];
       if (bugOwner.alive && sim.phase === "playing" &&
-          bugOwner.hp < maxHpForChar(bugOwner.char)){
+          bugOwner.hp < maxHpForPlayer(bugOwner)){
         var healAmt = Math.min(BUG_DEATH_HEAL,
-                               maxHpForChar(bugOwner.char) - bugOwner.hp);
+                               maxHpForPlayer(bugOwner) - bugOwner.hp);
         bugOwner.hp += healAmt;
         pushEvent({t:"heal", x:bugOwner.x, y:bugOwner.y, who:minion.owner,
                    amt:healAmt, kind:"bugDeath"});
@@ -2215,6 +2342,39 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
                      {fromX:minion.x, fromY:minion.y, knock:1.35});
     }
   }
+  return true;
+}
+/* 아이템 구매 (호스트/봇 authoritative). 코인 5개로 1개, 중복 구매 가능.
+   죽어 있어도 살 수 있고(방패 회복만 살아 있을 때), 판이 끝난 뒤에는
+   살 수 없다. 게스트는 {k:"buy"} 메시지로 호스트에게 요청한다 */
+function buyItem(i, idx){
+  var p = sim.players[i];
+  if (!p || !ITEMS[idx]) return false;
+  if (sim.phase !== "playing" && sim.phase !== "countdown") return false;
+  if ((p.coins | 0) < ITEM_COST) return false;
+  p.coins -= ITEM_COST;
+  if (!p.items) p.items = [0,0,0];
+  p.items[idx] = (p.items[idx] | 0) + 1;
+  if (idx === 1 && p.alive) /* 방패: 늘어난 최대 체력만큼 바로 회복 */
+    p.hp = Math.min(maxHpForPlayer(p), p.hp + SHIELD_HP_PER);
+  pushEvent({t:"itemBuy", x:p.x, y:p.y, who:i, item:idx,
+             count:p.items[idx], coins:p.coins});
+  return true;
+}
+/* 체력 회복 물약: 코인 1개, 사면 바로 체력 +20. 가득 찼거나 죽어
+   있으면 코인을 버리지 않게 살 수 없다 */
+function buyPotion(i){
+  var p = sim.players[i];
+  if (!p || !p.alive) return false;
+  if (sim.phase !== "playing" && sim.phase !== "countdown") return false;
+  if ((p.coins | 0) < POTION_COST) return false;
+  var missing = maxHpForPlayer(p) - p.hp;
+  if (missing < 1) return false;
+  p.coins -= POTION_COST;
+  var amt = Math.min(POTION_HEAL, missing);
+  p.hp += amt;
+  pushEvent({t:"potion", x:p.x, y:p.y, who:i,
+             amt:Math.round(amt), coins:p.coins});
   return true;
 }
 function foeMinionsOf(i){
@@ -3556,7 +3716,7 @@ function tryStartBasic(i, angle){
   var p = sim.players[i];
   var plan = basicAttackPlan(p);
   var motion = BASIC_MOTION[plan.kind] || { windup:0.1, recovery:0.16, slow:0.65 };
-  p.fireCd = plan.interval;
+  p.fireCd = plan.interval * atkIntervalMultFor(p); /* 태초의 신발: 공격속도 +10%씩 */
   p.atkKind = plan.kind;
   p.atkAngle = isFinite(angle) ? angle : p.angle;
   p.angle = p.atkAngle;
@@ -3785,7 +3945,7 @@ function stepSim(dt){
     if (!p.alive){
       p.respawn -= dt;
       if (p.respawn <= 0){
-        p.alive = true; p.hp = maxHpForChar(p.char); p.prot = 1.2;
+        p.alive = true; p.hp = maxHpForPlayer(p); p.prot = 1.2; /* 아이템 유지한 채 풀피 리스폰 */
         resetSkillState(p); /* 리스폰 때도 한 번 더 확실히 처음 상태로 */
         p.x = SPAWNS[i].x; p.y = SPAWNS[i].y; p.vx = 0; p.vy = 0;
         p.angle = SPAWN_ANGLES[i]; p.aimHoldAngle = p.angle; p.aimHoldPrev = false;
@@ -3893,7 +4053,7 @@ function stepSim(dt){
       for (var hki=0; hki<2; hki++){
         var hkp = sim.players[hki];
         if (!hkp.alive || hkp.airT > 0) continue;
-        var hkMissing = maxHpForChar(hkp.char) - hkp.hp;
+        var hkMissing = maxHpForPlayer(hkp) - hkp.hp;
         if (hkMissing < 2) continue;
         var hkDist = len(hkp.x-HEAL_KIT_X, hkp.y-HEAL_KIT_Y);
         if (hkDist > HEAL_KIT_PICKUP_DIST) continue;
@@ -3903,7 +4063,7 @@ function stepSim(dt){
       if (hkBest >= 0){
         var hkPlayer = sim.players[hkBest];
         var hkHeal = Math.min(HEAL_KIT_HEAL,
-                              maxHpForChar(hkPlayer.char) - hkPlayer.hp);
+                              maxHpForPlayer(hkPlayer) - hkPlayer.hp);
         hkPlayer.hp += hkHeal;
         hk.active = false; hk.t = HEAL_KIT_RESPAWN; hk.spawnT = 0;
         pushEvent({t:"healKit", x:HEAL_KIT_X, y:HEAL_KIT_Y, who:hkBest,
@@ -3928,7 +4088,7 @@ function stepSim(dt){
           len(scOwner.x-sc.x, scOwner.y-sc.y) <=
             SCRAP_PICKUP_DIST + playerRadius(scOwner)){
         var scHeal = Math.min(SCRAP_HEAL,
-                              maxHpForChar(scOwner.char) - scOwner.hp);
+                              maxHpForPlayer(scOwner) - scOwner.hp);
         if (scHeal > 0) scOwner.hp += scHeal;
         scOwner.scrapCount = Math.min(SCRAP_MEGA_NEED,
                                       (scOwner.scrapCount || 0) + 1);
@@ -4116,7 +4276,7 @@ function stepSim(dt){
 
 /* ---------------- 연습 봇 ---------------- */
 var bot = { strafeDir:1, strafeTimer:0, aimErr:0, burst:0, pause:0, skillTimer:2.2,
-            spellTimer:1.4,
+            spellTimer:1.4, buyTimer:0.8,
             lastSeenX:SPAWNS[0].x, lastSeenY:SPAWNS[0].y };
 function botInput(dt){
   var me = sim.players[1], foe = sim.players[0];
@@ -4125,6 +4285,25 @@ function botInput(dt){
   inp.aimActive = true;
   inp.skillAimActive = false; inp.skillAim = inp.aim; inp.skillDist = tapSkillDist(me.char);
   inp.skillAuto = false;
+  /* 봇도 기사 막타 코인을 모아 산다. 코인이 차면 잠깐 뒤에 구매해
+     사람처럼 반응이 한 박자 늦고, 체력이 급하면 물약부터 마신다.
+     아이템은 체력이 절반 이하면 방패, 아니면 검 위주로 사되
+     세 번째 구매마다 신발을 섞는다 */
+  bot.buyTimer = Math.max(0, (bot.buyTimer || 0) - dt);
+  if (sim.phase === "playing" && bot.buyTimer <= 0){
+    var botCoins = me.coins | 0;
+    var botHpFrac = me.hp / maxHpForPlayer(me);
+    var botBought = false;
+    if (me.alive && botCoins >= POTION_COST && botHpFrac < 0.32)
+      botBought = buyPotion(1); /* 급하면 아이템보다 물약 먼저 */
+    else if (botCoins >= ITEM_COST){
+      var botTotal = itemCount(me,0) + itemCount(me,1) + itemCount(me,2);
+      var botPick = botHpFrac < 0.5 ? 1 : (botTotal % 3 === 2 ? 2 : 0);
+      botBought = buyItem(1, botPick);
+    } else if (me.alive && botCoins >= POTION_COST && botHpFrac < 0.45)
+      botBought = buyPotion(1);
+    if (botBought) bot.buyTimer = 0.7 + Math.random()*0.9;
+  }
   if (!me.alive || !foe.alive || sim.phase !== "playing"){
     inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
     return;
@@ -4145,7 +4324,7 @@ function botInput(dt){
   var scrapTarget = null;
   var foeDist0 = len(foe.x-me.x, foe.y-me.y);
   if (me.char === "jetty" &&
-      (me.hp < maxHpForChar(me.char)*0.85 || (me.scrapCount || 0) >= 4) &&
+      (me.hp < maxHpForPlayer(me)*0.85 || (me.scrapCount || 0) >= 4) &&
       !((me.scrapCount || 0) >= SCRAP_MEGA_NEED - 1 &&
         foeDist0 > SCRAP_MEGA_RADIUS*0.85 && me.hp >= 28)){
     var bestScrapD = 620;
@@ -4163,10 +4342,10 @@ function botInput(dt){
   var kitTarget = false;
   var kitDist = len(HEAL_KIT_X-me.x, HEAL_KIT_Y-me.y);
   var foeKitDist = len(HEAL_KIT_X-foe.x, HEAL_KIT_Y-foe.y);
-  var myMissing = maxHpForChar(me.char) - me.hp;
+  var myMissing = maxHpForPlayer(me) - me.hp;
   if (sim.healKit && sim.healKit.active && !scrapTarget &&
       ((myMissing >= 20 && kitDist < 800) ||
-       (myMissing >= 10 && foe.hp < maxHpForChar(foe.char)*0.45 &&
+       (myMissing >= 10 && foe.hp < maxHpForPlayer(foe)*0.45 &&
         kitDist < foeKitDist - 30 && kitDist < 560))){
     kitTarget = true;
   } else if (sim.healKit && !sim.healKit.active && sim.healKit.t <= 3 &&
@@ -4375,7 +4554,7 @@ function botInput(dt){
      크게 휘두르기가 준비됐으면 그 긴 사거리까지 의식한다.
      타이탄은 기절 면역이라 피하지 않고, 한 방에 처치할 수 있으면 그대로 간다 */
   if (foe.char === "mini" && stunStrikeReady(foe) && me.char !== "titan" &&
-      (!isMeleeChar(me.char) || me.hp < maxHpForChar(me.char)*0.45) &&
+      (!isMeleeChar(me.char) || me.hp < maxHpForPlayer(me)*0.45) &&
       dist < (foe.skillCd <= 0 ? BIG_SWING_RANGE : MINI_BASIC_RANGE) + 85 &&
       foe.hp > botOneHit){
     mx = -ux*0.85 - uy*bot.strafeDir*0.6;
@@ -4452,6 +4631,21 @@ function botInput(dt){
     (!isMeleeChar(me.char) && foeMinIsCat && minDist < 600 &&
      (realDist > minDist + 50 || foeHidden)));
   /* 타워는 공격 대상이 아니라 봇도 타워를 노리지 않는다 */
+  /* 봇도 코인을 모으려 한 방이면 죽는 적 기사를 막타로 노린다.
+     상대가 너무 가까워 위험하면 기사보다 상대를 우선한다 */
+  var botKnight = null, botKnightD = 1e18;
+  for (var bki=0; bki<sim.minions.length; bki++){
+    var bk = sim.minions[bki];
+    if (bk.owner !== 0 || !isCaterpillar(bk) || bk.hp <= 0) continue;
+    if (bk.hp > botOneHit * atkMultFor(me)) continue;
+    var bkd = len(bk.x-me.x, bk.y-me.y);
+    if (bkd < botKnightD){ botKnightD = bkd; botKnight = bk; }
+  }
+  if (botKnight && !foeHidden && realDist > 150 &&
+      botKnightD < (isMeleeChar(me.char) ? 300 : 580) &&
+      (isMeleeChar(me.char) || hasLOS(me.x, me.y, botKnight.x, botKnight.y))){
+    foeMin = botKnight; minDist = botKnightD; targetMinion = true;
+  }
   var aimTx = targetMinion ? foeMin.x : foe.x;
   var aimTy = targetMinion ? foeMin.y : foe.y;
   var aimDist = targetMinion ? minDist : realDist;
@@ -4661,7 +4855,7 @@ function botInput(dt){
   if ((me.spellCd || 0) <= 0 && bot.spellTimer <= 0 && !foeHidden &&
       (me.stunT || 0) <= 0 && me.airT <= 0){
     if (me.spell === "flash"){
-      var myHpFrac = me.hp / maxHpForChar(me.char);
+      var myHpFrac = me.hp / maxHpForPlayer(me);
       if (myHpFrac < 0.34 && realDist < 330 && foe.alive){
         /* 체력이 낮고 상대가 붙으면 반대쪽으로 점멸해 빠진다 */
         var awayA2 = Math.atan2(me.y-foe.y, me.x-foe.x);
@@ -4718,8 +4912,9 @@ function spawnRing(x,y,color,maxR,life,width){
   if (rings.length > 14) rings.splice(0, rings.length-14);
 }
 function spawnFloater(x,y,text,color,size,power){
-  /* 플레이 중 글자는 상태이상 알림만 남긴다 (치료·면역·이름·숫자·경고 제거) */
-  if (!/(기절!|화상!|속박!|독!|점화!)$/.test(String(text).trim())) return;
+  /* 플레이 중 글자는 상태이상·코인·아이템 알림만 남긴다 */
+  if (!/(기절!|화상!|속박!|독!|점화!)$/.test(String(text).trim()) &&
+      !/코인|태초의|물약/.test(String(text))) return;
   var upOff = mode === "guest" ? 34 : -34; /* 게스트는 월드 아래가 화면 위 */
   floaters.push({ x:x+(Math.random()-0.5)*16, y:y+upOff, text:text, color:color,
                   size:size || 21, life:0.9, maxLife:0.9,
@@ -5433,7 +5628,25 @@ function playEventSound(ev){
     if (soundThrottled("spark", 90)) return;
     clang(ev.who === myIndex ? 0.035 : 0.022, 900);
     noiseBurst(0.06, 0.025, 1400, 0, "bandpass", 500);
+  } else if (ev.t === "itemBuy"){
+    /* 구매: 금빛 차임. 내가 사면 또렷하게, 상대가 사면 작게 알린다 */
+    tone(784, 784, 0.14, "triangle", mine?0.05:0.032);
+    tone(1046, 1046, 0.18, "triangle", mine?0.05:0.032, 0.09);
+    tone(1568, 1568, 0.24, "sine", mine?0.04:0.026, 0.18);
+    if (navigator.vibrate && mine) navigator.vibrate(30);
+  } else if (ev.t === "potion"){
+    tone(659, 988, 0.16, "sine", mine?0.05:0.034);
+    tone(988, 1318, 0.2, "triangle", mine?0.045:0.03, 0.08);
+    if (navigator.vibrate && mine) navigator.vibrate(25);
   } else if (ev.t === "minionDeath"){
+    /* 기사 막타 코인: 동전 차임. 5개가 모이면 한 음 더 얹어 구매 가능을 알린다 */
+    if (ev.coin && ev.by === myIndex && !soundThrottled("coin", 70)){
+      var coinPitch = 990 + ((ev.coins || 1) % ITEM_COST) * 110;
+      tone(coinPitch, coinPitch, 0.1, "square", 0.026);
+      tone(coinPitch*1.5, coinPitch*1.5, 0.16, "sine", 0.034, 0.05);
+      if ((ev.coins || 0) >= ITEM_COST)
+        tone(1568, 1568, 0.22, "triangle", 0.04, 0.13);
+    }
     if (soundThrottled("minionDeath", 120)) return;
     if (ev.kind === "bug") tone(720, 240, 0.18, "triangle", 0.04);
     else if (ev.kind === "tankCat" || ev.kind === "spitCat")
@@ -6135,7 +6348,32 @@ function handleEvent(ev){
         }
       }
     }
+  } else if (ev.t === "itemBuy"){
+    var buyItemDef = ITEMS[ev.item] || ITEMS[0];
+    spawnParticles(ev.x, ev.y, "#f5c542", 16, 240, 0.55, 4.4, "glow");
+    spawnParticles(ev.x, ev.y, "#ffffff", 8, 170, 0.45, 3.6, "spark");
+    spawnRing(ev.x, ev.y, "rgba(245,197,66,.95)", 62, 0.45, 4.5);
+    spawnFloater(ev.x, ev.y - 18,
+                 buyItemDef.icon + " " + buyItemDef.name +
+                 (ev.count > 1 ? " ×" + ev.count : ""),
+                 ev.who === myIndex ? "#fde68a" : "#fca5a5", 20);
+  } else if (ev.t === "potion"){
+    spawnParticles(ev.x, ev.y, "#4ade80", 12, 150, 0.6, 4.2, "plus");
+    spawnParticles(ev.x, ev.y, "#bbf7d0", 8, 110, 0.55, 3.8, "glow");
+    spawnRing(ev.x, ev.y, "rgba(74,222,128,.92)", 52, 0.42, 4);
+    spawnFloater(ev.x, ev.y - 18, "🧪 물약 +" + (ev.amt || POTION_HEAL),
+                 ev.who === myIndex ? "#86efac" : "#fca5a5", 19);
   } else if (ev.t === "minionDeath"){
+    if (ev.coin){
+      /* 막타 코인: 금빛 입자, 내 코인일 때만 개수를 글자로 보여준다 */
+      spawnParticles(ev.x, ev.y, "#f5c542", 10, 200, 0.5, 4.2, "glow");
+      spawnRing(ev.x, ev.y, "rgba(245,197,66,.9)", 44, 0.38, 3.5);
+      if (ev.by === myIndex)
+        spawnFloater(ev.x, ev.y - 14,
+                     "🪙 +1 코인 (" + (ev.coins || 0) +
+                     ((ev.coins || 0) < ITEM_COST ? "/" + ITEM_COST : "") + ")",
+                     "#fde68a", 18);
+    }
     if (ev.kind === "tankCat" || ev.kind === "spitCat"){
       spawnParticles(ev.x, ev.y, COLORS[ev.who], 13, 260, 0.5, 4.2, "dot");
       spawnParticles(ev.x, ev.y, "#ffffff", 8, 180, 0.5, 4.4, "dot");
@@ -6481,7 +6719,8 @@ function snapshotData(){
               Math.round((p.spellCd || 0)*100)/100,
               SPELL_IDS.indexOf(p.spell) < 0 ? 0 : SPELL_IDS.indexOf(p.spell),
               Math.round((p.igniteT || 0)*100)/100,
-              Math.round((p.stunStrikeT || 0)*100)/100];
+              Math.round((p.stunStrikeT || 0)*100)/100,
+              p.coins|0, itemCount(p,0), itemCount(p,1), itemCount(p,2)];
     }),
     b: sim.bullets.map(function(b){ return [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.owner, b.pierce?1:0, b.big?1:0,
                                              b.kind === "orbCharge" ? 3 : (b.kind === "orbBig" ? 2 : (b.kind === "orb" ? 1
@@ -6568,6 +6807,8 @@ function applySnapshot(snap){
     p.spellCd = a[65] || 0;
     p.igniteT = a[67] || 0;
     p.stunStrikeT = a[68] || 0; /* 미니 기절타 쿨타임 동기화 */
+    p.coins = a[69] | 0; /* 코인·장비 동기화 (옛 스냅샷이면 0) */
+    p.items = [a[70]|0, a[71]|0, a[72]|0];
     p.burnT = a[44] || 0; p.rootT = a[45] || 0; p.castDist = a[46] || 0;
     p.divineShield = a[29] || 0;
     p.airT = a[17] || 0; p.airDur = a[18] || 0;
@@ -9641,7 +9882,7 @@ function drawPlayer(i, pos, isMe){
   if (myCharacter === "encore" && mode !== "lobby") ctx.scale(1.5, 1.5);
   var hasShield = p.divineShield > 0 && p.divineShieldT > 0;
   var bw = pr > 27 ? 100 : 90, barH = 14, barY = -pr-26;
-  var maxHp = maxHpForChar(p.char);
+  var maxHp = maxHpForPlayer(p); /* 태초의 방패 포함 */
   var hpFrac = clamp(p.hp/maxHp, 0, 1);
   /* 이름·숫자 없음. 비치 원소와 은신은 아이콘으로만 표시한다 */
   if (p.char === "beach" || p.stealthT > 0){
@@ -12411,18 +12652,89 @@ function render(dt){
 
 /* ---------------- HUD ---------------- */
 var statusOverride = "";
+/* 코인·장비 바: 왼쪽 위 작은 슬롯 세 개가 장비칸이자 구매 버튼이고,
+   물약 버튼이 그 옆에 붙는다. 코인이 모자라면 비활성화되고,
+   살 수 있으면 금빛 테두리가 켜진다. 상대 장비는 킬 점 아래 한 줄 */
+var itemBtnEls = Array.prototype.slice.call(
+  document.querySelectorAll(".itemBtn"));
+var itemBarCache = "";
+function updateItemBar(){
+  var me = sim.players[myIndex], foe = sim.players[1-myIndex];
+  var coins = me.coins | 0;
+  var counts = [itemCount(me,0), itemCount(me,1), itemCount(me,2)];
+  var foeCounts = [itemCount(foe,0), itemCount(foe,1), itemCount(foe,2)];
+  var canShop = sim.phase === "playing" || sim.phase === "countdown";
+  var potionOk = canShop && me.alive && coins >= POTION_COST &&
+                 me.hp < maxHpForPlayer(me) - 0.5;
+  var key = coins + "|" + counts.join(",") + "|" + foeCounts.join(",") +
+            "|" + (canShop?1:0) + "|" + (potionOk?1:0);
+  if (key === itemBarCache) return;
+  itemBarCache = key;
+  $("coinCount").textContent =
+    coins < ITEM_COST ? coins + "/" + ITEM_COST : String(coins);
+  $("coinChip").className = coins >= ITEM_COST ? "canBuy" : "";
+  $("coinChip").setAttribute("aria-label", "코인 " + coins + "개");
+  itemBtnEls.forEach(function(btn){
+    var idx = +btn.dataset.item;
+    if (idx === 3){ /* 물약 */
+      btn.disabled = !potionOk;
+      btn.classList.toggle("canBuy", potionOk);
+      return;
+    }
+    var afford = canShop && coins >= ITEM_COST;
+    btn.disabled = !afford;
+    btn.classList.toggle("canBuy", afford);
+    btn.classList.toggle("owned", counts[idx] > 0);
+    btn.querySelector(".itemCount").textContent = "×" + counts[idx];
+    btn.setAttribute("aria-label", ITEMS[idx].name + " 구매, 코인 " +
+      ITEM_COST + "개, " + ITEMS[idx].desc +
+      (counts[idx] > 0 ? ", 보유 " + counts[idx] + "개" : ""));
+  });
+  var foeTotal = foeCounts[0] + foeCounts[1] + foeCounts[2];
+  var foeEl = $("foeItems");
+  foeEl.classList.toggle("show", foeTotal > 0);
+  if (foeTotal > 0){
+    foeEl.textContent = "상대 " + ITEMS.map(function(it, ii){
+      return foeCounts[ii] > 0 ? it.icon + foeCounts[ii] : "";
+    }).filter(Boolean).join(" ");
+    foeEl.setAttribute("aria-label", "상대 장비 " + ITEMS.map(function(it, ii){
+      return foeCounts[ii] > 0 ? it.name + " " + foeCounts[ii] + "개" : "";
+    }).filter(Boolean).join(", "));
+  }
+}
+/* 구매 요청: 호스트·봇전은 바로 처리하고, 게스트는 호스트에게 보낸다 */
+function requestBuy(idx){
+  ensureAudio();
+  if (mode === "guest"){
+    if (conn && conn.open) conn.send({k:"buy", item:idx});
+  } else if (mode === "host" || mode === "bot"){
+    if (idx === 3) buyPotion(myIndex);
+    else buyItem(myIndex, idx);
+  }
+}
+itemBtnEls.forEach(function(btn){
+  var idx = +btn.dataset.item;
+  btn.title = idx === 3
+    ? "체력 회복 물약 · 코인 " + POTION_COST + "개 · 체력 +" + POTION_HEAL
+    : ITEMS[idx].name + " · 코인 " + ITEM_COST + "개 · " + ITEMS[idx].desc;
+  btn.addEventListener("click", function(){
+    requestBuy(idx);
+    btn.blur(); /* 스페이스바 스킬 입력이 재구매로 이어지지 않게 */
+  });
+});
 function updateHud(){
   /* 킬 스코어는 오른쪽 위 작은 점으로만 보여준다(초록=나, 빨강=상대).
      이름·체력은 캐릭터 머리 위에 그려지므로 상단 바는 두지 않는다. */
   var myScore = sim.players[myIndex].score;
   var foeScore = sim.players[1-myIndex].score;
   var kdMe = $("kdMe").children, kdFoe = $("kdFoe").children;
-  for (var kdi=0; kdi<2; kdi++){
+  for (var kdi=0; kdi<kdMe.length; kdi++){
     kdMe[kdi].className = kdi < myScore ? "on" : "";
     kdFoe[kdi].className = kdi < foeScore ? "on" : "";
   }
   $("killDots").setAttribute("aria-label",
     "킬 스코어 나 " + myScore + " 상대 " + foeScore);
+  updateItemBar();
   updateSkillButton();
   updateSpellButton();
   updateVsIntro();
@@ -12902,11 +13214,11 @@ function applyMySelection(){
   if (mode === "lobby"){
     loadouts[0] = myLoadout();
     applyMyLoadoutToSim(0);
-    sim.players[0].hp = maxHpForChar(myCharacter);
+    sim.players[0].hp = maxHpForPlayer(sim.players[0]);
   } else {
     loadouts[myIndex] = myLoadout();
     applyMyLoadoutToSim(myIndex);
-    if (sim.phase === "ended") sim.players[myIndex].hp = maxHpForChar(myCharacter);
+    if (sim.phase === "ended") sim.players[myIndex].hp = maxHpForPlayer(sim.players[myIndex]);
     /* 게스트가 재게임 캐릭터·스펠을 바꾸면 호스트에게 바로 알린다 */
     if (mode === "guest" && conn && conn.open && sim.phase === "ended"){
       conn.send({k:"skill", skill:myLoadout()});
@@ -13375,6 +13687,11 @@ function handleHostData(c, msg){
       }
       if (msg.cx === 3){ inputs[1].mx = 0; inputs[1].my = 0; }
     }
+  } else if (msg.k === "buy"){
+    /* 게스트 아이템·물약 구매 요청: 호스트가 코인을 검증해 처리한다 */
+    if (msg.item === 3) buyPotion(1);
+    else if (msg.item === 0 || msg.item === 1 || msg.item === 2)
+      buyItem(1, msg.item);
   } else if (msg.k === "skill"){
     if (sim.phase === "ended"){
       loadouts[1] = cleanLoadout(msg.skill, loadouts[1]);
@@ -13386,7 +13703,7 @@ function handleHostData(c, msg){
       sim.players[1].spell = loadouts[1].s;
       sim.players[1].poisonT = 0; sim.players[1].poisonTickT = 0; sim.players[1].poisonBy = -1;
       sim.players[1].attackCount = 0;
-      sim.players[1].hp = guestChar.maxHp;
+      sim.players[1].hp = maxHpForPlayer(sim.players[1]);
     }
   } else if (msg.k === "rematch"){
     if (sim.phase === "ended" && !series.ready[1]){
@@ -14199,6 +14516,7 @@ function frame(){
                     castT:meP.castT, castKind:meP.castKind, castAngle:meP.castAngle,
                     charging:meP.charging, chargeAngle:meP.chargeAngle,
                     dashT:meP.dashT, dashVx:meP.dashVx, dashVy:meP.dashVy,
+                    items:meP.items,
                     lastMoveX:0, lastMoveY:0, lastMoveAt:sim.time };
       movePlayer(dummy, inp, simDt);
       guest.predX = dummy.x; guest.predY = dummy.y;
