@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>1vs1 캐릭터 아레나</title>
+<title>캐릭터 아레나</title>
 <style>
   :root{
     color-scheme: dark;
@@ -84,213 +84,18 @@
   #killDots .kdFoe i.on{ background:#f87171; border-color:#fecaca;
     box-shadow:0 0 7px rgba(248,113,113,.9); }
   #killDots .kdSep{ width:1px; height:12px; background:rgba(240,230,210,.45); }
-  /* 코인 수 + 장비창 3칸: 조작 버튼이 없는 왼쪽 위 구석, 소리 버튼
-     아래에 작고 반투명하게 세로로 쌓는다. 이동·조준 조이스틱과
-     스킬·스펠 버튼(전부 아래쪽)을 전혀 가리지 않는다.
-     코인 수와 장비창은 살아 있을 때도 작게 보이지만, 상점 버튼은
-     죽어서 리스폰을 기다리는 동안에만 코인 옆에 나타난다(상점은
-     죽으면 자동으로 열리고, 직접 닫았을 때 다시 여는 용도다).
-     산 장비는 아래 3칸에 산 순서대로 아이콘이 들어간다. */
-  #itemBar{ position:absolute; z-index:30; left:18px;
-    top:calc(56px + env(safe-area-inset-top,0px));
-    display:none; flex-direction:column; align-items:flex-start;
-    gap:4px; pointer-events:none; }
-  #stage.playing #itemBar{ display:flex; }
-  /* VS 연출 중에는 코인·장비창을 숨기고, 전투가 시작되면 다시 보인다 */
-  #stage.playing.vs-active #itemBar{ display:none; }
-  #stage.playing.vs-active #foeItems{ display:none; }
-  /* 게임이 끝나 승패·대기 화면으로 넘어가면 코인·장비창·상점 버튼과
-     상대 장비, 상점 창, 리스폰 문구를 모두 숨긴다 (로비는 .playing이
-     빠져 원래 숨지만, 상점 창까지 확실히 닫아 둔다) */
-  #stage.match-ended #itemBar,
-  #stage.match-ended #foeItems,
-  #stage.match-ended #shopBackdrop,
-  #stage.match-ended #respawnMsg,
-  #stage:not(.playing) #shopBackdrop{ display:none !important; }
-  #shopBtn{ position:relative; flex:none; height:34px; min-height:34px;
-    padding:0 8px 0 6px; border-radius:10px; pointer-events:auto;
-    touch-action:none; display:none; align-items:center; gap:5px;
-    background:linear-gradient(180deg,rgba(36,54,90,.48),rgba(16,29,51,.48));
-    border:1.5px solid rgba(200,170,110,.55);
-    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 3px 10px rgba(0,0,0,.35);
-    color:var(--ink); }
-  .itemTopRow{ display:flex; align-items:center; gap:4px; }
-  /* 코인 수는 살아 있을 때도 작게 보인다 (상점 버튼만 죽었을 때 나타난다) */
-  #coinBar{ flex:none; height:34px; padding:0 9px 0 6px; border-radius:10px;
-    display:flex; align-items:center; gap:4px; pointer-events:none;
-    background:linear-gradient(180deg,rgba(36,54,90,.48),rgba(16,29,51,.48));
-    border:1.5px solid rgba(200,170,110,.55);
-    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 3px 10px rgba(0,0,0,.35); }
-  #coinBar svg{ width:17px; height:17px; flex:none;
-    filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
-  #coinBar.canBuy{ border-color:rgba(245,215,138,.9);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 0 11px rgba(245,197,66,.5),
-      0 3px 10px rgba(0,0,0,.35); }
-  /* 상점 버튼은 죽어서 리스폰을 기다리는 동안에만 보인다 */
-  #itemBar.dead-waiting #shopBtn{ display:flex; }
-  #shopBtn .shopBtnIcon{ width:21px; height:21px; flex:none; pointer-events:none;
-    filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
-  #shopBtn .shopBtnLabel{ font-size:12.5px; font-weight:900; letter-spacing:.01em;
-    pointer-events:none; text-shadow:0 1px 3px rgba(0,0,0,.9); }
-  #coinCount{ font-size:13px; font-weight:900; color:#f5d78a; line-height:1.15;
-    font-variant-numeric:tabular-nums; text-shadow:0 1px 3px rgba(0,0,0,.9); }
-  #shopBtn.canBuy{ border-color:rgba(245,215,138,.9);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 0 11px rgba(245,197,66,.5),
-      0 3px 10px rgba(0,0,0,.35); }
-  #shopBadge{ position:absolute; top:-4px; right:-4px; width:11px; height:11px;
-    border-radius:50%; display:none; pointer-events:none;
-    background:radial-gradient(circle at 35% 30%,#fff3d6,#f5c542 65%,#b97e10);
-    border:1.5px solid #7c5a16; box-shadow:0 0 9px rgba(245,197,66,.9); }
-  #shopBtn.canBuy #shopBadge{ display:block; }
-  /* 장비 슬롯: 빈 칸은 움푹 들어간 어두운 칸, 차면 아이템 타일이 들어간다 */
-  .equipSlots{ display:flex; gap:4px; pointer-events:none; }
-  /* 게임 화면 장비창은 코인 아래에 작게: 칸 25px, 아이콘 20px */
-  #itemBar .equipSlots{ gap:3px; }
-  #itemBar .equipSlot{ width:25px; height:25px; border-radius:7px; }
-  #itemBar .equipSlot svg{ width:20px; height:20px; }
-  #itemBar .equipSlot.filled{ opacity:.9; }
-  .equipSlot{ position:relative; flex:none; width:38px; height:38px;
-    border-radius:10px; display:flex; align-items:center; justify-content:center;
-    background:rgba(2,6,16,.34); border:1.5px solid rgba(200,170,110,.38);
-    box-shadow:inset 0 2px 7px rgba(0,0,0,.65),
-      inset 0 -1px 0 rgba(255,255,255,.08);
-    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
-  .equipSlot::after{ content:""; position:absolute; width:7px; height:7px;
-    transform:rotate(45deg); border:1.5px solid rgba(200,170,110,.35);
-    border-radius:1.5px; }
-  .equipSlot.filled::after{ display:none; }
-  .equipSlot svg{ width:32px; height:32px; pointer-events:none;
-    filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
-  .equipSlot.filled{ border-color:rgba(245,215,138,.9);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.3),
-      inset 0 -8px 14px rgba(0,0,0,.35), 0 4px 12px rgba(0,0,0,.45); }
-  .equipSlot.justFilled{ animation:slotPop .5s cubic-bezier(.2,1.7,.4,1); }
-  @keyframes slotPop{ 0%{ transform:scale(.55); }
-    55%{ transform:scale(1.22); box-shadow:0 0 20px rgba(245,197,66,.95); }
-    100%{ transform:scale(1); } }
-  @media (prefers-reduced-motion:reduce){
-    .equipSlot.justFilled{ animation:none; } }
-  /* 아이템 타일 색: 검=황금, 방패=강철 파랑, 신발=청록, 물약=루비 */
-  .tile-sword{ background:radial-gradient(circle at 32% 26%,#a86f1d,#5c3a0d 72%); }
-  .tile-shield{ background:radial-gradient(circle at 32% 26%,#3d6db5,#16345e 72%); }
-  .tile-boots{ background:radial-gradient(circle at 32% 26%,#1f9d7a,#0a4a3a 72%); }
-  .tile-potion{ background:radial-gradient(circle at 32% 26%,#c23b4e,#5e1220 72%); }
-  /* ---------- 상점 창 (리스폰 대기 중에만 열리고, 게임은 멈추지 않는다) ---------- */
-  #shopBackdrop{ position:absolute; inset:0; z-index:35; display:none;
-    align-items:center; justify-content:center; padding:14px;
-    background:rgba(4,8,18,.55); touch-action:none;
-    backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
-  #shopBackdrop.show{ display:flex; animation:shopBackdropIn .18s ease-out; }
-  @keyframes shopBackdropIn{ from{ opacity:0; } to{ opacity:1; } }
-  #shopPanel{ width:min(408px,100%); max-height:100%; overflow-y:auto;
-    overscroll-behavior:contain; touch-action:pan-y;
-    background:linear-gradient(180deg,rgba(24,40,68,.97),rgba(10,20,40,.98));
-    border:1px solid var(--gold); border-radius:20px; padding:15px 15px 13px;
-    box-shadow:inset 0 0 0 1px rgba(200,170,110,.25),
-      inset 0 1px 0 rgba(232,196,118,.3), 0 18px 48px rgba(0,0,0,.6);
-    animation:shopIn .22s cubic-bezier(.2,.9,.3,1); }
-  @keyframes shopIn{ from{ opacity:0; transform:translateY(10px) scale(.98); }
-    to{ opacity:1; transform:none; } }
-  @media (prefers-reduced-motion:reduce){
-    #shopPanel, #shopBackdrop.show{ animation:none; } }
-  .shopHead{ display:flex; align-items:center; gap:9px; }
-  .shopTitle{ flex:1; min-width:0; font-size:20px; font-weight:900;
-    letter-spacing:.01em; color:var(--gold-bright);
-    text-shadow:0 2px 12px rgba(200,170,110,.35); }
-  .shopCoins{ display:flex; align-items:center; gap:5px; flex:none;
-    padding:5px 11px 5px 7px; border-radius:99px;
-    background:rgba(2,6,16,.55); border:1px solid rgba(245,215,138,.55); }
-  .shopCoins svg{ width:19px; height:19px; }
-  #shopCoinCount{ font-size:15px; font-weight:900; color:#f5d78a;
-    font-variant-numeric:tabular-nums; }
-  #shopCloseBtn{ flex:none; width:38px; height:38px; min-height:38px; padding:0;
-    border-radius:11px; font-size:15px; color:var(--muted);
-    background:rgba(255,255,255,.05); border:1px solid var(--line);
-    touch-action:none; }
-  #shopCloseBtn:hover{ color:var(--ink); border-color:#8a744a; }
-  /* 리스폰 카운트다운: 상점 맨 위에 남은 시간과 줄어드는 막대로 */
-  .shopRespawn{ display:flex; align-items:center; gap:10px; margin-top:11px;
-    padding:8px 11px; border-radius:13px;
-    background:rgba(2,6,16,.4); border:1px solid rgba(200,170,110,.3); }
-  #shopRespawnText{ flex:none; font-size:13.5px; font-weight:900;
-    color:#f5d78a; font-variant-numeric:tabular-nums; white-space:nowrap;
+  /* 구역 상태 알약: 킬 점 아래, 축소 예고·진행·구역 밖 경고를 한 줄로 */
+  #zonePill{ display:none; position:absolute; z-index:30; right:18px;
+    top:calc(58px + env(safe-area-inset-top,0px));
+    padding:6px 11px; border-radius:99px; pointer-events:none;
+    font-size:12.5px; font-weight:900; white-space:nowrap;
+    color:#fde68a; background:rgba(30,16,8,.62);
+    border:1px solid rgba(245,197,66,.55);
     text-shadow:0 1px 3px rgba(0,0,0,.9); }
-  .shopRespawnBar{ flex:1; height:8px; border-radius:99px; overflow:hidden;
-    background:rgba(255,255,255,.1);
-    box-shadow:inset 0 1px 3px rgba(0,0,0,.6); }
-  #shopRespawnFill{ display:block; width:100%; height:100%;
-    border-radius:99px; transform-origin:left center;
-    background:linear-gradient(90deg,#b98f45,#f5c542); }
-  .shopRespawn.urgent #shopRespawnText{ color:#fca5a5; }
-  .shopRespawn.urgent #shopRespawnFill{
-    background:linear-gradient(90deg,#b91c1c,#f87171); }
-  .shopEquipRow{ display:flex; align-items:center; gap:9px; margin-top:12px;
-    padding:8px 11px; border-radius:13px;
-    background:rgba(2,6,16,.4); border:1px solid rgba(200,170,110,.3); }
-  .shopEquipLabel{ font-size:13px; font-weight:900; color:#e8ddc4; }
-  .shopEquipRow .equipSlot{ width:40px; height:40px; }
-  .shopEquipRow .equipSlot svg{ width:34px; height:34px; }
-  #shopEquipCount{ margin-left:auto; font-size:12.5px; font-weight:800;
-    color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .shopList{ display:flex; flex-direction:column; gap:8px; margin-top:11px; }
-  .shopRow{ display:flex; align-items:center; gap:12px; padding:10px 11px;
-    border-radius:15px; text-align:left;
-    background:linear-gradient(180deg,#243146,#182336);
-    border:1px solid #3b4a61;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
-  .shopRow.affordable{ border-color:rgba(232,196,118,.85);
-    box-shadow:inset 0 0 0 1px rgba(232,196,118,.4),
-      0 0 14px rgba(232,196,118,.18); }
-  .shopIcon{ flex:none; width:58px; height:58px; border-radius:14px;
-    display:flex; align-items:center; justify-content:center;
-    border:1.5px solid rgba(245,215,138,.65);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),
-      inset 0 -12px 20px rgba(0,0,0,.4), 0 5px 14px rgba(0,0,0,.45); }
-  .shopIcon svg{ width:50px; height:50px;
-    filter:drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
-  .shopRow:not(.affordable) .shopIcon svg{ filter:grayscale(.35)
-    drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
-  .shopInfo{ flex:1; min-width:0; }
-  .shopNameRow{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
-  .shopName{ font-size:16px; font-weight:900; color:#f8fafc;
-    letter-spacing:-.01em; white-space:nowrap; }
-  .ownedChip{ display:none; font-size:11px; font-weight:900; line-height:1;
-    padding:3.5px 7px; border-radius:99px; color:#241a05;
-    background:linear-gradient(180deg,#e8c476,#b98f45);
-    font-variant-numeric:tabular-nums; }
-  .ownedChip.show{ display:inline-block; }
-  .shopDesc{ margin-top:3px; font-size:13px; font-weight:700;
-    color:#c9d4e6; line-height:1.4; word-break:keep-all; }
-  .shopSub{ margin-top:1px; font-size:11.5px; font-weight:700;
-    color:#8fa0ba; line-height:1.4; word-break:keep-all; }
-  .buyBtn{ flex:none; min-width:76px; min-height:54px; padding:6px 8px;
-    border-radius:13px; touch-action:none;
-    display:flex; flex-direction:column; align-items:center;
-    justify-content:center; gap:2px; }
-  .buyBtn .priceRow{ display:flex; align-items:center; gap:4px;
-    font-size:16px; font-weight:900; line-height:1.1;
-    font-variant-numeric:tabular-nums; }
-  .buyBtn .priceRow svg{ width:17px; height:17px; }
-  .buyBtn .buyLabel{ font-size:11.5px; font-weight:900; line-height:1.1;
-    white-space:nowrap; }
-  .buyBtn:not(:disabled){ color:#241a05; border:1px solid var(--gold-bright);
-    background:linear-gradient(180deg,#e8c476,#b98f45);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),
-      0 4px 14px rgba(200,170,110,.3); }
-  .buyBtn:disabled{ opacity:.55; }
-  .shopFoot{ margin-top:11px; text-align:center; font-size:12px;
-    font-weight:700; color:#8fa0ba; line-height:1.5; word-break:keep-all; }
-  /* 상대 장비 요약: 킬 점 아래에 한 줄로만, 산 게 있을 때만 보인다 */
-  #foeItems{ position:absolute; z-index:30; right:18px;
-    top:calc(60px + env(safe-area-inset-top,0px));
-    display:none; padding:4px 9px; border-radius:99px; pointer-events:none;
-    background:rgba(10,20,40,.55); border:1px solid rgba(248,113,113,.4);
-    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-    font-size:11.5px; font-weight:800; color:#fecaca; white-space:nowrap;
-    font-variant-numeric:tabular-nums; text-shadow:0 1px 3px rgba(0,0,0,.9); }
-  #stage.playing #foeItems.show{ display:block; }
+  #stage.playing #zonePill{ display:block; }
+  #stage.playing.vs-active #zonePill{ display:none; }
+  #zonePill.danger{ color:#fecaca; background:rgba(80,10,16,.72);
+    border-color:rgba(248,113,113,.85); }
   .hudBtn{ flex:none; width:38px; height:38px; min-height:38px; padding:0;
     border-radius:50%; pointer-events:auto; touch-action:none;
     background:rgba(16,29,51,.72); border:1px solid rgba(200,170,110,.55);
@@ -717,9 +522,6 @@
     #gameTitle{ font-size:11.5px; padding:7px 9px; }
     #killDots{ padding:8px 8px; gap:5px; }
     #foeItems{ right:12px; }
-    .equipSlot{ width:34px; height:34px; }
-    .equipSlot svg{ width:29px; height:29px; }
-    #shopBtn{ padding:0 7px 0 5px; gap:4px; }
     .shopIcon{ width:52px; height:52px; }
     .shopIcon svg{ width:45px; height:45px; }
     .buyBtn{ min-width:68px; }
@@ -910,55 +712,18 @@
 <div id="app">
   <main id="stage">
     <div id="arenaWrap">
-      <canvas id="game" aria-label="1vs1 캐릭터 아레나 경기장"></canvas>
+      <canvas id="game" aria-label="캐릭터 아레나 경기장"></canvas>
     </div>
 
     <div id="topLeft">
-      <div id="gameTitle">1vs1 캐릭터 아레나</div>
+      <div id="gameTitle">캐릭터 아레나</div>
       <button class="hudBtn" id="soundBtn" aria-label="소리 켜기/끄기" aria-pressed="true" title="소리">🔊</button>
     </div>
     <div id="topRight">
       <div id="killDots" aria-label="킬 스코어 나 0 상대 0"><span class="kdGroup kdMe" id="kdMe"><i></i><i></i><i></i></span><span class="kdSep"></span><span class="kdGroup kdFoe" id="kdFoe"><i></i><i></i><i></i></span></div>
       <button class="hudBtn" id="exitBtn" aria-label="게임 나가기" title="나가기" hidden>✕</button>
     </div>
-
-    <div id="itemBar" aria-label="코인과 장비창">
-      <div class="itemTopRow">
-        <div id="coinBar" aria-label="보유 코인 0개"><svg aria-hidden="true"><use href="#icon-coin"/></svg><span id="coinCount">0</span></div>
-        <button type="button" id="shopBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="상점 열기">
-          <svg class="shopBtnIcon" aria-hidden="true"><use href="#icon-bag"/></svg>
-          <span class="shopBtnLabel">상점</span>
-          <span id="shopBadge" aria-hidden="true"></span>
-        </button>
-      </div>
-      <div class="equipSlots" id="equipSlots" role="img" aria-label="장비창 비어 있음">
-        <div class="equipSlot" aria-hidden="true"></div>
-        <div class="equipSlot" aria-hidden="true"></div>
-        <div class="equipSlot" aria-hidden="true"></div>
-      </div>
-    </div>
-    <div id="shopBackdrop">
-      <section id="shopPanel" role="dialog" aria-modal="true" aria-label="상점">
-        <div class="shopHead">
-          <div class="shopTitle">상점</div>
-          <div class="shopCoins" aria-label="보유 코인"><svg aria-hidden="true"><use href="#icon-coin"/></svg><span id="shopCoinCount">0</span></div>
-          <button type="button" id="shopCloseBtn" aria-label="상점 닫기">✕</button>
-        </div>
-        <div class="shopRespawn" id="shopRespawn"><span id="shopRespawnText">리스폰까지 5.0초</span><div class="shopRespawnBar" aria-hidden="true"><i id="shopRespawnFill"></i></div></div>
-        <div class="shopEquipRow">
-          <span class="shopEquipLabel">장비창</span>
-          <div class="equipSlots" id="shopEquipSlots" aria-hidden="true">
-            <div class="equipSlot"></div>
-            <div class="equipSlot"></div>
-            <div class="equipSlot"></div>
-          </div>
-          <span id="shopEquipCount">0/3</span>
-        </div>
-        <div class="shopList" id="shopList"></div>
-        <div class="shopFoot">죽어서 리스폰을 기다리는 동안에만 살 수 있어요 · 장비는 최대 3개까지 장착해요<br>구매하면 상점이 바로 닫히고, 5초 뒤 리스폰되면 자동으로 닫혀요</div>
-      </section>
-    </div>
-    <div id="foeItems" aria-label="상대 장비"></div>
+    <div id="zonePill" aria-live="polite">구역 축소까지 35초</div>
 
     <div class="edgeGuard left" aria-hidden="true"></div>
     <div class="edgeGuard right" aria-hidden="true"></div>
@@ -990,7 +755,7 @@
         <div class="vsCharTitle" id="vsTitleMe"></div>
         <div class="vsSpell" id="vsSpellMe"></div>
       </div>
-      <div id="vsCenter"><div id="vsText">VS</div><div id="vsSub">먼저 3킬 또는 타워 파괴 승리</div></div>
+      <div id="vsCenter"><div id="vsText">VS</div><div id="vsSub">먼저 3킬 승리</div></div>
       <div class="vsSide vsRight">
         <canvas id="vsCanvasFoe" width="300" height="300" aria-hidden="true"></canvas>
         <div class="vsPlayerName" id="vsNameFoe"></div>
@@ -1003,7 +768,7 @@
 
     <section class="panel" id="lobby">
       <div id="lobbyMain">
-        <h1>1vs1 캐릭터 아레나</h1>
+        <h1>캐릭터 아레나</h1>
         <label for="myName">내 이름</label>
         <input id="myName" maxlength="8" placeholder="예: 재민" autocomplete="off" />
         <div class="charPicker" aria-label="캐릭터 선택"></div>
@@ -1014,8 +779,8 @@
         </div>
         <div class="note" id="roomInviteNote" hidden></div>
         <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
-        <p style="margin:10px 0 0">넓은 다리 라인에서 <b>기사 웨이브</b>와 함께 대치해요 · 양옆 <b>성벽 뒤 엄폐 공간</b>에 숨을 수 있어요 · <b>타워</b>도 체력이 있어 부술 수 있어요 · 중앙 <b>✚ 치료 키트</b>는 체력 +32</p>
-        <p style="margin:10px 0 0"><b>먼저 3킬</b>하거나 <b>상대 타워를 부수면</b> 승리해요 · 기사 <b>막타</b>를 치면 코인 1개, 상대 캐릭터를 <b>죽이면 코인 2개</b>를 추가로 받아요. 죽으면 <b>5초</b> 뒤 리스폰하는데, 그 동안 <b>상점</b>이 자동으로 열려요. <b>코인 5개</b>로 태초의 검·방패·신발을 살 수 있고, 장비는 <b>최대 3개</b>까지 장비창에 들어가요. 적 기사 체력이 <b>아군 기사 한 방에 죽을 만큼</b> 낮아지면 머리 위에 금빛 표시가 떠요 — 아군이 먹기 전에 막타를 치세요!</p>
+        <p style="margin:10px 0 0">큰 <b>원형 아레나</b> 반대편에서 시작해요 · 대칭으로 놓인 <b>나무·벽·부쉬</b>가 투사체를 막아주니 엄폐물을 타고 붙거나 각을 보세요 · 중앙 <b>✚ 회복 오브</b>는 체력 +40 · <b>폭발 통</b>은 맞히면 터져요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
+        <p style="margin:10px 0 0"><b>먼저 3킬</b>하면 승리해요 · 장비도 코인도 없이 순수하게 캐릭터 실력으로 싸워요 · 죽으면 <b>5초</b> 뒤 반대편에서 리스폰해요 · 처치하면 체력이 최대의 30%까지 차오르고 잠깐 무적이 돼요.</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
         <button class="big" id="botBtn">🤖 봇과 연습하기</button>
@@ -1075,22 +840,23 @@
 /* ============================================================
    1vs1 캐릭터 아레나 — WebRTC 1대1 (PeerJS 방 코드), 호스트 authoritative
    ============================================================ */
-/* 칼바람 나락식 맵: 920x1800으로 세로로 길고, 가운데 하나의 넓은
-   다리 라인(폭 510)이 주 전장이며 양옆은 낭떠러지다. 라인 양옆에는
-   성벽·기둥·부서진 벽·수풀·횃불이 대칭으로 서 있고, 성벽 뒤에는
-   숨거나 돌아갈 수 있는 작은 엄폐 공간(알코브)이 낭떠러지 쪽으로
-   파여 있다. 중앙 라인은 막지 않는다. 각 진영 앞쪽에 타워가 하나씩
-   있고, 일정 시간마다 양쪽에서 작은 기사 웨이브(앞줄 방패 기사 3명
-   + 뒷줄 석궁 기사 3명)가 ㅁㅁㅁ/ㅁㅁㅁ 대열을 유지한 채 행진해
-   라인에서 대치한다. 카메라는 내 캐릭터를 따라 움직인다. */
-var W = 920, H = 1800, WALL = 30; /* 타워 사거리는 260으로 짧다. 타워 뒤 모서리 쪽은 사거리 밖이라 숨을 수 있다 */
-var LANE_X = 205, LANE_W = 510; /* 다리 라인: x 205~715 (중앙에서 움직일 공간을 조금 넓혔다) */
-var PLAYER_R = 25, SPEED = 190, WIN_KILLS = 3, RESPAWN_TIME = 5.0; /* 리스폰 5초: 죽은 동안 상점에서 아이템을 살 시간 */ /* 기본 이동속도: 템포를 늦추려 221에서 190으로. 캐릭터별 speed 배율과 봇도 이 값을 공유한다 */
+/* 원형 아레나: 지름 1320의 큰 원 안에서 둘이 반대편(위·아래)에서
+   시작한다. 대칭으로 배치된 벽·나무·기둥이 투사체를 막아 원거리가
+   일방적으로 때리지 못하고, 근접은 엄폐물을 타고 접근할 수 있다.
+   부쉬는 은신 매복 지대, 중앙에는 회복 오브, 곳곳에 맞히면 터지는
+   폭발 통이 있다. 시간이 지나면 안전 구역이 단계적으로 좁아져
+   도망만 치는 플레이를 막고 마지막엔 좁은 원 안에서 결판을 낸다.
+   타워·미니 기사 웨이브 라인전 요소는 제거됐다. 카메라는 내
+   캐릭터를 따라 움직인다. */
+var W = 1440, H = 1440, WALL = 30;
+var ARENA_CX = W/2, ARENA_CY = H/2, ARENA_R = 660;
+var LANE_X = 205, LANE_W = 510; /* 옛 라인 좌표 (미사용 장식 함수 호환용) */
+var PLAYER_R = 25, SPEED = 190, WIN_KILLS = 3, RESPAWN_TIME = 5.0; /* 리스폰 5초 */ /* 기본 이동속도: 템포를 늦추려 221에서 190으로. 캐릭터별 speed 배율과 봇도 이 값을 공유한다 */
 var KILL_HEAL_FRAC = 0.3, KILL_INVINCIBLE_TIME = 2.0; /* 처치 보상: 체력을 최대의 30%까지 회복(이상이면 그대로) + 2초 무적(prot) */
-/* 한 게임 안에서 먼저 3킬하거나 상대 타워를 부수면 최종 승리.
-   죽으면 리스폰해 같은 게임에서 킬 스코어가 누적되고, 둘 중 하나를
-   먼저 달성하면 바로 승·패가 확정된다. 기사 막타 코인과 아이템도
-   죽어도 유지돼 한 판 안에서 쌓인다. */
+/* 한 게임 안에서 먼저 3킬하면 최종 승리.
+   죽으면 리스폰해 같은 게임에서 킬 스코어가 누적되고, 먼저 3킬을
+   달성하면 바로 승·패가 확정된다. 처치 코인과 아이템도 죽어도
+   유지돼 한 판 안에서 쌓인다. */
 var SKILLS = {
   miniBasic:{ name:"일격", short:"일격", icon:"⚔", cd:0 },
   bigswing:{ name:"휩쓸기", short:"휩쓸기", icon:"🌀", cd:9.5 },
@@ -1403,11 +1169,35 @@ var VOID_CHAIN_BREAK_RANGE = 550, VOID_CHAIN_SLOW = 0.80;
 var VOID_CHAIN_ROOT_TIME = 1.4, VOID_CHAIN_ROOT_DAMAGE = 21;
 var VOID_CLONE_HP_FRAC = 0.5, VOID_CLONE_STEALTH_TIME = 1.6;
 var VOID_CLONE_DURATION = 6, VOID_CLONE_SPEED_MULT = 1.30;
-/* 맵 정중앙 치료 키트: 닿으면 체력 32 회복, 20초 뒤 재생성.
-   회복량은 기본 공격 한두 방을 되돌리는 수준이라 중앙 쟁탈 가치가 있고,
-   재생이 길어 한 번 먹은 쪽이 계속 버티지는 못한다. */
-var HEAL_KIT_HEAL = 32, HEAL_KIT_RESPAWN = 20, HEAL_KIT_PICKUP_DIST = 54;
-var HEAL_KIT_X = 460, HEAL_KIT_Y = 900; /* 라인 정중앙 (맵 정중앙) */
+/* 아레나 정중앙 회복 오브: 닿으면 체력 40 회복, 18초 뒤 재생성.
+   중앙은 엄폐물이 비어 있어 먹으러 가면 싸움이 붙고, 회복량은
+   기본 공격 두 방쯤을 되돌리는 수준이라 쟁탈 가치가 있다. */
+var HEAL_KIT_HEAL = 40, HEAL_KIT_RESPAWN = 18, HEAL_KIT_PICKUP_DIST = 58;
+var HEAL_KIT_X = ARENA_CX, HEAL_KIT_Y = ARENA_CY;
+/* 좁아지는 구역: 플레이 시간 기준 단계 축소. 처음 35초는 아레나
+   전체가 안전하고, 이후 460 → 320 → 230까지 좁아진다. 구역 밖에서는
+   0.5초마다 피해를 입고, 그 피해로 죽으면 상대 킬로 인정된다. */
+var ZONE_PHASES = [ [35, ARENA_R], [75, 460], [115, 320], [150, 230] ];
+var ZONE_TICK_TIME = 0.5, ZONE_TICK_DAMAGE = 3, ZONE_TICK_DAMAGE_LATE = 5;
+/* 폭발 통: 맞히면 터져 범위 안 양쪽 모두에게 거리 비례 피해와
+   넉백을 주고, 옆 통으로 연쇄 폭발한다. 25초 뒤 다시 생긴다. */
+var BARREL_R = 26, BARREL_RADIUS = 148, BARREL_DAMAGE = 36;
+var BARREL_RESPAWN = 25;
+var BARREL_POS = [ [150,95],[-150,-95],[-150,95],[150,-95],
+                   [0,470],[0,-470] ].map(function(d){
+  return { x:ARENA_CX+d[0], y:ARENA_CY+d[1] };
+});
+function zoneRadiusAt(t){
+  if (t <= ZONE_PHASES[0][0]) return ARENA_R;
+  for (var i=1;i<ZONE_PHASES.length;i++){
+    if (t <= ZONE_PHASES[i][0]){
+      var t0 = ZONE_PHASES[i-1][0], r0 = ZONE_PHASES[i-1][1];
+      var t1 = ZONE_PHASES[i][0], r1 = ZONE_PHASES[i][1];
+      return r0 + (r1-r0) * ((t-t0)/(t1-t0));
+    }
+  }
+  return ZONE_PHASES[ZONE_PHASES.length-1][1];
+}
 /* ---- 작은 기사 웨이브 + 타워 (라인전 밸런스) ----
    앞줄 방패 기사는 체력이 높아 투사체를 몸으로 막아주고, 뒷줄
    석궁 기사는 뒤에서 석궁 볼트를 쏜다. 웨이브는 ㅁㅁㅁ/ㅁㅁㅁ
@@ -1599,99 +1389,20 @@ function randomBotLoadout(id){
   return { c:oc.id, s:botSpellFor(oc.id, id) };
 }
 function maxHpForChar(id){ return characterById(id).maxHp; }
-/* ---- 코인·아이템·상점 ----
-   기사(방패·석궁) 막타를 직접 친 캐릭터에게 코인 1개, 상대
-   캐릭터를 죽인 쪽에게 코인 2개를 추가로 준다. 상점은
-   죽어서 리스폰(5초)을 기다리는 동안에만 열리고, 그때 코인 5개로
-   장비 1개를 사면 장비창 3칸에 산 순서대로 들어간다. 장비는 최대
-   3개까지만 장착할 수 있고(같은 장비를 겹쳐 사면 효과가 쌓인다),
-   3칸이 차면 더 살 수 없다. 살아 있을 때는 살 수 없다.
-   체력 회복 물약은 리스폰하면 풀피로 돌아와 쓸 곳이 없어 뺐다.
-   한 판이 3킬까지 길어졌으니 한 개만 사도 체감되게 잡았다:
-   검은 기본·스킬 직접 피해 +12%(기사·타워·소환수·지속 피해는 제외),
-   방패는 최대 체력 +25(살 때 그만큼 회복)·방어력 +4%p(총 45% 상한),
-   신발은 이동속도 +8%·기본 공격 속도 +10%(간격이 그만큼 짧아진다).
-   죽어도 코인·장비는 유지되고 새 판(resetMatch)에서만 초기화된다. */
-var ITEM_COST = 5;
-var MAX_EQUIP = 3; /* 장비창 칸 수 = 최대 장착 개수 */
-var KNIGHT_COIN = 1; /* 기사 막타 코인 */
-var KILL_COIN = 2;   /* 상대 캐릭터를 죽이면 추가로 받는 코인 */
-var ITEMS = [
-  { id:"sword",  name:"태초의 검",   short:"검",   icon:"sword",
-    desc:"공격력 +12%", sub:"기본 공격과 스킬 피해가 강해져요" },
-  { id:"shield", name:"태초의 방패", short:"방패", icon:"shield",
-    desc:"최대 체력 +25 · 방어력 +4%", sub:"리스폰하면 늘어난 체력까지 가득 차요" },
-  { id:"boots",  name:"태초의 신발", short:"신발", icon:"boots",
-    desc:"이동속도 +8% · 공격속도 +10%", sub:"더 빠르게 움직이고 때려요" }
-];
-var SWORD_ATK_PER = 0.12;
-var SHIELD_HP_PER = 25, SHIELD_DEF_PER = 0.04, SHIELD_DEF_CAP = 0.45;
-var BOOTS_SPEED_PER = 0.08, BOOTS_ATK_SPEED_PER = 0.10;
-var POTION_HEAL = 20; /* 옛 버전 상대의 물약 이벤트 표시용으로만 남긴다 */
-function equipTotal(p){
-  return itemCount(p,0) + itemCount(p,1) + itemCount(p,2);
-}
-/* 장비창 표시 순서: 산 순서(itemOrder)를 쓰되, 옛 스냅샷처럼 순서가
-   없거나 개수와 안 맞으면 보유 개수에서 만들어 낸다 */
-function equipOrderFor(p){
-  var counts = [itemCount(p,0), itemCount(p,1), itemCount(p,2)];
-  var total = counts[0] + counts[1] + counts[2];
-  var order = (p && Array.isArray(p.itemOrder)) ? p.itemOrder : null;
-  if (order && order.length === total){
-    var seen = [0,0,0], ok = true;
-    for (var i=0;i<order.length;i++){
-      if (order[i] < 0 || order[i] > 2){ ok = false; break; }
-      seen[order[i]]++;
-    }
-    if (ok && seen[0] === counts[0] && seen[1] === counts[1] &&
-        seen[2] === counts[2]) return order.slice(0, MAX_EQUIP);
-  }
-  var derived = [];
-  for (var idx=0;idx<3;idx++)
-    for (var n=0;n<counts[idx] && derived.length < MAX_EQUIP;n++)
-      derived.push(idx);
-  return derived;
-}
-/* 장비 순서를 스냅샷 숫자 하나로: 칸마다 (장비번호+1)을 4진수로 쌓는다 */
-function encodeEquipOrder(p){
-  var order = equipOrderFor(p), code = 0, mul = 1;
-  for (var i=0;i<order.length;i++){ code += (order[i]+1)*mul; mul *= 4; }
-  return code;
-}
-function decodeEquipOrder(code, counts){
-  var order = [], c = code | 0;
-  while (c > 0 && order.length < MAX_EQUIP){
-    var v = c % 4;
-    if (v < 1 || v > 3) break;
-    order.push(v-1);
-    c = Math.floor(c/4);
-  }
-  var total = (counts[0]|0) + (counts[1]|0) + (counts[2]|0);
-  return order.length === total ? order : [];
-}
-function itemCount(p, idx){ return (p && p.items && p.items[idx]) | 0; }
-/* 원래(방어 형태) 최대 체력: 변신 판정 기준은 대검 형태에서
-   최대 체력이 낮아져도 이 값을 쓴다 */
-function baseMaxHpForPlayer(p){
-  return maxHpForChar(p && p.char) + SHIELD_HP_PER * itemCount(p, 1);
-}
+/* ---- 캐릭터 수치 (장비·코인·상점 없음: 순수 실력 아레나) ---- */
+function baseMaxHpForPlayer(p){ return maxHpForChar(p && p.char); }
 function maxHpForPlayer(p){
-  /* 제논 대검 형태에서는 최대 체력이 145(태초의 방패 보너스 별도)로
-     낮아지고, 변신이 끝나면 원래 최대 체력으로 돌아온다 */
-  if (zenonSwordForm(p))
-    return ZENON_SWORD_MAX_HP + SHIELD_HP_PER * itemCount(p, 1);
+  /* 제논 대검 형태에서는 최대 체력이 145로 낮아지고,
+     변신이 끝나면 원래 최대 체력으로 돌아온다 */
+  if (zenonSwordForm(p)) return ZENON_SWORD_MAX_HP;
   return baseMaxHpForPlayer(p);
 }
-function atkMultFor(p){ return 1 + SWORD_ATK_PER * itemCount(p, 0); }
+function atkMultFor(p){ return 1; }
 function defenseFor(p){
-  return Math.min(SHIELD_DEF_CAP,
-    (characterById(p && p.char).defense || 0) +
-    SHIELD_DEF_PER * itemCount(p, 1));
+  return characterById(p && p.char).defense || 0;
 }
-function moveSpeedMultFor(p){ return 1 + BOOTS_SPEED_PER * itemCount(p, 2); }
-function atkIntervalMultFor(p){
-  return 1 / (1 + BOOTS_ATK_SPEED_PER * itemCount(p, 2));
-}
+function moveSpeedMultFor(p){ return 1; }
+function atkIntervalMultFor(p){ return 1; }
 function regenCapFor(p){ return maxHpForPlayer(p) / 2; }
 function playerRadius(p){ return characterById(p && p.char).radius || PLAYER_R; }
 function isMeleeChar(id){
@@ -1888,84 +1599,61 @@ function loadoutFullLabel(lo){
   var c = characterById(lo && lo.c), sp = spellById(lo && lo.s);
   return c.name + " · " + c.title + " · " + sp.icon + " " + sp.name;
 }
-var SPAWNS = [ {x:W/2,y:H-118}, {x:W/2,y:118} ]; /* 반대편 진영 (타워 뒤, 사거리 안) */
+var SPAWNS = [ {x:ARENA_CX,y:ARENA_CY+540}, {x:ARENA_CX,y:ARENA_CY-540} ]; /* 원 반대편 시작 지점 */
 var SPAWN_ANGLES = [ -Math.PI/2, Math.PI/2 ];
-/* 양옆 낭떠러지와 엄폐 공간(알코브):
-   라인 양옆 세 곳(y=540·900·1260)에 성벽이 서 있고, 성벽 뒤
-   낭떠러지 쪽으로 작은 방이 파여 있어 벽 뒤에 숨거나 벽 끝으로
-   돌아 들어갈 수 있다. 알코브 바닥은 왼쪽 x140~205, 오른쪽
-   x715~780이고 세로 범위는 중심 ±130이다. 성벽(x248~290 /
-   630~672, 길이 150)이 입구를 가려 중앙 라인에서는 벽 뒤가
-   보이지 않고, 벽 끝과 알코브 경계 사이 55 틈으로 드나든다.
-   모든 구조물은 좌우 대칭이자 180도 회전 대칭이라 어느 진영도
-   유리하지 않다. 중앙 라인(기사 대열이 지나는 x325~595)은
-   어떤 구조물도 막지 않는다. */
-var ALCOVE_YS = [540, 900, 1260], ALCOVE_HALF = 130;
-var ALCOVE_L = 140, ALCOVE_R = 780; /* 알코브 바닥 바깥 경계 x */
-var VOID_SEGMENTS = (function(){
-  var segs = [
-    {x:WALL, y:WALL, w:ALCOVE_L-WALL, h:H-WALL*2},
-    {x:ALCOVE_R, y:WALL, w:W-WALL-ALCOVE_R, h:H-WALL*2}
-  ];
-  var bands = ALCOVE_YS.map(function(cy){ return [cy-ALCOVE_HALF, cy+ALCOVE_HALF]; });
-  var edges = [WALL];
-  bands.forEach(function(b){ edges.push(b[0], b[1]); });
-  edges.push(H-WALL);
-  for (var i=0;i<edges.length;i+=2){
-    var y0 = edges[i], y1 = edges[i+1];
-    if (y1-y0 < 4) continue;
-    segs.push({x:ALCOVE_L, y:y0, w:LANE_X-ALCOVE_L, h:y1-y0});
-    segs.push({x:LANE_X+LANE_W, y:y0, w:ALCOVE_R-(LANE_X+LANE_W), h:y1-y0});
-  }
-  return segs;
-})();
-/* 엄폐물: 알코브 성벽 6 + 알코브 안 부서진 기둥 6 + 라인 가장자리
-   부서진 벽 토막 4 + 타워 옆 기둥 4. 투사체는 여기서 막히므로
-   (기사 관통 스킬도 벽은 뚫지 못한다) 벽 뒤가 진짜 엄폐가 된다.
-   캐릭터·기사는 통과할 수 없고, 기사 대열 동선과는 겹치지 않는다. */
+/* 엄폐물 배치: 전부 좌우·상하·180도 회전 대칭이라 어느 쪽도
+   유리하지 않다. 벽·나무·기둥은 이동과 투사체를 모두 막는다.
+   - 중앙을 감싸는 가로벽 4개: 중앙 회복 오브로 가는 길을 꺾어
+     원거리가 일직선으로 때리지 못하고 근접이 벽을 타고 붙는다.
+   - 양옆 세로벽 2개 + 스폰 쪽 세로벽 4개: 접근·후퇴 엄폐.
+   - 나무 8그루: 대각선과 가장자리의 굵은 엄폐 (수관 아래 숨는 느낌).
+   - 기둥 4개: 중앙 사방의 짧은 엄폐. */
+var ALCOVE_YS = [], ALCOVE_HALF = 0, ALCOVE_L = 0, ALCOVE_R = 0;
+var VOID_SEGMENTS = []; /* 낭떠러지 없음: 원 밖은 pointInVoid가 판정 */
 var OBSTACLES = (function(){
   var obs = [];
-  ALCOVE_YS.forEach(function(cy){
-    obs.push({x:248, y:cy-75, w:42, h:150, kind:"wall"});
-    obs.push({x:W-248-42, y:cy-75, w:42, h:150, kind:"wall"});
-    obs.push({x:152, y:cy-15, w:30, h:30, kind:"pillar"});
-    obs.push({x:W-152-30, y:cy-15, w:30, h:30, kind:"pillar"});
+  function add(dx, dy, w, h, kind){
+    obs.push({ x:ARENA_CX+dx, y:ARENA_CY+dy, w:w, h:h, kind:kind });
+  }
+  /* 중앙 가로벽 (위·아래, 좌·우) */
+  [-300, 110].forEach(function(dx){
+    add(dx, -190, 190, 40, "wall");
+    add(dx,  150, 190, 40, "wall");
   });
-  [720, 1080].forEach(function(cy){
-    obs.push({x:LANE_X, y:cy-28, w:54, h:56, kind:"broken"});
-    obs.push({x:LANE_X+LANE_W-54, y:cy-28, w:54, h:56, kind:"broken"});
+  /* 양옆 세로벽 */
+  add(-470, -95, 40, 190, "wall");
+  add( 430, -95, 40, 190, "wall");
+  /* 스폰 쪽 세로벽 */
+  [-190, 150].forEach(function(dx){
+    add(dx, -470, 40, 150, "wall");
+    add(dx,  320, 40, 150, "wall");
   });
-  [300, H-300].forEach(function(cy){
-    obs.push({x:285, y:cy-15, w:30, h:30, kind:"pillar"});
-    obs.push({x:W-285-30, y:cy-15, w:30, h:30, kind:"pillar"});
+  /* 나무 (중심 좌표 → 64x64 충돌 상자) */
+  [[380,-380],[-380,380],[-380,-380],[380,380],
+   [-540,180],[540,-180],[540,180],[-540,-180]].forEach(function(c){
+    add(c[0]-32, c[1]-32, 64, 64, "tree");
+  });
+  /* 기둥 */
+  [[300,0],[-300,0],[0,-310],[0,310]].forEach(function(c){
+    add(c[0]-22, c[1]-22, 44, 44, "pillar");
   });
   return obs;
 })();
 /* 부쉬(수풀 은신 지대): 안에 들어가면 상대에게 보이지 않고,
    공격하면 잠시 드러난다. 같은 부쉬에 상대가 함께 있으면 서로 보인다.
-   너무 많으면 어디서든 숨을 수 있어 핵심 위치 6곳만 남겼다:
-   중앙 라인 양옆 매복 부쉬 4곳(중앙 위아래로 라인 양쪽) +
-   각 타워 뒤쪽 1곳씩 2곳. 180도 회전 대칭이라 어느 진영도
-   유리하지 않다 */
+   중앙 양옆 매복 부쉬 2곳 + 대각선 부쉬 4곳, 전부 대칭이다. */
 var BUSH_REVEAL_TIME = 1.1; /* 공격 후 부쉬에서 드러나 있는 시간 */
 var BUSH_ZONES = [
-  /* 중앙 라인 양옆 (y 720·1080, 맵 정중앙 900의 위아래) */
-  {x:345,y:720,rx:74,ry:56}, {x:575,y:1080,rx:74,ry:56},
-  {x:575,y:720,rx:74,ry:56}, {x:345,y:1080,rx:74,ry:56},
-  /* 타워 뒤쪽 (아래 타워 왼쪽 뒤 ↔ 위 타워 오른쪽 뒤) */
-  {x:300,y:H-170,rx:78,ry:58}, {x:620,y:170,rx:78,ry:58}
+  {x:ARENA_CX-195,y:ARENA_CY,rx:82,ry:60},
+  {x:ARENA_CX+195,y:ARENA_CY,rx:82,ry:60},
+  {x:ARENA_CX-430,y:ARENA_CY-250,rx:86,ry:62},
+  {x:ARENA_CX+430,y:ARENA_CY+250,rx:86,ry:62},
+  {x:ARENA_CX+430,y:ARENA_CY-250,rx:86,ry:62},
+  {x:ARENA_CX-430,y:ARENA_CY+250,rx:86,ry:62}
 ];
-/* 횃불: 성벽 위 양끝과 부서진 벽 토막 위에 대칭으로 */
-var TORCHES = [];
-ALCOVE_YS.forEach(function(cy){
-  TORCHES.push({x:269, y:cy-56}, {x:269, y:cy+56});
-  TORCHES.push({x:W-269, y:cy-56}, {x:W-269, y:cy+56});
-});
-[720, 1080].forEach(function(cy){
-  TORCHES.push({x:LANE_X+27, y:cy}, {x:LANE_X+LANE_W-27, y:cy});
-});
-/* 이동 충돌 대상: 낭떠러지(알코브 제외) + 엄폐물 */
-var COLLIDERS = OBSTACLES.concat(VOID_SEGMENTS);
+var TORCHES = []; /* 횃불 장식 제거 (가시성·렉) */
+/* 이동 충돌 대상: 엄폐물 (원 경계는 collideWalls가 따로 막는다) */
+var COLLIDERS = OBSTACLES.slice();
 var COLORS = [ "#1e7bff", "#ff2e4d" ];
 var COLORS_DARK = [ "#0b3fa8", "#9f0d2c" ];
 
@@ -2094,7 +1782,7 @@ function makePlayer(i){
   var lo = cleanLoadout(loadouts[i]);
   var c = characterById(lo.c);
   return { x:SPAWNS[i].x, y:SPAWNS[i].y, vx:0, vy:0, angle:SPAWN_ANGLES[i],
-           hp:c.maxHp, alive:true, score:0, coins:0, items:[0,0,0], itemOrder:[], fireCd:0, respawn:0, prot:0, flash:0,
+           hp:c.maxHp, alive:true, score:0, fireCd:0, respawn:0, prot:0, flash:0,
            char:c.id, basic:c.basic, active:c.active, passive:c.passive,
            spell:lo.s, spellCd:0, spellPrev:false,
            igniteT:0, igniteTickT:0, igniteBy:-1,
@@ -2158,10 +1846,24 @@ function resetSkillState(p){
   p.dashT = 0; p.dashVx = 0; p.dashVy = 0; p.bugT = BUG_INTERVAL;
   p.airT = 0; p.airDur = 0; p.airKind = ""; p.airAngle = 0;
 }
+function makeBarrels(){
+  return BARREL_POS.map(function(pos){
+    return { x:pos.x, y:pos.y, active:true, t:0, fuseT:0, fuseBy:-1 };
+  });
+}
+function spawnPosFor(i){
+  /* 구역이 좁아진 뒤에는 구역 안쪽 가장자리에서 리스폰해
+     구역 밖에서 태어나 바로 피해를 입지 않게 한다 */
+  var dir = i === 0 ? 1 : -1;
+  var d = Math.min(540, Math.max(120, (sim.zoneR || ARENA_R) - 85));
+  return { x:ARENA_CX, y:ARENA_CY + dir*d };
+}
 function makeTowers(){
+  /* 타워 제거: 옛 코드 호환용 빈 구조 (체력 0이라 그려지지도,
+     막지도, 공격하지도 않는다) */
   return TOWER_POS.map(function(pos, owner){
     return { owner:owner, x:pos.x, y:pos.y, r:TOWER_R,
-             hp:TOWER_MAX_HP, maxHp:TOWER_MAX_HP, flash:0,
+             hp:0, maxHp:0, flash:0,
              attackCd:0.6, aggroT:0, targetPlayer:-1 };
   });
 }
@@ -2169,6 +1871,7 @@ function freshSim(){
   return { phase:"idle", countdown:0, winner:-1, winReason:"", time:0,
            players:[makePlayer(0), makePlayer(1)], bullets:[], minions:[], strikes:[], zones:[], scraps:[], clones:[], events:[], evSeq:0,
            towers:makeTowers(), waveT:WAVE_FIRST_DELAY, waveCount:0, waveSeq:0,
+           barrels:makeBarrels(), zoneT:0, zoneR:ARENA_R, zoneStage:0,
            healKit:{ active:true, t:0, spawnT:0 } };
 }
 sim = freshSim();
@@ -2235,10 +1938,17 @@ function pushEvent(ev){
 }
 
 /* ---------------- 물리 ---------------- */
+function clampToArena(p, radius){
+  var dx = p.x-ARENA_CX, dy = p.y-ARENA_CY;
+  var d = len(dx,dy), maxD = ARENA_R - (radius || 0);
+  if (d > maxD){
+    if (d < 0.01){ p.x = ARENA_CX; p.y = ARENA_CY + maxD; }
+    else { p.x = ARENA_CX + dx/d*maxD; p.y = ARENA_CY + dy/d*maxD; }
+  }
+}
 function collideWalls(p, radius){
   var R = radius || PLAYER_R;
-  p.x = clamp(p.x, WALL+R, W-WALL-R);
-  p.y = clamp(p.y, WALL+R, H-WALL-R);
+  clampToArena(p, R);
   for (var i=0;i<COLLIDERS.length;i++){
     var o = COLLIDERS[i];
     var cx = clamp(p.x, o.x, o.x+o.w), cy = clamp(p.y, o.y, o.y+o.h);
@@ -2248,7 +1958,6 @@ function collideWalls(p, radius){
         var d = Math.sqrt(d2);
         p.x = cx + dx/d*R; p.y = cy + dy/d*R;
       } else {
-        /* 중심이 상자 안: 가장 가까운 면으로 밀어내기 */
         var left = p.x-o.x, right = o.x+o.w-p.x, top = p.y-o.y, bot = o.y+o.h-p.y;
         var m = Math.min(left,right,top,bot);
         if (m===left) p.x = o.x-R; else if (m===right) p.x = o.x+o.w+R;
@@ -2256,23 +1965,21 @@ function collideWalls(p, radius){
       }
     }
   }
-  /* 타워는 원형 건물이라 캐릭터·기사가 몸으로 통과할 수 없다.
-     부서진 타워는 잔해라 몸도 통과한다 */
-  if (sim && sim.towers){
-    for (var ti=0; ti<sim.towers.length; ti++){
-      var tw = sim.towers[ti];
-      if ((tw.hp === undefined ? TOWER_MAX_HP : tw.hp) <= 0) continue;
-      var tdx = p.x-tw.x, tdy = p.y-tw.y, td = len(tdx,tdy);
-      var want = TOWER_R + R;
-      if (td < want){
-        if (td < 0.01){ tdx = 0; tdy = p.y >= tw.y ? 1 : -1; td = 1; }
-        p.x = tw.x + tdx/td*want;
-        p.y = tw.y + tdy/td*want;
+  /* 폭발 통도 몸으로 통과할 수 없다 (터진 통은 통과 가능) */
+  if (sim && sim.barrels){
+    for (var bi=0; bi<sim.barrels.length; bi++){
+      var bar = sim.barrels[bi];
+      if (!bar.active) continue;
+      var bdx = p.x-bar.x, bdy = p.y-bar.y, bd = len(bdx,bdy);
+      var want = BARREL_R + R;
+      if (bd < want){
+        if (bd < 0.01){ bdx = 0; bdy = p.y >= bar.y ? 1 : -1; bd = 1; }
+        p.x = bar.x + bdx/bd*want;
+        p.y = bar.y + bdy/bd*want;
       }
     }
   }
-  p.x = clamp(p.x, WALL+R, W-WALL-R);
-  p.y = clamp(p.y, WALL+R, H-WALL-R);
+  clampToArena(p, R);
 }
 function movePlayer(p, input, dt){
   var mx = isFinite(input.mx) ? input.mx : 0;
@@ -2387,11 +2094,14 @@ function hasLOS(x1,y1,x2,y2){
 function rayObstacleDist(x,y,angle,maxDist,pad,includeObstacles){
   pad = pad || 0;
   var ux = Math.cos(angle), uy = Math.sin(angle);
-  var best = Infinity;
-  if (ux > 1e-9) best = Math.min(best, (W-WALL-pad-x)/ux);
-  else if (ux < -1e-9) best = Math.min(best, (WALL+pad-x)/ux);
-  if (uy > 1e-9) best = Math.min(best, (H-WALL-pad-y)/uy);
-  else if (uy < -1e-9) best = Math.min(best, (WALL+pad-y)/uy);
+  /* 원형 아레나 경계까지의 거리 */
+  var fx = x-ARENA_CX, fy = y-ARENA_CY;
+  var rr = Math.max(10, ARENA_R - pad);
+  var bq = fx*ux + fy*uy;
+  var cq = fx*fx + fy*fy - rr*rr;
+  var disc = bq*bq - cq;
+  var best = disc >= 0 ? (-bq + Math.sqrt(disc)) : maxDist;
+  if (best < 0) best = 0;
   if (includeObstacles !== false){
     var t = segmentObstacleEntryT(x,y,x+ux*maxDist,y+uy*maxDist,pad);
     if (t <= 1) best = Math.min(best, t*maxDist);
@@ -2435,6 +2145,16 @@ function rayBlockDist(owner,x,y,angle,maxDist,opts){
       var td2 = rayCircleDist(x,y,angle,best,foeTower.x,foeTower.y,
                               TOWER_R + (opts.hitPad || 0));
       if (td2 < best) best = td2;
+    }
+  }
+  /* 폭발 통도 투사체·조준선을 막는다 (맞히면 터진다) */
+  if (opts.blockBarrels !== false && sim && sim.barrels){
+    for (var bai=0; bai<sim.barrels.length; bai++){
+      var bar2 = sim.barrels[bai];
+      if (!bar2.active) continue;
+      var bd2 = rayCircleDist(x,y,angle,best,bar2.x,bar2.y,
+                              BARREL_R + (opts.hitPad || 0));
+      if (bd2 < best) best = bd2;
     }
   }
   /* 상대 분신도 몸으로 투사체·조준선을 막는다 */
@@ -2527,21 +2247,11 @@ function clipObstacleShadow(sx,sy){
 /* 낭떠러지 판정: 실제 낭떠러지 사각형 안인지 (pad만큼 넓혀 본다).
    알코브 바닥은 낭떠러지가 아니라 서 있을 수 있는 공간이다. */
 function pointInVoid(x, y, pad){
-  pad = pad || 0;
-  for (var i=0;i<VOID_SEGMENTS.length;i++){
-    var o = VOID_SEGMENTS[i];
-    if (x > o.x-pad && x < o.x+o.w+pad && y > o.y-pad && y < o.y+o.h+pad)
-      return true;
-  }
-  return false;
+  /* 아레나 원 밖이면 낭떠러지 취급 (착지·소환 위치 보정용) */
+  return len(x-ARENA_CX, y-ARENA_CY) > ARENA_R - (pad || 0);
 }
 function pointInTower(x, y, pad){
-  if (!sim || !sim.towers) return false;
-  for (var i=0;i<sim.towers.length;i++){
-    var tw = sim.towers[i];
-    if (len(x-tw.x, y-tw.y) < TOWER_R + (pad || 0)) return true;
-  }
-  return false;
+  return false; /* 타워 제거 */
 }
 /* 예전 강 건너기 길 찾기는 하나의 라인이라 필요 없다 (항상 직행) */
 function riverCrossingWaypoint(x, y, tx, ty){ return null; }
@@ -2602,8 +2312,6 @@ function damageTower(attackerIdx, dmg, hx, hy, opts){
   var tower = sim.towers[1-attackerIdx];
   if (!tower || tower.hp <= 0) return 0;
   var attacker = sim.players[attackerIdx];
-  if (!opts.unit && !opts.source && itemCount(attacker, 0) > 0)
-    dmg = Math.max(1, Math.round(dmg * atkMultFor(attacker)));
   var backdoor = false;
   if (!opts.knight && !towerPushSupported(attackerIdx, tower)){
     dmg = Math.max(1, Math.round(dmg * TOWER_BACKDOOR_MULT));
@@ -2719,9 +2427,6 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
   var dotTick = poisonTick || burnTick || igniteTick || grassTick;
   /* 태초의 검: 본인이 직접 입히는 피해(기본 공격·액티브)만 +12%씩 쌓인다.
      기사·타워·소환수 피해(opts.source)와 지속 피해 틱은 늘지 않는다 */
-  if (!dotTick && !(opts && opts.source) && attackerIdx !== targetIdx &&
-      itemCount(attacker, 0) > 0)
-    dmg = Math.max(1, Math.round(dmg * atkMultFor(attacker)));
   /* 점프 중에는 직접 공격에 맞지 않는다 (독 지속 피해는 계속 들어간다) */
   if (target.airT > 0 && !dotTick) return 0;
   if (target.prot > 0 || (target.guardT || 0) > 0){
@@ -2917,15 +2622,6 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     return !(m.owner === targetIdx && m.kind === "bug");
   });
   attacker.score += 1;
-  /* 캐릭터 처치 코인: 상대 캐릭터를 죽이면 코인 2개를 추가로 받는다
-     (기사 막타 1개와 별개). 죽인 쪽이 함께 죽어 있어도 킬 점수와
-     마찬가지로 지급해, 리스폰 상점에서 바로 쓸 수 있다. 자해로
-     죽은 경우(attacker === target)에는 주지 않는다 */
-  var killCoin = 0;
-  if (attackerIdx !== targetIdx){
-    attacker.coins = (attacker.coins | 0) + KILL_COIN;
-    killCoin = KILL_COIN;
-  }
   /* 처치 보상: 죽인 쪽이 살아 있으면 체력을 최대 체력의 30%까지
      회복하고(이미 그 이상이면 그대로) 2초 무적을 건다. 무적은 기존
      prot를 써서 피해·점화 차단, 반투명 표시, 스냅샷 동기화가 그대로
@@ -2941,8 +2637,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     attacker.prot = Math.max(attacker.prot || 0, KILL_INVINCIBLE_TIME);
   }
   pushEvent({t:"death", x:target.x, y:target.y, who:targetIdx, by:attackerIdx,
-             heal:Math.round(killHealAmt), coin:killCoin,
-             coins:attacker.coins | 0,
+             heal:Math.round(killHealAmt),
              final:attacker.score >= WIN_KILLS ? 1 : 0,
              kx:attacker.x, ky:attacker.y});
   if (attacker.score >= WIN_KILLS){
@@ -3133,9 +2828,6 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
   if (!minion || minion.hp <= 0 || sim.phase === "ended") return false;
   var byPlayer = !isUnitDamage(opts) && attackerIdx !== minion.owner;
   var hpBefore = minion.hp;
-  /* 태초의 검: 캐릭터가 직접 입히는 피해만 늘어난다 */
-  if (byPlayer && itemCount(sim.players[attackerIdx], 0) > 0)
-    dmg = Math.max(1, Math.round(dmg * atkMultFor(sim.players[attackerIdx])));
   minion.hp -= dmg; minion.flash = 0.14;
   if (isCaterpillar(minion)){
     /* 피격 반응: 맞은 방향으로 젖혀지는 시간·방향·세기를 남긴다 */
@@ -3157,19 +2849,8 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
              atkKind:(opts && opts.atkKind) || ""});
   if (minion.hp <= 0){
     minion.hp = 0;
-    /* 기사 막타 코인: 방패·석궁 기사를 캐릭터가 직접 처치하면 코인 1개.
-       아군 기사·타워·소환수가 막타를 치면 코인이 나오지 않는다.
-       호스트 시뮬레이션에서 처리하므로 봇전·온라인 공통이고,
-       코인 수는 스냅샷으로 게스트에게도 동기화된다 */
-    var coinGain = 0;
-    if (byPlayer && isCaterpillar(minion) && sim.phase === "playing"){
-      sim.players[attackerIdx].coins =
-        (sim.players[attackerIdx].coins | 0) + KNIGHT_COIN;
-      coinGain = KNIGHT_COIN;
-    }
     pushEvent({t:"minionDeath", x:minion.x, y:minion.y, who:minion.owner, by:attackerIdx,
-               kind:minion.kind || "bigBug", coin:coinGain,
-               coins:sim.players[attackerIdx].coins | 0});
+               kind:minion.kind || "bigBug"});
     sim.minions = sim.minions.filter(function(m){ return m !== minion; });
     if (minion.kind === "bug"){
       /* 군체 곤충이 죽으면 밀러 체력이 조금 회복된다 (최대 체력까지만) */
@@ -3197,25 +2878,104 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
   }
   return true;
 }
-/* 아이템 구매 (호스트/봇 authoritative). 코인 5개로 1개, 같은 장비
-   중복 구매 가능하지만 장비 총합이 3개(MAX_EQUIP)면 더 살 수 없다.
-   죽어서 리스폰을 기다리는 동안에만 살 수 있다(살아 있을 때, 판이
-   끝난 뒤에는 불가). 방패를 사면 늘어난 최대 체력까지 리스폰 때
-   가득 찬다. 게스트는 {k:"buy"} 메시지로 호스트에게 요청한다 */
-function buyItem(i, idx){
-  var p = sim.players[i];
-  if (!p || !ITEMS[idx]) return false;
-  if (sim.phase !== "playing" || p.alive) return false;
-  if (equipTotal(p) >= MAX_EQUIP) return false; /* 장비창 3칸이 가득 참 */
-  if ((p.coins | 0) < ITEM_COST) return false;
-  p.coins -= ITEM_COST;
-  if (!p.items) p.items = [0,0,0];
-  if (!Array.isArray(p.itemOrder)) p.itemOrder = equipOrderFor(p);
-  p.items[idx] = (p.items[idx] | 0) + 1;
-  p.itemOrder.push(idx); /* 장비창 빈 칸에 산 순서대로 들어간다 */
-  pushEvent({t:"itemBuy", x:p.x, y:p.y, who:i, item:idx,
-             count:p.items[idx], coins:p.coins});
-  return true;
+/* 폭발 통 폭발: 범위 안 양쪽 모두 거리 비례 피해 + 넉백.
+   쏜 사람이 자기 폭발에 죽으면 상대 킬로 인정되고, 옆 통은
+   0.18초 뒤 연쇄 폭발한다. 반환값: 판이 끝났는지 */
+function explodeBarrel(bar, by){
+  if (!bar || !bar.active || sim.phase !== "playing") return false;
+  bar.active = false; bar.t = BARREL_RESPAWN; bar.fuseT = 0;
+  pushEvent({t:"barrelBoom", x:bar.x, y:bar.y, who:by,
+             radius:BARREL_RADIUS});
+  for (var i=0;i<2;i++){
+    var p = sim.players[i];
+    if (!p.alive || p.airT > 0) continue;
+    var d = len(p.x-bar.x, p.y-bar.y);
+    if (d > BARREL_RADIUS + playerRadius(p)) continue;
+    var frac = clamp(1 - d/(BARREL_RADIUS + playerRadius(p)), 0, 1);
+    var dmg = Math.round(BARREL_DAMAGE * (0.45 + 0.55*frac));
+    var attacker = i === by ? 1-by : by; /* 자폭은 상대 킬 */
+    if (damagePlayer(i, attacker, dmg, p.x, p.y,
+                     {fromX:bar.x, fromY:bar.y, knock:1.7,
+                      source:"barrel", kind:"barrel"}) === 2)
+      return true;
+  }
+  var mins = sim.minions.slice();
+  for (var mi=0; mi<mins.length; mi++){
+    var m = mins[mi];
+    if (m.hp <= 0) continue;
+    if (len(m.x-bar.x, m.y-bar.y) <= BARREL_RADIUS + minionRadius(m))
+      damageMinion(m, m.owner === by ? 1-by : by, BARREL_DAMAGE,
+                   m.x, m.y, false, {atkKind:"barrel"});
+    if (sim.phase !== "playing") return true;
+  }
+  /* 연쇄 폭발 예약 */
+  for (var bi=0; bi<sim.barrels.length; bi++){
+    var other = sim.barrels[bi];
+    if (other === bar || !other.active || other.fuseT > 0) continue;
+    if (len(other.x-bar.x, other.y-bar.y) <= BARREL_RADIUS + BARREL_R){
+      other.fuseT = 0.18; other.fuseBy = by;
+    }
+  }
+  return sim.phase !== "playing";
+}
+function explodeBarrelsInRadius(x, y, r, by){
+  if (!sim.barrels) return false;
+  for (var i=0;i<sim.barrels.length;i++){
+    var bar = sim.barrels[i];
+    if (bar.active && len(bar.x-x, bar.y-y) <= r + BARREL_R){
+      if (explodeBarrel(bar, by)) return true;
+    }
+  }
+  return sim.phase !== "playing";
+}
+/* 아레나 규칙 진행: 구역 축소·구역 밖 피해·폭발 통 재생/연쇄.
+   반환값: 판이 끝났는지 */
+function stepArena(dt){
+  sim.zoneT = (sim.zoneT || 0) + dt;
+  sim.zoneR = zoneRadiusAt(sim.zoneT);
+  var stage = 0;
+  for (var si=1; si<ZONE_PHASES.length; si++)
+    if (sim.zoneT >= ZONE_PHASES[si-1][0]) stage = si;
+  if (stage > (sim.zoneStage || 0)){
+    sim.zoneStage = stage;
+    pushEvent({t:"zoneShrink", x:ARENA_CX, y:ARENA_CY, stage:stage,
+               radius:Math.round(sim.zoneR)});
+  }
+  for (var i=0;i<2;i++){
+    var p = sim.players[i];
+    if (!p.alive || p.airT > 0) continue;
+    if (len(p.x-ARENA_CX, p.y-ARENA_CY) <= sim.zoneR){
+      p.zoneTickT = 0;
+      continue;
+    }
+    if (p.prot > 0) continue; /* 리스폰 무적 중에는 구역 피해 없음 */
+    p.zoneTickT = (p.zoneTickT || 0) + dt;
+    if (p.zoneTickT >= ZONE_TICK_TIME){
+      p.zoneTickT = 0;
+      var zdmg = sim.zoneT >= ZONE_PHASES[2][0]
+        ? ZONE_TICK_DAMAGE_LATE : ZONE_TICK_DAMAGE;
+      if (damagePlayer(i, 1-i, zdmg, p.x, p.y,
+                       {fromX:ARENA_CX, fromY:ARENA_CY, knock:0,
+                        source:"zone", kind:"zone"}) === 2)
+        return true;
+    }
+  }
+  if (sim.barrels){
+    for (var bi=0; bi<sim.barrels.length; bi++){
+      var bar = sim.barrels[bi];
+      if (bar.active && bar.fuseT > 0){
+        bar.fuseT -= dt;
+        if (bar.fuseT <= 0 && explodeBarrel(bar, bar.fuseBy)) return true;
+      } else if (!bar.active){
+        bar.t -= dt;
+        if (bar.t <= 0){
+          bar.active = true; bar.t = 0;
+          pushEvent({t:"barrelSpawn", x:bar.x, y:bar.y});
+        }
+      }
+    }
+  }
+  return false;
 }
 function foeMinionsOf(i){
   return sim.minions.filter(function(m){ return m.owner === 1-i && m.hp > 0; });
@@ -3363,8 +3123,12 @@ function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW, opts){
   var cloneInArc = !!(foeCloneM &&
     inShape(foeCloneM.x, foeCloneM.y, playerRadius(foe)) &&
     !wallBlocks(foeCloneM.x, foeCloneM.y, playerRadius(foe)));
+  var barrelsInArc = (sim.barrels || []).filter(function(bar){
+    return bar.active && inShape(bar.x, bar.y, BARREL_R) &&
+           !wallBlocks(bar.x, bar.y, BARREL_R);
+  });
   var applied = (foeInArc && foe.prot <= 0) || minsInArc.length > 0 ||
-                towerInArc || cloneInArc;
+                towerInArc || cloneInArc || barrelsInArc.length > 0;
   swingFx.hit = applied; /* 명중 궤적은 밝게, 빗나간 궤적은 옅게 그린다 */
   /* 폴 패시브 습격: 상대가 바라보는 반대쪽(뒤)에서 맞히면 피해 1.7배 */
   function backstabDmg(tx, ty, tAngle){
@@ -3416,6 +3180,10 @@ function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW, opts){
   if (sim.phase === "playing" && towerInArc)
     damageTower(i, dmgFor(foeTowerM.x, foeTowerM.y, foeTowerM.y),
                 foeTowerM.x, foeTowerM.y, {kind:kind});
+  if (sim.phase === "playing"){
+    for (var bai3=0; bai3<barrelsInArc.length; bai3++)
+      if (explodeBarrel(barrelsInArc[bai3], i)) break;
+  }
   /* 적중 여부와 맞은 자리 (제티 고철 드롭 위치로 쓴다) */
   var hitX = playerHit ? foe.x : (minsInArc.length ? minsInArc[0].x
              : (cloneInArc ? foeCloneM.x
@@ -3471,6 +3239,7 @@ function explodeMegaScrap(i){
   for (var mi=0; mi<mins.length; mi++)
     damageMinion(mins[mi], i, SCRAP_MEGA_DAMAGE, mins[mi].x, mins[mi].y, false);
   popCloneInRadius(i, p.x, p.y, SCRAP_MEGA_RADIUS);
+  if (explodeBarrelsInRadius(p.x, p.y, SCRAP_MEGA_RADIUS, i)) return true;
   var megaTower = sim.towers && sim.towers[1-i];
   if (megaTower && len(megaTower.x-p.x, megaTower.y-p.y) <=
       SCRAP_MEGA_RADIUS + TOWER_R)
@@ -3911,6 +3680,7 @@ function explodeChargedOrb(bl, directPlayer, directMinion){
     }
   }
   popCloneInRadius(bl.owner, bl.x, bl.y, explodeR);
+  if (explodeBarrelsInRadius(bl.x, bl.y, explodeR, bl.owner)) return true;
   var orbTower = sim.towers && sim.towers[1-bl.owner];
   if (orbTower && len(orbTower.x-bl.x, orbTower.y-bl.y) <=
       explodeR + TOWER_R && hasLOS(bl.x, bl.y, orbTower.x, orbTower.y))
@@ -3922,24 +3692,26 @@ function explodeChargedOrb(bl, directPlayer, directMinion){
    allowObstacle가 아니면 엄폐물 밖으로 보정한다 (소환·착지 위치). */
 function resolveTargetPos(x, y, angle, dist, minDist, maxDist, radius, allowObstacle){
   dist = clamp(isFinite(dist) ? dist : (minDist+maxDist)/2, minDist, maxDist);
-  var tx = clamp(x + Math.cos(angle)*dist, WALL+radius, W-WALL-radius);
-  var ty = clamp(y + Math.sin(angle)*dist, WALL+radius, H-WALL-radius);
-  if (allowObstacle ||
-      (!pointInObstacle(tx, ty, radius-4) && !pointInVoid(tx, ty, radius-4) &&
-       !pointInTower(tx, ty, radius-4)))
-    return {x:tx, y:ty};
+  function clampPt(px, py){
+    var pt = { x:px, y:py };
+    clampToArena(pt, radius);
+    return pt;
+  }
+  function okPt(pt){
+    return allowObstacle ||
+      (!pointInObstacle(pt.x, pt.y, radius-4) &&
+       !pointInVoid(pt.x, pt.y, radius-4));
+  }
+  var t = clampPt(x + Math.cos(angle)*dist, y + Math.sin(angle)*dist);
+  if (okPt(t)) return t;
   for (var rad=14; rad<=220; rad+=14){
     for (var ai=0; ai<16; ai++){
       var a = ai*Math.PI/8;
-      var cx = clamp(tx + Math.cos(a)*rad, WALL+radius, W-WALL-radius);
-      var cy = clamp(ty + Math.sin(a)*rad, WALL+radius, H-WALL-radius);
-      if (!pointInObstacle(cx, cy, radius-4) &&
-          !pointInVoid(cx, cy, radius-4) &&
-          !pointInTower(cx, cy, radius-4)) return {x:cx, y:cy};
+      var c = clampPt(t.x + Math.cos(a)*rad, t.y + Math.sin(a)*rad);
+      if (okPt(c)) return c;
     }
   }
-  return {x:clamp(x, WALL+radius, W-WALL-radius),
-          y:clamp(y, WALL+radius, H-WALL-radius)};
+  return clampPt(x, y);
 }
 function resolveSummonPos(x, y, angle, dist){
   return resolveTargetPos(x, y, angle, dist, SUMMON_MIN_DIST, SUMMON_MAX_DIST, MINION_R, false);
@@ -3979,6 +3751,7 @@ function landAir(i){
     for (var mi=0; mi<mins.length; mi++)
       damageMinion(mins[mi], i, SLAM_DAMAGE, mins[mi].x, mins[mi].y, mi === 0);
     popCloneInRadius(i, p.x, p.y, SLAM_RADIUS);
+    if (explodeBarrelsInRadius(p.x, p.y, SLAM_RADIUS, i)) return true;
     var slamTower = sim.towers && sim.towers[1-i];
     if (slamTower && len(slamTower.x-p.x, slamTower.y-p.y) <=
         SLAM_RADIUS + TOWER_R)
@@ -4258,6 +4031,9 @@ function stepStrikes(dt){
       if (dClone && inDivineX(dClone.x, dClone.y, st.x, st.y,
                               playerRadius(foe)*0.45))
         popClone(dClone, st.owner, dClone.x, dClone.y);
+      if (explodeBarrelsInRadius(st.x, st.y, 110, st.owner)){
+        sim.strikes = kept; return true;
+      }
       var dTower = sim.towers && sim.towers[1-st.owner];
       if (dTower && inDivineX(dTower.x, dTower.y, st.x, st.y, TOWER_R*0.45))
         damageTower(st.owner, DIVINE_DAMAGE, dTower.x, dTower.y,
@@ -4292,6 +4068,9 @@ function stepStrikes(dt){
                      smins[smi].x, smins[smi].y, false);
       }
       popCloneInRadius(st.owner, st.x, st.y, sR);
+      if (explodeBarrelsInRadius(st.x, st.y, sR, st.owner)){
+        sim.strikes = kept; return true;
+      }
       var mTower = sim.towers && sim.towers[1-st.owner];
       if (mTower && len(mTower.x-st.x, mTower.y-st.y) <= sR + TOWER_R*0.5)
         damageTower(st.owner, METEOR_DAMAGE, mTower.x, mTower.y,
@@ -5083,6 +4862,7 @@ function stepSim(dt){
     return;
   }
   if (sim.phase !== "playing") return;
+  if (stepArena(dt)) return; /* 구역 축소·폭발 통 */
 
   for (i=0;i<2;i++){
     p = sim.players[i];
@@ -5270,7 +5050,8 @@ function stepSim(dt){
       if (p.respawn <= 0){
         resetSkillState(p); /* 리스폰 때도 한 번 더 확실히 처음 상태로 (대검 형태 해제 포함) */
         p.alive = true; p.hp = maxHpForPlayer(p); p.prot = 1.2; /* 아이템 유지한 채 풀피 리스폰 */
-        p.x = SPAWNS[i].x; p.y = SPAWNS[i].y; p.vx = 0; p.vy = 0;
+        var rsp = spawnPosFor(i);
+        p.x = rsp.x; p.y = rsp.y; p.vx = 0; p.vy = 0;
         p.angle = SPAWN_ANGLES[i]; p.aimHoldAngle = p.angle; p.aimHoldPrev = false; p.aimHoldT = 0;
         pushEvent({t:"respawn", x:p.x, y:p.y, who:i});
         if (p.char === "miller") spawnStartingBugs(i); /* 군체 4마리로 다시 등장 */
@@ -5513,9 +5294,7 @@ function stepSim(dt){
   stepClones(dt);
   if (stepGrassFields(dt)) return;
   if (stepStrikes(dt)) return;
-  stepWaves(dt);
-  stepTowers(dt);
-  if (stepCaterpillars(dt)) return;
+  /* 타워·미니 기사 웨이브 제거: 캐릭터 소환수만 진행한다 */
   if (stepMinions(dt)) return;
   /* 화살·마법구: 이동 선분 전체를 검사해 성벽·기사·캐릭터 중
      가장 먼저 닿는 지점에서 멈춘다. 빠른 탄환이 몸통을 건너뛰거나
@@ -5600,8 +5379,18 @@ function stepSim(dt){
         ? segmentCircleEntryT(x1,y1,x2,y2,foeTowerBl.x,foeTowerBl.y,
                               TOWER_R+blR)
         : Infinity;
+      var barrelHit = null, barrelT = Infinity;
+      if (sim.barrels){
+        for (var bai2=0; bai2<sim.barrels.length; bai2++){
+          var bar3 = sim.barrels[bai2];
+          if (!bar3.active) continue;
+          var bt = segmentCircleEntryT(x1,y1,x2,y2,bar3.x,bar3.y,
+                                       BARREL_R+blR);
+          if (bt < barrelT){ barrelT = bt; barrelHit = bar3; }
+        }
+      }
       var firstMinT = minionHits.length ? minionHits[0].t : Infinity;
-      var terminalT = Math.min(wallT, playerT, cloneT, towerT2,
+      var terminalT = Math.min(wallT, playerT, cloneT, towerT2, barrelT,
                                bl.pierce ? Infinity : firstMinT);
       if (bl.pierce){
         if (!bl.hitRefs) bl.hitRefs = [];
@@ -5619,7 +5408,14 @@ function stepSim(dt){
       bl.x = x1 + (x2-x1)*terminalT;
       bl.y = y1 + (y2-y1)*terminalT;
       dead = true;
-      if (wallT <= playerT && wallT <= firstMinT &&
+      if (barrelHit && barrelT <= wallT && barrelT <= playerT &&
+          barrelT <= cloneT && barrelT <= towerT2 &&
+          (bl.pierce || barrelT <= firstMinT)){
+        if (bl.kind === "orbCharge"){
+          if (explodeChargedOrb(bl, false, null)) return;
+        }
+        if (explodeBarrel(barrelHit, bl.owner)) return;
+      } else if (wallT <= playerT && wallT <= firstMinT &&
           wallT <= cloneT && wallT <= towerT2){
         /* 성벽·기둥은 관통 스킬도 막는다 */
         if (bl.kind === "orbCharge"){
@@ -5722,21 +5518,6 @@ function botInput(dt){
   inp.aimActive = true;
   inp.skillAimActive = false; inp.skillAim = inp.aim; inp.skillDist = tapSkillDist(me.char);
   inp.skillAuto = false;
-  /* 봇도 죽어서 리스폰을 기다리는 동안에만 산다. 죽은 직후 잠깐
-     뒤에 구매해 사람처럼 반응이 한 박자 늦고, 검→방패→신발 순으로
-     번갈아 사서 장비창 3칸을 채운다 */
-  if (me.alive) bot.wasAlive = true;
-  else if (bot.wasAlive){
-    bot.wasAlive = false;
-    bot.buyTimer = 0.6 + Math.random()*0.8;
-  }
-  bot.buyTimer = Math.max(0, (bot.buyTimer || 0) - dt);
-  if (sim.phase === "playing" && !me.alive && bot.buyTimer <= 0){
-    var botCoins = me.coins | 0;
-    if (botCoins >= ITEM_COST && equipTotal(me) < MAX_EQUIP &&
-        buyItem(1, equipTotal(me) % 3))
-      bot.buyTimer = 0.7 + Math.random()*0.9;
-  }
   if (!me.alive || sim.phase !== "playing"){
     inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
     return;
@@ -6136,7 +5917,7 @@ function botInput(dt){
   });
   var botTowerDist = botETower ? len(me.x-botETower.x, me.y-botETower.y) : 1e9;
   var botDiveOk = foe.hp <= 30 && me.hp > 55;
-  if (botETower && botTowerDist < TOWER_RANGE + 85 &&
+  if (botETower && botETower.hp > 0 && botTowerDist < TOWER_RANGE + 85 &&
       (!botCatsInTower || botETower.targetPlayer === 1 ||
        !isMeleeChar(me.char) || me.hp < 55) &&
       !(targetTower && botCatsInTower && botETower.targetPlayer !== 1) &&
@@ -6146,7 +5927,8 @@ function botInput(dt){
     my = -0.95;
   } else if (me.hp < 32 && foeDist0 < 430 && !kitTarget && botOTower){
     /* 자기 타워 뒤로 후퇴 */
-    var rdx = botOTower.x-me.x, rdy = (botOTower.y-120)-me.y;
+    var homeD = Math.min(500, Math.max(110, (sim.zoneR || ARENA_R) - 110));
+    var rdx = ARENA_CX-me.x, rdy = (ARENA_CY-homeD)-me.y;
     var rd = len(rdx,rdy) || 1;
     if (rd > 60){ mx = rdx/rd; my = rdy/rd; }
   } else if (botAlliedCats.length && !kitTarget && !targetTower &&
@@ -6161,6 +5943,26 @@ function botInput(dt){
     var chDx = me.x-foe.x, chDy = me.y-foe.y, chD = len(chDx,chDy) || 1;
     mx = chDx/chD - (chDy/chD)*bot.strafeDir*0.35;
     my = chDy/chD + (chDx/chD)*bot.strafeDir*0.35;
+  }
+  /* 구역 밖이거나 가장자리에 몰리면 중앙으로 복귀한다 */
+  var botCenterD = len(me.x-ARENA_CX, me.y-ARENA_CY);
+  if (botCenterD > (sim.zoneR || ARENA_R) - 105){
+    mx = (ARENA_CX-me.x)/Math.max(1,botCenterD);
+    my = (ARENA_CY-me.y)/Math.max(1,botCenterD);
+  } else if (len(mx,my) > 0.12){
+    /* 엄폐물에 막히면 옆으로 돌아간다 (벽에 비비며 멈추지 않게) */
+    var mvLen = len(mx,my), mvx = mx/mvLen, mvy = my/mvLen;
+    if (pointInObstacle(me.x+mvx*92, me.y+mvy*92, 24)){
+      var bestTurn = null, bestScore = 1e18;
+      [1.15, -1.15, 1.9, -1.9].forEach(function(turn){
+        var ca = Math.cos(turn), sa = Math.sin(turn);
+        var rx2 = mvx*ca - mvy*sa, ry2 = mvx*sa + mvy*ca;
+        if (pointInObstacle(me.x+rx2*92, me.y+ry2*92, 24)) return;
+        var score = len(me.x+rx2*150-tx, me.y+ry2*150-ty);
+        if (score < bestScore){ bestScore = score; bestTurn = [rx2, ry2]; }
+      });
+      if (bestTurn){ mx = bestTurn[0]; my = bestTurn[1]; }
+    }
   }
   var m = len(mx,my)||1;
   inp.mx = mx/m*0.92; inp.my = my/m*0.92;
@@ -6215,6 +6017,22 @@ function botInput(dt){
             : (aimTower ? 0 : (aimClone ? foeCloneBot.vx : foe.vx));
   var aimVy = targetMinion ? foeMin.vy
             : (aimTower ? 0 : (aimClone ? foeCloneBot.vy : foe.vy));
+  /* 상대가 폭발 통 옆에 있으면 통을 쏴서 터뜨린다 */
+  bot.barrelAim = false;
+  if (foe.alive && !foeHidden && !targetMinion && !aimClone && sim.barrels){
+    for (var babi=0; babi<sim.barrels.length; babi++){
+      var bab = sim.barrels[babi];
+      if (!bab.active) continue;
+      var foeBarD = len(foe.x-bab.x, foe.y-bab.y);
+      var myBarD = len(me.x-bab.x, me.y-bab.y);
+      if (foeBarD < 128 && myBarD > BARREL_RADIUS + 45 && myBarD < 560 &&
+          hasLOS(me.x, me.y, bab.x, bab.y)){
+        aimTx = bab.x; aimTy = bab.y; aimDist = myBarD;
+        aimVx = 0; aimVy = 0; bot.barrelAim = true;
+        break;
+      }
+    }
+  }
   if ((foe.stunT || 0) > 0) bot.pause = 0; /* 상대가 기절하면 쉬지 않고 몰아친다 */
   if (me.char === "beach" && me.stealthT > 0 && me.hp < 45)
     bot.pause = Math.max(bot.pause, 0.3); /* 체력이 낮으면 풀밭 은신 중에는 쏘지 않고 자리를 바꾼다 */
@@ -6303,7 +6121,7 @@ function botInput(dt){
   if (foeHidden && !targetMinion) inp.fire = false;
   if ((foe.guardT || 0) > 0 && !targetMinion) inp.fire = false; /* 무적 중엔 아낀다 */
   /* 상대가 자기 타워 아래 있으면 때려서 타워 어그로를 끌지 않는다 */
-  if (!targetMinion && !aimTower && botETower &&
+  if (!targetMinion && !aimTower && botETower && botETower.hp > 0 &&
       !botDiveOk && botTowerDist < TOWER_RANGE + 40 &&
       len(foe.x-botETower.x, foe.y-botETower.y) <= TOWER_RANGE)
     inp.fire = false;
@@ -7084,6 +6902,19 @@ function playEventSound(ev){
     if (navigator.vibrate && mine) navigator.vibrate(35);
     return;
   }
+  if (ev.t === "barrelBoom"){
+    noiseBurst(0.5, 0.2, 900, 0, "lowpass", 120);
+    noiseBurst(0.28, 0.13, 5200);
+    thump(0.13, 64, 0.55);
+    tone(150, 34, 0.5, "triangle", 0.13);
+    if (navigator.vibrate) navigator.vibrate(45);
+    return;
+  }
+  if (ev.t === "zoneShrink"){
+    tone(392, 392, 0.22, "triangle", 0.05);
+    tone(392, 330, 0.34, "triangle", 0.05, 0.2);
+    return;
+  }
   if (ev.t === "healKitSpawn"){
     tone(1046, 1568, 0.22, "sine", 0.034);
     tone(1568, 2093, 0.2, "triangle", 0.026, 0.09);
@@ -7303,25 +7134,12 @@ function playEventSound(ev){
     if (soundThrottled("spark", 90)) return;
     clang(ev.who === myIndex ? 0.035 : 0.022, 900);
     noiseBurst(0.06, 0.025, 1400, 0, "bandpass", 500);
-  } else if (ev.t === "itemBuy"){
-    /* 구매: 금빛 차임. 내가 사면 또렷하게, 상대가 사면 작게 알린다 */
-    tone(784, 784, 0.14, "triangle", mine?0.05:0.032);
-    tone(1046, 1046, 0.18, "triangle", mine?0.05:0.032, 0.09);
-    tone(1568, 1568, 0.24, "sine", mine?0.04:0.026, 0.18);
-    if (navigator.vibrate && mine) navigator.vibrate(30);
   } else if (ev.t === "potion"){
     tone(659, 988, 0.16, "sine", mine?0.05:0.034);
     tone(988, 1318, 0.2, "triangle", mine?0.045:0.03, 0.08);
     if (navigator.vibrate && mine) navigator.vibrate(25);
   } else if (ev.t === "minionDeath"){
     /* 기사 막타 코인: 동전 차임. 5개가 모이면 한 음 더 얹어 구매 가능을 알린다 */
-    if (ev.coin && ev.by === myIndex && !soundThrottled("coin", 70)){
-      var coinPitch = 990 + ((ev.coins || 1) % ITEM_COST) * 110;
-      tone(coinPitch, coinPitch, 0.1, "square", 0.026);
-      tone(coinPitch*1.5, coinPitch*1.5, 0.16, "sine", 0.034, 0.05);
-      if ((ev.coins || 0) >= ITEM_COST)
-        tone(1568, 1568, 0.22, "triangle", 0.04, 0.13);
-    }
     if (soundThrottled("minionDeath", 120)) return;
     if (ev.kind === "bug") tone(720, 240, 0.18, "triangle", 0.04);
     else if (ev.kind === "tankCat" || ev.kind === "spitCat")
@@ -7553,10 +7371,6 @@ function playEventSound(ev){
         tone(1568, 1568, 0.3, "sine", 0.015, 0.37);
         noiseBurst(0.35, 0.016, 6500, 0.37, "highpass", 9000);
       }
-      if (ev.coin && !ev.final){ /* 처치 코인 차임 */
-        tone(1320, 1320, 0.1, "square", 0.024, 0.5);
-        tone(1980, 1980, 0.16, "sine", 0.03, 0.55);
-      }
       if (ev.heal > 0){ /* 체력 회복 차임은 팡파레 꼬리에 얹는다 */
         tone(659, 988, 0.2, "sine", 0.036, 0.52);
         tone(988, 1318, 0.22, "triangle", 0.028, 0.62);
@@ -7730,14 +7544,6 @@ function handleEvent(ev){
     spawnRing(ev.x, ev.y, COLORS[ev.who], 88, 0.58, 5);
     spawnRing(ev.x, ev.y, iDied ? "rgba(148,163,184,.8)" : "#f5c542",
               56, 0.45, 3.5);
-    if (iKilled && ev.coin){
-      /* 처치 코인 +2 표시 (최종 킬이면 승패 화면이라 띄우지 않는다) */
-      if (!ev.final)
-        spawnFloater(ev.x, ev.y - 34,
-                     "🪙 +" + ev.coin + " 코인 (" + (ev.coins || 0) +
-                     ((ev.coins || 0) < ITEM_COST ? "/" + ITEM_COST : "") + ")",
-                     "#fde68a", 20);
-    }
     if (iKilled){
       /* 금빛 충격파 두 겹 + 죽은 자리에서 솟는 빛기둥 */
       killFx.push({ kind:"shock", x:ev.x, y:ev.y, delay:0,
@@ -7947,6 +7753,23 @@ function handleEvent(ev){
     spawnParticles(ev.x, ev.y, "#ffffff", 10, 150, 0.45, 3.8, "spark");
     spawnRing(ev.x, ev.y, "rgba(74,222,128,.98)", 88, 0.55, 6);
     spawnRing(ev.px, ev.py, "rgba(187,247,208,.92)", 64, 0.5, 4.5);
+  } else if (ev.t === "barrelBoom"){
+    spawnImpactFlash(ev.x, ev.y, "#fdba74", 120, Math.random()*Math.PI, 1.6);
+    spawnParticles(ev.x, ev.y, "#f97316", 22, 430, 0.55, 5, "spark");
+    spawnParticles(ev.x, ev.y, "#fde68a", 14, 320, 0.45, 4.4, "glow");
+    spawnParticles(ev.x, ev.y, "rgba(120,90,60,.9)", 10, 190, 0.7, 5.5, "dot");
+    spawnRing(ev.x, ev.y, "rgba(249,115,22,.95)", ev.radius || BARREL_RADIUS, 0.5, 7);
+    spawnRing(ev.x, ev.y, "rgba(255,255,255,.9)", 70, 0.38, 5);
+    spawnFloater(ev.x, ev.y - 34, "💥 폭발!", "#fdba74", 23);
+    shake = Math.max(shake, 8);
+  } else if (ev.t === "barrelSpawn"){
+    spawnParticles(ev.x, ev.y, "#fdba74", 8, 130, 0.45, 3.6, "glow");
+    spawnRing(ev.x, ev.y, "rgba(249,115,22,.8)", 44, 0.45, 4);
+  } else if (ev.t === "zoneShrink"){
+    spawnFloater(ARENA_CX, ARENA_CY - 130, "⚠ 구역이 좁아져요!",
+                 "#fca5a5", 27, 1.4);
+    spawnRing(ARENA_CX, ARENA_CY, "rgba(248,113,113,.85)",
+              ev.radius || 460, 0.9, 6);
   } else if (ev.t === "healKitSpawn"){
     spawnParticles(ev.x, ev.y, "#4ade80", 14, 170, 0.55, 4.2, "glow");
     spawnParticles(ev.x, ev.y - 6, "#bbf7d0", 8, 70, 0.65, 4, "plus");
@@ -8149,15 +7972,6 @@ function handleEvent(ev){
         }
       }
     }
-  } else if (ev.t === "itemBuy"){
-    var buyItemDef = ITEMS[ev.item] || ITEMS[0];
-    spawnParticles(ev.x, ev.y, "#f5c542", 16, 240, 0.55, 4.4, "glow");
-    spawnParticles(ev.x, ev.y, "#ffffff", 8, 170, 0.45, 3.6, "spark");
-    spawnRing(ev.x, ev.y, "rgba(245,197,66,.95)", 62, 0.45, 4.5);
-    spawnFloater(ev.x, ev.y - 18,
-                 buyItemDef.name +
-                 (ev.count > 1 ? " ×" + ev.count : ""),
-                 ev.who === myIndex ? "#fde68a" : "#fca5a5", 20);
   } else if (ev.t === "potion"){
     spawnParticles(ev.x, ev.y, "#4ade80", 12, 150, 0.6, 4.2, "plus");
     spawnParticles(ev.x, ev.y, "#bbf7d0", 8, 110, 0.55, 3.8, "glow");
@@ -8165,16 +7979,6 @@ function handleEvent(ev){
     spawnFloater(ev.x, ev.y - 18, "🧪 물약 +" + (ev.amt || POTION_HEAL),
                  ev.who === myIndex ? "#86efac" : "#fca5a5", 19);
   } else if (ev.t === "minionDeath"){
-    if (ev.coin){
-      /* 막타 코인: 금빛 입자, 내 코인일 때만 개수를 글자로 보여준다 */
-      spawnParticles(ev.x, ev.y, "#f5c542", 10, 200, 0.5, 4.2, "glow");
-      spawnRing(ev.x, ev.y, "rgba(245,197,66,.9)", 44, 0.38, 3.5);
-      if (ev.by === myIndex)
-        spawnFloater(ev.x, ev.y - 14,
-                     "🪙 +" + ev.coin + " 코인 (" + (ev.coins || 0) +
-                     ((ev.coins || 0) < ITEM_COST ? "/" + ITEM_COST : "") + ")",
-                     "#fde68a", 18);
-    }
     if (ev.kind === "tankCat" || ev.kind === "spitCat"){
       spawnParticles(ev.x, ev.y, COLORS[ev.who], 13, 260, 0.5, 4.2, "dot");
       spawnParticles(ev.x, ev.y, "#ffffff", 8, 180, 0.5, 4.4, "dot");
@@ -8654,8 +8458,7 @@ function snapshotData(){
               (SPELL_IDX[p.spell] || 0),
               Math.round((p.igniteT || 0)*100)/100,
               Math.round((p.stunStrikeT || 0)*100)/100,
-              p.coins|0, itemCount(p,0), itemCount(p,1), itemCount(p,2),
-              encodeEquipOrder(p),
+              0, 0, 0, 0, 0, /* 옛 코인·장비 자리 (제거됨) */
               Math.round((p.bloodT || 0)*100)/100,
               p.axeStage|0, Math.round((p.axeWindowT || 0)*100)/100,
               Math.round((p.beastT || 0)*100)/100,
@@ -8722,6 +8525,11 @@ function snapshotData(){
                   Math.round((c.seed || 0)*100)/100];
         }),
     wv: Math.round((sim.waveT || 0)*10)/10,
+    ar: [Math.round(sim.zoneR === undefined ? ARENA_R : sim.zoneR),
+         Math.round((sim.zoneT || 0)*10)/10]
+        .concat((sim.barrels || []).map(function(bar){
+          return bar.active ? 1 : -Math.max(0, Math.round(bar.t*10)/10);
+        })),
     hk: sim.healKit ? [sim.healKit.active?1:0,
                        Math.round((sim.healKit.t || 0)*10)/10,
                        Math.round((sim.healKit.spawnT || 0)*100)/100]
@@ -8778,9 +8586,6 @@ function applySnapshot(snap){
     p.spellCd = a[65] || 0;
     p.igniteT = a[67] || 0;
     p.stunStrikeT = a[68] || 0; /* 미니 강타 쿨타임 동기화 */
-    p.coins = a[69] | 0; /* 코인·장비 동기화 (옛 스냅샷이면 0) */
-    p.items = [a[70]|0, a[71]|0, a[72]|0];
-    p.itemOrder = decodeEquipOrder(a[73], p.items); /* 장비창 순서 (옛 스냅샷이면 개수에서 유도) */
     p.bloodT = a[74] || 0; /* 레진 피의 진노 남은 시간 (옛 스냅샷이면 0) */
     p.axeStage = a[75] | 0; p.axeWindowT = a[76] || 0;
     p.beastT = a[77] || 0;
@@ -8905,6 +8710,17 @@ function applySnapshot(snap){
     }
   }
   if (snap.wv !== undefined) sim.waveT = snap.wv;
+  if (snap.ar){
+    sim.zoneR = snap.ar[0];
+    sim.zoneT = snap.ar[1] || 0;
+    if (!sim.barrels) sim.barrels = makeBarrels();
+    for (var abi=0; abi<sim.barrels.length; abi++){
+      var av = snap.ar[2+abi];
+      if (av === undefined) continue;
+      sim.barrels[abi].active = av > 0;
+      sim.barrels[abi].t = av > 0 ? 0 : -av;
+    }
+  }
   if (snap.ev){
     for (var e=0;e<snap.ev.length;e++){
       if (snap.ev[e].id > guest.lastEvId){ guest.lastEvId = snap.ev[e].id; safeHandleEvent(snap.ev[e]); }
@@ -14605,6 +14421,7 @@ function drawGrassFields(inView){
 /* 맵 정중앙 치료 키트: 빛나는 십자 상자와 회복량 표시.
    사라진 동안에는 희미한 자리와 재생까지 남은 시간을 보여준다 */
 function drawHealKit(){
+  /* 중앙 회복 오브: 초록 빛 구슬 + 십자. 재생 중에는 차오르는 링 */
   var hk = sim.healKit || { active:true, t:0, spawnT:0 };
   var pulse = 0.5 + 0.5*Math.sin(nowMs()/260);
   ctx.save();
@@ -14612,72 +14429,120 @@ function drawHealKit(){
   if (!hk.active){
     var frac = clamp(1 - (hk.t || 0)/HEAL_KIT_RESPAWN, 0, 1);
     ctx.fillStyle = "rgba(20,60,38,.35)";
-    ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = "rgba(134,239,172,.4)"; ctx.lineWidth = 3;
     ctx.setLineDash([8,8]); ctx.lineDashOffset = -nowMs()/30;
-    ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI*2); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
-    ctx.strokeStyle = "rgba(74,222,128,.9)"; ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(74,222,128,.95)"; ctx.lineWidth = 5;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.arc(0, 0, 54, -Math.PI/2, -Math.PI/2 + Math.PI*2*frac);
+    ctx.arc(0, 0, 53, -Math.PI/2, -Math.PI/2 + Math.PI*2*frac);
     ctx.stroke();
-    ctx.globalAlpha = 0.3;
-    ctx.fillStyle = "#f8fafc";
-    roundRect(-21, -16, 42, 34, 8); ctx.fill();
-    ctx.fillStyle = "#ef4444";
-    ctx.fillRect(-4.5, -11, 9, 24); ctx.fillRect(-12, -3.5, 24, 9);
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = "#4ade80";
+    ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI*2); ctx.fill();
     ctx.globalAlpha = 1;
     ctx.restore();
     return;
   }
-  var spawnK = hk.spawnT > 0 ? 1 - (hk.spawnT/0.5)*0.45 : 1;
   var bobK = Math.sin(nowMs()/340)*4;
-  /* 바닥 빛무리와 회전 링 */
-  var glow = ctx.createRadialGradient(0,0,6,0,0,86);
-  glow.addColorStop(0, "rgba(74,222,128,"+(0.42+0.2*pulse)+")");
+  var glow = ctx.createRadialGradient(0,0,6,0,0,88);
+  glow.addColorStop(0, "rgba(74,222,128,"+(0.45+0.2*pulse)+")");
   glow.addColorStop(0.55, "rgba(34,197,94,"+(0.2+0.1*pulse)+")");
   glow.addColorStop(1, "rgba(34,197,94,0)");
   ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(0, 0, 86, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, 88, 0, Math.PI*2); ctx.fill();
   ctx.strokeStyle = "rgba(74,222,128,"+(0.75+0.25*pulse)+")";
   ctx.lineWidth = 4.5; ctx.lineCap = "round";
   ctx.setLineDash([14,10]); ctx.lineDashOffset = -nowMs()/14;
   ctx.beginPath(); ctx.arc(0, 0, 52+3*pulse, 0, Math.PI*2); ctx.stroke();
   ctx.setLineDash([]); ctx.lineDashOffset = 0;
-  ctx.strokeStyle = "rgba(187,247,208,.85)"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(0, 0, 40, 0, Math.PI*2); ctx.stroke();
-  /* 십자 표시 치료 상자 (살짝 떠서 통통 튄다) */
   ctx.save();
   ctx.translate(0, bobK - 4);
-  ctx.scale(spawnK, spawnK);
   ctx.fillStyle = "rgba(0,0,0,.35)";
-  ctx.beginPath(); ctx.ellipse(2, 26-bobK, 30, 8, 0, 0, Math.PI*2); ctx.fill();
-  var boxGrad = ctx.createLinearGradient(0,-24,0,24);
-  boxGrad.addColorStop(0, "#ffffff"); boxGrad.addColorStop(0.6, "#e8f5ec");
-  boxGrad.addColorStop(1, "#b9d9c2");
-  ctx.fillStyle = boxGrad;
-  roundRect(-27, -21, 54, 44, 10); ctx.fill();
-  ctx.strokeStyle = "#15803d"; ctx.lineWidth = 3.4;
-  roundRect(-27, -21, 54, 44, 10); ctx.stroke();
-  /* 손잡이 */
-  ctx.strokeStyle = "#166534"; ctx.lineWidth = 5; ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(-13, -21); ctx.quadraticCurveTo(0, -36, 13, -21);
-  ctx.stroke();
-  /* 붉은 십자 */
-  ctx.fillStyle = "#dc2626";
-  roundRect(-5.5, -14, 11, 30, 3); ctx.fill();
-  roundRect(-15, -4.5, 30, 11, 3); ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,.55)";
-  roundRect(-22, -18, 16, 7, 3.5); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(2, 30-bobK, 28, 8, 0, 0, Math.PI*2); ctx.fill();
+  var orb = ctx.createRadialGradient(-9,-11,4,0,0,30);
+  orb.addColorStop(0, "#dcfce7"); orb.addColorStop(0.45, "#4ade80");
+  orb.addColorStop(1, "#15803d");
+  ctx.fillStyle = orb;
+  ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#14532d"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI*2); ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  roundRect(-5, -15, 10, 30, 3); ctx.fill();
+  roundRect(-15, -5, 30, 10, 3); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.65)";
+  ctx.beginPath(); ctx.ellipse(-11, -15, 8, 5, -0.6, 0, Math.PI*2); ctx.fill();
   ctx.restore();
   ctx.restore();
-  if (mode !== "lobby" && Math.random() < 0.25)
-    spawnParticles(HEAL_KIT_X + (Math.random()-0.5)*64,
-                   HEAL_KIT_Y + (Math.random()-0.5)*40,
-                   Math.random() < 0.5 ? "#4ade80" : "#bbf7d0",
-                   1, 34, 0.65, 3.8, "plus");
+}
+/* 폭발 통: 빨간 통 + 폭발 표시. 터진 통은 재생 링만 보인다 */
+function drawBarrels(inView){
+  if (!sim.barrels) return;
+  for (var i=0;i<sim.barrels.length;i++){
+    var bar = sim.barrels[i];
+    if (inView && !inView(bar.x, bar.y, 90)) continue;
+    ctx.save();
+    ctx.translate(bar.x, bar.y);
+    if (!bar.active){
+      var frac = clamp(1 - (bar.t || 0)/BARREL_RESPAWN, 0, 1);
+      ctx.fillStyle = "rgba(60,30,16,.4)";
+      ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "rgba(251,146,60,.85)"; ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, 0, 30, -Math.PI/2, -Math.PI/2 + Math.PI*2*frac);
+      ctx.stroke();
+      ctx.restore();
+      continue;
+    }
+    var fusePulse = bar.fuseT > 0
+      ? 0.5 + 0.5*Math.sin(nowMs()/45) : 0;
+    ctx.fillStyle = "rgba(0,0,0,.38)";
+    ctx.beginPath(); ctx.ellipse(3, 22, 27, 9, 0, 0, Math.PI*2); ctx.fill();
+    if (bar.fuseT > 0){
+      ctx.fillStyle = "rgba(249,115,22,"+(0.25+0.3*fusePulse)+")";
+      ctx.beginPath(); ctx.arc(0, 0, BARREL_RADIUS, 0, Math.PI*2); ctx.fill();
+    }
+    var body = ctx.createLinearGradient(-24,0,24,0);
+    body.addColorStop(0, "#991b1b"); body.addColorStop(0.5, "#dc2626");
+    body.addColorStop(1, "#7f1d1d");
+    ctx.fillStyle = body;
+    roundRect(-23, -26, 46, 50, 9); ctx.fill();
+    ctx.strokeStyle = "#450a0a"; ctx.lineWidth = 3;
+    roundRect(-23, -26, 46, 50, 9); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.22)";
+    ctx.fillRect(-23, -14, 46, 6);
+    ctx.fillRect(-23, 12, 46, 6);
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "900 25px system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("💥", 0, 1);
+    ctx.textBaseline = "alphabetic";
+    ctx.restore();
+  }
+}
+/* 나무 수관: 캐릭터 위에 살짝 얹어 엄폐물임이 또렷하게 보인다 */
+function drawTreeCanopy(ob, idx){
+  var cx = ob.x + ob.w/2, cy = ob.y + ob.h/2;
+  ctx.save();
+  ctx.translate(cx, cy);
+  var sway = Math.sin(nowMs()/900 + idx*1.9)*2;
+  var blobs = [[0,-8,44],[-30,8,32],[30,8,32],[-16,-26,30],[17,-27,29],[0,18,34]];
+  for (var i=0;i<blobs.length;i++){
+    var b = blobs[i];
+    ctx.fillStyle = i%2 ? "rgba(22,101,52,.94)" : "rgba(27,120,60,.94)";
+    ctx.beginPath(); ctx.arc(b[0]+sway, b[1], b[2], 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "rgba(134,239,172,.3)";
+    ctx.beginPath();
+    ctx.ellipse(b[0]+sway-b[2]*0.3, b[1]-b[2]*0.42, b[2]*0.42, b[2]*0.24,
+                -0.5, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = "rgba(187,247,208,.5)"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(sway, -4, 52, 0, Math.PI*2); ctx.stroke();
+  ctx.restore();
 }
 /* 정적 맵 레이어: 숲·잔디·낭떠러지·다리·부쉬·엄폐물처럼 변하지 않는
    배경을 오프스크린 캔버스에 한 번만 그려 두고 매 프레임 붙여 넣는다.
@@ -14720,299 +14585,142 @@ function buildMapCache(){
   mapCacheScale = scale;
 }
 function drawStaticMapLayer(viewL, viewR, viewT, viewB, inView){
-  /* 맵 밖 어두운 숲 */
-  ctx.fillStyle = "#06170f";
+  /* 아레나 밖: 어두운 숲 */
+  ctx.fillStyle = "#07130d";
   ctx.fillRect(viewL-60, viewT-60, (viewR-viewL)+120, (viewB-viewT)+120);
-  ctx.fillStyle = "rgba(20,60,38,.32)";
-  for (var ftx=Math.floor(viewL/120)*120; ftx<viewR; ftx+=120)
-    for (var fty=Math.floor(viewT/120)*120; fty<viewB; fty+=120){
-      if (ftx > WALL-70 && ftx < W-WALL+70 && fty > WALL-70 && fty < H-WALL+70) continue;
-      var fh = Math.abs(Math.sin(ftx*12.9898+fty*78.233))*36;
-      ctx.beginPath(); ctx.arc(ftx+30+fh, fty+44, 34+fh*0.5, 0, Math.PI*2); ctx.fill();
-    }
-  /* 바닥: 잔디 · 돌길 · 강 · 수풀 · 진영 크리스털 (판타지 MOBA 톤) */
-  var grassGrad = ctx.createLinearGradient(0, WALL, 0, H-WALL);
-  grassGrad.addColorStop(0, "#17402a"); grassGrad.addColorStop(0.5, "#123524");
-  grassGrad.addColorStop(1, "#17402a");
-  ctx.fillStyle = grassGrad;
-  ctx.fillRect(WALL, WALL, W-WALL*2, H-WALL*2);
-  /* 잔디 체크 무늬 (보이는 부분만) */
-  var tile = 76;
-  for (var gy2=Math.max(0,Math.floor((viewT-WALL)/tile)); WALL+gy2*tile<viewB; gy2++)
-    for (var gx2=Math.max(0,Math.floor((viewL-WALL)/tile)); WALL+gx2*tile<viewR; gx2++){
-      if ((gx2+gy2)%2) continue;
-      ctx.fillStyle = "rgba(190,255,215,.05)";
-      ctx.fillRect(WALL+gx2*tile, WALL+gy2*tile, tile, tile);
-    }
-  /* 진영 색조 */
-  ctx.fillStyle = "rgba(239,68,68,.05)"; ctx.fillRect(WALL, WALL, W-WALL*2, H/2-WALL);
-  ctx.fillStyle = "rgba(59,130,246,.06)"; ctx.fillRect(WALL, H/2, W-WALL*2, H/2-WALL);
-  var laneX = LANE_X, laneW = LANE_W;
-  /* 양옆 낭떠러지: 어두운 심연과 떠다니는 바위, 안개 */
-  [WALL, LANE_X+LANE_W].forEach(function(voidX){
-    var voidW = voidX === WALL ? LANE_X-WALL : W-WALL-(LANE_X+LANE_W);
-    var voidGrad = ctx.createLinearGradient(voidX, 0, voidX+voidW, 0);
-    var innerFirst = voidX === WALL;
-    voidGrad.addColorStop(innerFirst ? 1 : 0, "#1b2a4a");
-    voidGrad.addColorStop(innerFirst ? 0 : 1, "#070d1d");
-    ctx.fillStyle = voidGrad;
-    ctx.fillRect(voidX, WALL, voidW, H-WALL*2);
-    /* 떠다니는 바위섬 */
-    ctx.fillStyle = "rgba(71,85,105,.75)";
-    for (var vy=Math.floor(viewT/190)*190; vy<viewB+190; vy+=190){
-      var vSeed = Math.abs(Math.sin(vy*12.9898 + voidX*78.233));
-      var vx = voidX + 34 + vSeed*(voidW-68);
-      var vr = 22 + vSeed*26;
-      var bob = Math.sin(nowMs()/900 + vy*0.02 + voidX)*4;
-      ctx.beginPath();
-      ctx.ellipse(vx, vy+bob, vr, vr*0.52, 0, 0, Math.PI*2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(148,163,184,.5)";
-      ctx.beginPath();
-      ctx.ellipse(vx-vr*0.25, vy+bob-vr*0.18, vr*0.55, vr*0.26, 0, 0, Math.PI*2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(71,85,105,.75)";
-    }
-    /* 안개 띠 */
-    ctx.fillStyle = "rgba(147,197,253,.07)";
-    for (var fy2=Math.floor(viewT/260)*260; fy2<viewB+260; fy2+=260){
-      var fOff = Math.sin(nowMs()/1400 + fy2*0.01)*16;
-      ctx.beginPath();
-      ctx.ellipse(voidX+voidW/2+fOff, fy2, voidW*0.62, 30, 0, 0, Math.PI*2);
+  ctx.fillStyle = "rgba(20,60,38,.3)";
+  for (var ftx=Math.floor(viewL/130)*130; ftx<viewR; ftx+=130)
+    for (var fty=Math.floor(viewT/130)*130; fty<viewB; fty+=130){
+      if (len(ftx+40-ARENA_CX, fty+40-ARENA_CY) < ARENA_R+40) continue;
+      var fh = Math.abs(Math.sin(ftx*12.9898+fty*78.233))*34;
+      ctx.beginPath(); ctx.arc(ftx+36+fh, fty+42, 32+fh*0.5, 0, Math.PI*2);
       ctx.fill();
     }
+  /* 아레나 바닥: 바깥 잔디 링 + 안쪽 돌바닥 */
+  var grass = ctx.createRadialGradient(ARENA_CX, ARENA_CY, 120,
+                                       ARENA_CX, ARENA_CY, ARENA_R);
+  grass.addColorStop(0, "#1d4a30"); grass.addColorStop(1, "#143824");
+  ctx.fillStyle = grass;
+  ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, ARENA_R, 0, Math.PI*2);
+  ctx.fill();
+  var stone = ctx.createRadialGradient(ARENA_CX, ARENA_CY, 60,
+                                       ARENA_CX, ARENA_CY, 565);
+  stone.addColorStop(0, "#5d646f"); stone.addColorStop(0.7, "#4c525c");
+  stone.addColorStop(1, "#41474f");
+  ctx.fillStyle = stone;
+  ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, 565, 0, Math.PI*2); ctx.fill();
+  /* 동심 가이드 링 + 방사선 (거리 감각) */
+  ctx.strokeStyle = "rgba(226,232,240,.13)"; ctx.lineWidth = 2.5;
+  [150, 300, 450].forEach(function(r){
+    ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, r, 0, Math.PI*2); ctx.stroke();
   });
-  /* 낭떠러지 위 폐허와 성벽 뒤 엄폐 공간 바닥 */
-  drawSideRuins(inView, false);
-  ALCOVE_YS.forEach(function(cy){
-    if (!inView(W/2, cy, 460)) return;
-    drawAlcove(-1, cy);
-    drawAlcove(1, cy);
-  });
-  /* 넓은 다리 라인 (돌바닥) */
-  var laneGrad = ctx.createLinearGradient(laneX, 0, laneX+laneW, 0);
-  laneGrad.addColorStop(0, "#3d4048"); laneGrad.addColorStop(0.5, "#565b66");
-  laneGrad.addColorStop(1, "#3d4048");
-  ctx.fillStyle = laneGrad;
-  ctx.fillRect(laneX, WALL, laneW, H-WALL*2);
-  /* 돌 타일 이음매 */
-  ctx.strokeStyle = "rgba(10,12,18,.55)"; ctx.lineWidth = 2.4;
+  ctx.strokeStyle = "rgba(226,232,240,.07)";
   ctx.beginPath();
-  for (var py2=Math.max(WALL+64, Math.floor(viewT/64)*64); py2<H-WALL && py2<viewB+64; py2+=64){
-    ctx.moveTo(laneX, py2); ctx.lineTo(laneX+laneW, py2);
-  }
-  [laneX+laneW/3, laneX+laneW*2/3].forEach(function(tx2){
-    ctx.moveTo(tx2, Math.max(WALL, viewT)); ctx.lineTo(tx2, Math.min(H-WALL, viewB));
-  });
-  ctx.stroke();
-  /* 돌바닥 질감: 결정적 반점·균열로 밋밋한 면을 깨고, 중앙에 따뜻한 빛 웅덩이를 깐다 */
-  for (var spx=Math.floor(viewL/54)*54; spx<viewR; spx+=54)
-    for (var spy=Math.floor(viewT/54)*54; spy<viewB; spy+=54){
-      if (spx < laneX+8 || spx > laneX+laneW-8 || spy < WALL+8 || spy > H-WALL-8) continue;
-      var sph = Math.abs(Math.sin(spx*12.9898+spy*78.233));
-      ctx.fillStyle = sph > 0.5 ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.16)";
-      ctx.beginPath();
-      ctx.ellipse(spx+10+sph*30, spy+12+sph*26, 3+sph*6, 2+sph*3.4, sph*3, 0, Math.PI*2);
-      ctx.fill();
-      if (sph > 0.78){
-        ctx.strokeStyle = "rgba(8,10,16,.5)"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(spx+8, spy+30);
-        ctx.lineTo(spx+22+sph*14, spy+22);
-        ctx.lineTo(spx+34+sph*10, spy+34);
-        ctx.stroke();
-      }
-    }
-  /* 다리 난간: 돌기둥 + 금색 레일. 엄폐 공간 입구 구간은 비워
-     성벽 뒤로 돌아 들어가는 길이 그대로 보인다. */
-  var railSegs = [];
-  (function(){
-    var edges = [WALL];
-    ALCOVE_YS.forEach(function(cy){
-      edges.push(cy-ALCOVE_HALF, cy+ALCOVE_HALF);
-    });
-    edges.push(H-WALL);
-    for (var i=0;i<edges.length;i+=2)
-      if (edges[i+1]-edges[i] > 8) railSegs.push([edges[i], edges[i+1]]);
-  })();
-  [laneX, laneX+laneW].forEach(function(edgeX){
-    railSegs.forEach(function(seg){
-      var ry0 = Math.max(seg[0], viewT-20), ry1 = Math.min(seg[1], viewB+20);
-      if (ry1 <= ry0) return;
-      ctx.fillStyle = "#4a4234";
-      ctx.fillRect(edgeX-7, ry0, 14, ry1-ry0);
-      ctx.strokeStyle = "rgba(232,196,118,.8)"; ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(edgeX, ry0); ctx.lineTo(edgeX, ry1);
-      ctx.stroke();
-    });
-    ctx.fillStyle = "#6b5d43";
-    for (var ry=Math.floor(viewT/150)*150; ry<viewB+150; ry+=150){
-      if (ry < WALL+10 || ry > H-WALL-10) continue;
-      var inAlcove = ALCOVE_YS.some(function(cy){
-        return Math.abs(ry-cy) < ALCOVE_HALF+6;
-      });
-      if (inAlcove) continue;
-      ctx.beginPath(); ctx.arc(edgeX, ry, 10, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = "rgba(232,196,118,.7)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(edgeX, ry, 10, 0, Math.PI*2); ctx.stroke();
-      ctx.fillStyle = "#6b5d43";
-    }
-  });
-  /* 잔디 결·돌멩이 */
-  ctx.strokeStyle = "rgba(134,239,172,.4)"; ctx.lineWidth = 2; ctx.lineCap = "round";
-  ctx.beginPath();
-  for (var ti=0;ti<GRASS_TUFTS.length;ti++){
-    var tu = GRASS_TUFTS[ti];
-    if (!inView(tu.x, tu.y, 20)) continue;
-    if (tu.x < LANE_X+16 || tu.x > LANE_X+LANE_W-16) continue; /* 낭떠러지 위는 비운다 */
-    ctx.moveTo(tu.x, tu.y);
-    ctx.lineTo(tu.x + Math.cos(tu.a)*7*tu.s, tu.y - 8*tu.s);
-    ctx.moveTo(tu.x+3, tu.y);
-    ctx.lineTo(tu.x+3 + Math.cos(tu.a+0.7)*6*tu.s, tu.y - 7*tu.s);
+  for (var spi=0; spi<12; spi++){
+    var sa = spi*Math.PI/6;
+    ctx.moveTo(ARENA_CX + Math.cos(sa)*150, ARENA_CY + Math.sin(sa)*150);
+    ctx.lineTo(ARENA_CX + Math.cos(sa)*565, ARENA_CY + Math.sin(sa)*565);
   }
   ctx.stroke();
-  ctx.fillStyle = "rgba(174,189,210,.35)";
-  for (var si=0;si<FIELD_STONES.length;si++){
-    var stn = FIELD_STONES[si];
-    if (!inView(stn.x, stn.y, 20)) continue;
-    if (stn.x < LANE_X+14 || stn.x > LANE_X+LANE_W-14) continue;
-    ctx.beginPath(); ctx.ellipse(stn.x, stn.y, stn.r, stn.r*0.62, 0, 0, Math.PI*2); ctx.fill();
-  }
-  /* 잔디 얼룩과 꽃: 라인·알코브 바닥에만 깔아 질감을 만든다 */
-  for (var gpi=0;gpi<GRASS_PATCHES.length;gpi++){
-    var gp = GRASS_PATCHES[gpi];
-    if (!inView(gp.x, gp.y, 120)) continue;
-    if (gp.x < ALCOVE_L-10 || gp.x > ALCOVE_R+10) continue;
-    ctx.fillStyle = gp.light ? "rgba(74,222,128,.07)" : "rgba(2,20,10,.16)";
-    ctx.beginPath(); ctx.ellipse(gp.x, gp.y, gp.rx, gp.ry, gp.a, 0, Math.PI*2);
-    ctx.fill();
-  }
-  for (var ffi=0;ffi<FIELD_FLOWERS.length;ffi++){
-    var ff = FIELD_FLOWERS[ffi];
-    if (!inView(ff.x, ff.y, 24)) continue;
-    if (ff.x < LANE_X+10 || ff.x > LANE_X+LANE_W-10) continue;
-    ctx.fillStyle = ff.c; ctx.globalAlpha = 0.75;
-    ctx.beginPath(); ctx.arc(ff.x, ff.y, ff.r, 0, Math.PI*2); ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-  /* 라인 양옆 조약돌 경계 */
-  for (var cby=Math.max(WALL+24, Math.floor(viewT/46)*46);
-       cby<H-WALL-10 && cby<viewB+46; cby+=46){
-    [LANE_X+9, LANE_X+LANE_W-9].forEach(function(cbx, sideIdx){
-      var cbOff = ((cby/46 + sideIdx) % 2) ? 5 : -5;
-      ctx.fillStyle = "rgba(148,163,184,.5)";
-      ctx.beginPath();
-      ctx.ellipse(cbx+cbOff*0.4, cby, 9, 6.5, cbOff*0.05, 0, Math.PI*2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(226,232,240,.28)";
-      ctx.beginPath();
-      ctx.ellipse(cbx+cbOff*0.4-2.5, cby-2, 4, 2.6, 0, 0, Math.PI*2);
-      ctx.fill();
-    });
-  }
-  /* 부쉬 지대 (은신 범위) */
-  for (var bui=0;bui<BUSH_ZONES.length;bui++)
-    if (inView(BUSH_ZONES[bui].x, BUSH_ZONES[bui].y, 130))
-      drawBushZone(BUSH_ZONES[bui], bui, true);
-  /* 진영 광장 */
-  for (var s=0;s<2;s++){
-    if (!inView(SPAWNS[s].x, SPAWNS[s].y, 190)) continue;
-    ctx.fillStyle = "rgba(91,101,114,.55)";
-    ctx.beginPath(); ctx.arc(SPAWNS[s].x, SPAWNS[s].y, 78, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = s===0 ? "rgba(96,165,250,.65)" : "rgba(248,113,113,.65)";
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(SPAWNS[s].x, SPAWNS[s].y, 78, 0, Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = "rgba(232,196,118,.55)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(SPAWNS[s].x, SPAWNS[s].y, 64, 0, Math.PI*2); ctx.stroke();
-    for (var rui=0;rui<12;rui++){
-      var rua = rui*Math.PI/6;
-      ctx.beginPath();
-      ctx.moveTo(SPAWNS[s].x+Math.cos(rua)*67, SPAWNS[s].y+Math.sin(rua)*67);
-      ctx.lineTo(SPAWNS[s].x+Math.cos(rua)*75, SPAWNS[s].y+Math.sin(rua)*75);
-      ctx.stroke();
-    }
-  }
-  /* 중앙 금색 룬 원: 천천히 도는 점선 링과 룬 마름모 */
-  ctx.strokeStyle = "rgba(232,196,118,.42)"; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(W/2, H/2, 112, 0, Math.PI*2); ctx.stroke();
+  /* 중앙 원 */
+  ctx.fillStyle = "rgba(232,196,118,.1)";
+  ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, 112, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "rgba(232,196,118,.55)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, 112, 0, Math.PI*2); ctx.stroke();
   ctx.strokeStyle = "rgba(232,196,118,.3)"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(W/2, H/2, 92, 0, Math.PI*2); ctx.stroke();
-  /* 외벽 석조 프레임 + 금색 장식 */
-  ctx.strokeStyle = "#33465f"; ctx.lineWidth = 12;
-  ctx.strokeRect(WALL-6, WALL-6, W-WALL*2+12, H-WALL*2+12);
-  ctx.strokeStyle = "rgba(232,196,118,.65)"; ctx.lineWidth = 2.5;
-  ctx.strokeRect(WALL-1.5, WALL-1.5, W-WALL*2+3, H-WALL*2+3);
-  ctx.fillStyle = "#e8c476";
-  [[WALL,WALL],[W-WALL,WALL],[WALL,H-WALL],[W-WALL,H-WALL]].forEach(function(pt){
-    ctx.save(); ctx.translate(pt[0], pt[1]); ctx.rotate(Math.PI/4);
-    ctx.fillRect(-6,-6,12,12); ctx.restore();
-  });
-  /* 엄폐물: 성벽·기둥·부서진 벽 + 그 위 횃불 */
+  ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, 92, 0, Math.PI*2); ctx.stroke();
+  /* 시작 지점 패드 (파랑=아래, 빨강=위) */
+  for (var s2=0;s2<2;s2++){
+    ctx.fillStyle = s2===0 ? "rgba(59,130,246,.2)" : "rgba(239,68,68,.2)";
+    ctx.beginPath(); ctx.arc(SPAWNS[s2].x, SPAWNS[s2].y, 72, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = s2===0 ? "rgba(96,165,250,.8)" : "rgba(248,113,113,.8)";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(SPAWNS[s2].x, SPAWNS[s2].y, 72, 0, Math.PI*2);
+    ctx.stroke();
+  }
+  /* 부쉬 지대 */
+  for (var bui=0;bui<BUSH_ZONES.length;bui++)
+    if (inView(BUSH_ZONES[bui].x, BUSH_ZONES[bui].y, 140))
+      drawBushZone(BUSH_ZONES[bui], bui, true);
+  /* 엄폐물: 벽·기둥은 돌, 나무는 줄기+그림자 (수관은 동적 오버레이) */
   for (var o=0;o<OBSTACLES.length;o++){
     var ob = OBSTACLES[o];
-    if (ob.x+ob.w > viewL && ob.x < viewR && ob.y+ob.h > viewT && ob.y < viewB)
+    if (!(ob.x+ob.w > viewL-70 && ob.x < viewR+70 &&
+          ob.y+ob.h > viewT-70 && ob.y < viewB+70)) continue;
+    if (ob.kind === "tree"){
+      var tcx = ob.x+ob.w/2, tcy = ob.y+ob.h/2;
+      ctx.fillStyle = "rgba(0,0,0,.4)";
+      ctx.beginPath(); ctx.ellipse(tcx+6, tcy+16, 46, 15, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = "#5b3a22";
+      ctx.beginPath(); ctx.arc(tcx, tcy, 17, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#3a2413"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(tcx, tcy, 17, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = "#7a4e2c";
+      ctx.beginPath(); ctx.arc(tcx, tcy, 9, 0, Math.PI*2); ctx.fill();
+    } else {
       drawObstacleStone(ob, o);
+    }
+  }
+  /* 아레나 테두리: 돌 링 + 금색 선 + 기둥 장식 */
+  ctx.strokeStyle = "#33465f"; ctx.lineWidth = 20;
+  ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, ARENA_R+6, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(232,196,118,.85)"; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, ARENA_R-2, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.fillStyle = "#e8c476";
+  for (var rmi=0; rmi<24; rmi++){
+    var ra = rmi*Math.PI/12;
+    ctx.save();
+    ctx.translate(ARENA_CX + Math.cos(ra)*(ARENA_R+6),
+                  ARENA_CY + Math.sin(ra)*(ARENA_R+6));
+    ctx.rotate(ra + Math.PI/4);
+    ctx.fillRect(-5,-5,10,10);
+    ctx.restore();
   }
 }
 /* 캐시 위에 매 프레임 얹는 움직이는 배경 요소만 따로 그린다 */
 function drawDynamicMapOverlay(viewL, viewR, viewT, viewB, inView){
-  /* 중앙 따뜻한 빛 웅덩이 (카메라를 따라간다) */
-  var poolGrad = ctx.createRadialGradient(cam.x, cam.y, 60, cam.x, cam.y, 560);
-  poolGrad.addColorStop(0, "rgba(255,214,140,.13)");
-  poolGrad.addColorStop(0.55, "rgba(255,214,140,.045)");
-  poolGrad.addColorStop(1, "rgba(255,214,140,0)");
-  ctx.fillStyle = poolGrad;
-  ctx.fillRect(viewL, viewT, viewR-viewL, viewB-viewT);
-  /* 라인 중앙 금색 가이드 */
-  ctx.save();
-  ctx.strokeStyle = "rgba(232,196,118,.20)"; ctx.lineWidth = 3;
-  ctx.setLineDash([26,30]); ctx.lineDashOffset = -nowMs()/26;
-  ctx.beginPath();
-  ctx.moveTo(W/2, Math.max(WALL, viewT-20));
-  ctx.lineTo(W/2, Math.min(H-WALL, viewB+20));
-  ctx.stroke();
-  ctx.setLineDash([]); ctx.lineDashOffset = 0;
-  ctx.restore();
-  /* 타워 사거리 링 */
-  if (sim.towers){
-    drawTowerRange(sim.towers[0]);
-    drawTowerRange(sim.towers[1]);
+  /* 좁아지는 구역: 구역 밖을 붉게 덮고 경계 링을 또렷하게 */
+  var zoneR = sim.zoneR === undefined ? ARENA_R : sim.zoneR;
+  if (zoneR < ARENA_R - 1){
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(viewL-40, viewT-40, (viewR-viewL)+80, (viewB-viewT)+80);
+    ctx.arc(ARENA_CX, ARENA_CY, zoneR, 0, Math.PI*2, true);
+    ctx.fillStyle = "rgba(220,38,38,.26)";
+    ctx.fill("evenodd");
+    var zp = 0.5 + 0.5*Math.sin(nowMs()/220);
+    ctx.strokeStyle = "rgba(248,113,113,"+(0.8+0.2*zp)+")";
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, zoneR, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, zoneR-5, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
   }
-  /* 부쉬 은신 범위 경계 점선 (흐르는 애니메이션 유지) */
+  /* 부쉬 은신 범위 경계 점선 */
   for (var bui=0;bui<BUSH_ZONES.length;bui++){
     var bz = BUSH_ZONES[bui];
-    if (!inView(bz.x, bz.y, 130)) continue;
-    ctx.strokeStyle = "rgba(134,239,172,.42)"; ctx.lineWidth = 3;
+    if (!inView(bz.x, bz.y, 140)) continue;
+    ctx.strokeStyle = "rgba(134,239,172,.45)"; ctx.lineWidth = 3;
     ctx.setLineDash([13,10]); ctx.lineDashOffset = -nowMs()/22;
     ctx.beginPath();
     ctx.ellipse(bz.x, bz.y, bz.rx, bz.ry, 0, 0, Math.PI*2);
     ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
   }
-  /* 중앙 룬: 천천히 도는 점선 링과 룬 마름모 */
-  if (inView(W/2, H/2, 160)){
-    ctx.save(); ctx.translate(W/2, H/2); ctx.rotate(nowMs()/9000);
-    ctx.strokeStyle = "rgba(245,215,138,.55)"; ctx.lineWidth = 3;
+  /* 중앙 룬 링 */
+  if (inView(ARENA_CX, ARENA_CY, 170)){
+    ctx.save(); ctx.translate(ARENA_CX, ARENA_CY); ctx.rotate(nowMs()/9000);
+    ctx.strokeStyle = "rgba(245,215,138,.5)"; ctx.lineWidth = 3;
     ctx.setLineDash([16,14]); ctx.lineDashOffset = -nowMs()/30;
     ctx.beginPath(); ctx.arc(0, 0, 102, 0, Math.PI*2); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
-    ctx.fillStyle = "rgba(232,196,118,.65)";
-    for (var rdi2=0;rdi2<8;rdi2++){
-      var rda = rdi2*Math.PI/4;
-      ctx.save(); ctx.translate(Math.cos(rda)*102, Math.sin(rda)*102);
-      ctx.rotate(rda + Math.PI/4); ctx.fillRect(-4.5,-4.5,9,9); ctx.restore();
-    }
     ctx.restore();
-  }
-  /* 폐허 곁 횃불 (불꽃 애니메이션) */
-  for (var rui2=0;rui2<SIDE_RUINS.length;rui2++){
-    for (var sideI=0;sideI<2;sideI++){
-      var side = sideI === 0 ? -1 : 1;
-      var rcx = side < 0 ? 102 : W-102;
-      if (inView(rcx, SIDE_RUINS[rui2], 120))
-        drawTorch(rcx + side*38, SIDE_RUINS[rui2] + 26);
-    }
   }
 }
 function render(dt){
@@ -15116,13 +14824,7 @@ function render(dt){
     scheduleMapCache();
   }
   drawDynamicMapOverlay(viewL, viewR, viewT, viewB, inView);
-  for (var toi=0;toi<TORCHES.length;toi++)
-    if (inView(TORCHES[toi].x, TORCHES[toi].y, 90))
-      drawTorch(TORCHES[toi].x, TORCHES[toi].y);
-  if (sim.towers){
-    if (inView(sim.towers[0].x, sim.towers[0].y, 150)) drawTower(sim.towers[0]);
-    if (inView(sim.towers[1].x, sim.towers[1].y, 150)) drawTower(sim.towers[1]);
-  }
+  drawBarrels(inView);
   drawHealKit();
   drawGrassFields(inView);
   var me = sim.players[myIndex];
@@ -16197,8 +15899,13 @@ function render(dt){
   /* 부쉬 캐노피를 캐릭터 위에 얹고, 내가 숨어 있으면 초록 링으로 알린다 */
   if (mode !== "lobby"){
     for (var bci=0;bci<BUSH_ZONES.length;bci++)
-      if (inView(BUSH_ZONES[bci].x, BUSH_ZONES[bci].y, 130))
+      if (inView(BUSH_ZONES[bci].x, BUSH_ZONES[bci].y, 140))
         drawBushCanopy(BUSH_ZONES[bci], bci);
+    for (var tci=0;tci<OBSTACLES.length;tci++){
+      var tob = OBSTACLES[tci];
+      if (tob.kind === "tree" && inView(tob.x+32, tob.y+32, 110))
+        drawTreeCanopy(tob, tci);
+    }
     var myPosBush = positions[myIndex];
     if (me.alive && me.stealthT > 0 && bushAt(myPosBush.x, myPosBush.y)){
       var bushPulse = 0.5 + 0.5*Math.sin(nowMs()/160);
@@ -16579,261 +16286,51 @@ function render(dt){
 
 /* ---------------- HUD ---------------- */
 var statusOverride = "";
-/* 상점 + 장비창: 상점은 죽어서 리스폰(5초)을 기다리는 동안에만
-   열린다. 죽으면 지연 없이 바로 리스폰 카운트다운과 함께 뜨고,
-   아이템을 구매하면 그 즉시 닫히며, 사지 않으면 5초 뒤 리스폰되는
-   순간 자동으로 닫힌다(게임이 끝나도 닫힌다). 죽은 동안 직접 닫으면
-   그 리스폰에는 다시 자동으로 열리지 않고, 왼쪽 위에 나타나는 상점
-   버튼으로 다시 열 수 있다. 살아 있을 때는 상점 버튼이 숨고 코인
-   수와 장비창 3칸만 작게 보인다. 게임이 끝나면 코인·장비창·상점
-   버튼까지 모두 숨긴다(match-ended).
-   상점을 열어둔 동안에도 게임은 멈추지 않는다(시뮬레이션은 그대로
-   돌고, 상점 창이 터치만 받아 조이스틱 입력과 섞이지 않는다).
-   코인이 모자라거나 장비 3칸이 가득 차면 구매 버튼이 비활성화된다.
-   상대 장비는 오른쪽 위 킬 점 아래 한 줄로만 보여준다. */
-var shopOpen = false;
-var shopWasDead = false; /* 직전 프레임에 리스폰 대기 중이었는지 */
-var shopAutoDone = false; /* 이번 죽음에서 자동 열림을 이미 했는지 */
-var shopDismissed = false; /* 이번 죽음에서 직접 닫았거나 구매해 닫혔는지 */
-function shopAvailable(){
-  return sim.phase === "playing" && !sim.players[myIndex].alive &&
-         $("stage").classList.contains("playing");
-}
-var SHOP_DEFS = [
-  { idx:0, def:ITEMS[0], cost:ITEM_COST },
-  { idx:1, def:ITEMS[1], cost:ITEM_COST },
-  { idx:2, def:ITEMS[2], cost:ITEM_COST }
-];
-function itemIconSvg(def){
-  return '<svg aria-hidden="true"><use href="#icon-' + def.icon + '"/></svg>';
-}
-/* 상점 목록을 한 번만 만들어 두고, 상태는 updateItemBar가 갱신한다 */
-var shopRowEls = [];
-(function buildShop(){
-  var list = $("shopList");
-  SHOP_DEFS.forEach(function(entry){
-    var row = document.createElement("div");
-    row.className = "shopRow";
-    row.innerHTML =
-      '<div class="shopIcon tile-' + entry.def.icon + '">' +
-        itemIconSvg(entry.def) + '</div>' +
-      '<div class="shopInfo">' +
-        '<div class="shopNameRow"><span class="shopName">' +
-          entry.def.name + '</span>' +
-          '<span class="ownedChip"></span></div>' +
-        '<div class="shopDesc">' + entry.def.desc + '</div>' +
-        '<div class="shopSub">' + entry.def.sub + '</div>' +
-      '</div>' +
-      '<button type="button" class="buyBtn">' +
-        '<span class="priceRow"><svg aria-hidden="true">' +
-          '<use href="#icon-coin"/></svg>' + entry.cost + '</span>' +
-        '<span class="buyLabel">구매</span>' +
-      '</button>';
-    var btn = row.querySelector(".buyBtn");
-    btn.addEventListener("click", function(){
-      requestBuy(entry.idx);
-      btn.blur(); /* 스페이스바 스킬 입력이 재구매로 이어지지 않게 */
-    });
-    list.appendChild(row);
-    shopRowEls.push({ entry:entry, row:row, btn:btn,
-                      label:row.querySelector(".buyLabel"),
-                      chip:row.querySelector(".ownedChip") });
-  });
-})();
-function openShop(){
-  if (shopOpen || !shopAvailable()) return; /* 살아 있을 때는 열리지 않는다 */
-  shopOpen = true;
-  $("shopBackdrop").classList.add("show");
-  $("shopBtn").setAttribute("aria-expanded", "true");
-  itemBarCache = ""; /* 상점 안 수치·버튼 상태를 바로 새로 그린다 */
-  updateItemBar();
-}
-function closeShop(){
-  if (!shopOpen) return;
-  shopOpen = false;
-  /* 죽은 동안 직접 닫으면 이번 리스폰에는 다시 자동으로 열지 않는다
-     (리스폰·종료로 닫힐 때는 shopAvailable이 이미 거짓이라 해당 없음) */
-  if (shopAvailable()) shopDismissed = true;
-  $("shopBackdrop").classList.remove("show");
-  $("shopBtn").setAttribute("aria-expanded", "false");
-  itemBarCache = "";
-}
-$("shopBtn").addEventListener("click", function(){
-  ensureAudio();
-  if (shopOpen) closeShop(); else openShop();
-  this.blur();
-});
-$("shopCloseBtn").addEventListener("click", function(){
-  closeShop();
-  this.blur();
-});
-/* 바깥(어두운 배경)을 누르면 닫힌다. 상점 패널 안 터치는 통과시키지
-   않아 아래 조이스틱·스킬 버튼이 눌리지 않는다 */
-$("shopBackdrop").addEventListener("pointerdown", function(ev){
-  if (ev.target === this) closeShop();
-});
-document.addEventListener("keydown", function(ev){
-  var tag = ev.target && ev.target.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA") return;
-  if (!$("stage").classList.contains("playing")) return;
-  if (ev.key === "Escape" && shopOpen) closeShop();
-  else if ((ev.key === "b" || ev.key === "B") && !ev.repeat){
-    if (shopOpen) closeShop(); else openShop();
-  }
-});
-/* 장비 슬롯 채우기: HUD와 상점 안 장비창이 같은 순서를 보여준다.
-   새로 찬 칸은 한 번 튀어 오르며 들어간 걸 알린다 */
-var prevEquipTotal = 0;
-function fillEquipSlots(container, order){
-  var slots = container.children;
-  for (var i=0;i<slots.length;i++){
-    var slot = slots[i];
-    if (i < order.length){
-      var def = ITEMS[order[i]];
-      var want = "equipSlot filled tile-" + def.icon;
-      if (slot.dataset.kind !== def.icon){
-        slot.dataset.kind = def.icon;
-        slot.innerHTML = itemIconSvg(def);
-      }
-      if (slot.className.indexOf("justFilled") < 0) slot.className = want;
-      else slot.className = want + " justFilled";
-    } else {
-      if (slot.dataset.kind){ slot.dataset.kind = ""; slot.innerHTML = ""; }
-      slot.className = "equipSlot";
-    }
-  }
-}
-var itemBarCache = "";
-var shopCountdownTenth = -1;
-/* 리스폰 카운트다운 표시: 상점 안 남은 시간·막대와, 상점을 닫았을
-   때 화면 위 작은 알약. 매 프레임 불리므로 글자는 0.1초 단위로만 바꾼다 */
-function syncRespawnCountdown(me, deadWaiting){
-  $("itemBar").classList.toggle("dead-waiting", deadWaiting);
-  var left = deadWaiting ? Math.max(0, me.respawn || 0) : 0;
-  var tenth = Math.ceil(left*10)/10;
-  if (tenth !== shopCountdownTenth){
-    shopCountdownTenth = tenth;
-    var label = "리스폰까지 " + tenth.toFixed(1) + "초";
-    $("shopRespawnText").textContent = label;
-    $("respawnMsg").textContent = label;
-  }
-  if (deadWaiting){
-    $("shopRespawnFill").style.transform =
-      "scaleX(" + Math.round(clamp(left/RESPAWN_TIME, 0, 1)*1000)/1000 + ")";
-    $("shopRespawn").classList.toggle("urgent", left <= 1);
-  }
-  $("respawnMsg").style.display =
-    deadWaiting && !shopOpen ? "block" : "none";
-}
-function updateItemBar(){
-  var me = sim.players[myIndex], foe = sim.players[1-myIndex];
-  /* 승패·대기 화면에서는 아이템 HUD를 숨기고 상점도 닫아 둔다 */
-  var matchEnded = inGame() && sim.phase === "ended";
-  $("stage").classList.toggle("match-ended", matchEnded);
-  if (matchEnded && shopOpen) closeShop();
-  var deadWaiting = shopAvailable();
-  if (deadWaiting && !shopWasDead){
-    shopAutoDone = false; shopDismissed = false; /* 새로 죽었다 */
-  }
-  if (!deadWaiting && shopOpen) closeShop(); /* 리스폰·종료·일시정지 */
-  shopWasDead = deadWaiting;
-  if (deadWaiting && !shopOpen && !shopAutoDone && !shopDismissed){
-    /* 죽은 첫 프레임에 지연 없이 바로 연다 (부드러운 등장 애니메이션) */
-    shopAutoDone = true;
-    openShop(); /* 안에서 updateItemBar를 다시 불러 수치까지 갱신한다 */
+/* 리스폰 문구와 구역 상태 알약: 죽어 있는 동안 남은 시간,
+   구역 축소 예고·진행·구역 밖 경고를 한 줄로 보여준다. */
+var respawnMsgTenth = -1, hudZoneKey = "";
+function updateRespawnMsg(){
+  var me = sim.players[myIndex];
+  var deadWaiting = sim.phase === "playing" && !me.alive &&
+                    $("stage").classList.contains("playing");
+  var el = $("respawnMsg");
+  if (!deadWaiting){
+    if (respawnMsgTenth !== -2){ respawnMsgTenth = -2; el.style.display = "none"; }
     return;
   }
-  syncRespawnCountdown(me, deadWaiting);
-  var coins = me.coins | 0;
-  var counts = [itemCount(me,0), itemCount(me,1), itemCount(me,2)];
-  var foeCounts = [itemCount(foe,0), itemCount(foe,1), itemCount(foe,2)];
-  var order = equipOrderFor(me);
-  var total = counts[0] + counts[1] + counts[2];
-  var canShop = deadWaiting;
-  var equipOk = canShop && coins >= ITEM_COST && total < MAX_EQUIP;
-  var key = coins + "|" + counts.join(",") + "|" + order.join(",") +
-            "|" + foeCounts.join(",") + "|" + (canShop?1:0) +
-            "|" + (shopOpen?1:0);
-  if (key === itemBarCache) return;
-  itemBarCache = key;
-  $("coinCount").textContent = String(coins);
-  $("shopCoinCount").textContent = String(coins);
-  var coinBar = $("coinBar");
-  coinBar.classList.toggle("canBuy",
-    coins >= ITEM_COST && total < MAX_EQUIP);
-  coinBar.setAttribute("aria-label", "보유 코인 " + coins + "개");
-  var shopBtn = $("shopBtn");
-  shopBtn.classList.toggle("canBuy", equipOk);
-  shopBtn.setAttribute("aria-label", "상점 " + (shopOpen ? "닫기" : "열기") +
-    ", 장비 " + total + "/" + MAX_EQUIP);
-  fillEquipSlots($("equipSlots"), order);
-  fillEquipSlots($("shopEquipSlots"), order);
-  if (total > prevEquipTotal){
-    /* 방금 산 장비가 들어간 칸만 튀어 오르게 한다 */
-    [$("equipSlots"), $("shopEquipSlots")].forEach(function(container){
-      var slot = container.children[total-1];
-      if (!slot) return;
-      slot.classList.remove("justFilled");
-      void slot.offsetWidth; /* 애니메이션 재시작 */
-      slot.classList.add("justFilled");
-    });
+  var left = Math.max(0, me.respawn || 0);
+  var tenth = Math.round(left*10);
+  if (tenth !== respawnMsgTenth){
+    respawnMsgTenth = tenth;
+    el.textContent = "리스폰까지 " + (tenth/10).toFixed(1) + "초";
   }
-  prevEquipTotal = total;
-  $("equipSlots").setAttribute("aria-label", total > 0
-    ? "장비창 " + order.map(function(idx){ return ITEMS[idx].name; }).join(", ") +
-      " (" + total + "/" + MAX_EQUIP + ")"
-    : "장비창 비어 있음 (0/" + MAX_EQUIP + ")");
-  $("shopEquipCount").textContent = total + "/" + MAX_EQUIP +
-    (total >= MAX_EQUIP ? " 가득 참" : "");
-  shopRowEls.forEach(function(r){
-    var idx = r.entry.idx;
-    var ok = equipOk;
-    var label = ok ? "구매"
-      : total >= MAX_EQUIP ? "장비 가득"
-      : !canShop ? "리스폰 대기 중만"
-      : "코인 부족";
-    r.chip.className = "ownedChip" + (counts[idx] > 0 ? " show" : "");
-    r.chip.textContent = counts[idx] > 0 ? "보유 ×" + counts[idx] : "";
-    r.btn.disabled = !ok;
-    r.label.textContent = label;
-    r.row.classList.toggle("affordable", ok);
-    r.btn.setAttribute("aria-label", r.entry.def.name + " 구매, 코인 " +
-      r.entry.cost + "개, " + r.entry.def.desc +
-      (counts[idx] > 0 ? ", 보유 " + counts[idx] + "개" : "") +
-      (ok ? "" : ", " + label));
-  });
-  var foeTotal = foeCounts[0] + foeCounts[1] + foeCounts[2];
-  var foeEl = $("foeItems");
-  foeEl.classList.toggle("show", foeTotal > 0);
-  if (foeTotal > 0){
-    foeEl.textContent = "상대 " + ITEMS.map(function(it, ii){
-      return foeCounts[ii] > 0 ? it.short + "×" + foeCounts[ii] : "";
-    }).filter(Boolean).join(" ");
-    foeEl.setAttribute("aria-label", "상대 장비 " + ITEMS.map(function(it, ii){
-      return foeCounts[ii] > 0 ? it.name + " " + foeCounts[ii] + "개" : "";
-    }).filter(Boolean).join(", "));
-  }
+  el.style.display = "block";
 }
-/* 구매 요청: 죽어서 리스폰을 기다리는 동안에만. 호스트·봇전은 바로
-   처리하고, 게스트는 호스트에게 보낸다. 최종 판정은 buyItem(호스트).
-   구매가 성사되면 상점을 바로 닫는다(더 사려면 상점 버튼으로 다시
-   열 수 있다). 게스트는 코인·장비칸을 미리 확인해 통과하면 닫는다 */
-function requestBuy(idx){
-  ensureAudio();
-  if (!shopAvailable() || idx < 0 || idx > 2) return;
+function updateZonePill(){
+  var el = $("zonePill");
+  if (!el) return;
   var me = sim.players[myIndex];
-  var bought = false;
-  if (mode === "guest"){
-    if (conn && conn.open &&
-        (me.coins | 0) >= ITEM_COST && equipTotal(me) < MAX_EQUIP){
-      conn.send({k:"buy", item:idx});
-      bought = true;
-    }
-  } else if (mode === "host" || mode === "bot"){
-    bought = buyItem(myIndex, idx);
+  var zoneR = sim.zoneR === undefined ? ARENA_R : sim.zoneR;
+  var zoneT = sim.zoneT || 0;
+  var myDist = len(me.x-ARENA_CX, me.y-ARENA_CY);
+  var text, danger = false;
+  if (sim.phase !== "playing" && sim.phase !== "countdown"){
+    text = "먼저 3킬 승리";
+  } else if (me.alive && myDist > zoneR){
+    text = "⚠ 구역 밖! 안으로 들어가세요"; danger = true;
+  } else if (zoneT < ZONE_PHASES[0][0]){
+    text = "구역 축소까지 " + Math.ceil(ZONE_PHASES[0][0]-zoneT) + "초";
+  } else if (zoneR > ZONE_PHASES[ZONE_PHASES.length-1][1] + 1){
+    text = "구역 축소 중!";
+  } else {
+    text = "최종 구역!";
   }
-  itemBarCache = ""; /* 코인·장비창을 다음 프레임에 바로 반영한다 */
-  if (bought) closeShop(); /* 구매하면 바로 닫힌다 */
+  var key = text + "|" + (danger?1:0);
+  if (key !== hudZoneKey){
+    hudZoneKey = key;
+    el.textContent = text;
+    el.classList.toggle("danger", danger);
+  }
 }
 var hudScoreKey = "", hudCountdownHidden = false;
 function updateHud(){
@@ -16853,7 +16350,8 @@ function updateHud(){
     $("killDots").setAttribute("aria-label",
       "킬 스코어 나 " + myScore + " 상대 " + foeScore);
   }
-  updateItemBar();
+  updateRespawnMsg();
+  updateZonePill();
   updateSkillButton();
   updateSpellButton();
   updateVsIntro();
@@ -17490,7 +16988,7 @@ function inGame(){
 }
 function refreshChrome(){
   var playing = inGame();
-  if (playing) closeSkillTip(); else closeShop();
+  if (playing) closeSkillTip();
   $("stage").classList.toggle("playing", playing);
   if (!playing) $("stage").classList.remove("vs-active", "match-ended");
   $("exitBtn").hidden = !playing;
@@ -17670,8 +17168,7 @@ function beginMatch(){
   syncCharacterPickers();
   endOverlayShown = false;
   statusOverride = "";
-  closeShop();
-  shopWasDead = false; shopAutoDone = false; shopDismissed = false;
+
   $("stage").classList.remove("match-ended");
   hideResultBanner();
   hideStartBanner();
@@ -17682,7 +17179,7 @@ function beginMatch(){
 }
 function onMatchEnded(){
   if (mode === "lobby") return;
-  closeShop(); /* 게임이 끝나면 상점·코인·장비창을 바로 숨긴다 */
+
   $("stage").classList.add("match-ended");
   resetAllInputs(); /* 승패 연출이 뜨면 눌려 있던 입력을 전부 지운다 */
   endOverlayShown = true;
@@ -17925,10 +17422,6 @@ function handleHostData(c, msg){
       }
       if (msg.cx === 3){ inputs[1].mx = 0; inputs[1].my = 0; }
     }
-  } else if (msg.k === "buy"){
-    /* 게스트 아이템 구매 요청: 호스트가 죽어 있는지·코인을 검증해 처리한다 */
-    if (msg.item === 0 || msg.item === 1 || msg.item === 2)
-      buyItem(1, msg.item);
   } else if (msg.k === "skill"){
     if (sim.phase === "ended"){
       loadouts[1] = cleanLoadout(msg.skill, loadouts[1]);
