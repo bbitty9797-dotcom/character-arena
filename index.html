@@ -796,6 +796,13 @@
   #skillDots i.on,#skill2Dots i.on{ background:#f8fafc;
     box-shadow:0 0 8px rgba(255,255,255,.95); }
   #skill2Btn.hasDots{ padding-bottom:17px; }
+  /* 준봉 충전 10개: 폴처럼 점으로만 보여주되, 5개씩 두 줄로 깔끔하게 */
+  #skillBtn.hasManyDots{ padding-bottom:24px; }
+  #skillBtn.hasManyDots .skillIcon svg{ width:calc(var(--skill) * .58);
+    height:calc(var(--skill) * .58); }
+  #skillDots.many{ width:46px; left:50%; right:auto; bottom:8px;
+    transform:translateX(-50%); flex-wrap:wrap; gap:4px; }
+  #skillDots.many i{ width:6px; height:6px; border-width:1.1px; }
   /* 스킬·스펠 버튼 밝기: 평소에는 선명하고 밝게, 쿨타임 중일 때만
      어둡게 가라앉는다. 충전이 남아 쓸 수 있을 때는 진행 덮개도 옅게 */
   #skillBtn,#skill2Btn,#spellBtn{
@@ -949,7 +956,7 @@
         <button id="skillBtn" aria-label="액티브 스킬 사용">
           <span class="skillIcon" id="skillBtnIcon" aria-hidden="true">🌀</span>
           <span class="skillCdFill" id="skillCdFill" aria-hidden="true"></span>
-          <span id="skillDots" aria-hidden="true" hidden><i></i><i></i><i></i></span>
+          <span id="skillDots" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <span id="skillCount" aria-hidden="true" hidden></span>
         </button>
         <button id="skill2Btn" aria-label="두 번째 액티브 스킬 사용">
@@ -1153,8 +1160,8 @@ var SKILLS = {
   zenonSkill2:{ name:"인간 전차 / 참격 이동", short:"인간 전차 / 참격 이동", icon:"⚔", cd:11.0 },
   voidWave:{ name:"공허 파동", short:"공허 파동", icon:"💜", cd:12.0 },
   lilyBasic:{ name:"물 마법", short:"물 마법", icon:"💧", cd:0 },
-  wave:{ name:"파도", short:"파도", icon:"🌊", cd:12.0 },
-  bubbleOrbit:{ name:"방울방울", short:"방울방울", icon:"🫧", cd:11.0 },
+  wave:{ name:"파도", short:"파도", icon:"🌊", cd:10.5 },
+  bubbleOrbit:{ name:"방울방울", short:"방울방울", icon:"🫧", cd:10.0 },
   waterSpirit:{ name:"물의 정령", short:"물의 정령", icon:"🧚", cd:0 },
   junbongBasic:{ name:"봉 휘두르기", short:"봉 휘두르기", icon:"🪵", cd:0 },
   staffFlurry:{ name:"봉 난타", short:"봉 난타", icon:"💥", cd:1.15 },
@@ -1456,6 +1463,11 @@ var VOID_CLONE_DURATION = 6, VOID_CLONE_SPEED_MULT = 1.30;
       이동 1번이 기본 공격 1번 판정으로 심판 스택을 1개 채운다
       (실제로 기본 공격이 나가지는 않는다). */
 var CONCUSSION_DAMAGE = 34, CONCUSSION_RADIUS = 72, CONCUSSION_STUN = 0.9;
+/* 뇌진탕 실제 명중 경계: 착지점에서 상대 중심까지 이 거리 안이면 맞는다.
+   미리보기·착지 표시·착지 이펙트 링은 전부 이 반경으로 그린다. */
+function concussionHitRadius(target){
+  return CONCUSSION_RADIUS + playerRadius(target);
+}
 var CONCUSSION_MIN_DIST = 80, CONCUSSION_MAX_DIST = 285, CONCUSSION_TAP_DIST = 195;
 var CONCUSSION_AIR_TIME = 0.36;
 var TRAP_DAMAGE = 14, TRAP_ROOT_TIME = 1.15, TRAP_MAX = 4;
@@ -1488,18 +1500,20 @@ var VOID_WAVE_DAMAGE = 26, VOID_WAVE_RADIUS = 190, VOID_WAVE_PUSH_TO = 310, VOID
    조금 빠르게 헤엄친다. 대신 체력이 낮아 강 밖에서는 평범한 원거리다.
    파도는 넓고 짧은 캡슐 판정으로 맞은 상대를 파도 끝까지 밀어내고,
    미는 도중 벽·엄폐물·아레나 경계에 부딪히면 추가 피해를 준다. */
-var LILY_BASIC_DAMAGE = 20, LILY_BASIC_INTERVAL = 0.72;
-var LILY_BASIC_RANGE = 560, LILY_BASIC_SPEED = 1060, LILY_BASIC_R = 13;
-var WAVE_RANGE = 240, WAVE_HALF_W = 105, WAVE_DAMAGE = 28, WAVE_WALL_DAMAGE = 32;
+var LILY_BASIC_DAMAGE = 23, LILY_BASIC_INTERVAL = 0.68;
+var LILY_BASIC_RANGE = 560, LILY_BASIC_SPEED = 1120, LILY_BASIC_R = 13;
+var WAVE_RANGE = 240, WAVE_HALF_W = 105, WAVE_DAMAGE = 34, WAVE_WALL_DAMAGE = 38;
 var WAVE_RIVER_RANGE = 300, WAVE_RIVER_HALF_W = 135;
-var WAVE_RIVER_DAMAGE = 36, WAVE_RIVER_WALL_DAMAGE = 40;
+var WAVE_RIVER_DAMAGE = 42, WAVE_RIVER_WALL_DAMAGE = 46;
 var WAVE_PUSH_TIME = 0.5, LILY_RIVER_SPEED_MULT = 1.08;
 var BUBBLE_COUNT = 3, BUBBLE_RIVER_COUNT = 5, BUBBLE_DURATION = 12;
-var BUBBLE_DAMAGE = 10, BUBBLE_SPEED = 990, BUBBLE_R = 10;
+var BUBBLE_DAMAGE = 12, BUBBLE_SPEED = 990, BUBBLE_R = 10;
 /* 준봉(은둔 고수): 긴 봉으로 거리를 두고 때리는 근접. 봉 난타는
-   최대 10회까지 충전돼 한 번 누르면 충전한 만큼 0.11초 간격으로
-   빠르게 타격하고, 충전은 1.15초마다 1회씩 다시 찬다(사거리는 기본
-   공격보다 조금 짧다). 타구봉법은 상대를 봉 난타 사거리 안쪽 거리로
+   아타칸 기본 공격처럼 누르고 있는 동안 0.11초 간격으로 타격하며
+   한 타마다 충전 1개를 쓰고(최대 10개), 누른 채 드래그하거나 조준
+   스틱으로 방향을 바꿀 수 있다. 손을 떼면 멈추고 남은 충전은 유지되며,
+   충전은 1.15초마다 1회씩 다시 찬다(사거리는 기본 공격보다 조금 짧다).
+   타구봉법은 상대를 봉 난타 사거리 안쪽 거리로
    밀거나 끌어당기고 자신도 뒤로 밀려 거리를 벌린다.
    패시브 거지 동냥: 직접 공격을 20% 확률로 회피한다. */
 var JUNBONG_BASIC_DAMAGE = 30, JUNBONG_BASIC_INTERVAL = 0.68;
@@ -1758,7 +1772,7 @@ var CHARACTERS = [
     color:"#7c3aed", dark:"#1e0a3d", accent:"#e879f9", shape:"atakan", speed:1.02, maxHp:154, defense:0.03, radius:27 },
   { id:"lily", name:"릴리", title:"물의 요정",
     basic:"lilyBasic", active:"wave", active2:"bubbleOrbit", passive:"waterSpirit",
-    color:"#38bdf8", dark:"#075985", accent:"#bae6fd", shape:"lily", speed:1.02, maxHp:122, defense:0.03, radius:24 },
+    color:"#38bdf8", dark:"#075985", accent:"#bae6fd", shape:"lily", speed:1.02, maxHp:138, defense:0.03, radius:24 },
   { id:"junbong", name:"준봉", title:"은둔 고수",
     basic:"junbongBasic", active:"staffFlurry", active2:"staffPush", passive:"beggarEvasion",
     color:"#78716c", dark:"#292524", accent:"#facc15", shape:"junbong", speed:1.09, maxHp:208, defense:0.04, radius:24 }
@@ -2333,6 +2347,7 @@ function makePlayer(i){
            wavePushT:0, wavePushVx:0, wavePushVy:0, wavePushBy:-1, waveWallDmg:0,
            staffCharges:STAFF_FLURRY_MAX, staffChargeT:0,
            staffFlurryLeft:0, staffFlurryT:0,
+           staffFlurryHeld:false, staffFlurryEmpty:false,
            staffFlurryAngle:SPAWN_ANGLES[i], staffFlurryAuto:false,
            parryT:0, tankT:0, tankHitDone:false, slowMult:1,
            rockChargeT:0, rockChargeAngle:0, rockChargeHitDone:false,
@@ -2387,6 +2402,7 @@ function resetSkillState(p){
   p.wavePushBy = -1; p.waveWallDmg = 0;
   p.staffCharges = STAFF_FLURRY_MAX; p.staffChargeT = 0;
   p.staffFlurryLeft = 0; p.staffFlurryT = 0; p.staffFlurryAuto = false;
+  p.staffFlurryHeld = false; p.staffFlurryEmpty = false;
   p.parryT = 0; p.tankT = 0; p.tankHitDone = false; p.slowMult = 1;
   p.rockChargeT = 0; p.rockChargeAngle = p.angle; p.rockChargeHitDone = false;
   p.airT = 0; p.airDur = 0; p.airKind = ""; p.airAngle = 0;
@@ -2651,6 +2667,7 @@ function movePlayer(p, input, dt){
   if ((p.stunT || 0) > 0 || (p.launchT || 0) > 0){ /* 기절·에어본 중에는 방향도 돌리지 못한다 */ }
   else if (p.charging) p.angle = p.chargeAngle;   /* 충전 중에는 쏠 방향을 본다 */
   else if (p.breathFiring) p.angle = p.breathAngle; /* 브레스 발사 방향 */
+  else if ((p.staffFlurryLeft || 0) > 0) p.angle = p.staffFlurryAngle; /* 봉 난타 방향 */
   else if (p.castT > 0) p.angle = p.castAngle;    /* 시전 중에는 조준 방향 고정 */
   else if (p.atkT > 0 && !p.atkFired) p.angle = p.atkAngle; /* 준비 동작 중 공격 방향 */
   else if (input.aimActive) p.angle = input.aim;
@@ -3383,7 +3400,7 @@ function applyStun(targetIdx, attackerIdx, hx, hy, dur){
     target.breathRegenDelayT = BREATH_RECHARGE_DELAY;
     pushEvent({t:"breathCancel", x:target.x, y:target.y, who:targetIdx});
   }
-  target.flurryT = 0; target.tankT = 0; target.staffFlurryLeft = 0; /* 봉 난타는 기절하면 끊긴다 */
+  target.flurryT = 0; target.tankT = 0; target.staffFlurryLeft = 0; target.staffFlurryHeld = false; /* 봉 난타는 기절하면 끊긴다 */
   pushEvent({t:"stun", x:hx, y:hy, who:targetIdx, by:attackerIdx,
              dur:stunDur, fresh:fresh?1:0});
 }
@@ -3408,7 +3425,7 @@ function applyLaunch(targetIdx, attackerIdx, hx, hy, dur){
   if ((target.guardT || 0) > 0) return;
   if (statusImmune(target)){ pushImmuneEvent(targetIdx, attackerIdx, hx, hy, "launch"); return; }
   target.launchT = Math.max(target.launchT || 0, dur || UPPERCUT_LAUNCH);
-  target.staffFlurryLeft = 0; /* 봉 난타는 에어본에도 끊긴다 */
+  target.staffFlurryLeft = 0; target.staffFlurryHeld = false; /* 봉 난타는 에어본에도 끊긴다 */
   target.vx *= 0.15; target.vy *= 0.15; target.dashT = 0;
   if (target.castT > 0){ target.castT = 0; target.castKind = ""; target.castFired = false; target.skillLockT = 0; }
   if (target.atkT > 0){ target.atkT = 0; target.atkKind = ""; target.atkFired = false; }
@@ -4280,16 +4297,77 @@ function shootBubble(i, angle){
   pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:0, angle:angle,
              kind:"bubble"});
 }
-/* 준봉 봉 난타 한 타: 자동 조준이면 상대 방향을 따라가고,
-   수동 조준이면 정한 방향 그대로 빠르게 찌른다 */
+/* 준봉 봉 난타 한 타: 지금 조준한 방향으로 빠르게 찌른다 */
 function staffFlurryStrike(i){
-  var p = sim.players[i], foe = sim.players[1-i];
-  if (p.staffFlurryAuto && foe.alive && foe.stealthT <= 0)
-    p.staffFlurryAngle = Math.atan2(foe.y-p.y, foe.x-p.x);
+  var p = sim.players[i];
   p.angle = p.staffFlurryAngle;
   return meleeAttack(i, STAFF_FLURRY_RANGE, 0, STAFF_FLURRY_DAMAGE,
                      "staffFlurry", false, STAFF_FLURRY_LINE_HALF_W,
                      { knockScale:0.22 });
+}
+/* 봉 난타 홀드: 아타칸 기본 공격처럼 누르고 있는 동안만 타격한다.
+   - 누르는 순간 첫 타가 바로 나가고, 이후 0.11초 간격으로 이어진다.
+   - 방향은 매 프레임 다시 잡는다: 버튼 드래그 방향이 우선이고,
+     드래그하지 않았으면 조준 스틱, 그것도 없으면 상대를 따라간다.
+     한 곳만 계속 때리는 일은 없다.
+   - 손을 떼면 즉시 멈추고 남은 충전은 그대로 남는다.
+   - 충전을 다 쓰면 손을 떼기 전에는 다시 시작되지 않는다. */
+function stepStaffFlurryHold(i, input, dt){
+  var p = sim.players[i], foe = sim.players[1-i];
+  if (!input.skill){
+    p.staffFlurryHeld = false; p.staffFlurryEmpty = false;
+    p.staffFlurryLeft = 0;
+    return;
+  }
+  var blocked = !p.alive || (p.stunT || 0) > 0 || p.rootT > 0 ||
+                (p.launchT || 0) > 0 || (p.guardT || 0) > 0 ||
+                p.castT > 0 || p.charging || p.airT > 0 ||
+                (p.batT || 0) > 0 || (p.atkT > 0 && !p.atkFired);
+  if (blocked){
+    p.staffFlurryHeld = false; p.staffFlurryLeft = 0;
+    return;
+  }
+  if (!p.staffFlurryHeld){
+    /* 새로 누른 순간에만 시작한다. 기절 등으로 끊긴 뒤 계속 누르고
+       있거나 충전을 다 쓴 뒤에는 손을 떼고 다시 눌러야 한다. */
+    if (p.skillPrev || p.staffFlurryEmpty ||
+        (p.staffCharges || 0) <= 0) return;
+    if (p.atkT > 0){ p.atkT = 0; p.atkKind = ""; } /* 후딜은 끊을 수 있다 */
+    breakVoidStealth(p);
+    revealFromBush(p);
+    p.staffFlurryHeld = true;
+    p.staffFlurryT = 0; /* 첫 타는 바로 */
+    p.staffFlurryAngle = p.angle;
+    pushEvent({t:"staffFlurryStart", x:p.x, y:p.y, who:i,
+               angle:p.angle, count:p.staffCharges || 0});
+  }
+  /* 조준 방향을 매 프레임 갱신한다 */
+  if (input.skillAuto){
+    if (foe.alive && foe.stealthT <= 0)
+      p.staffFlurryAngle = Math.atan2(foe.y-p.y, foe.x-p.x);
+  } else if (input.skillAimActive && isFinite(input.skillAim)){
+    p.staffFlurryAngle = input.skillAim;
+  } else if (input.aimActive && isFinite(input.aim)){
+    p.staffFlurryAngle = input.aim;
+  }
+  p.staffFlurryAuto = !!input.skillAuto;
+  p.angle = p.staffFlurryAngle;
+  p.staffFlurryLeft = 1; /* 난타 중 표시 (이동 둔화·다른 행동 잠금) */
+  p.staffFlurryT = (p.staffFlurryT || 0) - dt;
+  while (p.staffFlurryT <= 0 && (p.staffCharges || 0) > 0){
+    p.staffCharges -= 1;
+    if ((p.staffChargeT || 0) <= 0)
+      p.staffChargeT = STAFF_FLURRY_RECHARGE;
+    p.staffFlurryT += STAFF_FLURRY_INTERVAL * atkIntervalMultFor(p);
+    staffFlurryStrike(i);
+    if (sim.phase !== "playing") return;
+    if (!p.staffFlurryHeld) return; /* 타격 중 기절 등으로 끊긴 경우 */
+  }
+  if ((p.staffCharges || 0) <= 0){
+    p.staffFlurryHeld = false;
+    p.staffFlurryEmpty = true; /* 손을 떼기 전에는 재시작 없음 */
+    p.staffFlurryLeft = 0;
+  }
 }
 /* 앵콜 저격 탄환: 매우 빠른 탄환 한 발. 상대 캐릭터에게는 최대
    체력의 1/3 피해를 입히고(damagePlayer에서 계산), 발사 반동으로
@@ -4572,7 +4650,7 @@ function landAir(i){
     pushEvent({t:"concussionLand", x:p.x, y:p.y, who:i});
     var cFoe = sim.players[1-i];
     if (cFoe.alive && cFoe.airT <= 0 &&
-        len(cFoe.x-p.x, cFoe.y-p.y) <= CONCUSSION_RADIUS + playerRadius(cFoe) &&
+        len(cFoe.x-p.x, cFoe.y-p.y) <= concussionHitRadius(cFoe) &&
         hasLOS(p.x, p.y, cFoe.x, cFoe.y)){
       var cRes = damagePlayer(1-i, i, CONCUSSION_DAMAGE, cFoe.x, cFoe.y,
                               {fromX:p.x, fromY:p.y, knock:0.6, kind:"concussion"});
@@ -4620,6 +4698,8 @@ function skillMotionBusy(p){
          (p.batT || 0) > 0; /* 박쥐인 동안에는 다른 스킬이 나가지 않는다 */
 }
 function tryUseSkill(i, aimAngle, skillDist, autoAim){
+  /* 봉 난타는 시전이 아니라 홀드 입력으로 처리한다 (stepStaffFlurryHold) */
+  if (sim.players[i].active === "staffFlurry") return false;
   /* 액티브는 바로 터지지 않고 짧은 준비 동작을 거친다. 자동 조준이면
      준비가 끝날 때까지 상대 현재 위치를 따라가고, 수동 조준이면
      정한 방향·위치 그대로 발동한다. 준비 중 쓰러지면 발동하지 않는다. */
@@ -5224,23 +5304,7 @@ function executeSkill(i){
       }
     }
   } else if (p.active === "staffFlurry"){
-    /* 봉 난타: 충전한 횟수만큼 0.11초 간격으로 빠르게 타격한다.
-       첫 타는 바로 나가고 나머지는 stepSim에서 이어진다 */
-    var flurryN = Math.max(0, p.staffCharges || 0);
-    p.staffCharges = 0;
-    p.staffChargeT = STAFF_FLURRY_RECHARGE;
-    p.staffFlurryLeft = flurryN;
-    p.staffFlurryAngle = p.angle;
-    p.staffFlurryAuto = !!p.castAuto;
-    p.skillLockT = Math.max(p.skillLockT || 0,
-                            flurryN*STAFF_FLURRY_INTERVAL + 0.16);
-    pushEvent({t:"staffFlurryStart", x:p.x, y:p.y, who:i,
-               angle:p.angle, count:flurryN});
-    if (flurryN > 0){
-      p.staffFlurryLeft -= 1;
-      p.staffFlurryT = STAFF_FLURRY_INTERVAL;
-      staffFlurryStrike(i);
-    }
+    /* 봉 난타는 홀드 입력(stepStaffFlurryHold)으로만 나간다 */
   } else if (p.active === "divine"){
     /* 칸 신벌: 조준 위치에 예고 X가 뜨고, 잠시 뒤 빛광선이 떨어진다 */
     var dpos = resolveTargetPos(p.x, p.y, p.angle, skillDist,
@@ -6431,22 +6495,8 @@ function stepSim(dt){
         }
       }
     }
-    /* 준봉 봉 난타 충전 회복 + 연속 타격 진행 */
+    /* 준봉 봉 난타 충전 회복 (타격은 홀드 입력에서 진행) */
     if (p.char === "junbong" && p.alive){
-      if ((p.staffFlurryLeft || 0) > 0){
-        if ((p.stunT || 0) > 0 || (p.rootT || 0) > 0 ||
-            (p.launchT || 0) > 0){
-          p.staffFlurryLeft = 0;
-        } else {
-          p.staffFlurryT = (p.staffFlurryT || 0) - dt;
-          while (p.staffFlurryT <= 0 && p.staffFlurryLeft > 0){
-            p.staffFlurryLeft -= 1;
-            p.staffFlurryT += STAFF_FLURRY_INTERVAL;
-            staffFlurryStrike(i);
-            if (sim.phase !== "playing") return;
-          }
-        }
-      }
       if ((p.staffCharges || 0) < STAFF_FLURRY_MAX &&
           (p.staffFlurryLeft || 0) <= 0){
         p.staffChargeT = Math.max(0, (p.staffChargeT || 0) - dt);
@@ -6772,21 +6822,30 @@ function stepSim(dt){
     movePlayer(p, inputs[i], dt);
     if (stepWavePush(i, dt)) return; /* 파도 벽 충돌로 판이 끝난 경우 */
     var skillPressed = !!inputs[i].skill;
-    /* 입력 버퍼: 쿨타임·후딜·기절이 끝나기 직전에 누른 액티브를
-       0.18초까지 기억해 바로 이어지게 한다 (씹히는 느낌 제거).
-       충전 스킬은 버튼을 계속 누르고 있을 때만 버퍼가 발동한다 */
-    if (skillPressed && !p.skillPrev)
-      p.skillBufT = skillMotionBusy(p) ? 0 : 0.22;
-    else p.skillBufT = Math.max(0, (p.skillBufT || 0) - dt);
-    if ((p.skillBufT || 0) > 0 &&
-        (p.active !== "chargeOrb" || skillPressed)){
-      if (tryUseSkill(i, inputs[i].skillAimActive ? inputs[i].skillAim
-                       : (inputs[i].aimActive ? inputs[i].aim : p.angle),
-                  inputs[i].skillAimActive ? inputs[i].skillDist : tapSkillDist(p.char),
-                  !!inputs[i].skillAuto))
-        p.skillBufT = 0;
+    if (p.active === "staffFlurry"){
+      /* 봉 난타: 아타칸 기본 공격처럼 누르고 있는 동안 타격하고,
+         누른 채 방향을 바꿀 수 있다. 손을 떼면 멈춘다. */
+      stepStaffFlurryHold(i, inputs[i], dt);
+      p.skillBufT = 0;
+      p.skillPrev = skillPressed;
+      if (sim.phase !== "playing") return;
+    } else {
+      /* 입력 버퍼: 쿨타임·후딜·기절이 끝나기 직전에 누른 액티브를
+         0.18초까지 기억해 바로 이어지게 한다 (씹히는 느낌 제거).
+         충전 스킬은 버튼을 계속 누르고 있을 때만 버퍼가 발동한다 */
+      if (skillPressed && !p.skillPrev)
+        p.skillBufT = skillMotionBusy(p) ? 0 : 0.22;
+      else p.skillBufT = Math.max(0, (p.skillBufT || 0) - dt);
+      if ((p.skillBufT || 0) > 0 &&
+          (p.active !== "chargeOrb" || skillPressed)){
+        if (tryUseSkill(i, inputs[i].skillAimActive ? inputs[i].skillAim
+                         : (inputs[i].aimActive ? inputs[i].aim : p.angle),
+                    inputs[i].skillAimActive ? inputs[i].skillDist : tapSkillDist(p.char),
+                    !!inputs[i].skillAuto))
+          p.skillBufT = 0;
+      }
+      p.skillPrev = skillPressed;
     }
-    p.skillPrev = skillPressed;
     if (sim.phase !== "playing") return; /* 휩쓸기로 판이 끝난 경우 */
     var skill2Pressed = !!inputs[i].skill2;
     if (skill2Pressed && !p.skill2Prev)
@@ -8197,7 +8256,14 @@ function botInput(dt){
        큰 곤충 소환처럼 보호막과 무관한 스킬은 그대로 쓴다 */
     bot.skillTimer = Math.max(bot.skillTimer, 0.45);
   }
-  if (me.char === "ray" && me.charging){
+  if (me.char === "junbong" && (me.staffFlurryLeft || 0) > 0 &&
+      (me.staffCharges || 0) > 0 && foe.alive && !foeHidden &&
+      realDist < STAFF_FLURRY_RANGE + 55){
+    /* 봇도 봉 난타를 누른 채 상대를 따라가며 방향을 바꾼다 */
+    inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x) + bot.aimErr*0.3;
+    inp.skill = true;
+    inp.skillAim = inp.aim; inp.skillAimActive = true; inp.skillAuto = true;
+  } else if (me.char === "ray" && me.charging){
     /* 봇도 버튼을 누르고 있다가 정한 충전 시간이 되면 놓아서 발사한다 */
     bot.chargeHoldT = (bot.chargeHoldT || 0) - dt;
     if (bot.chargeHoldT > 0){
@@ -11351,7 +11417,7 @@ window.addEventListener("keydown", function(e){
   }
   keys[k] = true;
   if (!e.repeat && (e.key === " " || e.key === "Shift")){
-    if (myCharacter === "ray" && mode !== "lobby")
+    if ((myCharacter === "ray" || myCharacter === "junbong") && mode !== "lobby")
       startSkillHold(lastAim, false);
     else pressSkill();
   }
@@ -11621,11 +11687,13 @@ function localInput(myPos){
       inp.spellAngle = spellFirePending.angle;
   }
   if (skillHoldState){
-    /* 레이 충전: 드래그했으면 드래그 방향, 아니면 현재 조준 방향.
-       놓는 프레임에도 마지막 방향을 그대로 실어 보낸다 */
+    /* 레이 충전·준봉 봉 난타 홀드: 드래그했으면 드래그 방향, 아니면
+       현재 조준 방향. 준봉은 드래그도 조준 스틱도 없으면 상대를
+       따라간다(자동 조준). 놓는 프레임에도 마지막 방향을 그대로 싣는다 */
     inp.skillAim = skillHoldState.dragged ? skillHoldState.angle : inp.aim;
     inp.skillAimActive = true;
-    inp.skillAuto = false;
+    inp.skillAuto = myCharacter === "junbong" &&
+                    !skillHoldState.dragged && !inp.aimActive;
     inp.skillDist = tapSkillDist(myCharacter);
     if (skillHoldState.released && skillHoldState.startSent >= 2){
       inp.skill = false; /* 놓는 순간 발사 */
@@ -14537,12 +14605,15 @@ function drawPlayer(i, pos, isMe, clone){
   if (p.airT > 0){
     var landPulse = 0.5 + 0.5*Math.sin(nowMs()/90);
     var lx = p.airToX-pos.x, ly = p.airToY-pos.y;
+    /* 착지 표시는 실제 명중 반경 그대로: 뇌진탕은 내려 찍기보다 좁다 */
+    var landR = p.airKind === "concussion"
+      ? concussionHitRadius(sim.players[1-i]) : SLAM_RADIUS;
     ctx.fillStyle = isMe ? "rgba(251,191,36,.14)" : "rgba(248,113,113,.16)";
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(lx, ly, landR, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = isMe ? "rgba(251,191,36,"+(0.65+0.35*landPulse)+")"
                            : "rgba(248,113,113,"+(0.7+0.3*landPulse)+")";
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(lx, ly, Math.max(2, landR-2), 0, Math.PI*2); ctx.stroke();
   }
   ctx.save();
   ctx.translate(0, upSign*airH);
@@ -15980,7 +16051,7 @@ function drawSkillPreview(positions){
   var upSign = mode === "guest" ? 1 : -1;
   ctx.save();
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  if (skillDrag.cancel && me.char !== "ray"){
+  if (skillDrag.cancel && me.char !== "ray" && me.char !== "junbong"){
     ctx.strokeStyle = "rgba(248,113,113,.95)"; ctx.lineWidth = 6;
     var cr = playerRadius(me)+16;
     ctx.beginPath();
@@ -16529,7 +16600,14 @@ function drawSkillPreview(positions){
        큰 곤충 소환처럼 보호막과 무관한 스킬은 그대로 쓴다 */
     bot.skillTimer = Math.max(bot.skillTimer, 0.45);
   }
-  if (me.char === "ray" && me.charging){
+  if (me.char === "junbong" && (me.staffFlurryLeft || 0) > 0 &&
+      (me.staffCharges || 0) > 0 && foe.alive && !foeHidden &&
+      realDist < STAFF_FLURRY_RANGE + 55){
+    /* 봇도 봉 난타를 누른 채 상대를 따라가며 방향을 바꾼다 */
+    inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x) + bot.aimErr*0.3;
+    inp.skill = true;
+    inp.skillAim = inp.aim; inp.skillAimActive = true; inp.skillAuto = true;
+  } else if (me.char === "ray" && me.charging){
     /* 봇도 버튼을 누르고 있다가 정한 충전 시간이 되면 놓아서 발사한다 */
     bot.chargeHoldT = (bot.chargeHoldT || 0) - dt;
     if (bot.chargeHoldT > 0){
@@ -19537,7 +19615,7 @@ window.addEventListener("keydown", function(e){
   }
   keys[k] = true;
   if (!e.repeat && (e.key === " " || e.key === "Shift")){
-    if (myCharacter === "ray" && mode !== "lobby")
+    if ((myCharacter === "ray" || myCharacter === "junbong") && mode !== "lobby")
       startSkillHold(lastAim, false);
     else pressSkill();
   }
@@ -19807,11 +19885,13 @@ function localInput(myPos){
       inp.spellAngle = spellFirePending.angle;
   }
   if (skillHoldState){
-    /* 레이 충전: 드래그했으면 드래그 방향, 아니면 현재 조준 방향.
-       놓는 프레임에도 마지막 방향을 그대로 실어 보낸다 */
+    /* 레이 충전·준봉 봉 난타 홀드: 드래그했으면 드래그 방향, 아니면
+       현재 조준 방향. 준봉은 드래그도 조준 스틱도 없으면 상대를
+       따라간다(자동 조준). 놓는 프레임에도 마지막 방향을 그대로 싣는다 */
     inp.skillAim = skillHoldState.dragged ? skillHoldState.angle : inp.aim;
     inp.skillAimActive = true;
-    inp.skillAuto = false;
+    inp.skillAuto = myCharacter === "junbong" &&
+                    !skillHoldState.dragged && !inp.aimActive;
     inp.skillDist = tapSkillDist(myCharacter);
     if (skillHoldState.released && skillHoldState.startSent >= 2){
       inp.skill = false; /* 놓는 순간 발사 */
@@ -22723,12 +22803,15 @@ function drawPlayer(i, pos, isMe, clone){
   if (p.airT > 0){
     var landPulse = 0.5 + 0.5*Math.sin(nowMs()/90);
     var lx = p.airToX-pos.x, ly = p.airToY-pos.y;
+    /* 착지 표시는 실제 명중 반경 그대로: 뇌진탕은 내려 찍기보다 좁다 */
+    var landR = p.airKind === "concussion"
+      ? concussionHitRadius(sim.players[1-i]) : SLAM_RADIUS;
     ctx.fillStyle = isMe ? "rgba(251,191,36,.14)" : "rgba(248,113,113,.16)";
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(lx, ly, landR, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = isMe ? "rgba(251,191,36,"+(0.65+0.35*landPulse)+")"
                            : "rgba(248,113,113,"+(0.7+0.3*landPulse)+")";
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(lx, ly, Math.max(2, landR-2), 0, Math.PI*2); ctx.stroke();
   }
   ctx.save();
   ctx.translate(0, upSign*airH);
@@ -24166,7 +24249,7 @@ function drawSkillPreview(positions){
   var upSign = mode === "guest" ? 1 : -1;
   ctx.save();
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  if (skillDrag.cancel && me.char !== "ray"){
+  if (skillDrag.cancel && me.char !== "ray" && me.char !== "junbong"){
     ctx.strokeStyle = "rgba(248,113,113,.95)"; ctx.lineWidth = 6;
     var cr = playerRadius(me)+16;
     ctx.beginPath();
@@ -24798,7 +24881,14 @@ function drawSkillPreview(positions){
        큰 곤충 소환처럼 보호막과 무관한 스킬은 그대로 쓴다 */
     bot.skillTimer = Math.max(bot.skillTimer, 0.45);
   }
-  if (me.char === "ray" && me.charging){
+  if (me.char === "junbong" && (me.staffFlurryLeft || 0) > 0 &&
+      (me.staffCharges || 0) > 0 && foe.alive && !foeHidden &&
+      realDist < STAFF_FLURRY_RANGE + 55){
+    /* 봇도 봉 난타를 누른 채 상대를 따라가며 방향을 바꾼다 */
+    inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x) + bot.aimErr*0.3;
+    inp.skill = true;
+    inp.skillAim = inp.aim; inp.skillAimActive = true; inp.skillAuto = true;
+  } else if (me.char === "ray" && me.charging){
     /* 봇도 버튼을 누르고 있다가 정한 충전 시간이 되면 놓아서 발사한다 */
     bot.chargeHoldT = (bot.chargeHoldT || 0) - dt;
     if (bot.chargeHoldT > 0){
@@ -27806,7 +27896,7 @@ window.addEventListener("keydown", function(e){
   }
   keys[k] = true;
   if (!e.repeat && (e.key === " " || e.key === "Shift")){
-    if (myCharacter === "ray" && mode !== "lobby")
+    if ((myCharacter === "ray" || myCharacter === "junbong") && mode !== "lobby")
       startSkillHold(lastAim, false);
     else pressSkill();
   }
@@ -28076,11 +28166,13 @@ function localInput(myPos){
       inp.spellAngle = spellFirePending.angle;
   }
   if (skillHoldState){
-    /* 레이 충전: 드래그했으면 드래그 방향, 아니면 현재 조준 방향.
-       놓는 프레임에도 마지막 방향을 그대로 실어 보낸다 */
+    /* 레이 충전·준봉 봉 난타 홀드: 드래그했으면 드래그 방향, 아니면
+       현재 조준 방향. 준봉은 드래그도 조준 스틱도 없으면 상대를
+       따라간다(자동 조준). 놓는 프레임에도 마지막 방향을 그대로 싣는다 */
     inp.skillAim = skillHoldState.dragged ? skillHoldState.angle : inp.aim;
     inp.skillAimActive = true;
-    inp.skillAuto = false;
+    inp.skillAuto = myCharacter === "junbong" &&
+                    !skillHoldState.dragged && !inp.aimActive;
     inp.skillDist = tapSkillDist(myCharacter);
     if (skillHoldState.released && skillHoldState.startSent >= 2){
       inp.skill = false; /* 놓는 순간 발사 */
@@ -30992,12 +31084,15 @@ function drawPlayer(i, pos, isMe, clone){
   if (p.airT > 0){
     var landPulse = 0.5 + 0.5*Math.sin(nowMs()/90);
     var lx = p.airToX-pos.x, ly = p.airToY-pos.y;
+    /* 착지 표시는 실제 명중 반경 그대로: 뇌진탕은 내려 찍기보다 좁다 */
+    var landR = p.airKind === "concussion"
+      ? concussionHitRadius(sim.players[1-i]) : SLAM_RADIUS;
     ctx.fillStyle = isMe ? "rgba(251,191,36,.14)" : "rgba(248,113,113,.16)";
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(lx, ly, landR, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = isMe ? "rgba(251,191,36,"+(0.65+0.35*landPulse)+")"
                            : "rgba(248,113,113,"+(0.7+0.3*landPulse)+")";
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(lx, ly, Math.max(2, landR-2), 0, Math.PI*2); ctx.stroke();
   }
   ctx.save();
   ctx.translate(0, upSign*airH);
@@ -32435,7 +32530,7 @@ function drawSkillPreview(positions){
   var upSign = mode === "guest" ? 1 : -1;
   ctx.save();
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  if (skillDrag.cancel && me.char !== "ray"){
+  if (skillDrag.cancel && me.char !== "ray" && me.char !== "junbong"){
     ctx.strokeStyle = "rgba(248,113,113,.95)"; ctx.lineWidth = 6;
     var cr = playerRadius(me)+16;
     ctx.beginPath();
@@ -32984,7 +33079,14 @@ function drawSkillPreview(positions){
        큰 곤충 소환처럼 보호막과 무관한 스킬은 그대로 쓴다 */
     bot.skillTimer = Math.max(bot.skillTimer, 0.45);
   }
-  if (me.char === "ray" && me.charging){
+  if (me.char === "junbong" && (me.staffFlurryLeft || 0) > 0 &&
+      (me.staffCharges || 0) > 0 && foe.alive && !foeHidden &&
+      realDist < STAFF_FLURRY_RANGE + 55){
+    /* 봇도 봉 난타를 누른 채 상대를 따라가며 방향을 바꾼다 */
+    inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x) + bot.aimErr*0.3;
+    inp.skill = true;
+    inp.skillAim = inp.aim; inp.skillAimActive = true; inp.skillAuto = true;
+  } else if (me.char === "ray" && me.charging){
     /* 봇도 버튼을 누르고 있다가 정한 충전 시간이 되면 놓아서 발사한다 */
     bot.chargeHoldT = (bot.chargeHoldT || 0) - dt;
     if (bot.chargeHoldT > 0){
@@ -35992,7 +36094,7 @@ window.addEventListener("keydown", function(e){
   }
   keys[k] = true;
   if (!e.repeat && (e.key === " " || e.key === "Shift")){
-    if (myCharacter === "ray" && mode !== "lobby")
+    if ((myCharacter === "ray" || myCharacter === "junbong") && mode !== "lobby")
       startSkillHold(lastAim, false);
     else pressSkill();
   }
@@ -36262,11 +36364,13 @@ function localInput(myPos){
       inp.spellAngle = spellFirePending.angle;
   }
   if (skillHoldState){
-    /* 레이 충전: 드래그했으면 드래그 방향, 아니면 현재 조준 방향.
-       놓는 프레임에도 마지막 방향을 그대로 실어 보낸다 */
+    /* 레이 충전·준봉 봉 난타 홀드: 드래그했으면 드래그 방향, 아니면
+       현재 조준 방향. 준봉은 드래그도 조준 스틱도 없으면 상대를
+       따라간다(자동 조준). 놓는 프레임에도 마지막 방향을 그대로 싣는다 */
     inp.skillAim = skillHoldState.dragged ? skillHoldState.angle : inp.aim;
     inp.skillAimActive = true;
-    inp.skillAuto = false;
+    inp.skillAuto = myCharacter === "junbong" &&
+                    !skillHoldState.dragged && !inp.aimActive;
     inp.skillDist = tapSkillDist(myCharacter);
     if (skillHoldState.released && skillHoldState.startSent >= 2){
       inp.skill = false; /* 놓는 순간 발사 */
@@ -39178,12 +39282,15 @@ function drawPlayer(i, pos, isMe, clone){
   if (p.airT > 0){
     var landPulse = 0.5 + 0.5*Math.sin(nowMs()/90);
     var lx = p.airToX-pos.x, ly = p.airToY-pos.y;
+    /* 착지 표시는 실제 명중 반경 그대로: 뇌진탕은 내려 찍기보다 좁다 */
+    var landR = p.airKind === "concussion"
+      ? concussionHitRadius(sim.players[1-i]) : SLAM_RADIUS;
     ctx.fillStyle = isMe ? "rgba(251,191,36,.14)" : "rgba(248,113,113,.16)";
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(lx, ly, landR, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = isMe ? "rgba(251,191,36,"+(0.65+0.35*landPulse)+")"
                            : "rgba(248,113,113,"+(0.7+0.3*landPulse)+")";
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(lx, ly, Math.max(2, landR-2), 0, Math.PI*2); ctx.stroke();
   }
   ctx.save();
   ctx.translate(0, upSign*airH);
@@ -40621,7 +40728,7 @@ function drawSkillPreview(positions){
   var upSign = mode === "guest" ? 1 : -1;
   ctx.save();
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  if (skillDrag.cancel && me.char !== "ray"){
+  if (skillDrag.cancel && me.char !== "ray" && me.char !== "junbong"){
     ctx.strokeStyle = "rgba(248,113,113,.95)"; ctx.lineWidth = 6;
     var cr = playerRadius(me)+16;
     ctx.beginPath();
@@ -41224,7 +41331,14 @@ function drawSkillPreview(positions){
        큰 곤충 소환처럼 보호막과 무관한 스킬은 그대로 쓴다 */
     bot.skillTimer = Math.max(bot.skillTimer, 0.45);
   }
-  if (me.char === "ray" && me.charging){
+  if (me.char === "junbong" && (me.staffFlurryLeft || 0) > 0 &&
+      (me.staffCharges || 0) > 0 && foe.alive && !foeHidden &&
+      realDist < STAFF_FLURRY_RANGE + 55){
+    /* 봇도 봉 난타를 누른 채 상대를 따라가며 방향을 바꾼다 */
+    inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x) + bot.aimErr*0.3;
+    inp.skill = true;
+    inp.skillAim = inp.aim; inp.skillAimActive = true; inp.skillAuto = true;
+  } else if (me.char === "ray" && me.charging){
     /* 봇도 버튼을 누르고 있다가 정한 충전 시간이 되면 놓아서 발사한다 */
     bot.chargeHoldT = (bot.chargeHoldT || 0) - dt;
     if (bot.chargeHoldT > 0){
@@ -44232,7 +44346,7 @@ window.addEventListener("keydown", function(e){
   }
   keys[k] = true;
   if (!e.repeat && (e.key === " " || e.key === "Shift")){
-    if (myCharacter === "ray" && mode !== "lobby")
+    if ((myCharacter === "ray" || myCharacter === "junbong") && mode !== "lobby")
       startSkillHold(lastAim, false);
     else pressSkill();
   }
@@ -44502,11 +44616,13 @@ function localInput(myPos){
       inp.spellAngle = spellFirePending.angle;
   }
   if (skillHoldState){
-    /* 레이 충전: 드래그했으면 드래그 방향, 아니면 현재 조준 방향.
-       놓는 프레임에도 마지막 방향을 그대로 실어 보낸다 */
+    /* 레이 충전·준봉 봉 난타 홀드: 드래그했으면 드래그 방향, 아니면
+       현재 조준 방향. 준봉은 드래그도 조준 스틱도 없으면 상대를
+       따라간다(자동 조준). 놓는 프레임에도 마지막 방향을 그대로 싣는다 */
     inp.skillAim = skillHoldState.dragged ? skillHoldState.angle : inp.aim;
     inp.skillAimActive = true;
-    inp.skillAuto = false;
+    inp.skillAuto = myCharacter === "junbong" &&
+                    !skillHoldState.dragged && !inp.aimActive;
     inp.skillDist = tapSkillDist(myCharacter);
     if (skillHoldState.released && skillHoldState.startSent >= 2){
       inp.skill = false; /* 놓는 순간 발사 */
@@ -47418,12 +47534,15 @@ function drawPlayer(i, pos, isMe, clone){
   if (p.airT > 0){
     var landPulse = 0.5 + 0.5*Math.sin(nowMs()/90);
     var lx = p.airToX-pos.x, ly = p.airToY-pos.y;
+    /* 착지 표시는 실제 명중 반경 그대로: 뇌진탕은 내려 찍기보다 좁다 */
+    var landR = p.airKind === "concussion"
+      ? concussionHitRadius(sim.players[1-i]) : SLAM_RADIUS;
     ctx.fillStyle = isMe ? "rgba(251,191,36,.14)" : "rgba(248,113,113,.16)";
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(lx, ly, landR, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = isMe ? "rgba(251,191,36,"+(0.65+0.35*landPulse)+")"
                            : "rgba(248,113,113,"+(0.7+0.3*landPulse)+")";
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(lx, ly, Math.max(2, landR-2), 0, Math.PI*2); ctx.stroke();
   }
   ctx.save();
   ctx.translate(0, upSign*airH);
@@ -48861,7 +48980,7 @@ function drawSkillPreview(positions){
   var upSign = mode === "guest" ? 1 : -1;
   ctx.save();
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  if (skillDrag.cancel && me.char !== "ray"){
+  if (skillDrag.cancel && me.char !== "ray" && me.char !== "junbong"){
     ctx.strokeStyle = "rgba(248,113,113,.95)"; ctx.lineWidth = 6;
     var cr = playerRadius(me)+16;
     ctx.beginPath();
@@ -49410,7 +49529,14 @@ function drawSkillPreview(positions){
        큰 곤충 소환처럼 보호막과 무관한 스킬은 그대로 쓴다 */
     bot.skillTimer = Math.max(bot.skillTimer, 0.45);
   }
-  if (me.char === "ray" && me.charging){
+  if (me.char === "junbong" && (me.staffFlurryLeft || 0) > 0 &&
+      (me.staffCharges || 0) > 0 && foe.alive && !foeHidden &&
+      realDist < STAFF_FLURRY_RANGE + 55){
+    /* 봇도 봉 난타를 누른 채 상대를 따라가며 방향을 바꾼다 */
+    inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x) + bot.aimErr*0.3;
+    inp.skill = true;
+    inp.skillAim = inp.aim; inp.skillAimActive = true; inp.skillAuto = true;
+  } else if (me.char === "ray" && me.charging){
     /* 봇도 버튼을 누르고 있다가 정한 충전 시간이 되면 놓아서 발사한다 */
     bot.chargeHoldT = (bot.chargeHoldT || 0) - dt;
     if (bot.chargeHoldT > 0){
@@ -52418,7 +52544,7 @@ window.addEventListener("keydown", function(e){
   }
   keys[k] = true;
   if (!e.repeat && (e.key === " " || e.key === "Shift")){
-    if (myCharacter === "ray" && mode !== "lobby")
+    if ((myCharacter === "ray" || myCharacter === "junbong") && mode !== "lobby")
       startSkillHold(lastAim, false);
     else pressSkill();
   }
@@ -52688,11 +52814,13 @@ function localInput(myPos){
       inp.spellAngle = spellFirePending.angle;
   }
   if (skillHoldState){
-    /* 레이 충전: 드래그했으면 드래그 방향, 아니면 현재 조준 방향.
-       놓는 프레임에도 마지막 방향을 그대로 실어 보낸다 */
+    /* 레이 충전·준봉 봉 난타 홀드: 드래그했으면 드래그 방향, 아니면
+       현재 조준 방향. 준봉은 드래그도 조준 스틱도 없으면 상대를
+       따라간다(자동 조준). 놓는 프레임에도 마지막 방향을 그대로 싣는다 */
     inp.skillAim = skillHoldState.dragged ? skillHoldState.angle : inp.aim;
     inp.skillAimActive = true;
-    inp.skillAuto = false;
+    inp.skillAuto = myCharacter === "junbong" &&
+                    !skillHoldState.dragged && !inp.aimActive;
     inp.skillDist = tapSkillDist(myCharacter);
     if (skillHoldState.released && skillHoldState.startSent >= 2){
       inp.skill = false; /* 놓는 순간 발사 */
@@ -55604,12 +55732,15 @@ function drawPlayer(i, pos, isMe, clone){
   if (p.airT > 0){
     var landPulse = 0.5 + 0.5*Math.sin(nowMs()/90);
     var lx = p.airToX-pos.x, ly = p.airToY-pos.y;
+    /* 착지 표시는 실제 명중 반경 그대로: 뇌진탕은 내려 찍기보다 좁다 */
+    var landR = p.airKind === "concussion"
+      ? concussionHitRadius(sim.players[1-i]) : SLAM_RADIUS;
     ctx.fillStyle = isMe ? "rgba(251,191,36,.14)" : "rgba(248,113,113,.16)";
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(lx, ly, landR, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = isMe ? "rgba(251,191,36,"+(0.65+0.35*landPulse)+")"
                            : "rgba(248,113,113,"+(0.7+0.3*landPulse)+")";
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(lx, ly, Math.max(2, landR-2), 0, Math.PI*2); ctx.stroke();
   }
   ctx.save();
   ctx.translate(0, upSign*airH);
@@ -57047,7 +57178,7 @@ function drawSkillPreview(positions){
   var upSign = mode === "guest" ? 1 : -1;
   ctx.save();
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  if (skillDrag.cancel && me.char !== "ray"){
+  if (skillDrag.cancel && me.char !== "ray" && me.char !== "junbong"){
     ctx.strokeStyle = "rgba(248,113,113,.95)"; ctx.lineWidth = 6;
     var cr = playerRadius(me)+16;
     ctx.beginPath();
@@ -57679,7 +57810,14 @@ function drawSkillPreview(positions){
        큰 곤충 소환처럼 보호막과 무관한 스킬은 그대로 쓴다 */
     bot.skillTimer = Math.max(bot.skillTimer, 0.45);
   }
-  if (me.char === "ray" && me.charging){
+  if (me.char === "junbong" && (me.staffFlurryLeft || 0) > 0 &&
+      (me.staffCharges || 0) > 0 && foe.alive && !foeHidden &&
+      realDist < STAFF_FLURRY_RANGE + 55){
+    /* 봇도 봉 난타를 누른 채 상대를 따라가며 방향을 바꾼다 */
+    inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x) + bot.aimErr*0.3;
+    inp.skill = true;
+    inp.skillAim = inp.aim; inp.skillAimActive = true; inp.skillAuto = true;
+  } else if (me.char === "ray" && me.charging){
     /* 봇도 버튼을 누르고 있다가 정한 충전 시간이 되면 놓아서 발사한다 */
     bot.chargeHoldT = (bot.chargeHoldT || 0) - dt;
     if (bot.chargeHoldT > 0){
@@ -60687,7 +60825,7 @@ window.addEventListener("keydown", function(e){
   }
   keys[k] = true;
   if (!e.repeat && (e.key === " " || e.key === "Shift")){
-    if (myCharacter === "ray" && mode !== "lobby")
+    if ((myCharacter === "ray" || myCharacter === "junbong") && mode !== "lobby")
       startSkillHold(lastAim, false);
     else pressSkill();
   }
@@ -60957,11 +61095,13 @@ function localInput(myPos){
       inp.spellAngle = spellFirePending.angle;
   }
   if (skillHoldState){
-    /* 레이 충전: 드래그했으면 드래그 방향, 아니면 현재 조준 방향.
-       놓는 프레임에도 마지막 방향을 그대로 실어 보낸다 */
+    /* 레이 충전·준봉 봉 난타 홀드: 드래그했으면 드래그 방향, 아니면
+       현재 조준 방향. 준봉은 드래그도 조준 스틱도 없으면 상대를
+       따라간다(자동 조준). 놓는 프레임에도 마지막 방향을 그대로 싣는다 */
     inp.skillAim = skillHoldState.dragged ? skillHoldState.angle : inp.aim;
     inp.skillAimActive = true;
-    inp.skillAuto = false;
+    inp.skillAuto = myCharacter === "junbong" &&
+                    !skillHoldState.dragged && !inp.aimActive;
     inp.skillDist = tapSkillDist(myCharacter);
     if (skillHoldState.released && skillHoldState.startSent >= 2){
       inp.skill = false; /* 놓는 순간 발사 */
@@ -63873,12 +64013,15 @@ function drawPlayer(i, pos, isMe, clone){
   if (p.airT > 0){
     var landPulse = 0.5 + 0.5*Math.sin(nowMs()/90);
     var lx = p.airToX-pos.x, ly = p.airToY-pos.y;
+    /* 착지 표시는 실제 명중 반경 그대로: 뇌진탕은 내려 찍기보다 좁다 */
+    var landR = p.airKind === "concussion"
+      ? concussionHitRadius(sim.players[1-i]) : SLAM_RADIUS;
     ctx.fillStyle = isMe ? "rgba(251,191,36,.14)" : "rgba(248,113,113,.16)";
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(lx, ly, landR, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = isMe ? "rgba(251,191,36,"+(0.65+0.35*landPulse)+")"
                            : "rgba(248,113,113,"+(0.7+0.3*landPulse)+")";
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(lx, ly, Math.max(2, landR-2), 0, Math.PI*2); ctx.stroke();
   }
   ctx.save();
   ctx.translate(0, upSign*airH);
@@ -65316,7 +65459,7 @@ function drawSkillPreview(positions){
   var upSign = mode === "guest" ? 1 : -1;
   ctx.save();
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  if (skillDrag.cancel && me.char !== "ray"){
+  if (skillDrag.cancel && me.char !== "ray" && me.char !== "junbong"){
     ctx.strokeStyle = "rgba(248,113,113,.95)"; ctx.lineWidth = 6;
     var cr = playerRadius(me)+16;
     ctx.beginPath();
@@ -65865,7 +66008,14 @@ function drawSkillPreview(positions){
        큰 곤충 소환처럼 보호막과 무관한 스킬은 그대로 쓴다 */
     bot.skillTimer = Math.max(bot.skillTimer, 0.45);
   }
-  if (me.char === "ray" && me.charging){
+  if (me.char === "junbong" && (me.staffFlurryLeft || 0) > 0 &&
+      (me.staffCharges || 0) > 0 && foe.alive && !foeHidden &&
+      realDist < STAFF_FLURRY_RANGE + 55){
+    /* 봇도 봉 난타를 누른 채 상대를 따라가며 방향을 바꾼다 */
+    inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x) + bot.aimErr*0.3;
+    inp.skill = true;
+    inp.skillAim = inp.aim; inp.skillAimActive = true; inp.skillAuto = true;
+  } else if (me.char === "ray" && me.charging){
     /* 봇도 버튼을 누르고 있다가 정한 충전 시간이 되면 놓아서 발사한다 */
     bot.chargeHoldT = (bot.chargeHoldT || 0) - dt;
     if (bot.chargeHoldT > 0){
@@ -68244,11 +68394,15 @@ function handleEvent(ev){
   } else if (ev.t === "scrapExpire"){
     spawnParticles(ev.x, ev.y, "#9aa7b4", 5, 90, 0.4, 3.4, "dot");
   } else if (ev.t === "concussionLand"){
-    spawnImpactFlash(ev.x, ev.y, "#fde68a", 66, Math.random()*Math.PI, 1.0);
+    /* 이펙트 링·입자는 실제 명중 반경(착지점~상대 중심)까지만 퍼진다 */
+    var concR = concussionHitRadius(sim.players[1-ev.who]);
+    spawnImpactFlash(ev.x, ev.y, "#fde68a", concR, Math.random()*Math.PI, 1.0);
     triggerHitStop(CONCUSSION_DAMAGE, ev.who === myIndex);
-    spawnParticles(ev.x, ev.y, "#f5c542", 18, 340, 0.55, 4.6, "spark");
-    spawnParticles(ev.x, ev.y, "#d6d3d1", 12, 240, 0.6, 4.6, "dot");
-    spawnRing(ev.x, ev.y, "rgba(245,197,66,.95)", CONCUSSION_RADIUS, 0.45, 5.5);
+    spawnParticles(ev.x, ev.y, "#f5c542", 18, 340, 0.55, 4.6, "spark",
+                   null, null, {maxDist:concR/0.85});
+    spawnParticles(ev.x, ev.y, "#d6d3d1", 12, 240, 0.6, 4.6, "dot",
+                   null, null, {maxDist:concR/0.85});
+    spawnRing(ev.x, ev.y, "rgba(245,197,66,.95)", concR-2, 0.45, 5.5);
     spawnFloater(ev.x, ev.y - 30, "💢 뇌진탕!", "#fde68a", 21);
     shake = Math.max(shake, ev.who === myIndex ? 6 : 8);
   } else if (ev.t === "trapPlace"){
@@ -69225,7 +69379,7 @@ window.addEventListener("keydown", function(e){
   }
   keys[k] = true;
   if (!e.repeat && (e.key === " " || e.key === "Shift")){
-    if (myCharacter === "ray" && mode !== "lobby")
+    if ((myCharacter === "ray" || myCharacter === "junbong") && mode !== "lobby")
       startSkillHold(lastAim, false);
     else pressSkill();
   }
@@ -69513,11 +69667,13 @@ function localInput(myPos){
       inp.spellAngle = spellFirePending.angle;
   }
   if (skillHoldState){
-    /* 레이 충전: 드래그했으면 드래그 방향, 아니면 현재 조준 방향.
-       놓는 프레임에도 마지막 방향을 그대로 실어 보낸다 */
+    /* 레이 충전·준봉 봉 난타 홀드: 드래그했으면 드래그 방향, 아니면
+       현재 조준 방향. 준봉은 드래그도 조준 스틱도 없으면 상대를
+       따라간다(자동 조준). 놓는 프레임에도 마지막 방향을 그대로 싣는다 */
     inp.skillAim = skillHoldState.dragged ? skillHoldState.angle : inp.aim;
     inp.skillAimActive = true;
-    inp.skillAuto = false;
+    inp.skillAuto = myCharacter === "junbong" &&
+                    !skillHoldState.dragged && !inp.aimActive;
     inp.skillDist = tapSkillDist(myCharacter);
     if (skillHoldState.released && skillHoldState.startSent >= 2){
       inp.skill = false; /* 놓는 순간 발사 */
@@ -73003,12 +73159,15 @@ function drawPlayer(i, pos, isMe, clone){
   if (p.airT > 0){
     var landPulse = 0.5 + 0.5*Math.sin(nowMs()/90);
     var lx = p.airToX-pos.x, ly = p.airToY-pos.y;
+    /* 착지 표시는 실제 명중 반경 그대로: 뇌진탕은 내려 찍기보다 좁다 */
+    var landR = p.airKind === "concussion"
+      ? concussionHitRadius(sim.players[1-i]) : SLAM_RADIUS;
     ctx.fillStyle = isMe ? "rgba(251,191,36,.14)" : "rgba(248,113,113,.16)";
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(lx, ly, landR, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = isMe ? "rgba(251,191,36,"+(0.65+0.35*landPulse)+")"
                            : "rgba(248,113,113,"+(0.7+0.3*landPulse)+")";
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(lx, ly, SLAM_RADIUS, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(lx, ly, Math.max(2, landR-2), 0, Math.PI*2); ctx.stroke();
   }
   ctx.save();
   ctx.translate(0, upSign*airH);
@@ -74794,7 +74953,7 @@ function drawSkillPreview(positions){
   var upSign = mode === "guest" ? 1 : -1;
   ctx.save();
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  if (skillDrag.cancel && me.char !== "ray"){
+  if (skillDrag.cancel && me.char !== "ray" && me.char !== "junbong"){
     ctx.strokeStyle = "rgba(248,113,113,.95)"; ctx.lineWidth = 6;
     var cr = playerRadius(me)+16;
     ctx.beginPath();
@@ -75378,7 +75537,7 @@ function drawCastTelegraphs(positions){
       var cp2 = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
                                  CONCUSSION_MIN_DIST, CONCUSSION_MAX_DIST,
                                  playerRadius(cp), false);
-      ringAt(cp2.x, cp2.y, CONCUSSION_RADIUS);
+      ringAt(cp2.x, cp2.y, concussionHitRadius(sim.players[1-ci]));
     } else if (cp.castKind === "soulTrap"){
       var tp2 = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
                                  TRAP_MIN_DIST, TRAP_MAX_DIST, 20, false);
@@ -76198,7 +76357,7 @@ function drawSkill2Preview(positions){
       ctx.beginPath(); ctx.arc(ax2, ay2, 4.2, 0, Math.PI*2); ctx.fill();
     }
     guideLine2(cp.x, cp.y);
-    ring2(cp.x, cp.y, CONCUSSION_RADIUS, 0.15);
+    ring2(cp.x, cp.y, concussionHitRadius(sim.players[1-myIndex]), 0.15);
   } else if (me.char === "jaehi"){
     var tp = resolveTargetPos(mp.x, mp.y, angle, dist,
                               TRAP_MIN_DIST, TRAP_MAX_DIST, 20, false);
@@ -78365,7 +78524,7 @@ function updateSkillButton(){
   var def = SKILLS[me.active];
   var icon = me.active;
   var cls = "ready", cdCover = 0, cdText = "";
-  var dots = -1, elColor = "", ariaState = "준비 완료";
+  var dots = -1, dotsTotal = 3, elColor = "", ariaState = "준비 완료";
   var skillBadge = "";
   var cdLeft = 0, cdTotal = def.cd;
   if (me.char === "paul"){
@@ -78415,8 +78574,10 @@ function updateSkillButton(){
       "초 · 공격 속도 증가, 창끝 추가 피해";
     if (me.skillCd > 0) cdLeft = me.skillCd;
   } else if (me.char === "junbong"){
-    skillBadge = (me.staffCharges || 0) + "/" + STAFF_FLURRY_MAX;
-    ariaState = "충전 " + skillBadge +
+    /* 폴처럼 점으로만 충전 개수를 보여준다 (숫자 배지 없음) */
+    dots = me.staffCharges || 0;
+    dotsTotal = STAFF_FLURRY_MAX;
+    ariaState = "충전 " + dots + "/" + STAFF_FLURRY_MAX +
       ((me.staffFlurryLeft || 0) > 0 ? " · 봉 난타 중"
        : (me.staffCharges || 0) < STAFF_FLURRY_MAX
          ? " · 다음 충전 " + (me.staffChargeT || 0).toFixed(1) + "초" : "");
@@ -78466,8 +78627,11 @@ function updateSkillButton(){
       "% · 놓으면 발사";
   }
   if (skillDrag){
-    if (skillDrag.cancel && me.char !== "ray"){
+    if (skillDrag.cancel && me.char !== "ray" && me.char !== "junbong"){
       icon = "cancel"; cls = "cancel"; ariaState = "놓으면 취소";
+    } else if (me.char === "junbong"){
+      cls = "aiming";
+      ariaState = "봉 난타 중 · 드래그로 방향 전환 · 놓으면 멈춤";
     } else if (me.char !== "ray" || !me.charging){
       cls = "aiming"; ariaState = skillDrag.active ? "놓으면 발동" : "자동 조준";
     }
@@ -78475,7 +78639,7 @@ function updateSkillButton(){
   var aria = def.name + " · " + ariaState;
   var iconScale = (me.char === "ray" && me.charging)
     ? 1 + orbChargeFrac(me)*0.5 : 1;
-  var key = me.char + "|" + icon + "|" + cls + "|" + dots + "|" + skillBadge + "|" + elColor + "|" + aria +
+  var key = me.char + "|" + icon + "|" + cls + "|" + dots + "/" + dotsTotal + "|" + skillBadge + "|" + elColor + "|" + aria +
     "|" + Math.round(iconScale*20);
   if (key !== skillBtnCache){
     skillBtnCache = key;
@@ -78483,15 +78647,20 @@ function updateSkillButton(){
     $("skillBtnIcon").innerHTML = skillIconSvg(icon);
     $("skillBtnIcon").style.transform =
       iconScale > 1 ? "scale(" + iconScale.toFixed(2) + ")" : "";
-    btn.className = cls + (elColor ? " element" : "") + (dots >= 0 ? " hasDots" : "");
+    btn.className = cls + (elColor ? " element" : "") +
+      (dots >= 0 ? " hasDots" : "") +
+      (dots >= 0 && dotsTotal > 3 ? " hasManyDots" : "");
     if (elColor) btn.style.setProperty("--el", elColor);
     else btn.style.removeProperty("--el");
     var dotsEl = $("skillDots");
     dotsEl.hidden = dots < 0;
+    dotsEl.className = dotsTotal > 3 ? "many" : "";
     if (dots >= 0){
       var dotEls = dotsEl.children;
-      for (var di=0; di<dotEls.length; di++)
+      for (var di=0; di<dotEls.length; di++){
         dotEls[di].className = di < dots ? "on" : "";
+        dotEls[di].style.display = di < dotsTotal ? "" : "none";
+      }
     }
     btn.setAttribute("aria-label", aria);
     var skillCountEl = $("skillCount");
@@ -78925,7 +79094,7 @@ function skillInfo(key){
     case "concussion": return {
       desc:"빠르게 뛰어올라 착지한 자리를 머리로 찍어 주변 적에게 " + CONCUSSION_DAMAGE + "의 피해를 입히고 " + CONCUSSION_STUN + "초 동안 기절시켜요.",
       stats:"공격력 " + CONCUSSION_DAMAGE + " | 이동 거리 " + CONCUSSION_MIN_DIST + "~" + CONCUSSION_MAX_DIST +
-        " | 착지 범위 " + CONCUSSION_RADIUS + " | 기절 " + CONCUSSION_STUN +
+        " | 명중 범위 착지점 " + CONCUSSION_RADIUS + " + 상대 몸 반경 | 기절 " + CONCUSSION_STUN +
         "초 | 쿨타임 " + SKILLS.concussion.cd + "초 | 벽 관통 ✕" };
     case "soulTrap": return {
       desc:"짧은 거리 안에 투명한 영혼 덫을 설치해요. 최대 " + TRAP_MAX + "개까지 깔 수 있고, 밟은 상대는 " + TRAP_DAMAGE + "의 피해를 입고 " + TRAP_ROOT_TIME + "초 동안 속박돼요. 상대에게는 아예 보이지 않아요.",
@@ -79015,7 +79184,7 @@ function skillInfo(key){
       stats:"공격력 " + JUNBONG_BASIC_DAMAGE + " | 사정거리 " + JUNBONG_BASIC_RANGE +
         " | 공격 간격 " + JUNBONG_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "staffFlurry": return {
-      desc:"최대 " + STAFF_FLURRY_MAX + "회까지 충전돼요. 누르면 충전한 만큼 " + STAFF_FLURRY_INTERVAL + "초 간격으로 빠르게 타격해 회당 " + STAFF_FLURRY_DAMAGE + "의 피해를 입혀요.",
+      desc:"최대 " + STAFF_FLURRY_MAX + "회까지 충전돼요. 버튼을 누르고 있는 동안 " + STAFF_FLURRY_INTERVAL + "초 간격으로 타격하며 한 타마다 충전 1개를 써서 회당 " + STAFF_FLURRY_DAMAGE + "의 피해를 입혀요. 누른 채 드래그하거나 조준 스틱으로 방향을 바꿀 수 있고, 손을 떼면 멈추며 남은 충전은 유지돼요.",
       stats:"공격력 " + STAFF_FLURRY_DAMAGE + "×최대 " + STAFF_FLURRY_MAX +
         "회 | 사정거리 " + STAFF_FLURRY_RANGE + " | 타격 간격 " +
         STAFF_FLURRY_INTERVAL + "초 | 충전 " + STAFF_FLURRY_RECHARGE + "초마다 1회" };
@@ -80357,9 +80526,9 @@ document.addEventListener("visibilitychange", function(){
     var drag = skillDrag;
     skillDrag = null;
     btn.style.transform = "";
-    if (myCharacter === "ray"){
-      /* 레이: 정상적으로 놓으면 충전한 만큼 마지막 조준 방향으로 발사하고,
-         터치가 취소되면 발사 없이 충전만 끊는다 */
+    if (myCharacter === "ray" || myCharacter === "junbong"){
+      /* 레이: 놓으면 충전한 만큼 발사. 준봉: 놓으면 봉 난타가 멈춘다.
+         터치가 취소되면 둘 다 발사·타격 없이 홀드만 끊는다 */
       if (fire) releaseSkillHold();
       else cancelSkillHold();
       return;
@@ -80390,6 +80559,7 @@ document.addEventListener("visibilitychange", function(){
     var me = sim.players[myIndex];
     if (mode === "lobby" || !me.alive || me.skillCd > 0 ||
         (me.char === "paul" && me.skillCharges <= 0) ||
+        (me.char === "junbong" && (me.staffCharges || 0) <= 0) ||
         sim.phase !== "playing") return;
     var rect = btn.getBoundingClientRect();
     skillDrag = { id:e.pointerId, type:e.pointerType || "touch",
@@ -80397,9 +80567,10 @@ document.addEventListener("visibilitychange", function(){
                   active:false, everActive:false, cancel:false,
                   angle:lastAim, dist:tapSkillDist(myCharacter),
                   lastX:e.clientX, lastY:e.clientY, lastAt:nowMs() };
-    /* 레이: 누르는 순간부터 충전 시작. 자동 조준 없이 드래그 방향,
-       드래그하지 않으면 현재 조준 방향으로 쏜다 */
-    if (myCharacter === "ray") startSkillHold(lastAim, false);
+    /* 레이: 누르는 순간부터 충전 시작. 준봉: 누르는 순간부터 봉 난타
+       시작. 둘 다 누른 채 드래그하면 그 방향으로 조준이 바뀐다 */
+    if (myCharacter === "ray" || myCharacter === "junbong")
+      startSkillHold(lastAim, false);
     try { btn.setPointerCapture(e.pointerId); } catch(err){}
   });
   function onDragMove(e){
@@ -80422,7 +80593,8 @@ document.addEventListener("visibilitychange", function(){
     } else if (skillDrag.active && d < CANCEL_PX){
       skillDrag.cancel = true;
     }
-    if (myCharacter === "ray" && skillHoldState){
+    if ((myCharacter === "ray" || myCharacter === "junbong") &&
+        skillHoldState){
       /* 드래그한 방향으로만 조준한다. 한 번이라도 드래그했으면
          버튼 쪽으로 되돌려도 마지막 드래그 방향을 유지하고,
          드래그한 적 없으면 현재 조준 방향을 쓴다 (자동 조준 없음). */
@@ -80776,6 +80948,7 @@ function frame(){
       gtp.blindT = Math.max(0, (gtp.blindT || 0) - dt);
       gtp.skillCd = Math.max(0, (gtp.skillCd || 0) - dt);
       gtp.skillChargeT = Math.max(0, (gtp.skillChargeT || 0) - dt);
+      gtp.staffChargeT = Math.max(0, (gtp.staffChargeT || 0) - dt);
       gtp.skill2ChargeT = Math.max(0, (gtp.skill2ChargeT || 0) - dt);
       gtp.flurryT = Math.max(0, (gtp.flurryT || 0) - dt);
       gtp.uppercutT = Math.max(0, (gtp.uppercutT || 0) - dt);
@@ -80825,6 +80998,8 @@ function frame(){
                     swordT:meP.swordT, guardT:meP.guardT,
                     breathFiring:meP.breathFiring,
                     breathAngle:meP.breathAngle,
+                    staffFlurryLeft:meP.staffFlurryLeft,
+                    staffFlurryAngle:meP.staffFlurryAngle,
                     chainT:meP.chainT, voidStealthT:meP.voidStealthT,
                     slowMult:meP.slowMult, uppercutT:meP.uppercutT,
                     flurryT:meP.flurryT, launchT:meP.launchT, batT:meP.batT, crownT:meP.crownT,
