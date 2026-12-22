@@ -1157,8 +1157,8 @@ var SKILLS = {
   bubbleOrbit:{ name:"방울방울", short:"방울방울", icon:"🫧", cd:11.0 },
   waterSpirit:{ name:"물의 정령", short:"물의 정령", icon:"🧚", cd:0 },
   junbongBasic:{ name:"봉 휘두르기", short:"봉 휘두르기", icon:"🪵", cd:0 },
-  staffFlurry:{ name:"봉 난타", short:"봉 난타", icon:"💥", cd:1.4 },
-  staffPush:{ name:"타구봉법", short:"타구봉법", icon:"🌀", cd:9.5 },
+  staffFlurry:{ name:"봉 난타", short:"봉 난타", icon:"💥", cd:1.15 },
+  staffPush:{ name:"타구봉법", short:"타구봉법", icon:"🌀", cd:8 },
   beggarEvasion:{ name:"거지 동냥", short:"거지 동냥", icon:"🍚", cd:0 }
 };
 /* 밸런스 (2026-12-22 봇 자동 대전 728판으로 조정: 앵콜·레진·재히 하향,
@@ -1498,17 +1498,17 @@ var BUBBLE_COUNT = 3, BUBBLE_RIVER_COUNT = 5, BUBBLE_DURATION = 12;
 var BUBBLE_DAMAGE = 10, BUBBLE_SPEED = 990, BUBBLE_R = 10;
 /* 준봉(은둔 고수): 긴 봉으로 거리를 두고 때리는 근접. 봉 난타는
    최대 10회까지 충전돼 한 번 누르면 충전한 만큼 0.11초 간격으로
-   빠르게 타격하고, 충전은 1.4초마다 1회씩 다시 찬다(사거리는 기본
+   빠르게 타격하고, 충전은 1.15초마다 1회씩 다시 찬다(사거리는 기본
    공격보다 조금 짧다). 타구봉법은 상대를 봉 난타 사거리 안쪽 거리로
    밀거나 끌어당기고 자신도 뒤로 밀려 거리를 벌린다.
    패시브 거지 동냥: 직접 공격을 20% 확률로 회피한다. */
-var JUNBONG_BASIC_DAMAGE = 26, JUNBONG_BASIC_INTERVAL = 0.72;
+var JUNBONG_BASIC_DAMAGE = 30, JUNBONG_BASIC_INTERVAL = 0.68;
 var JUNBONG_BASIC_RANGE = 195, JUNBONG_BASIC_LINE_HALF_W = 30;
-var STAFF_FLURRY_MAX = 10, STAFF_FLURRY_DAMAGE = 7;
+var STAFF_FLURRY_MAX = 10, STAFF_FLURRY_DAMAGE = 9;
 var STAFF_FLURRY_INTERVAL = 0.11, STAFF_FLURRY_RANGE = 175;
-var STAFF_FLURRY_LINE_HALF_W = 34, STAFF_FLURRY_RECHARGE = 1.4;
+var STAFF_FLURRY_LINE_HALF_W = 34, STAFF_FLURRY_RECHARGE = 1.15;
 var STAFF_PUSH_RANGE = 245, STAFF_PUSH_HALF_ARC = 1.05;
-var STAFF_PUSH_DAMAGE = 12, STAFF_PUSH_TARGET_DIST = 155;
+var STAFF_PUSH_DAMAGE = 20, STAFF_PUSH_TARGET_DIST = 155;
 var JUNBONG_EVASION_CHANCE = 0.20;
 /* 아레나 정중앙 회복 오브: 닿으면 체력 40 회복, 18초 뒤 재생성.
    중앙은 엄폐물이 비어 있어 먹으러 가면 싸움이 붙고, 회복량은
@@ -1761,7 +1761,7 @@ var CHARACTERS = [
     color:"#38bdf8", dark:"#075985", accent:"#bae6fd", shape:"lily", speed:1.02, maxHp:122, defense:0.03, radius:24 },
   { id:"junbong", name:"준봉", title:"은둔 고수",
     basic:"junbongBasic", active:"staffFlurry", active2:"staffPush", passive:"beggarEvasion",
-    color:"#78716c", dark:"#292524", accent:"#facc15", shape:"junbong", speed:1.09, maxHp:196, defense:0.04, radius:24 }
+    color:"#78716c", dark:"#292524", accent:"#facc15", shape:"junbong", speed:1.09, maxHp:208, defense:0.04, radius:24 }
 ];
 var CHARACTER_BY_ID = {};
 CHARACTERS.forEach(function(c, idx){ c.index = idx; CHARACTER_BY_ID[c.id] = c; });
