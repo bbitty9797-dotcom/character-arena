@@ -74688,7 +74688,14 @@ function drawPlayer(i, pos, isMe, clone){
     ctx.stroke(); ctx.restore(); return;
   }
   var aimingNow = len(joyState.R.x, joyState.R.y) > 0.32 || mouse.active;
+  /* 액티브 버튼을 누른 채 드래그로 조준 중이면 몸도 그 방향을 본다 */
+  var skillAimDrag = (isMe && !clone)
+    ? ((skillDrag && skillDrag.active) ? skillDrag
+       : (typeof skill2Drag !== "undefined" && skill2Drag &&
+          skill2Drag.active) ? skill2Drag : null)
+    : null;
   var angle = clone ? clone.angle
+    : skillAimDrag ? skillAimDrag.angle
     : ((isMe && mode !== "lobby" && (aimingNow || mode === "guest"))
        ? lastAim : p.angle);
   if (!clone && p.castT > 0) angle = p.castAngle;
@@ -76789,16 +76796,35 @@ function drawSkillPreview(positions){
               mp.y+Math.sin(aim.angle)*BIG_SWING_RANGE);
     ctx.restore();
   } else if (me.char === "jaehi"){
-    /* 난사 방향: 짧은 셰브론 3개로만 보여준다 */
+    /* 봉쇄 화살 조준: 버튼을 누른 채 드래그하면 화살 3발의 궤적을
+       실제 사거리·막히는 지점까지 보여주고, 손을 떼면 그 방향으로 쏜다.
+       기사는 관통하므로 기사에서 끊기지 않고 벽·상대에서 끊긴다 */
+    var tripleHit = false;
     for (var ti=-1; ti<=1; ti++){
       var ta = aim.angle + ti*TRIPLE_SPREAD;
-      var tUx = Math.cos(ta), tUy = Math.sin(ta);
-      var tBase = playerRadius(me) + 18;
-      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 5.5;
+      var tLen = previewBlock(ta, TRIPLE_RANGE, ARROW_R, true);
+      var tEx = mp.x + Math.cos(ta)*tLen, tEy = mp.y + Math.sin(ta)*tLen;
+      ctx.strokeStyle = ti === 0 ? "rgba(255,255,255,.20)"
+                                 : "rgba(255,255,255,.13)";
+      ctx.lineWidth = ARROW_R*2;
+      ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(tEx, tEy);
+      ctx.stroke();
+      guideLine(tEx, tEy);
+      if (foePv.alive && foePv.stealthT <= 0){
+        var tdx = foePvPos.x-mp.x, tdy = foePvPos.y-mp.y;
+        var tProj = tdx*Math.cos(ta) + tdy*Math.sin(ta);
+        var tPerp = Math.abs(-tdx*Math.sin(ta) + tdy*Math.cos(ta));
+        if (tProj > 0 && tProj <= tLen + playerRadius(foePv) &&
+            tPerp <= playerRadius(foePv) + ARROW_R) tripleHit = true;
+      }
+    }
+    if (tripleHit){
+      /* 상대가 화살 궤적 위에 있으면 연두 링으로 표시한다 */
+      ctx.strokeStyle = "rgba(190,242,100,"+(0.75+0.25*pulse)+")";
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(mp.x + tUx*(tBase-8) - tUy*12, mp.y + tUy*(tBase-8) + tUx*12);
-      ctx.lineTo(mp.x + tUx*(tBase+12), mp.y + tUy*(tBase+12));
-      ctx.lineTo(mp.x + tUx*(tBase-8) + tUy*12, mp.y + tUy*(tBase-8) - tUx*12);
+      ctx.arc(foePvPos.x, foePvPos.y,
+              playerRadius(foePv)+11+3*pulse, 0, Math.PI*2);
       ctx.stroke();
     }
   } else if (me.char === "ray"){
@@ -77215,7 +77241,22 @@ function drawCastTelegraphs(positions){
               ang-BIG_SWING_HALF_ARC, ang+BIG_SWING_HALF_ARC);
       ctx.stroke();
     } else if (cp.castKind === "triple"){
-      /* 난사 예고: 짧은 셰브론 3개로 방향만 보여준다 */
+      /* 봉쇄 화살 예고: 화살 3발 궤적을 사거리까지 보여준다 (본인 화면만) */
+      clipObstacleShadow(cpos.x, cpos.y);
+      for (var ti2=-1; ti2<=1; ti2++){
+        var ta2 = ang + ti2*TRIPLE_SPREAD;
+        var tgEx = cpos.x + Math.cos(ta2)*TRIPLE_RANGE;
+        var tgEy = cpos.y + Math.sin(ta2)*TRIPLE_RANGE;
+        ctx.strokeStyle = "rgba("+col+","+fillA+")";
+        ctx.lineWidth = ARROW_R*2;
+        ctx.beginPath(); ctx.moveTo(cpos.x, cpos.y);
+        ctx.lineTo(tgEx, tgEy); ctx.stroke();
+        ctx.strokeStyle = "rgba("+col+","+lineA+")"; ctx.lineWidth = 3;
+        ctx.setLineDash([12,9]); ctx.lineDashOffset = -nowMs()/12;
+        ctx.beginPath(); ctx.moveTo(cpos.x, cpos.y);
+        ctx.lineTo(tgEx, tgEy); ctx.stroke();
+        ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      }
       for (var ti2=-1; ti2<=1; ti2++){
         var ta2 = ang + ti2*TRIPLE_SPREAD;
         var tgUx = Math.cos(ta2), tgUy = Math.sin(ta2);
@@ -77336,6 +77377,17 @@ function drawCastTelegraphs(positions){
       ringAt(cp2.x, cp2.y, concussionHitRadius(sim.players[1-ci]));
     } else if (cp.castKind === "arrowStorm"){
       ringAt(cpos.x, cpos.y, playerRadius(cp)+20);
+      /* 드래그로 정한 방향 부채꼴을 함께 보여준다 */
+      clipObstacleShadow(cpos.x, cpos.y);
+      for (var asI2=-1; asI2<=1; asI2++){
+        var asA2 = ang + asI2*ARROW_STORM_SPREAD;
+        ctx.strokeStyle = "rgba("+col+","+fillA+")";
+        ctx.lineWidth = ARROW_R*2;
+        ctx.beginPath(); ctx.moveTo(cpos.x, cpos.y);
+        ctx.lineTo(cpos.x + Math.cos(asA2)*ARROW_RANGE,
+                   cpos.y + Math.sin(asA2)*ARROW_RANGE);
+        ctx.stroke();
+      }
     } else if (cp.castKind === "darkVeil"){
       var vp2 = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
                                  VEIL_MIN_DIST, VEIL_MAX_DIST, 10, true);
@@ -78502,6 +78554,20 @@ function drawSkill2Preview(positions){
     guideLine2(cp.x, cp.y);
     ring2(cp.x, cp.y, concussionHitRadius(sim.players[1-myIndex]), 0.15);
   } else if (me.char === "jaehi"){
+    /* 화살폭풍 조준: 버튼을 누른 채 드래그하면 바라볼 방향을 정할 수
+       있고, 폭풍 중 기본 공격 화살 3발이 나갈 부채꼴 궤적을 보여준다 */
+    for (var asI=-1; asI<=1; asI++){
+      var asA = angle + asI*ARROW_STORM_SPREAD;
+      var asLen = previewBlock2(asA, ARROW_RANGE, ARROW_R);
+      var asEx = mp.x + Math.cos(asA)*asLen;
+      var asEy = mp.y + Math.sin(asA)*asLen;
+      ctx.strokeStyle = asI === 0 ? "rgba(255,255,255,.20)"
+                                  : "rgba(255,255,255,.13)";
+      ctx.lineWidth = ARROW_R*2;
+      ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(asEx, asEy);
+      ctx.stroke();
+      guideLine2(asEx, asEy);
+    }
     ring2(mp.x, mp.y, playerRadius(me)+22, 0.16);
     ctx.font = "900 26px system-ui, sans-serif"; ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -81220,7 +81286,7 @@ function skillInfo(key){
       stats:"공격력 " + ARROW_DAMAGE + " | 사정거리 " + ARROW_RANGE +
         " | 공격 간격 " + ARROW_INTERVAL + "초 | 벽 관통 ✕" };
     case "triple": return {
-      desc:"화살 3발을 한 번에 쏘아 발당 " + TRIPLE_DAMAGE + "의 피해를 입히고 독을 걸어요. 맞은 상대는 " + TRIPLE_MOVE_LOCK_TIME + "초 동안 이동기(점멸·돌진·순간이동)를 쓸 수 없어요.",
+      desc:"화살 3발을 한 번에 쏘아 발당 " + TRIPLE_DAMAGE + "의 피해를 입히고 독을 걸어요. 맞은 상대는 " + TRIPLE_MOVE_LOCK_TIME + "초 동안 이동기(점멸·돌진·순간이동)를 쓸 수 없어요. 버튼을 누른 채 드래그하면 화살 궤적을 보며 방향을 조준할 수 있어요.",
       stats:"공격력 " + TRIPLE_DAMAGE + "×3발 | 사정거리 " + TRIPLE_RANGE +
         " | 이동기 봉쇄 " + TRIPLE_MOVE_LOCK_TIME + "초" +
         " | 쿨타임 " + SKILLS.triple.cd + "초 | 기사 관통 ○ · 벽 관통 ✕" };
@@ -81407,7 +81473,7 @@ function skillInfo(key){
         " | 명중 범위 착지점 " + CONCUSSION_RADIUS + " + 상대 몸 반경 | 기절 " + CONCUSSION_STUN +
         "초 | 쿨타임 " + SKILLS.concussion.cd + "초 | 벽 관통 ✕" };
     case "arrowStorm": return {
-      desc:"" + ARROW_STORM_TIME + "초 동안 기본 공격이 매우 빨라지고, 한 번 쏠 때마다 화살 " + ARROW_STORM_ARROWS + "발을 부채꼴로 쏴요. 화살폭풍 중에는 발당 피해가 " + ARROW_STORM_DAMAGE + "으로 낮아져요.",
+      desc:"" + ARROW_STORM_TIME + "초 동안 기본 공격이 매우 빨라지고, 한 번 쏠 때마다 화살 " + ARROW_STORM_ARROWS + "발을 부채꼴로 쏴요. 화살폭풍 중에는 발당 피해가 " + ARROW_STORM_DAMAGE + "으로 낮아져요. 버튼을 누른 채 드래그하면 바라볼 방향을 정할 수 있어요.",
       stats:"지속시간 " + ARROW_STORM_TIME + "초 | 공격 속도 ×" + ARROW_STORM_AS_MULT +
         " | 화살 " + ARROW_STORM_ARROWS + "발 | 발당 피해 " + ARROW_STORM_DAMAGE +
         " | 쿨타임 " + SKILLS.arrowStorm.cd + "초" };
