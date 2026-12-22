@@ -1079,7 +1079,7 @@
 /* ============================================================
    1vs1 캐릭터 아레나 — WebRTC 1대1 (PeerJS 방 코드), 호스트 authoritative
    ============================================================ */
-/* 원형 아레나: 지름 1600의 넓은 원 안에서 둘이 반대편(위·아래)에서
+/* 원형 아레나: 지름 1720의 넓은 원 안에서 둘이 반대편(위·아래)에서
    시작한다. 가운데를 가로지르는 강이 양 진영을 나누고, 강물에는
    들어갈 수 없어 다리 세 곳(중앙·좌·우)으로만 건널 수 있다.
    건너는 위치가 읽히므로 다리 입구에서 각 싸움이 벌어진다. 네 귀퉁이의
@@ -1092,8 +1092,8 @@
    마지막엔 좁은 원 안에서 결판을 낸다. 모든 배치는 좌우·상하·180도
    회전 대칭이라 어느 쪽도 유리하지 않다. 카메라는 내 캐릭터를
    따라 움직인다. */
-var W = 1760, H = 1760, WALL = 30;
-var ARENA_CX = W/2, ARENA_CY = H/2, ARENA_R = 800;
+var W = 1880, H = 1880, WALL = 30;
+var ARENA_CX = W/2, ARENA_CY = H/2, ARENA_R = 860; /* 가장자리를 살짝 넓혀 집 뒤·귀퉁이로 돌아갈 공간을 늘렸다 */
 /* 강: 중앙 가로 띠(|dy|<=78). 강물에는 들어갈 수 없고 다리 위로만
    건널 수 있다 (collideRiver가 둑·다리 옆면을 벽처럼 막는다).
    중앙 다리는 기사 웨이브 대열(열 간격 104)이 안에 들어오도록 넓혔다 */
@@ -1559,10 +1559,10 @@ var SIDE_KIT_POS = [ {x:ARENA_CX-430, y:ARENA_CY},
 /* 집 안 작은 회복 키트: 집마다 가운데에 하나씩, 중앙 키트보다 적게 회복한다 */
 var HOUSE_KIT_HEAL = 18, HOUSE_KIT_RESPAWN = 16, HOUSE_KIT_PICKUP_DIST = 48;
 /* 좁아지는 구역: 판 시작부터의 시간 기준 단계 축소. 처음 40초는
-   아레나 전체가 안전하고, 이후 560 → 380 → 260까지 좁아진다.
+   아레나 전체가 안전하고, 이후 595 → 405 → 275까지 좁아진다.
    판이 바뀌면 처음부터 다시 시작한다. 구역 밖에서는
    0.5초마다 피해를 입고, 그 피해로 죽으면 상대가 그 판을 이긴다. */
-var ZONE_PHASES = [ [40, ARENA_R], [85, 560], [125, 380], [160, 260] ];
+var ZONE_PHASES = [ [40, ARENA_R], [85, 595], [125, 405], [160, 275] ];
 var ZONE_TICK_TIME = 0.5, ZONE_TICK_DAMAGE = 3, ZONE_TICK_DAMAGE_LATE = 5;
 /* 폭발 통: 좌우 다리 출구와 스폰 길에 대칭으로 놓인다. 건드리거나
    맞히면 터지지만 피해는 없고, 범위 안 양쪽 모두를 거리 비례로
@@ -1572,7 +1572,7 @@ var BARREL_R = 26, BARREL_RADIUS = 148;
 var BARREL_KNOCK = 1250, BARREL_MINION_KNOCK = 700; /* 큰 넉백 속도 */
 var BARREL_RESPAWN = 25;
 var BARREL_POS = [ [430,155],[-430,-155],[-430,155],[430,-155],
-                   [0,575],[0,-575] ].map(function(d){
+                   [0,612],[0,-612] ].map(function(d){
   return { x:ARENA_CX+d[0], y:ARENA_CY+d[1] };
 });
 function zoneRadiusAt(t){
@@ -2102,7 +2102,7 @@ function loadoutFullLabel(lo){
   var c = characterById(lo && lo.c), sp = spellById(lo && lo.s);
   return c.name + " · " + c.title + " · " + sp.icon + " " + sp.name;
 }
-var SPAWNS = [ {x:ARENA_CX,y:ARENA_CY+660}, {x:ARENA_CX,y:ARENA_CY-660} ]; /* 원 반대편 시작 지점 */
+var SPAWNS = [ {x:ARENA_CX,y:ARENA_CY+705}, {x:ARENA_CX,y:ARENA_CY-705} ]; /* 원 반대편 시작 지점 */
 var SPAWN_ANGLES = [ -Math.PI/2, Math.PI/2 ];
 /* 엄폐물 배치: 전부 좌우·상하·180도 회전 대칭이라 어느 쪽도
    유리하지 않다. 벽·나무·기둥·집 벽은 이동과 투사체를 모두 막는다.
@@ -2118,7 +2118,7 @@ var VOID_SEGMENTS = []; /* 낭떠러지 없음: 원 밖은 pointInVoid가 판정
 /* 집: 내부 직사각형(벽 포함). 안에 들어가면 부쉬처럼 상대에게
    보이지 않고, 공격하면 잠시 드러난다. 지붕은 반투명으로 그려
    안에 있는 본인은 자기 위치를 볼 수 있다. */
-var HOUSE_W = 292, HOUSE_H = 222, HOUSE_WALL = 26;
+var HOUSE_W = 278, HOUSE_H = 210, HOUSE_WALL = 22;
 var HOUSES = [ [450,400],[-450,-400],[-450,400],[450,-400] ].map(function(c){
   return { x:ARENA_CX+c[0]-HOUSE_W/2, y:ARENA_CY+c[1]-HOUSE_H/2,
            w:HOUSE_W, h:HOUSE_H, cx:ARENA_CX+c[0], cy:ARENA_CY+c[1] };
@@ -2129,24 +2129,24 @@ var OBSTACLES = (function(){
     obs.push({ x:ARENA_CX+dx, y:ARENA_CY+dy, w:w, h:h, kind:kind });
   }
   /* 중앙 가로벽 (위·아래, 좌·우): 중앙 다리 출구를 감싼다.
-     원거리가 각을 잡기 쉽게 길이를 살짝 줄였다 (210→178) */
-  [-344, 166].forEach(function(dx){
-    add(dx, -255, 178, 40, "wall");
-    add(dx,  215, 178, 40, "wall");
+     이동에 덜 걸리게 길이·두께를 살짝 줄였다 (178x40→150x34) */
+  [-330, 180].forEach(function(dx){
+    add(dx, -249, 150, 34, "wall");
+    add(dx,  215, 150, 34, "wall");
   });
-  /* 스폰 쪽 세로벽 (160→132로 살짝 짧게) */
-  [-208, 172].forEach(function(dx){
-    add(dx, -576, 36, 132, "wall");
-    add(dx,  444, 36, 132, "wall");
+  /* 스폰 쪽 세로벽 (132→106으로 살짝 짧게) */
+  [-203, 173].forEach(function(dx){
+    add(dx, -550, 30, 106, "wall");
+    add(dx,  444, 30, 106, "wall");
   });
-  /* 나무 (중심 좌표 → 56x56 충돌 상자) */
+  /* 나무 (중심 좌표 → 48x48 충돌 상자, 수관 아래로 조금 더 지나갈 수 있게) */
   [[620,-200],[-620,200],[-620,-200],[620,200],
    [-300,-620],[300,620],[300,-620],[-300,620]].forEach(function(c){
-    add(c[0]-28, c[1]-28, 56, 56, "tree");
+    add(c[0]-24, c[1]-24, 48, 48, "tree");
   });
-  /* 기둥: 중앙 길 위·아래와 강변 (44→38로 살짝 작게) */
+  /* 기둥: 중앙 길 위·아래와 강변 (38→32로 살짝 작게) */
   [[0,-330],[0,330],[-660,-140],[660,140],[660,-140],[-660,140]].forEach(function(c){
-    add(c[0]-19, c[1]-19, 38, 38, "pillar");
+    add(c[0]-16, c[1]-16, 32, 32, "pillar");
   });
   /* 집 벽: 강 쪽 벽과 중앙 쪽 벽에 문(틈)을 하나씩 낸다 */
   HOUSES.forEach(function(house, hi){
@@ -2159,13 +2159,13 @@ var OBSTACLES = (function(){
     }
     function hWall(y, door){
       if (!door){ wall(x0, y, house.w, t); return; }
-      var gap = 88, gx = house.cx - gap/2;
+      var gap = 102, gx = house.cx - gap/2; /* 문을 넓혀 드나들기 쉽게 */
       wall(x0, y, gx-x0, t);
       wall(gx+gap, y, x1-(gx+gap), t);
     }
     function vWall(x, door){
       if (!door){ wall(x, y0+t, t, house.h-2*t); return; }
-      var gap = 80, gy = house.cy - gap/2;
+      var gap = 94, gy = house.cy - gap/2;
       wall(x, y0+t, t, gy-(y0+t));
       wall(x, gy+gap, t, (y1-t)-(gy+gap));
     }
@@ -7379,9 +7379,9 @@ function stepSim(dt){
 }
 
 /* ---------------- 연습 봇 ---------------- */
-var bot = { strafeDir:1, strafeTimer:0, aimErr:0, burst:0, pause:0, skillTimer:2.2,
-            skill2Timer:2.8,
-            spellTimer:1.4, buyTimer:0.8,
+var bot = { strafeDir:1, strafeTimer:0, aimErr:0, burst:0, pause:0, skillTimer:1.0,
+            skill2Timer:1.4,
+            spellTimer:0.8, buyTimer:0.8,
             lastSeenX:SPAWNS[0].x, lastSeenY:SPAWNS[0].y };
 function botInput(dt){
   var me = sim.players[1], foe = sim.players[0];
@@ -7547,7 +7547,7 @@ function botInput(dt){
   var dx = tx-me.x, dy = ty-me.y, dist = Math.max(1, len(dx,dy));
   var ux = dx/dist, uy = dy/dist;
   bot.strafeTimer -= dt;
-  if (bot.strafeTimer <= 0){ bot.strafeTimer = 0.9+Math.random()*1.1; bot.strafeDir = Math.random()<0.5?-1:1; }
+  if (bot.strafeTimer <= 0){ bot.strafeTimer = 0.55+Math.random()*0.6; /* 방향 전환을 잦게 해 덜 읽히게 */ bot.strafeDir = Math.random()<0.5?-1:1; }
   var myShield = me.divineShield > 0 && me.divineShieldT > 0;
   var foeShield = foe.divineShield > 0 && foe.divineShieldT > 0;
   var radial, strafeAmt;
@@ -8044,9 +8044,72 @@ function botInput(dt){
       if (bestTurn){ mx = bestTurn[0]; my = bestTurn[1]; }
     }
   }
+  /* 끼임 탈출: 가려고 하는데 제자리면 잠깐 옆으로 돌아 나간다
+     (벽 모서리에 비비며 멈춰 서는 일을 막는다) */
+  bot.stuckCheckT = (bot.stuckCheckT || 0) - dt;
+  if (bot.stuckCheckT <= 0){
+    if ((bot.detourT || 0) <= 0 && len(mx,my) > 0.25 &&
+        bot.stuckX !== undefined &&
+        len(me.x-bot.stuckX, me.y-bot.stuckY) < 26){
+      bot.detourT = 0.5;
+      bot.detourDir = Math.random() < 0.5 ? -1 : 1;
+    }
+    bot.stuckX = me.x; bot.stuckY = me.y; bot.stuckCheckT = 0.4;
+  }
+  if ((bot.detourT || 0) > 0){
+    bot.detourT -= dt;
+    var detLen = len(mx,my) || 1;
+    var detX = -my/detLen*bot.detourDir, detY = mx/detLen*bot.detourDir;
+    if (!pointInObstacle(me.x+detX*80, me.y+detY*80, PLAYER_R) &&
+        !pointInVoid(me.x+detX*80, me.y+detY*80, PLAYER_R) &&
+        (me.char === "lily" || !inRiver(me.x+detX*80, me.y+detY*80))){
+      mx = detX; my = detY;
+    } else bot.detourDir = -bot.detourDir;
+  }
+  /* 날아오는 투사체 피하기: 궤적이 몸을 스치는 탄환은 옆으로 비켜 선다.
+     벽·강·구역 밖으로 피하지는 않고, 반대쪽이 트여 있으면 그쪽으로 간다.
+     아주 가까운 탄환은 반응할 틈이 없어 그대로 맞는다 */
+  if (foe.alive && (me.batT || 0) <= 0 && me.airT <= 0){
+    var dodgeSide = 0, dodgePerpX = 0, dodgePerpY = 0, dodgeUrgency = 0;
+    for (var dbi=0; dbi<sim.bullets.length; dbi++){
+      var db = sim.bullets[dbi];
+      if (db.owner !== 0) continue;
+      var dbSp2 = db.vx*db.vx + db.vy*db.vy;
+      if (dbSp2 < 90000) continue; /* 느린 탄환은 걸어서 피한다 */
+      var dbT = ((me.x-db.x)*db.vx + (me.y-db.y)*db.vy) / dbSp2;
+      if (dbT < 0.05 || dbT > 0.42) continue;
+      var dbOffX = me.x - (db.x + db.vx*dbT);
+      var dbOffY = me.y - (db.y + db.vy*dbT);
+      if (len(dbOffX, dbOffY) > playerRadius(me) + (db.r || 10) + 16)
+        continue;
+      var dbSp = Math.sqrt(dbSp2);
+      var dbUrgency = (0.42 - dbT) + (db.dmg || 12)*0.004;
+      if (dbUrgency <= dodgeUrgency) continue;
+      dodgeUrgency = dbUrgency;
+      dodgePerpX = -db.vy/dbSp; dodgePerpY = db.vx/dbSp;
+      dodgeSide = (dbOffX*dodgePerpX + dbOffY*dodgePerpY) >= 0 ? 1 : -1;
+    }
+    if (dodgeSide !== 0){
+      var dChosen = 0;
+      for (var dti=0; dti<2; dti++){
+        var dSide = dti === 0 ? dodgeSide : -dodgeSide;
+        var dPx = me.x + dodgePerpX*dSide*86;
+        var dPy = me.y + dodgePerpY*dSide*86;
+        if (pointInObstacle(dPx, dPy, PLAYER_R) ||
+            pointInVoid(dPx, dPy, PLAYER_R) ||
+            (me.char !== "lily" && inRiver(dPx, dPy)) ||
+            len(dPx-ARENA_CX, dPy-ARENA_CY) > botSafeR + 46) continue;
+        dChosen = dSide; break;
+      }
+      if (dChosen !== 0){
+        mx = mx*0.3 + dodgePerpX*dChosen*1.05;
+        my = my*0.3 + dodgePerpY*dChosen*1.05;
+      }
+    }
+  }
   var m = len(mx,my)||1;
-  inp.mx = mx/m*0.92; inp.my = my/m*0.92;
-  bot.aimErr += ((Math.random()-0.5)*0.14 - bot.aimErr) * Math.min(1, dt*3.2);
+  inp.mx = mx/m; inp.my = my/m; /* 사람과 같은 이동 속도 (예전엔 0.92배로 느렸다) */
+  bot.aimErr += ((Math.random()-0.5)*0.07 - bot.aimErr) * Math.min(1, dt*5);
   inp.aim = Math.atan2(dy,dx) + bot.aimErr;
   var realDist = len(foe.x-me.x, foe.y-me.y);
   /* 상대 큰 군체 곤충이 가까우면 큰 곤충부터 처치하려 한다 */
@@ -8121,7 +8184,7 @@ function botInput(dt){
       ? KHAN_THRUST_RANGE
       : (zenonSwordForm(me) ? ZENON_SWORD_RANGE : basicRangeFor(me.char));
     if (aimDist < meleeRange +
-          (aimTower ? TOWER_R : playerRadius(foe)) - 6 &&
+          (aimTower ? TOWER_R : playerRadius(foe)) - 1 &&
         (aimTower || aimClone || foe.airT <= 0) &&
         hasLOS(me.x, me.y, aimTx, aimTy)){
       inp.aim = Math.atan2(aimTy-me.y, aimTx-me.x) + bot.aimErr*0.4;
@@ -8131,10 +8194,10 @@ function botInput(dt){
     if (bot.pause > 0){ bot.pause -= dt; }
     else {
       bot.burst -= dt;
-      if (bot.burst <= 0){ bot.burst = 0.95+Math.random()*0.65; bot.pause = 0.45+Math.random()*0.4; }
-      else if (aimDist < ORB_RANGE - 20 && hasLOS(me.x, me.y, aimTx, aimTy)){
+      if (bot.burst <= 0){ bot.burst = 1.25+Math.random()*0.7; bot.pause = 0.16+Math.random()*0.18; }
+      else if (aimDist < ORB_RANGE - 6 && hasLOS(me.x, me.y, aimTx, aimTy)){
         var orbSpeed = (me.attackCount % 3 === 2) ? ORB_BIG_SPEED : ORB_SPEED;
-        var leadO = aimDist/orbSpeed*0.55;
+        var leadO = aimDist/orbSpeed*0.85;
         inp.aim = Math.atan2(aimTy+aimVy*leadO-me.y, aimTx+aimVx*leadO-me.x) + bot.aimErr;
         inp.fire = true;
       }
@@ -8143,9 +8206,9 @@ function botInput(dt){
     if (bot.pause > 0){ bot.pause -= dt; }
     else {
       bot.burst -= dt;
-      if (bot.burst <= 0){ bot.burst = 0.9+Math.random()*0.6; bot.pause = 0.45+Math.random()*0.4; }
-      else if (aimDist < LILY_BASIC_RANGE - 20 && hasLOS(me.x, me.y, aimTx, aimTy)){
-        var leadW = aimDist/LILY_BASIC_SPEED*0.55;
+      if (bot.burst <= 0){ bot.burst = 1.2+Math.random()*0.65; bot.pause = 0.16+Math.random()*0.18; }
+      else if (aimDist < LILY_BASIC_RANGE - 6 && hasLOS(me.x, me.y, aimTx, aimTy)){
+        var leadW = aimDist/LILY_BASIC_SPEED*0.85;
         inp.aim = Math.atan2(aimTy+aimVy*leadW-me.y, aimTx+aimVx*leadW-me.x) + bot.aimErr;
         inp.fire = true;
       }
@@ -8154,9 +8217,9 @@ function botInput(dt){
     if (bot.pause > 0){ bot.pause -= dt; }
     else {
       bot.burst -= dt;
-      if (bot.burst <= 0){ bot.burst = 1.0+Math.random()*0.65; bot.pause = 0.42+Math.random()*0.38; }
-      else if (aimDist < BEACH_BOLT_RANGE - 20 && hasLOS(me.x, me.y, aimTx, aimTy)){
-        var leadB = aimDist/BEACH_BOLT_SPEED*0.55;
+      if (bot.burst <= 0){ bot.burst = 1.3+Math.random()*0.7; bot.pause = 0.15+Math.random()*0.17; }
+      else if (aimDist < BEACH_BOLT_RANGE - 6 && hasLOS(me.x, me.y, aimTx, aimTy)){
+        var leadB = aimDist/BEACH_BOLT_SPEED*0.85;
         inp.aim = Math.atan2(aimTy+aimVy*leadB-me.y, aimTx+aimVx*leadB-me.x) + bot.aimErr;
         inp.fire = true;
       }
@@ -8167,10 +8230,10 @@ function botInput(dt){
     bot.breathRestT = Math.max(0, (bot.breathRestT || 0) - dt);
     if (me.breathFiring && (me.breathGauge || 0) < 0.16)
       bot.breathRestT = 0.85;
-    if (bot.breathRestT <= 0 && aimDist < BREATH_RANGE - 25 &&
+    if (bot.breathRestT <= 0 && aimDist < BREATH_RANGE - 8 &&
         (me.breathGauge || 0) > 0.05 &&
         hasLOS(me.x, me.y, aimTx, aimTy)){
-      var leadBr = aimDist/BREATH_SPEED*0.55;
+      var leadBr = aimDist/BREATH_SPEED*0.85;
       inp.aim = Math.atan2(aimTy+aimVy*leadBr-me.y,
                            aimTx+aimVx*leadBr-me.x) + bot.aimErr*0.5;
       inp.fire = true;
@@ -8180,7 +8243,7 @@ function botInput(dt){
        거리가 충분하거나 마무리할 수 있을 때 시작한다 */
     if ((bot.sniperHoldT || 0) > 0){
       bot.sniperHoldT -= dt;
-      var leadHoldS = aimDist/SNIPER_SPEED*0.8;
+      var leadHoldS = aimDist/SNIPER_SPEED*0.92;
       inp.aim = Math.atan2(aimTy+aimVy*leadHoldS-me.y,
                            aimTx+aimVx*leadHoldS-me.x) + bot.aimErr*0.55;
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
@@ -8188,8 +8251,8 @@ function botInput(dt){
         hasLOS(me.x, me.y, aimTx, aimTy) &&
         (aimDist >= 240 || foe.hp <= maxHpForPlayer(foe)/3 ||
          (!targetMinion && false))){
-      bot.sniperHoldT = 0.45 + Math.random()*0.5;
-      var leadS = aimDist/SNIPER_SPEED*0.8;
+      bot.sniperHoldT = 0.32 + Math.random()*0.35;
+      var leadS = aimDist/SNIPER_SPEED*0.92;
       inp.aim = Math.atan2(aimTy+aimVy*leadS-me.y, aimTx+aimVx*leadS-me.x) +
                 bot.aimErr*0.55;
       inp.fire = true;
@@ -8199,11 +8262,11 @@ function botInput(dt){
     if (bot.pause > 0){ bot.pause -= dt; }
     else {
       bot.burst -= dt;
-      if (bot.burst <= 0){ bot.burst = 0.8+Math.random()*0.55; bot.pause = 0.5+Math.random()*0.45; }
-      else if (aimDist < ARROW_RANGE - 20){
+      if (bot.burst <= 0){ bot.burst = 1.15+Math.random()*0.6; bot.pause = 0.18+Math.random()*0.2; }
+      else if (aimDist < ARROW_RANGE - 6){
         /* 영혼 화살도 기사에게 막히므로, 기사가 앞을 막으면 위에서
            기사부터 노린다. 화살 비행 시간만큼 살짝 앞을 노린다 */
-        var lead = aimDist/ARROW_SPEED*0.55;
+        var lead = aimDist/ARROW_SPEED*0.85;
         inp.aim = Math.atan2(aimTy+aimVy*lead-me.y, aimTx+aimVx*lead-me.x) + bot.aimErr;
         inp.fire = true;
       }
@@ -8268,7 +8331,7 @@ function botInput(dt){
       inp.skillAim = inp.aim; inp.skillAimActive = true; inp.skillAuto = false;
     } else {
       inp.skill = false;
-      bot.skillTimer = 2 + Math.random()*2.5;
+      bot.skillTimer = 0.9 + Math.random()*1.3;
     }
   } else if (me.skillCd <= 0 && bot.skillTimer <= 0 &&
       (me.char !== "paul" || me.skillCharges > 0) && !foeHidden){
@@ -8289,14 +8352,14 @@ function botInput(dt){
       inp.skill = true;
     } else if (me.char === "titan" && realDist >= 135 && realDist < 330){
       /* 상대 위치로 점프해 내려찍는다 (조금 앞을 노린다) */
-      var leadT = SLAM_TIME*0.55;
+      var leadT = SLAM_TIME*0.8;
       var tTx = foe.x + foe.vx*leadT, tTy = foe.y + foe.vy*leadT;
       inp.aim = Math.atan2(tTy-me.y, tTx-me.x);
       inp.skillDist = clamp(len(tTx-me.x, tTy-me.y), SLAM_MIN_DIST, SLAM_MAX_DIST);
       inp.skill = true;
     } else if (me.char === "khan" && realDist >= 130 && realDist < 520){
       /* 예고 시간을 감안해 상대의 조금 앞 위치에 신벌을 내린다 */
-      var leadK = DIVINE_DELAY*0.62;
+      var leadK = DIVINE_DELAY*0.85;
       var kTx = foe.x + foe.vx*leadK, kTy = foe.y + foe.vy*leadK;
       inp.aim = Math.atan2(kTy-me.y, kTx-me.x);
       inp.skillDist = clamp(len(kTx-me.x, kTy-me.y), DIVINE_MIN_DIST, DIVINE_MAX_DIST);
@@ -8344,7 +8407,7 @@ function botInput(dt){
                 Math.random() < 0.55)){
       /* 즉시 사격: 벽 뒤 상대도 맞힐 수 있어 시야가 막혀도 쏜다.
          상대 이동을 살짝 예측하되 조준 오차를 남겨 피할 수 있게 한다 */
-      var leadOS = CAST.oneShot.windup + realDist/ONE_SHOT_SPEED*0.8;
+      var leadOS = CAST.oneShot.windup + realDist/ONE_SHOT_SPEED*0.9;
       inp.aim = Math.atan2(foe.y+foe.vy*leadOS-me.y,
                            foe.x+foe.vx*leadOS-me.x) +
                 bot.aimErr*0.9 + (Math.random()-0.5)*0.035;
@@ -8382,7 +8445,7 @@ function botInput(dt){
                hasLOS(me.x, me.y, foe.x, foe.y) &&
                (foe.rootT || 0) <= 0){
       /* 공허의 속박: 맞히면 2초 뒤 속박. 비행 시간을 감안해 앞을 노린다 */
-      var leadCh = CAST.voidChain.windup + realDist/VOID_CHAIN_SPEED*0.7;
+      var leadCh = CAST.voidChain.windup + realDist/VOID_CHAIN_SPEED*0.88;
       inp.aim = Math.atan2(foe.y+foe.vy*leadCh-me.y,
                            foe.x+foe.vx*leadCh-me.x) + bot.aimErr*0.6;
       inp.skill = true;
@@ -8402,17 +8465,17 @@ function botInput(dt){
       inp.skill = true;
     } else if (me.char === "jaehi" && realDist >= 220 && realDist < TRIPLE_RANGE - 10 &&
                (!hasLOS(me.x, me.y, foe.x, foe.y) || realDist > 320 || me.hp < 45)){
-      var lead2 = realDist/TRIPLE_SPEED*0.5;
+      var lead2 = realDist/TRIPLE_SPEED*0.85;
       inp.aim = Math.atan2(foe.y+foe.vy*lead2-me.y, foe.x+foe.vx*lead2-me.x);
       inp.skill = true;
     }
     if (inp.skill){
       bot.skillTimer = (me.char === "taikan" && (me.axeStage || 0) === 0)
         ? 0.55 + Math.random()*0.7 /* 1타 뒤 2타를 이어 쓴다 */
-        : me.char === "paul" ? 1.1 + Math.random()*1.4
+        : me.char === "paul" ? 0.7 + Math.random()*0.9
         : me.char === "beach" ? (me.element !== wantElement
-            ? 0.72 : 2.6 + Math.random()*2.6) /* 원하는 원소(불↔풀)로 바꾼다 */
-        : 2 + Math.random()*2.5;
+            ? 0.55 : 1.6 + Math.random()*1.6) /* 원하는 원소(불↔풀)로 바꾼다 */
+        : 0.9 + Math.random()*1.3;
       /* 봇도 사람과 같은 규칙: 방향 스킬은 자동 조준, 위치 지정 스킬은
          예측한 위치로 수동 조준해 발동한다 */
       inp.skillAim = inp.aim; inp.skillAimActive = true;
@@ -8446,7 +8509,7 @@ function botInput(dt){
         (foe.hp <= 78 || (foe.stunT || 0) > 0 || foe.rootT > 0 ||
          Math.random() < 0.55)){
       /* 뇌진탕: 상대 조금 앞 위치로 뛰어들어 기절을 노린다 */
-      var leadC = CAST.concussion.windup + CONCUSSION_AIR_TIME*0.55;
+      var leadC = CAST.concussion.windup + CONCUSSION_AIR_TIME*0.8;
       var cTx = foe.x + foe.vx*leadC, cTy = foe.y + foe.vy*leadC;
       s2Aim = Math.atan2(cTy-me.y, cTx-me.x);
       s2Dist = clamp(len(cTx-me.x, cTy-me.y),
@@ -8470,7 +8533,7 @@ function botInput(dt){
     } else if (me.char === "titan" && realDist >= 185 &&
                realDist < 720 && (me.rockChargeT || 0) <= 0){
       /* 돌 돌진: 상대 쪽으로 굴러가며 충돌을 노린다 */
-      var leadRk = CAST.rockCharge.windup + realDist/ROCK_CHARGE_SPEED*0.35;
+      var leadRk = CAST.rockCharge.windup + realDist/ROCK_CHARGE_SPEED*0.6;
       s2Aim = Math.atan2(foe.y+foe.vy*leadRk-me.y,
                          foe.x+foe.vx*leadRk-me.x) + bot.aimErr*0.5;
       s2Dist = 620;
@@ -8486,7 +8549,7 @@ function botInput(dt){
       s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = FLURRY_RADIUS;
     } else if (me.char === "beach" && realDist >= 150 && realDist < 560 &&
                hasLOS(me.x, me.y, foe.x, foe.y)){
-      var leadM = CAST.midMagic.windup + MID_MAGIC_DELAY*0.55;
+      var leadM = CAST.midMagic.windup + MID_MAGIC_DELAY*0.85;
       var mTx = foe.x + foe.vx*leadM, mTy = foe.y + foe.vy*leadM;
       s2Aim = Math.atan2(mTy-me.y, mTx-me.x);
       s2Dist = clamp(len(mTx-me.x, mTy-me.y),
@@ -8511,7 +8574,7 @@ function botInput(dt){
                realDist < AXE_THROW_MAX_DIST - 10 &&
                hasLOS(me.x, me.y, foe.x, foe.y)){
       /* 던질 위치를 상대 예측 위치에 맞춘다 (짧게 던져 바로 회수) */
-      var leadA = CAST.axeThrow.windup + realDist/AXE_THROW_SPEED*0.7;
+      var leadA = CAST.axeThrow.windup + realDist/AXE_THROW_SPEED*0.88;
       var axeTx = foe.x+foe.vx*leadA, axeTy = foe.y+foe.vy*leadA;
       s2Aim = Math.atan2(axeTy-me.y, axeTx-me.x) + bot.aimErr*0.6;
       s2Dist = clamp(len(axeTx-me.x, axeTy-me.y) + 24,
@@ -8551,8 +8614,8 @@ function botInput(dt){
       inp.skill2 = true;
       inp.skill2Aim = s2Aim; inp.skill2AimActive = true;
       inp.skill2Dist = s2Dist; inp.skill2Auto = false;
-      bot.skill2Timer = me.char === "jaehi" ? 2.4 + Math.random()*2.2
-                                            : 1.6 + Math.random()*2.4;
+      bot.skill2Timer = me.char === "jaehi" ? 1.5 + Math.random()*1.3
+                                            : 0.9 + Math.random()*1.4;
     }
   }
   /* 봇 소환사 스펠: 점멸은 도주·마무리 진입, 점화는 처치각일 때 쓴다 */
@@ -8562,7 +8625,7 @@ function botInput(dt){
       (me.stunT || 0) <= 0 && me.airT <= 0){
     if (me.spell === "flash"){
       var myHpFrac = me.hp / maxHpForPlayer(me);
-      if (myHpFrac < 0.34 && realDist < 330 && foe.alive){
+      if (myHpFrac < 0.42 && realDist < 385 && foe.alive){
         /* 체력이 낮고 상대가 붙으면 반대쪽으로 점멸해 빠진다 */
         var awayA2 = Math.atan2(me.y-foe.y, me.x-foe.x);
         inp.mx = Math.cos(awayA2); inp.my = Math.sin(awayA2);
@@ -8578,7 +8641,7 @@ function botInput(dt){
                (foe.guardT || 0) <= 0 &&
                foe.char !== "titan" &&
                realDist <= IGNITE_RANGE - 15 &&
-               (foe.hp <= 27 || (foe.hp <= 42 && realDist < 310))){
+               (foe.hp <= 32 || (foe.hp <= 50 && realDist < 310))){
       inp.spell = true;
     }
     if (inp.spell) bot.spellTimer = 2.5;
