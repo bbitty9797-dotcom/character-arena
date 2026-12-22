@@ -1164,8 +1164,8 @@ var SKILLS = {
   bubbleOrbit:{ name:"방울방울", short:"방울방울", icon:"🫧", cd:10.0 },
   waterSpirit:{ name:"물의 정령", short:"물의 정령", icon:"🧚", cd:0 },
   junbongBasic:{ name:"봉 휘두르기", short:"봉 휘두르기", icon:"🪵", cd:0 },
-  staffFlurry:{ name:"봉 난타", short:"봉 난타", icon:"💥", cd:1.15 },
-  staffPush:{ name:"타구봉법", short:"타구봉법", icon:"🌀", cd:8 },
+  staffFlurry:{ name:"봉 난타", short:"봉 난타", icon:"💥", cd:0.45 },
+  staffPush:{ name:"타구 봉법", short:"타구 봉법", icon:"🪵", cd:10 },
   beggarEvasion:{ name:"거지 동냥", short:"거지 동냥", icon:"🍚", cd:0 }
 };
 /* 밸런스 (2026-12-22 봇 자동 대전 728판으로 조정: 앵콜·레진·재히 하향,
@@ -1373,9 +1373,7 @@ var ENCORE_MIN_AIM_TIME = 0.22;               /* 조준 스틱을 이만큼은 �
 var SNIPER_SPEED = 2350, SNIPER_R = 6, SNIPER_RANGE = 1700;
 var SNIPER_DAMAGE_FRAC = 1/3;                 /* 상대 최대 체력의 1/3: 누구든 3발이면 죽는다 */
 var SNIPER_MINION_DAMAGE = 50;                /* 소환수·몬스터에게 주는 피해 */
-var ENCORE_VIEW_SCALE = 0.68;
-var MELEE_VIEW_SCALE = 1.14;  /* 근접: 확대해 시야를 좁힌다 */
-var RANGED_VIEW_SCALE = 0.88; /* 원거리: 축소해 시야를 넓힌다 */                 /* 매의 눈: 카메라 배율을 낮춰 시야를 대폭 넓힌다 */
+var ENCORE_VIEW_SCALE = 0.68; /* 매의 눈: 카메라 배율을 낮춰 시야를 대폭 넓힌다 */
 var SNIPER_RECOIL = 190;
 /* 즉시 사격: 피해 48 고정, 기사 관통, 평타보다 빠르고 굵은 탄환에
    훨씬 강한 반동이 붙는다. 쿨타임 12.6초는 SKILLS.oneShot.cd가 정한다.
@@ -1512,17 +1510,17 @@ var BUBBLE_DAMAGE = 12, BUBBLE_SPEED = 990, BUBBLE_R = 10;
    아타칸 기본 공격처럼 누르고 있는 동안 0.11초 간격으로 타격하며
    한 타마다 충전 1개를 쓰고(최대 10개), 누른 채 드래그하거나 조준
    스틱으로 방향을 바꿀 수 있다. 손을 떼면 멈추고 남은 충전은 유지되며,
-   충전은 1.15초마다 1회씩 다시 찬다(사거리는 기본 공격보다 조금 짧다).
-   타구봉법은 상대를 봉 난타 사거리 안쪽 거리로
-   밀거나 끌어당기고 자신도 뒤로 밀려 거리를 벌린다.
+   충전은 0.45초마다 1회씩 빠르게 다시 찬다(사거리는 기본 공격보다 조금 짧다).
+   타구 봉법은 봉을 창처럼 길게 찌르고, 상대에게 맞히면 상대 자리로
+   순간이동한다. 밀어내거나 끌어당기는 효과는 없다.
    패시브 거지 동냥: 직접 공격을 20% 확률로 회피한다. */
 var JUNBONG_BASIC_DAMAGE = 30, JUNBONG_BASIC_INTERVAL = 0.68;
 var JUNBONG_BASIC_RANGE = 195, JUNBONG_BASIC_LINE_HALF_W = 30;
 var STAFF_FLURRY_MAX = 10, STAFF_FLURRY_DAMAGE = 9;
 var STAFF_FLURRY_INTERVAL = 0.11, STAFF_FLURRY_RANGE = 175;
-var STAFF_FLURRY_LINE_HALF_W = 34, STAFF_FLURRY_RECHARGE = 1.15;
-var STAFF_PUSH_RANGE = 245, STAFF_PUSH_HALF_ARC = 1.05;
-var STAFF_PUSH_DAMAGE = 20, STAFF_PUSH_TARGET_DIST = 155;
+var STAFF_FLURRY_LINE_HALF_W = 34, STAFF_FLURRY_RECHARGE = 0.45;
+var STAFF_THRUST_RANGE = 360, STAFF_THRUST_LINE_HALF_W = 24;
+var STAFF_THRUST_DAMAGE = 30;
 var JUNBONG_EVASION_CHANCE = 0.20;
 /* 아레나 정중앙 회복 오브: 닿으면 체력 40 회복, 18초 뒤 재생성.
    중앙은 엄폐물이 비어 있어 먹으러 가면 싸움이 붙고, 회복량은
@@ -1720,7 +1718,7 @@ var CAST = {
   wave:{ windup:0.26, recovery:0.30, slow:0.5 },       /* 릴리 파도 */
   bubbleOrbit:{ windup:0.18, recovery:0.22, slow:0.65 }, /* 릴리 방울방울 */
   staffFlurry:{ windup:0.12, recovery:0.20, slow:0.5 },  /* 준봉 봉 난타 */
-  staffPush:{ windup:0.16, recovery:0.24, slow:0.6 }     /* 준봉 타구봉법 */
+  staffPush:{ windup:0.22, recovery:0.26, slow:0.55 }    /* 준봉 타구 봉법 */
 };
 var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon",
                   "paulBlink","elementSwitch","scrapBoom","oneShot","bloodAwaken",
@@ -2061,7 +2059,7 @@ function skill2DistRange(charId){
   if (charId === "zenon") return [80, ZENON_SLASH_RANGE, ZENON_SLASH_RANGE];
   if (charId === "atakan") return [40, VOID_WAVE_RADIUS, VOID_WAVE_RADIUS];
   if (charId === "lily") return [40, 120, 120]; /* 방울방울은 방향·거리 값을 쓰지 않는다 */
-  if (charId === "junbong") return [80, STAFF_PUSH_RANGE, STAFF_PUSH_RANGE];
+  if (charId === "junbong") return [80, STAFF_THRUST_RANGE, STAFF_THRUST_RANGE];
   return [80, 270, 155];
 }
 function tapSkill2Dist(charId){ return skill2DistRange(charId)[2]; }
@@ -4343,7 +4341,8 @@ function stepStaffFlurryHold(i, input, dt){
   }
   /* 조준 방향을 매 프레임 갱신한다 */
   if (input.skillAuto){
-    if (foe.alive && foe.stealthT <= 0)
+    if (foe.alive && foe.stealthT <= 0 &&
+        len(foe.x-p.x, foe.y-p.y) > 8) /* 타구 봉법으로 겹친 직후엔 찌른 방향 유지 */
       p.staffFlurryAngle = Math.atan2(foe.y-p.y, foe.x-p.x);
   } else if (input.skillAimActive && isFinite(input.skillAim)){
     p.staffFlurryAngle = input.skillAim;
@@ -4994,40 +4993,27 @@ function executeSkill2(i){
     pushEvent({t:"bubbleCast", x:p.x, y:p.y, who:i,
                count:p.bubbleCount, river:lilyInRiver(p) ? 1 : 0});
   } else if (p.active2 === "staffPush"){
-    /* 타구봉법: 사거리 안 상대를 봉 난타 사거리 안쪽 거리로
-       밀거나 끌어당기고, 자신도 반대쪽으로 밀려 거리를 벌린다.
-       빗나가도 자신은 뒤로 물러나므로 도주에도 쓸 수 있다 */
-    var pushFoe = sim.players[1-i];
-    var pushRes = meleeAttack(i, STAFF_PUSH_RANGE, STAFF_PUSH_HALF_ARC,
-                              STAFF_PUSH_DAMAGE, "staffPush", true, 0,
-                              { knockScale:0 });
-    p.vx -= Math.cos(p.angle)*430;
-    p.vy -= Math.sin(p.angle)*430;
-    pushEvent({t:"staffPush", x:p.x, y:p.y, who:i, angle:p.angle,
-               hit:pushRes.playerRes === 1 ? 1 : 0});
-    if (pushRes.playerRes === 1 && pushFoe.alive &&
-        !statusImmune(pushFoe)){
-      var pfDx = pushFoe.x-p.x, pfDy = pushFoe.y-p.y;
-      var pfD = len(pfDx, pfDy) || 1;
-      var pfDelta = STAFF_PUSH_TARGET_DIST - pfD;
-      var pfPower = clamp(pfDelta*7.5, -620, 620);
-      if (Math.abs(pfPower) < 190)
-        pfPower = (pfDelta >= 0 ? 1 : -1) * 190;
-      pushFoe.vx += pfDx/pfD*pfPower;
-      pushFoe.vy += pfDy/pfD*pfPower;
-      pushFoe.dashT = 0;
+    /* 타구 봉법: 봉을 창처럼 길게 찌른다. 상대에게 맞히면(보호막이
+       흡수해도 맞힌 것으로 본다) 상대가 있던 자리로 순간이동한다.
+       회피·패링·무적으로 막히면 이동하지 않고, 밀어내기 효과는 없다 */
+    var thrustFoe = sim.players[1-i];
+    var thrustFromX = p.x, thrustFromY = p.y;
+    var thrustToX = thrustFoe.x, thrustToY = thrustFoe.y;
+    var thrustRes = meleeAttack(i, STAFF_THRUST_RANGE, 0,
+                                STAFF_THRUST_DAMAGE, "staffPush", true,
+                                STAFF_THRUST_LINE_HALF_W,
+                                { knockScale:0 });
+    var thrustTeleported = thrustRes.playerRes > 0;
+    if (thrustTeleported){
+      p.x = thrustToX; p.y = thrustToY;
+      p.vx *= 0.25; p.vy *= 0.25; p.dashT = 0;
+      collideWalls(p, playerRadius(p)); /* 강·벽 안 착지는 보정된다 */
+      p.autoAimAngle = p.angle; p.autoAimT = 0.45;
     }
-    if (sim.phase === "playing"){
-      var pushMins = foeMinionsOf(i).filter(function(m){
-        return len(m.x-p.x, m.y-p.y) <= STAFF_PUSH_RANGE + minionRadius(m);
-      });
-      for (var pmi=0; pmi<pushMins.length; pmi++){
-        var pmDx = pushMins[pmi].x-p.x, pmDy = pushMins[pmi].y-p.y;
-        var pmD = len(pmDx, pmDy) || 1;
-        pushMins[pmi].vx += pmDx/pmD*420;
-        pushMins[pmi].vy += pmDy/pmD*420;
-      }
-    }
+    pushEvent({t:"staffPush", x:thrustFromX, y:thrustFromY, who:i,
+               angle:p.angle, hit:thrustRes.playerRes > 0 ? 1 : 0,
+               teleported:thrustTeleported ? 1 : 0,
+               toX:p.x, toY:p.y});
   } else if (p.active2 === "rangedBugSummon"){
     /* 원거리 곤충 소환 (한 번에 한 마리): 사거리 안에서 침을 뱉어 견제한다 */
     var sPos = resolveSummonPos(p.x, p.y, p.angle, skillDist);
@@ -8530,12 +8516,19 @@ function botInput(dt){
                realDist < LILY_BASIC_RANGE + 60){
       /* 방울방울: 물방울이 없을 때 미리 만들어 둔다 */
       s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = 120;
-    } else if (me.char === "junbong" && realDist < STAFF_PUSH_RANGE - 8 &&
-               (realDist < 112 || realDist > STAFF_FLURRY_RANGE + 14 ||
-                (me.hp < 55 && realDist < 190))){
-      /* 타구봉법: 너무 붙었으면 벌리고, 난타 사거리 바로 밖이면 끌어당긴다 */
-      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x);
-      s2Dist = STAFF_PUSH_RANGE;
+    } else if (me.char === "junbong" &&
+               realDist > STAFF_FLURRY_RANGE + 20 &&
+               realDist < STAFF_THRUST_RANGE - 12 &&
+               hasLOS(me.x, me.y, foe.x, foe.y) &&
+               ((me.staffCharges || 0) >= 3 ||
+                foe.hp <= STAFF_THRUST_DAMAGE + 6 ||
+                realDist > JUNBONG_BASIC_RANGE + 40)){
+      /* 타구 봉법: 길게 찔러 맞히고 상대 자리로 순간이동해 붙는다.
+         준비 시간을 감안해 상대 이동 방향 앞을 노린다 */
+      var leadThrust = CAST.staffPush.windup*0.8;
+      s2Aim = Math.atan2(foe.y+foe.vy*leadThrust-me.y,
+                         foe.x+foe.vx*leadThrust-me.x) + bot.aimErr*0.5;
+      s2Dist = STAFF_THRUST_RANGE;
     } else if (me.char === "miller" && realDist >= 170 && realDist < 640){
       /* 원거리 곤충: 상대 쪽에 불러 견제하게 한다 (이미 있으면 다시 부르지 않음) */
       var hasSpitBug = sim.minions.some(function(m){
@@ -66779,7 +66772,7 @@ function playEventSound(ev){
   if (ev.t === "bubbleCast" || ev.t === "bubbleBoost"){ tone(660,1320,0.22,"sine",0.05); tone(990,1760,0.2,"sine",0.035,0.07); return; }
   if (ev.t === "riverEnter"){ noiseBurst(0.3,0.05,900,0,"bandpass",1200); tone(520,880,0.25,"sine",0.04); return; }
   if (ev.t === "staffFlurryStart"){ whoosh(0.06,1400,3200,0.3); return; }
-  if (ev.t === "staffPush"){ whoosh(0.055,700,2400,0.2); thump(0.06,120,0.25); return; }
+  if (ev.t === "staffPush"){ whoosh(0.06,900,3200,0.22); if (ev.teleported){ tone(1500,350,0.16,"sine",mine?0.05:0.04); tone(750,1900,0.15,"triangle",mine?0.03:0.024,0.05); } return; }
   if (ev.t === "evade"){ whoosh(0.04,1800,3200,0.14); tone(1180,1760,0.12,"sine",0.035); return; }
   if (ev.t === "staffChargeFull"){ if (mine) tone(880,1320,0.16,"triangle",0.04); return; }
   if (ev.t === "parry"){ clang(0.08,2600); tone(1320,880,0.2,"sine",0.05); return; }
@@ -67405,9 +67398,15 @@ function handleEvent(ev){
                    ev.angle, 1.2, {maxDist:66});
     if (navigator.vibrate && ev.who === myIndex) navigator.vibrate(20);
   } else if (ev.t === "staffPush"){
-    spawnParticles(ev.x, ev.y, "#fde68a", 12, 260, 0.4, 4, "spark",
-                   ev.angle, 1.4, {maxDist:70});
+    spawnParticles(ev.x, ev.y, "#fde68a", 14, 300, 0.4, 4, "spark",
+                   ev.angle, 0.7, {maxDist:90});
     spawnRing(ev.x, ev.y, "rgba(250,204,21,.8)", 50, 0.35, 4);
+    if (ev.teleported){
+      spawnParticles(ev.toX, ev.toY, "#facc15", 16, 280, 0.48, 4.4, "glow");
+      spawnParticles(ev.toX, ev.toY, "#ffffff", 10, 200, 0.38, 3.6, "spark");
+      spawnRing(ev.toX, ev.toY, "rgba(250,204,21,.95)", 62, 0.44, 5);
+      if (ev.who === myIndex && navigator.vibrate) navigator.vibrate(24);
+    }
   } else if (ev.t === "evade"){
     spawnParticles(ev.x, ev.y, "#fde68a", 12, 220, 0.42, 4, "spark",
                    ev.angle || 0, 1.6, {maxDist:56});
@@ -69420,14 +69419,13 @@ var canvas = $("game");
 var ctx = canvas.getContext("2d", { alpha:false, desynchronized:true });
 var view = { cw:300, ch:300, scale:0.5, baseScale:0.5, dpr:1, viewW:800, viewH:1000,
              quality:1 }; /* quality: 프레임이 밀리면 렌더 해상도를 단계로 낮춘다 */
-/* 시야는 역할군마다 다르다: 근접 캐릭터는 확대돼 시야가 좁고,
-   원거리 캐릭터는 축소돼 시야가 넓다. 앵콜 매의 눈이 가장 넓다 */
+/* 시야는 원래대로 모든 캐릭터가 같은 배율을 쓴다.
+   근접 시야 축소·원거리 시야 확대는 없앴고, 앵콜 매의 눈만 넓다 */
 function targetViewScale(){
   var base = view.baseScale || view.scale;
   if (mode === "lobby") return base;
   if (myCharacter === "encore") return base * ENCORE_VIEW_SCALE;
-  return base * (isMeleeChar(myCharacter)
-    ? MELEE_VIEW_SCALE : RANGED_VIEW_SCALE);
+  return base;
 }
 function resize(force){
   var stage = $("arenaWrap");
@@ -73478,7 +73476,8 @@ function drawPlayer(i, pos, isMe, clone){
       var wpArc = wpThrust ? 0.28
         : (wpSwing.line ? 0.95 : (wpSwing.halfArc || 0.9));
       var wpEase = wpProg*wpProg*(3-2*wpProg);
-      var wpExtT = clamp((wpSwing.range || 120)/105, 1, 2.35);
+      var wpExtT = clamp((wpSwing.range || 120)/105, 1,
+        wpSwing.kind === "staffPush" ? 3.45 : 2.35);
       var wpExtK = clamp(wpProg*3.2, 0, 1) *
         (wpProg > 0.72 ? 1 - (wpProg-0.72)/0.28*0.55 : 1);
       curWeaponPose = {
@@ -73487,9 +73486,13 @@ function drawPlayer(i, pos, isMe, clone){
     } else if (p.atkT > 0 && !p.atkFired && p.atkWindup > 0){
       var wpWind = clamp(1 - p.atkFireT/p.atkWindup, 0, 1);
       curWeaponPose = { sweep:-0.78*wpWind, ext:0.92 };
+    } else if (p.castT > 0 && !p.castFired && p.castKind === "staffPush"){
+      /* 타구 봉법 준비: 봉을 뒤로 길게 당겨 찌를 자세를 잡는다 */
+      var wpThrustCast = clamp(1 - p.castFireT/Math.max(0.01, p.castWindup), 0, 1);
+      curWeaponPose = { sweep:-0.16*wpThrustCast, ext:1 - 0.22*wpThrustCast };
     } else if (p.castT > 0 && !p.castFired &&
                (p.castKind === "bigswing" || p.castKind === "axeStrike" ||
-                p.castKind === "staffFlurry" || p.castKind === "staffPush")){
+                p.castKind === "staffFlurry")){
       var wpCast = clamp(1 - p.castFireT/Math.max(0.01, p.castWindup), 0, 1);
       curWeaponPose = { sweep:-0.85*wpCast, ext:0.94 };
     }
@@ -76485,26 +76488,25 @@ function drawSkill2Preview(positions){
       ctx.beginPath(); ctx.arc(bpX-3, bpY-3, 2.6, 0, Math.PI*2); ctx.fill();
     }
   } else if (me.char === "junbong"){
-    /* 타구봉법: 사거리 부채꼴 + 거리 조정 지점 */
+    /* 타구 봉법: 실제 판정과 같은 일자 찌르기 밴드 (벽에서 끊긴다) */
     ctx.save(); clipObstacleShadow(mp.x, mp.y);
-    ctx.fillStyle = "rgba(250,204,21,.16)";
+    var thrustUx = Math.cos(angle), thrustUy = Math.sin(angle);
+    var thrustEx = mp.x + thrustUx*STAFF_THRUST_RANGE;
+    var thrustEy = mp.y + thrustUy*STAFF_THRUST_RANGE;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(250,204,21,.20)";
+    ctx.lineWidth = STAFF_THRUST_LINE_HALF_W*2;
     ctx.beginPath(); ctx.moveTo(mp.x, mp.y);
-    ctx.arc(mp.x, mp.y, STAFF_PUSH_RANGE,
-            angle-STAFF_PUSH_HALF_ARC, angle+STAFF_PUSH_HALF_ARC);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba(253,224,71,.8)"; ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.arc(mp.x, mp.y, STAFF_PUSH_RANGE,
-            angle-STAFF_PUSH_HALF_ARC, angle+STAFF_PUSH_HALF_ARC);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 3;
-    ctx.setLineDash([8,8]); ctx.lineDashOffset = -nowMs()/12;
-    ctx.beginPath();
-    ctx.arc(mp.x, mp.y, STAFF_PUSH_TARGET_DIST,
-            angle-STAFF_PUSH_HALF_ARC, angle+STAFF_PUSH_HALF_ARC);
-    ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
-    guideLine2(mp.x+Math.cos(angle)*STAFF_PUSH_RANGE,
-               mp.y+Math.sin(angle)*STAFF_PUSH_RANGE);
+    ctx.lineTo(thrustEx, thrustEy); ctx.stroke();
+    ctx.strokeStyle = "rgba(253,224,71,.85)"; ctx.lineWidth = 3;
+    [-STAFF_THRUST_LINE_HALF_W, STAFF_THRUST_LINE_HALF_W].forEach(function(off){
+      ctx.beginPath();
+      ctx.moveTo(mp.x - thrustUy*off, mp.y + thrustUx*off);
+      ctx.lineTo(thrustEx - thrustUy*off, thrustEy + thrustUx*off);
+      ctx.stroke();
+    });
+    guideLine2(thrustEx, thrustEy);
+    ring2(thrustEx, thrustEy, STAFF_THRUST_LINE_HALF_W, 0.10);
     ctx.restore();
   }
   ctx.restore();
@@ -77126,31 +77128,34 @@ function render(dt){
       });
     } else if (swKind === "staff" || swKind === "staffFlurry" ||
                swKind === "staffPush"){
-      /* 봉 자체가 밴드를 가로질러 휘둘러진다: 갈색 봉 + 금빛 끝 */
-      var staffSweep = swKind === "staffPush" ? 0.35 : 0.95;
+      /* 봉 자체가 밴드를 가로질러 휘둘러진다: 갈색 봉 + 금빛 끝.
+         타구 봉법만 쓸지 않고 조준 방향으로 곧게 길게 찔러 나간다 */
+      var staffSweep = swKind === "staffPush" ? 0 : 0.95;
       var staffA = sw.angle - staffSweep +
         staffSweep*2*(progress*progress*(3-2*progress));
       var staffUx = Math.cos(staffA), staffUy = Math.sin(staffA);
+      var staffLen = swKind === "staffPush"
+        ? swRange*Math.min(1, 0.35 + progress*1.5) : swRange;
       ctx.strokeStyle = "rgba(69,26,3,"+(0.95*swA)+")";
       ctx.lineWidth = swKind === "staffFlurry" ? 8 : 10; ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(sw.x - staffUx*26, sw.y - staffUy*26);
-      ctx.lineTo(sw.x + staffUx*swRange, sw.y + staffUy*swRange);
+      ctx.lineTo(sw.x + staffUx*staffLen, sw.y + staffUy*staffLen);
       ctx.stroke();
       ctx.strokeStyle = "rgba(217,119,6,"+(0.95*swA)+")";
       ctx.lineWidth = swKind === "staffFlurry" ? 4.5 : 6;
       ctx.beginPath();
       ctx.moveTo(sw.x - staffUx*26, sw.y - staffUy*26);
-      ctx.lineTo(sw.x + staffUx*swRange, sw.y + staffUy*swRange);
+      ctx.lineTo(sw.x + staffUx*staffLen, sw.y + staffUy*staffLen);
       ctx.stroke();
       ctx.fillStyle = "rgba(250,204,21,"+(0.97*swA)+")";
       ctx.beginPath();
-      ctx.arc(sw.x + staffUx*swRange, sw.y + staffUy*swRange,
+      ctx.arc(sw.x + staffUx*staffLen, sw.y + staffUy*staffLen,
               swKind === "staffFlurry" ? 7 : 9, 0, Math.PI*2);
       ctx.fill();
       ctx.strokeStyle = "rgba(133,77,14,"+(0.9*swA)+")"; ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(sw.x + staffUx*swRange, sw.y + staffUy*swRange,
+      ctx.arc(sw.x + staffUx*staffLen, sw.y + staffUy*staffLen,
               swKind === "staffFlurry" ? 7 : 9, 0, Math.PI*2);
       ctx.stroke();
     } else if (swKind === "scrapPunch"){
@@ -78506,7 +78511,7 @@ var SKILL_ICON_ART = {
   waterSpirit:'<path d="M24 3c5 9 11 14 11 22a11 11 0 0 1-22 0c0-8 6-13 11-22z" fill="#7dd3fc" stroke="#075985" stroke-width="2.8" stroke-linejoin="round"/><circle cx="20" cy="24" r="2.2" fill="#082f49"/><circle cx="28" cy="24" r="2.2" fill="#082f49"/><path d="M20 30c2.5 2 5.5 2 8 0M6 42c6-4 12-4 18 0 6 4 12 4 18 0" fill="none" stroke="#0284c7" stroke-width="3.6" stroke-linecap="round"/>',
   junbongBasic:'<path d="M8 40L38 10" stroke="#92400e" stroke-width="7" stroke-linecap="round"/><path d="M8 40L38 10" stroke="#d97706" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="8" r="5" fill="#facc15" stroke="#854d0e" stroke-width="2.4"/><path d="M12 14c4 3 6 7 6 12M36 34c-4-3-6-7-6-12" fill="none" stroke="#fde68a" stroke-width="3.6" stroke-linecap="round"/>',
   staffFlurry:'<path d="M6 42L30 18M14 44L38 20M4 32L26 10M18 42L42 16" stroke="#92400e" stroke-width="5" stroke-linecap="round"/><path d="M30 6l3 7 7-3-5 7 7 3-8 3 2 8-7-5-6 6 1-9-8-2 7-5-4-8 7 4z" fill="#facc15" stroke="#854d0e" stroke-width="2.2" stroke-linejoin="round"/>',
-  staffPush:'<path d="M6 38L34 12" stroke="#92400e" stroke-width="7" stroke-linecap="round"/><path d="M30 8a15 15 0 0 1 12 14M42 22l-9-1 5-8z" fill="none" stroke="#facc15" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 24a16 16 0 0 0 8 16M6 42l8-4-1 9z" fill="none" stroke="#fde68a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  staffPush:'<path d="M4 42L34 12" stroke="#92400e" stroke-width="6.5" stroke-linecap="round"/><path d="M4 42L34 12" stroke="#d97706" stroke-width="2.8" stroke-linecap="round"/><path d="M31 5l12 3-7 10-5-8z" fill="#facc15" stroke="#854d0e" stroke-width="2.4" stroke-linejoin="round"/><circle cx="13" cy="35" r="8" fill="none" stroke="#fde68a" stroke-width="3.4" stroke-dasharray="5 5" stroke-linecap="round"/>',
   beggarEvasion:'<path d="M8 24h32a16 12 0 0 1-32 0z" fill="#78716c" stroke="#292524" stroke-width="2.8" stroke-linejoin="round"/><path d="M14 24c3-6 17-6 20 0z" fill="#f5f5f4" stroke="#292524" stroke-width="2.4"/><path d="M18 12l4-6M28 12l6-5M36 15l7-3" stroke="#facc15" stroke-width="3.8" stroke-linecap="round"/><circle cx="24" cy="31" r="3.4" fill="#facc15"/>',
   _fallback:'<path d="M24 4l5 14 15 1-12 9 4 15-12-9-12 9 4-15L4 19l15-1z" fill="#fde047" stroke="#92400e" stroke-width="2.6" stroke-linejoin="round"/>'
 };
@@ -79189,9 +79194,10 @@ function skillInfo(key){
         "회 | 사정거리 " + STAFF_FLURRY_RANGE + " | 타격 간격 " +
         STAFF_FLURRY_INTERVAL + "초 | 충전 " + STAFF_FLURRY_RECHARGE + "초마다 1회" };
     case "staffPush": return {
-      desc:"사거리 안 상대를 봉 난타 사거리 안쪽 거리로 밀거나 끌어당겨 " + STAFF_PUSH_DAMAGE + "의 피해를 입히고, 자신도 뒤로 밀려 거리를 벌려요.",
-      stats:"공격력 " + STAFF_PUSH_DAMAGE + " | 사정거리 " + STAFF_PUSH_RANGE +
-        " | 쿨타임 " + SKILLS.staffPush.cd + "초" };
+      desc:"봉을 창처럼 길게 찔러 " + STAFF_THRUST_DAMAGE + "의 피해를 입혀요. 상대에게 맞히면 상대 자리로 순간이동해요.",
+      stats:"공격력 " + STAFF_THRUST_DAMAGE + " | 사정거리 " + STAFF_THRUST_RANGE +
+        " | 폭 " + (STAFF_THRUST_LINE_HALF_W*2) +
+        " | 쿨타임 " + SKILLS.staffPush.cd + "초 | 명중 시 상대 자리로 순간이동" };
     case "beggarEvasion": return {
       desc:"직접 공격을 " + Math.round(JUNBONG_EVASION_CHANCE*100) + "% 확률로 회피해요. 지속 피해와 저격 탄환은 회피할 수 없어요.",
       stats:"회피 확률 " + Math.round(JUNBONG_EVASION_CHANCE*100) + "%" };
