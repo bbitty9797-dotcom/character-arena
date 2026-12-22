@@ -1441,14 +1441,14 @@ var AXE_SPIN_LEECH_FRAC = 0.40, AXE_SPIN_LEECH_CAP = 22;
 var AXE_RECAST_WINDOW = 3.5;
 var AXE_DASH_DAMAGE = 50, AXE_DASH_RANGE = 165, AXE_DASH_LINE_HALF_W = 40;
 var AXE_DASH_SPEED = 640, AXE_DASH_TIME = 0.18;
-/* 패시브 푸른 갈퀴: 체력이 10% 이하로 떨어지면 푸른 늑대 수인으로
+/* 패시브 푸른 갈퀴: 체력이 25% 이하로 떨어지면 푸른 늑대 수인으로
    변신한다. 한 번 변신하면 그 판 동안 유지되고(흡혈로 체력이 차도
    돌아오지 않는다), 액티브 스킬 2개가 봉인되는 대신 기본 공격이
-   빠른 할퀴기로 바뀌어 입힌 피해의 50%를 흡혈한다 */
-var TAIKAN_CLAW_HP_FRAC = 0.10;
+   빠른 할퀴기로 바뀌어 입힌 피해의 80%를 흡혈한다 */
+var TAIKAN_CLAW_HP_FRAC = 0.25;
 var TAIKAN_CLAW_DAMAGE = 23, TAIKAN_CLAW_INTERVAL = 0.27;
 var TAIKAN_CLAW_RANGE = 138, TAIKAN_CLAW_LINE_HALF_W = 42;
-var TAIKAN_CLAW_LEECH_FRAC = 0.50;
+var TAIKAN_CLAW_LEECH_FRAC = 0.80;
 var TAIKAN_CLAW_SPEED_MULT = 1.18; /* 변신 중 이동 속도 +18% */
 /* 제논(철의 기사): 기본 보호막을 두른 방어 형태와, 보호막이
    깨지는 순간 갑주를 뭉쳐 만든 대검으로 해방돼 싸우는 5초의
@@ -3423,7 +3423,7 @@ function popCloneInRadius(attackerIdx, x, y, r){
     return popClone(clone, attackerIdx, clone.x, clone.y);
   return false;
 }
-/* 타이론 패시브 푸른 갈퀴: 체력이 10% 이하로 떨어지는 순간 푸른
+/* 타이론 패시브 푸른 갈퀴: 체력이 25% 이하로 떨어지는 순간 푸른
    늑대 수인으로 변신한다. 그 판 동안 유지되며 액티브 스킬이
    봉인되고, 시전 중이던 스킬·도끼 2타 대기도 함께 취소된다 */
 function wolfForm(p){ return !!(p && p.char === "taikan" && p.wolfForm); }
@@ -3719,7 +3719,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     if (zenonShieldBroken) maybeTriggerZenonTransform(targetIdx);
     /* 아타칸 패시브: 절반 이하로 처음 떨어지는 순간 은신+분신 */
     maybeTriggerVoidClone(targetIdx);
-    /* 타이론 패시브: 체력 10% 이하가 되는 순간 늑대 수인 변신 */
+    /* 타이론 패시브: 체력 25% 이하가 되는 순간 늑대 수인 변신 */
     maybeTriggerWolfForm(targetIdx);
     /* 대신 받은 몫은 곤충 체력에서 깎인다. 이걸로 곤충이 죽으면 폭발·회복도
        그대로 발동하고, 폭발로 판이 끝날 수도 있다. */
@@ -4560,7 +4560,7 @@ function axeDash(i){
                      { knockScale:1.15 });
 }
 /* 늑대 수인 기본 공격 할퀴기: 빠르게 긁어 입힌 실제 피해의
-   50%를 흡혈한다 (상대·소환수 모두, 보호막에 막힌 몫은 제외) */
+   80%를 흡혈한다 (상대·소환수 모두, 보호막에 막힌 몫은 제외) */
 function clawAttack(i){
   var p = sim.players[i];
   p.leechAcc = 0;
@@ -7495,7 +7495,7 @@ function stepSim(dt){
         }
       }
     }
-    /* 타이론 패시브 푸른 갈퀴: 어떤 피해로든 체력 10% 이하가 되면 변신 */
+    /* 타이론 패시브 푸른 갈퀴: 어떤 피해로든 체력 25% 이하가 되면 변신 */
     if (p.char === "taikan") maybeTriggerWolfForm(i);
     /* 점프 중에는 착지 위치로 이동하며 공격할 수 없다 */
     if (p.airT > 0){
@@ -69461,7 +69461,7 @@ function handleEvent(ev){
     spawnRing(ev.x, ev.y, "rgba(56,189,248,.98)", 108, 0.58, 7);
     spawnRing(ev.x, ev.y, "rgba(219,234,254,.92)", 70, 0.48, 5);
     spawnFloater(ev.x, ev.y - 54, "🐺 푸른 갈퀴!", "#7dd3fc", 26);
-    spawnFloater(ev.x, ev.y - 28, "스킬 봉인 · 할퀴기 흡혈 50%", "#bae6fd", 16);
+    spawnFloater(ev.x, ev.y - 28, "스킬 봉인 · 할퀴기 흡혈 80%", "#bae6fd", 16);
     shake = Math.max(shake, ev.who === myIndex ? 7 : 10);
     if (ev.who !== myIndex) hitVignette = Math.max(hitVignette, 0.45);
   } else if (ev.t === "axeRecast"){
@@ -80794,7 +80794,7 @@ function updateSkillButton(){
   } else if (wolfForm(me)){
     /* 늑대 수인 변신 중: 액티브 스킬 봉인 */
     cls = "cooldown"; cdCover = 100; elColor = "#38bdf8";
-    ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 50%";
+    ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 80%";
   } else if (me.char === "taikan" && (me.axeStage || 0) === 1){
     /* 회전 베기 / 돌진 참격 2타 대기: 재사용 창이 줄어드는 덮개 */
     cls = "aiming";
@@ -80855,7 +80855,7 @@ function updateSkillButton(){
   if (me.divineSpeedT > 0) ariaState += " · 속도 증가 중";
   if (me.char === "zenon" && zenonSwordForm(me))
     ariaState += " · 대검 형태 " + me.swordT.toFixed(1) + "초";
-  if (wolfForm(me)) ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 50%";
+  if (wolfForm(me)) ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 80%";
   if (me.char === "atakan")
     ariaState += " · 숨결 게이지 " +
       Math.round((me.breathGauge === undefined ? 1 : me.breathGauge)*100) +
@@ -80955,7 +80955,7 @@ function updateSkill2Button(){
     ariaState = "박쥐술 중 " + me.batT.toFixed(1) + "초 · 강 위를 날 수 있어요";
   }
   if (wolfForm(me)){
-    cls = "cooldown"; ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 50%";
+    cls = "cooldown"; ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 80%";
   } else if (me.char === "taikan" && (sim.axes || []).some(function(a){ return a.owner === myIndex; }))
     ariaState += " · 떨어진 도끼를 주우면 재충전";
   if (me.char === "zenon")
