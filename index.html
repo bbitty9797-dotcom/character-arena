@@ -249,7 +249,7 @@
     border-color:#f87171; box-shadow:0 0 18px rgba(239,68,68,.6); }
   #skill2Btn.cooldown{ color:#e2e8f0; }
   #skill2Btn.cooldown .skillIcon{ opacity:.45; filter:grayscale(.6); }
-  #skill2Count{ position:absolute; right:2px; bottom:2px; z-index:3;
+  #skillCount,#skill2Count{ position:absolute; right:2px; bottom:2px; z-index:3;
     min-width:19px; height:19px; padding:0 4px; border-radius:99px;
     display:flex; align-items:center; justify-content:center;
     font-size:11.5px; font-weight:900; color:#ecfdf5;
@@ -776,7 +776,7 @@
     background:rgba(2,6,16,.55); box-shadow:inset 0 -2px 0 rgba(255,255,255,.65); }
   #skillDots i{ border-color:rgba(255,255,255,.7); }
   #skillDots i.on{ background:#f8fafc; box-shadow:none; }
-  #skill2Count{ background:rgba(13,20,34,.85);
+  #skillCount,#skill2Count{ background:rgba(13,20,34,.85);
     border:1px solid rgba(255,255,255,.35); color:#f8fafc; }
   .vsSpell{ background:rgba(13,20,34,.55);
     border:1px solid rgba(255,255,255,.35); }
@@ -950,6 +950,7 @@
           <span class="skillIcon" id="skillBtnIcon" aria-hidden="true">🌀</span>
           <span class="skillCdFill" id="skillCdFill" aria-hidden="true"></span>
           <span id="skillDots" aria-hidden="true" hidden><i></i><i></i><i></i></span>
+          <span id="skillCount" aria-hidden="true" hidden></span>
         </button>
         <button id="skill2Btn" aria-label="두 번째 액티브 스킬 사용">
           <span class="skillIcon" id="skill2BtnIcon" aria-hidden="true">💢</span>
@@ -1111,7 +1112,7 @@ var SKILLS = {
   divine:{ name:"신벌", short:"신벌", icon:"⚜", cd:12.0 },
   divineShield:{ name:"은총", short:"은총", icon:"🛡", cd:0 },
   millerBasic:{ name:"침뱉기", short:"침뱉기", icon:"💦", cd:0 },
-  bigBugSummon:{ name:"군체 괴물 소환", short:"군체 괴물 소환", icon:"🪳", cd:14.7 },
+  bigBugSummon:{ name:"군체 괴물 소환", short:"군체 괴물 소환", icon:"🪳", cd:13.5 },
   swarm:{ name:"군체 개미 소환", short:"군체 개미 소환", icon:"🐜", cd:0 },
   paulBasic:{ name:"그림자 단검", short:"그림자 단검", icon:"🗡", cd:0 },
   paulBlink:{ name:"그림자 순간이동", short:"그림자 순간이동", icon:"🌑", cd:2.7 },
@@ -1142,7 +1143,7 @@ var SKILLS = {
   darkVeil:{ name:"암흑 장막", short:"암흑 장막", icon:"🌫️", cd:14.5 },
   rockCharge:{ name:"돌 돌진", short:"돌 돌진", icon:"🪨", cd:12.0 },
   holyMove:{ name:"신성 이동", short:"신성 이동", icon:"🪽", cd:5.0 },
-  rangedBugSummon:{ name:"원거리 곤충 소환", short:"원거리 곤충 소환", icon:"🦗", cd:13.0 },
+  rangedBugSummon:{ name:"원거리 곤충 소환", short:"원거리 곤충 소환", icon:"🦗", cd:11.5 },
   shadowFlurry:{ name:"그림자 난무", short:"그림자 난무", icon:"🌀", cd:10.0 },
   midMagic:{ name:"중마법", short:"중마법", icon:"🔥", cd:11.0 },
   scrapUppercut:{ name:"고철 어퍼컷", short:"고철 어퍼컷", icon:"👊", cd:12.0 },
@@ -1150,7 +1151,15 @@ var SKILLS = {
   batForm:{ name:"박쥐술", short:"박쥐술", icon:"🦇", cd:12.0 },
   axeThrow:{ name:"도끼 던지기", short:"도끼 던지기", icon:"🪓", cd:12.0 },
   zenonSkill2:{ name:"인간 전차 / 참격 이동", short:"인간 전차 / 참격 이동", icon:"⚔", cd:11.0 },
-  voidWave:{ name:"공허 파동", short:"공허 파동", icon:"💜", cd:12.0 }
+  voidWave:{ name:"공허 파동", short:"공허 파동", icon:"💜", cd:12.0 },
+  lilyBasic:{ name:"물 마법", short:"물 마법", icon:"💧", cd:0 },
+  wave:{ name:"파도", short:"파도", icon:"🌊", cd:12.0 },
+  bubbleOrbit:{ name:"방울방울", short:"방울방울", icon:"🫧", cd:11.0 },
+  waterSpirit:{ name:"물의 정령", short:"물의 정령", icon:"🧚", cd:0 },
+  junbongBasic:{ name:"봉 휘두르기", short:"봉 휘두르기", icon:"🪵", cd:0 },
+  staffFlurry:{ name:"봉 난타", short:"봉 난타", icon:"💥", cd:1.4 },
+  staffPush:{ name:"타구봉법", short:"타구봉법", icon:"🌀", cd:9.5 },
+  beggarEvasion:{ name:"거지 동냥", short:"거지 동냥", icon:"🍚", cd:0 }
 };
 /* 밸런스 (2026-12-22 봇 자동 대전 728판으로 조정: 앵콜·레진·재히 하향,
    폴·제논·타이론·아타칸·미니·칸 상향):
@@ -1271,7 +1280,7 @@ function orbChargeStats(frac){
            splashDmg:Math.round(dmg / 2) };
 }
 /* 큰 군체 곤충 (밀러 액티브 소환수) */
-var MINION_HP = 76, MINION_DAMAGE = 14, MINION_DURATION = 8, MINION_R = 28;
+var MINION_HP = 88, MINION_DAMAGE = 16, MINION_DURATION = 9, MINION_R = 28;
 var MINION_SPEED = 265, MINION_ATTACK_RANGE = 74, MINION_ATTACK_CD = 1.2;
 var SUMMON_MIN_DIST = 80, SUMMON_MAX_DIST = 270, SUMMON_TAP_DIST = 155;
 /* 타이탄 */
@@ -1294,21 +1303,21 @@ var DIVINE_MIN_DIST = 70, DIVINE_MAX_DIST = 340, DIVINE_TAP_DIST = 215;
 var DIVINE_SHIELD_AMOUNT = 20, DIVINE_SHIELD_TIME = 3, DIVINE_SHIELD_INTERNAL_CD = 9;
 var DIVINE_SPEED_MULT = 1.45, DIVINE_SPEED_TIME = 1.4; /* 보호막이 사라지면 속도 1.45배 */
 /* 밀러 */
-var MILLER_BASIC_DAMAGE = 22, MILLER_BASIC_INTERVAL = 0.82;
-var MILLER_BASIC_RANGE = 370, MILLER_BASIC_SPEED = 840, MILLER_BASIC_R = 11;
-var BUG_INTERVAL = 5, BUG_MAX = 2;
-var BUG_HP = 30, BUG_DAMAGE = 6, BUG_R = 13;
+var MILLER_BASIC_DAMAGE = 25, MILLER_BASIC_INTERVAL = 0.78;
+var MILLER_BASIC_RANGE = 390, MILLER_BASIC_SPEED = 880, MILLER_BASIC_R = 11;
+var BUG_INTERVAL = 4.5, BUG_MAX = 2;
+var BUG_HP = 36, BUG_DAMAGE = 7, BUG_R = 13;
 var BUG_SPEED = 305, BUG_ATTACK_RANGE = 48, BUG_ATTACK_CD = 1.3;
-var BUG_EXPLODE_DAMAGE = 13, BUG_EXPLODE_RADIUS = 78; /* 공격받아 죽으면 터져 범위 피해 */
-var BUG_SHIELD_RATIO = 0.32, BUG_SHIELD_RADIUS = 260; /* 가까운 곤충이 직접 피해 32% 대신 받기 */
-var BUG_DEATH_HEAL = 5;                               /* 곤충이 죽으면 밀러 체력 회복 */
+var BUG_EXPLODE_DAMAGE = 16, BUG_EXPLODE_RADIUS = 78; /* 공격받아 죽으면 터져 범위 피해 */
+var BUG_SHIELD_RATIO = 0.36, BUG_SHIELD_RADIUS = 280; /* 가까운 곤충이 직접 피해 36% 대신 받기 */
+var BUG_DEATH_HEAL = 7;                               /* 곤충이 죽으면 밀러 체력 회복 */
 var BUG_CHARGE_TIME = 1.8, BUG_CHARGE_SPEED = 490;    /* 큰 곤충 소환 시 군체 전원 돌진 */
 var BUG_AGGRO_OWNER_DIST = 540, BUG_AGGRO_SELF_DIST = 380; /* 평소에는 밀러 곁을 지킨다 */
 /* 원거리 곤충 (밀러 두 번째 액티브): 멀리서 산성 침을 뱉는다. 큰 곤충보다
    체력이 낮고 한 발 피해도 낮지만, 사거리 안에서 계속 견제한다 */
-var SPIT_BUG_HP = 42, SPIT_BUG_DAMAGE = 9, SPIT_BUG_R = 18;
+var SPIT_BUG_HP = 50, SPIT_BUG_DAMAGE = 11, SPIT_BUG_R = 18;
 var SPIT_BUG_SPEED = 235, SPIT_BUG_RANGE = 340, SPIT_BUG_CD = 1.35;
-var SPIT_BUG_DURATION = 9, BUG_SPIT_SPEED = 760, BUG_SPIT_R = 9;
+var SPIT_BUG_DURATION = 10, BUG_SPIT_SPEED = 760, BUG_SPIT_R = 9;
 /* 폴: 매우 짧은 사거리의 아주 빠른 그림자 단검 + 충전식 순간이동·은신 + 후방 1.7배 */
 var PAUL_BASIC_DAMAGE = 24, PAUL_BASIC_INTERVAL = 0.34; /* 공격력 1.5배(12→18)·공격 속도 약 1.2배(0.40→0.33초) */
 var PAUL_BASIC_RANGE = 98, PAUL_BASIC_LINE_HALF_W = 28;
@@ -1474,6 +1483,33 @@ var ZENON_PARRY_TIME = 0.75, ZENON_PARRY_CD = 8.0;
 var ZENON_TANK_TIME = 0.5, ZENON_TANK_SPEED = 560, ZENON_TANK_DAMAGE = 24, ZENON_TANK_STUN = 0.35; /* 이동 거리 약 280 */
 var ZENON_SLASH_DAMAGE = 38, ZENON_SLASH_RANGE = 270, ZENON_SLASH_HALF_W = 46, ZENON_SLASH_TIME = 0.22;
 var VOID_WAVE_DAMAGE = 26, VOID_WAVE_RADIUS = 190, VOID_WAVE_PUSH_TO = 310, VOID_WAVE_STUN = 0.65;
+/* 릴리(물의 요정): 강에 들어갈 수 있는 유일한 캐릭터. 강 안에서는
+   파도가 더 넓고 강해지고 방울방울이 3개에서 5개로 늘며, 물속에서
+   조금 빠르게 헤엄친다. 대신 체력이 낮아 강 밖에서는 평범한 원거리다.
+   파도는 넓고 짧은 캡슐 판정으로 맞은 상대를 파도 끝까지 밀어내고,
+   미는 도중 벽·엄폐물·아레나 경계에 부딪히면 추가 피해를 준다. */
+var LILY_BASIC_DAMAGE = 20, LILY_BASIC_INTERVAL = 0.72;
+var LILY_BASIC_RANGE = 560, LILY_BASIC_SPEED = 1060, LILY_BASIC_R = 13;
+var WAVE_RANGE = 240, WAVE_HALF_W = 105, WAVE_DAMAGE = 28, WAVE_WALL_DAMAGE = 32;
+var WAVE_RIVER_RANGE = 300, WAVE_RIVER_HALF_W = 135;
+var WAVE_RIVER_DAMAGE = 36, WAVE_RIVER_WALL_DAMAGE = 40;
+var WAVE_PUSH_TIME = 0.5, LILY_RIVER_SPEED_MULT = 1.08;
+var BUBBLE_COUNT = 3, BUBBLE_RIVER_COUNT = 5, BUBBLE_DURATION = 12;
+var BUBBLE_DAMAGE = 10, BUBBLE_SPEED = 990, BUBBLE_R = 10;
+/* 준봉(은둔 고수): 긴 봉으로 거리를 두고 때리는 근접. 봉 난타는
+   최대 10회까지 충전돼 한 번 누르면 충전한 만큼 0.11초 간격으로
+   빠르게 타격하고, 충전은 1.4초마다 1회씩 다시 찬다(사거리는 기본
+   공격보다 조금 짧다). 타구봉법은 상대를 봉 난타 사거리 안쪽 거리로
+   밀거나 끌어당기고 자신도 뒤로 밀려 거리를 벌린다.
+   패시브 거지 동냥: 직접 공격을 20% 확률로 회피한다. */
+var JUNBONG_BASIC_DAMAGE = 26, JUNBONG_BASIC_INTERVAL = 0.72;
+var JUNBONG_BASIC_RANGE = 195, JUNBONG_BASIC_LINE_HALF_W = 30;
+var STAFF_FLURRY_MAX = 10, STAFF_FLURRY_DAMAGE = 7;
+var STAFF_FLURRY_INTERVAL = 0.11, STAFF_FLURRY_RANGE = 175;
+var STAFF_FLURRY_LINE_HALF_W = 34, STAFF_FLURRY_RECHARGE = 1.4;
+var STAFF_PUSH_RANGE = 245, STAFF_PUSH_HALF_ARC = 1.05;
+var STAFF_PUSH_DAMAGE = 12, STAFF_PUSH_TARGET_DIST = 155;
+var JUNBONG_EVASION_CHANCE = 0.20;
 /* 아레나 정중앙 회복 오브: 닿으면 체력 40 회복, 18초 뒤 재생성.
    중앙은 엄폐물이 비어 있어 먹으러 가면 싸움이 붙고, 회복량은
    기본 공격 두 방쯤을 되돌리는 수준이라 쟁탈 가치가 있다. */
@@ -1592,7 +1628,8 @@ function spellById(id){ return SPELLS[id] || SPELLS.flash; }
 function botSpellFor(charId, foeCharId){
   if (foeCharId === "titan") return "flash";
   if (charId === "jaehi" || charId === "ray" || charId === "beach" ||
-      charId === "paul" || charId === "atakan") return "ignite";
+      charId === "paul" || charId === "atakan" || charId === "lily")
+    return "ignite";
   return "flash";
 }
 /* 기본 공격 준비 동작(windup)과 후딜레이(recovery).
@@ -1624,12 +1661,14 @@ var BASIC_MOTION = {
   axe:      { windup:0.07, recovery:0.14, slow:0.14 }, /* 타이론: 짧고 빠른 도끼 */
   shieldBash:{ windup:0.16, recovery:0.24, slow:0.08 }, /* 제논 방패 타격 */
   greatsword:{ windup:0.18, recovery:0.26, slow:0.07 }, /* 제논 대검 */
-  breathRec:{ windup:0,    recovery:0.30, slow:0.10 } /* 아타칸 브레스 발사 후딜 */
+  breathRec:{ windup:0,    recovery:0.30, slow:0.10 }, /* 아타칸 브레스 발사 후딜 */
+  water:    { windup:0.13, recovery:0.20, slow:0.08 }, /* 릴리 물 마법 */
+  staff:    { windup:0.15, recovery:0.22, slow:0.09 }  /* 준봉 봉 휘두르기 */
 };
 var ATK_KINDS = ["sword","arrow","orb","orbBig","punch","slash","thrust",
                  "claw","dagger","elem","grand","scrapPunch","sniper",
                  "orbChargeRec","thrustBig","spear","axe","shieldBash",
-                 "greatsword","breathRec","millerSpit"];
+                 "greatsword","breathRec","millerSpit","water","staff"];
 var REGEN_DELAY = 5, REGEN_RATE = 6;
 /* 액티브 시전 모션: 짧은 준비 동작(windup) 뒤 발동하고 짧은 후딜(recovery)이
    남는다. 준비 중에는 이동이 둔해지고 기본 공격을 쓸 수 없지만, 전체가
@@ -1663,15 +1702,20 @@ var CAST = {
   batForm:{ windup:0.12, recovery:0.16, slow:0.85 },
   axeThrow:{ windup:0.22, recovery:0.24, slow:0.55 },
   zenonSkill2:{ windup:0.16, recovery:0.22, slow:0.65 },
-  voidWave:{ windup:0.24, recovery:0.28, slow:0.5 }
+  voidWave:{ windup:0.24, recovery:0.28, slow:0.5 },
+  wave:{ windup:0.26, recovery:0.30, slow:0.5 },       /* 릴리 파도 */
+  bubbleOrbit:{ windup:0.18, recovery:0.22, slow:0.65 }, /* 릴리 방울방울 */
+  staffFlurry:{ windup:0.12, recovery:0.20, slow:0.5 },  /* 준봉 봉 난타 */
+  staffPush:{ windup:0.16, recovery:0.24, slow:0.6 }     /* 준봉 타구봉법 */
 };
 var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon",
                   "paulBlink","elementSwitch","scrapBoom","oneShot","bloodAwaken",
                   "axeStrike","guardStance","voidChain",
                   "concussion","soulTrap","darkVeil","rockCharge","holyMove","rangedBugSummon",
                   "shadowFlurry","midMagic","scrapUppercut","surprise","batForm",
-                  "axeThrow","zenonSkill2","voidWave"];
-/* 캐릭터는 열세 명. 각 캐릭터의 기본 공격·액티브 1개·패시브 1개가 고정이다. */
+                  "axeThrow","zenonSkill2","voidWave",
+                  "wave","bubbleOrbit","staffFlurry","staffPush"];
+/* 캐릭터는 열다섯 명. 각 캐릭터의 기본 공격·액티브 1개·패시브 1개가 고정이다. */
 var CHARACTERS = [
   { id:"mini",  name:"미니", title:"기사단장",
     basic:"miniBasic", active:"bigswing", active2:"concussion", passive:"stunStrike",
@@ -1690,7 +1734,7 @@ var CHARACTERS = [
     color:"#f4f8ff", dark:"#54698c", accent:"#ffd60a", shape:"khan", speed:1.03, maxHp:220, defense:0.08, radius:25 },
   { id:"miller", name:"밀러", title:"군체의 왕",
     basic:"millerBasic", active:"bigBugSummon", active2:"rangedBugSummon", passive:"swarm",
-    color:"#00b84f", dark:"#022c16", accent:"#b6ff2e", shape:"miller", speed:1.06, maxHp:174, defense:0.04, radius:23 },
+    color:"#00b84f", dark:"#022c16", accent:"#b6ff2e", shape:"miller", speed:1.06, maxHp:184, defense:0.04, radius:23 },
   { id:"paul", name:"폴", title:"그림자 암살자",
     basic:"paulBasic", active:"paulBlink", active2:"shadowFlurry", passive:"backstab",
     color:"#252d42", dark:"#02040a", accent:"#b18cff", shape:"paul", speed:1.2, maxHp:204, defense:0.06, radius:23 },
@@ -1711,7 +1755,13 @@ var CHARACTERS = [
     color:"#9fb2c8", dark:"#232f42", accent:"#e8c476", shape:"zenon", speed:1.0, maxHp:228, defense:0.12, radius:27 },
   { id:"atakan", name:"아타칸", title:"공허의 주인",
     basic:"atakanBasic", active:"voidChain", active2:"voidWave", passive:"voidClone",
-    color:"#7c3aed", dark:"#1e0a3d", accent:"#e879f9", shape:"atakan", speed:1.02, maxHp:154, defense:0.03, radius:27 }
+    color:"#7c3aed", dark:"#1e0a3d", accent:"#e879f9", shape:"atakan", speed:1.02, maxHp:154, defense:0.03, radius:27 },
+  { id:"lily", name:"릴리", title:"물의 요정",
+    basic:"lilyBasic", active:"wave", active2:"bubbleOrbit", passive:"waterSpirit",
+    color:"#38bdf8", dark:"#075985", accent:"#bae6fd", shape:"lily", speed:1.02, maxHp:122, defense:0.03, radius:24 },
+  { id:"junbong", name:"준봉", title:"은둔 고수",
+    basic:"junbongBasic", active:"staffFlurry", active2:"staffPush", passive:"beggarEvasion",
+    color:"#78716c", dark:"#292524", accent:"#facc15", shape:"junbong", speed:1.09, maxHp:196, defense:0.04, radius:24 }
 ];
 var CHARACTER_BY_ID = {};
 CHARACTERS.forEach(function(c, idx){ c.index = idx; CHARACTER_BY_ID[c.id] = c; });
@@ -1758,7 +1808,7 @@ function playerRadius(p){
 function isMeleeChar(id){
   return id === "mini" || id === "titan" || id === "khan" ||
          id === "paul" || id === "jetty" || id === "lejin" ||
-         id === "taikan" || id === "zenon";
+         id === "taikan" || id === "zenon" || id === "junbong";
 }
 /* 기본 공격 사거리(캐릭터 중심 기준)의 단일 기준. 조준선 길이·봇 발사
    판단·투사체 도달 거리가 모두 이 값을 공유해 서로 어긋나지 않는다.
@@ -1779,6 +1829,8 @@ function basicRangeFor(charId){
     case "taikan": return TAIKAN_BASIC_RANGE;
     case "zenon": return ZENON_BASH_RANGE;
     case "atakan": return BREATH_RANGE;
+    case "lily": return LILY_BASIC_RANGE;
+    case "junbong": return JUNBONG_BASIC_RANGE;
     default: return ARROW_RANGE;
   }
 }
@@ -1793,6 +1845,7 @@ function basicLineHalfWFor(charId, thrust){
     case "lejin": return LEJIN_BASIC_LINE_HALF_W;
     case "taikan": return TAIKAN_BASIC_LINE_HALF_W;
     case "zenon": return ZENON_BASH_LINE_HALF_W;
+    case "junbong": return JUNBONG_BASIC_LINE_HALF_W;
     default: return 0;
   }
 }
@@ -1910,6 +1963,21 @@ function updateBushStealth(dt){
 function zenonSwordForm(p){
   return !!p && p.char === "zenon" && (p.swordT || 0) > 0;
 }
+/* 릴리 패시브 물의 정령: 강물 안(다리 위 제외)에 있는지와,
+   그에 따라 달라지는 파도·방울방울 수치의 단일 기준 */
+function lilyInRiver(p){
+  return !!p && p.char === "lily" && inRiver(p.x, p.y);
+}
+function waveStatsFor(p){
+  return lilyInRiver(p)
+    ? { range:WAVE_RIVER_RANGE, halfW:WAVE_RIVER_HALF_W,
+        dmg:WAVE_RIVER_DAMAGE, wallDmg:WAVE_RIVER_WALL_DAMAGE, river:true }
+    : { range:WAVE_RANGE, halfW:WAVE_HALF_W,
+        dmg:WAVE_DAMAGE, wallDmg:WAVE_WALL_DAMAGE, river:false };
+}
+function bubbleMaxFor(p){
+  return lilyInRiver(p) ? BUBBLE_RIVER_COUNT : BUBBLE_COUNT;
+}
 /* 캐릭터 선택 화면 기본 스탯: 실제 게임 상수와 같은 값을 보여준다.
    공격력은 기본 공격 한 방 피해, 공격 속도는 한 번 공격하는 간격이다 */
 function characterStats(c){
@@ -1936,6 +2004,9 @@ function characterStats(c){
                              ZENON_SWORD_INTERVAL.toFixed(2); break;
     case "atakan": atk = BREATH_DAMAGE;
                    interval = BREATH_INTERVAL; break;
+    case "lily": atk = LILY_BASIC_DAMAGE; interval = LILY_BASIC_INTERVAL; break;
+    case "junbong": atk = JUNBONG_BASIC_DAMAGE;
+                    interval = JUNBONG_BASIC_INTERVAL; break;
     default: atk = "-"; interval = "-";
   }
   return { hp:c.maxHp, atk:String(atk),
@@ -1953,6 +2024,8 @@ function skillDistRange(charId){
     return [PAUL_BLINK_MIN_DIST, PAUL_BLINK_MAX_DIST, PAUL_BLINK_TAP_DIST];
   if (charId === "atakan")
     return [80, VOID_CHAIN_RANGE, 320]; /* 사슬은 방향 스킬이라 거리는 표시용 */
+  if (charId === "lily") return [80, WAVE_RIVER_RANGE, WAVE_RANGE];
+  if (charId === "junbong") return [80, STAFF_FLURRY_RANGE, STAFF_FLURRY_RANGE];
   /* 레이 흑마법 폭발·비치 원소 전환·제티 자폭·레진 피의 진노은 방향/거리 값을 쓰지 않는다 */
   return [80, 270, 155];
 }
@@ -1973,6 +2046,8 @@ function skill2DistRange(charId){
   if (charId === "taikan") return [AXE_THROW_MIN_DIST, AXE_THROW_MAX_DIST, AXE_THROW_TAP_DIST];
   if (charId === "zenon") return [80, ZENON_SLASH_RANGE, ZENON_SLASH_RANGE];
   if (charId === "atakan") return [40, VOID_WAVE_RADIUS, VOID_WAVE_RADIUS];
+  if (charId === "lily") return [40, 120, 120]; /* 방울방울은 방향·거리 값을 쓰지 않는다 */
+  if (charId === "junbong") return [80, STAFF_PUSH_RANGE, STAFF_PUSH_RANGE];
   return [80, 270, 155];
 }
 function tapSkill2Dist(charId){ return skill2DistRange(charId)[2]; }
@@ -2254,6 +2329,11 @@ function makePlayer(i){
            dashT:0, dashVx:0, dashVy:0, bugT:BUG_INTERVAL,
            flurryT:0, flurryTickT:0, flurryHitDone:false, uppercutT:0, uppercutReady:false,
            launchT:0, batT:0, crownT:0,
+           bubbleCount:0, bubbleT:0, riverWas:false,
+           wavePushT:0, wavePushVx:0, wavePushVy:0, wavePushBy:-1, waveWallDmg:0,
+           staffCharges:STAFF_FLURRY_MAX, staffChargeT:0,
+           staffFlurryLeft:0, staffFlurryT:0,
+           staffFlurryAngle:SPAWN_ANGLES[i], staffFlurryAuto:false,
            parryT:0, tankT:0, tankHitDone:false, slowMult:1,
            rockChargeT:0, rockChargeAngle:0, rockChargeHitDone:false,
            airT:0, airDur:0, airKind:"", airAngle:0,
@@ -2302,6 +2382,11 @@ function resetSkillState(p){
   p.dashT = 0; p.dashVx = 0; p.dashVy = 0; p.bugT = BUG_INTERVAL;
   p.flurryT = 0; p.flurryTickT = 0; p.flurryHitDone = false; p.uppercutT = 0; p.uppercutReady = false;
   p.launchT = 0; p.batT = 0; p.crownT = 0;
+  p.bubbleCount = 0; p.bubbleT = 0; p.riverWas = false;
+  p.wavePushT = 0; p.wavePushVx = 0; p.wavePushVy = 0;
+  p.wavePushBy = -1; p.waveWallDmg = 0;
+  p.staffCharges = STAFF_FLURRY_MAX; p.staffChargeT = 0;
+  p.staffFlurryLeft = 0; p.staffFlurryT = 0; p.staffFlurryAuto = false;
   p.parryT = 0; p.tankT = 0; p.tankHitDone = false; p.slowMult = 1;
   p.rockChargeT = 0; p.rockChargeAngle = p.angle; p.rockChargeHitDone = false;
   p.airT = 0; p.airDur = 0; p.airKind = ""; p.airAngle = 0;
@@ -2479,7 +2564,9 @@ function collideWalls(p, radius){
       }
     }
   }
-  if (!((p.batT || 0) > 0)) collideRiver(p, R); /* 강물 진입 차단 (다리로만 건넌다). 박쥐는 강 위를 날아 건넌다 */
+  /* 강물 진입 차단 (다리로만 건넌다). 박쥐는 강 위를 날고,
+     릴리는 물의 정령이라 강물에 그대로 들어갈 수 있다 */
+  if (!((p.batT || 0) > 0) && p.char !== "lily") collideRiver(p, R);
   /* 폭발 통도 몸으로 통과할 수 없다 (터진 통은 통과 가능) */
   if (sim && sim.barrels){
     for (var bi=0; bi<sim.barrels.length; bi++){
@@ -2538,6 +2625,8 @@ function movePlayer(p, input, dt){
   if ((p.uppercutT || 0) > 0) spd *= UPPERCUT_SPEED_MULT; /* 고철 어퍼컷 가속 */
   if ((p.flurryT || 0) > 0) spd *= 1.08; /* 그림자 난무 중에도 움직일 수 있다 */
   if ((p.batT || 0) > 0) spd *= BAT_SPEED_MULT; /* 박쥐술: 매우 빠른 비행 */
+  if (lilyInRiver(p)) spd *= LILY_RIVER_SPEED_MULT; /* 릴리: 물속에서 헤엄치듯 빨라진다 */
+  if ((p.staffFlurryLeft || 0) > 0) spd *= 0.45; /* 봉 난타 중에는 느리게 움직인다 */
   if ((p.poisonT || 0) > 0) spd *= POISON_SLOW_MULT; /* 재히 독 약한 슬로우 */
   if (p.rootT > 0 || (p.stunT || 0) > 0 || (p.launchT || 0) > 0){ mx = 0; my = 0; } /* 속박·기절·에어본: 이동 불가 */
   var tx = mx*spd, ty = my*spd;
@@ -3004,7 +3093,8 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
      투사체 판정 쪽에서 처리한다 */
   var meleeKinds = {sword:1,bigswing:1,punch:1,slash:1,thrust:1,claw:1,
     dagger:1,scrapPunch:1,spear:1,axe:1,axeSpin:1,axeDash:1,shieldBash:1,
-    greatsword:1,zenonSlash:1,shadowFlurry:1,voidWave:1,zenonTank:1};
+    greatsword:1,zenonSlash:1,shadowFlurry:1,voidWave:1,zenonTank:1,
+    staff:1,staffFlurry:1,staffPush:1,wave:1};
   if (!dotTick && attackerIdx !== targetIdx && !(opts && opts.source) &&
       (target.parryT || 0) > 0 && opts && meleeKinds[opts.kind]){
     target.parryT = 0;
@@ -3016,6 +3106,27 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
      방어력·보호막·군체 대신받기를 무시해 누구든 3발이면 죽는다 */
   var sniperHit = !dotTick && !(opts && opts.source) &&
     attackerIdx !== targetIdx && opts && opts.kind === "sniper";
+  /* 준봉 패시브 거지 동냥: 직접 공격을 20% 확률로 회피한다.
+     지속 피해 틱·구역 피해(opts.source)·앵콜 저격(누구든 3발 규칙)은
+     회피할 수 없고, 기절·속박·에어본 중에도 피하지 못한다.
+     회피하면 부가 효과(독·기절 등)도 붙지 않고 옆으로 살짝 비킨다. */
+  if (!dotTick && !sniperHit && target.char === "junbong" &&
+      attackerIdx !== targetIdx && !(opts && opts.source) &&
+      (target.stunT || 0) <= 0 && (target.rootT || 0) <= 0 &&
+      (target.launchT || 0) <= 0 &&
+      Math.random() < JUNBONG_EVASION_CHANCE){
+    var evFromX = (opts && opts.fromX !== undefined) ? opts.fromX
+      : (attacker ? attacker.x : target.x);
+    var evFromY = (opts && opts.fromY !== undefined) ? opts.fromY
+      : (attacker ? attacker.y : target.y);
+    var evAng = Math.atan2(target.y-evFromY, target.x-evFromX) +
+      (Math.random() < 0.5 ? 1 : -1) * (Math.PI/2 + (Math.random()-0.5)*0.5);
+    target.vx += Math.cos(evAng)*300;
+    target.vy += Math.sin(evAng)*300;
+    pushEvent({t:"evade", x:target.x, y:target.y, who:targetIdx,
+               by:attackerIdx, angle:evAng});
+    return 0;
+  }
   if (sniperHit)
     dmg = Math.ceil(maxHpForPlayer(target) * SNIPER_DAMAGE_FRAC);
   /* 방어력: 캐릭터마다 받는 직접 피해가 줄어든다 (반올림, 최소 1).
@@ -3272,7 +3383,7 @@ function applyStun(targetIdx, attackerIdx, hx, hy, dur){
     target.breathRegenDelayT = BREATH_RECHARGE_DELAY;
     pushEvent({t:"breathCancel", x:target.x, y:target.y, who:targetIdx});
   }
-  target.flurryT = 0; target.tankT = 0;
+  target.flurryT = 0; target.tankT = 0; target.staffFlurryLeft = 0; /* 봉 난타는 기절하면 끊긴다 */
   pushEvent({t:"stun", x:hx, y:hy, who:targetIdx, by:attackerIdx,
              dur:stunDur, fresh:fresh?1:0});
 }
@@ -3297,6 +3408,7 @@ function applyLaunch(targetIdx, attackerIdx, hx, hy, dur){
   if ((target.guardT || 0) > 0) return;
   if (statusImmune(target)){ pushImmuneEvent(targetIdx, attackerIdx, hx, hy, "launch"); return; }
   target.launchT = Math.max(target.launchT || 0, dur || UPPERCUT_LAUNCH);
+  target.staffFlurryLeft = 0; /* 봉 난타는 에어본에도 끊긴다 */
   target.vx *= 0.15; target.vy *= 0.15; target.dashT = 0;
   if (target.castT > 0){ target.castT = 0; target.castKind = ""; target.castFired = false; target.skillLockT = 0; }
   if (target.atkT > 0){ target.atkT = 0; target.atkKind = ""; target.atkFired = false; }
@@ -3369,7 +3481,7 @@ function tryUseSpell(i, input){
       : (len(mx,my) > 0.15 ? Math.atan2(my,mx) : p.angle);
     var fromX = p.x, fromY = p.y;
     var pos = resolveTargetPos(p.x, p.y, angle, FLASH_DIST, 0, FLASH_DIST,
-                               playerRadius(p), false);
+                               playerRadius(p), false, p.char === "lily");
     if (p.charging){
       p.charging = false; p.chargeT = 0; p.skillLockT = 0;
       p.skillCd = SKILLS.chargeOrb.cd;
@@ -4140,6 +4252,45 @@ function shootMillerSpit(i, angle){
   pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:0, angle:angle,
              kind:"acidSpit"});
 }
+/* 릴리 기본 공격 물 마법 + 방울방울 물방울: 물방울은 기본 공격마다
+   1개씩 각도를 살짝 틀어 함께 나가 추가 피해를 입힌다 */
+function shootWater(i, angle){
+  var p = sim.players[i];
+  var off = playerRadius(p)+LILY_BASIC_R+2;
+  var sp = projectileSpawnPos(i,p.x,p.y,angle,off,LILY_BASIC_R);
+  sim.bullets.push({ x:sp.x, y:sp.y,
+                     vx:Math.cos(angle)*LILY_BASIC_SPEED,
+                     vy:Math.sin(angle)*LILY_BASIC_SPEED, owner:i,
+                     life:projLife(LILY_BASIC_RANGE, sp.dist, LILY_BASIC_SPEED),
+                     pierce:false, big:false, dmg:LILY_BASIC_DAMAGE,
+                     kind:"water", r:LILY_BASIC_R });
+  pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:0, angle:angle,
+             kind:"water"});
+}
+function shootBubble(i, angle){
+  var p = sim.players[i];
+  var off = playerRadius(p)+BUBBLE_R+4;
+  var sp = projectileSpawnPos(i,p.x,p.y,angle,off,BUBBLE_R);
+  sim.bullets.push({ x:sp.x, y:sp.y,
+                     vx:Math.cos(angle)*BUBBLE_SPEED,
+                     vy:Math.sin(angle)*BUBBLE_SPEED, owner:i,
+                     life:projLife(LILY_BASIC_RANGE, sp.dist, BUBBLE_SPEED),
+                     pierce:false, big:false, dmg:BUBBLE_DAMAGE,
+                     kind:"bubble", r:BUBBLE_R });
+  pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:0, angle:angle,
+             kind:"bubble"});
+}
+/* 준봉 봉 난타 한 타: 자동 조준이면 상대 방향을 따라가고,
+   수동 조준이면 정한 방향 그대로 빠르게 찌른다 */
+function staffFlurryStrike(i){
+  var p = sim.players[i], foe = sim.players[1-i];
+  if (p.staffFlurryAuto && foe.alive && foe.stealthT <= 0)
+    p.staffFlurryAngle = Math.atan2(foe.y-p.y, foe.x-p.x);
+  p.angle = p.staffFlurryAngle;
+  return meleeAttack(i, STAFF_FLURRY_RANGE, 0, STAFF_FLURRY_DAMAGE,
+                     "staffFlurry", false, STAFF_FLURRY_LINE_HALF_W,
+                     { knockScale:0.22 });
+}
 /* 앵콜 저격 탄환: 매우 빠른 탄환 한 발. 상대 캐릭터에게는 최대
    체력의 1/3 피해를 입히고(damagePlayer에서 계산), 발사 반동으로
    몸이 뒤로 밀린다. 기사·적 타워에 막힌다 */
@@ -4346,7 +4497,7 @@ function explodeChargedOrb(bl, directPlayer, directMinion){
 }
 /* 목표 위치: 자동 조준 방향·거리로 정하되 아레나 안으로 자르고,
    allowObstacle가 아니면 엄폐물 밖으로 보정한다 (소환·착지 위치). */
-function resolveTargetPos(x, y, angle, dist, minDist, maxDist, radius, allowObstacle){
+function resolveTargetPos(x, y, angle, dist, minDist, maxDist, radius, allowObstacle, allowRiver){
   dist = clamp(isFinite(dist) ? dist : (minDist+maxDist)/2, minDist, maxDist);
   function clampPt(px, py){
     var pt = { x:px, y:py };
@@ -4357,7 +4508,7 @@ function resolveTargetPos(x, y, angle, dist, minDist, maxDist, radius, allowObst
     return allowObstacle ||
       (!pointInObstacle(pt.x, pt.y, radius-4) &&
        !pointInVoid(pt.x, pt.y, radius-4) &&
-       !pointInRiver(pt.x, pt.y, radius));
+       (allowRiver || !pointInRiver(pt.x, pt.y, radius)));
   }
   var t = clampPt(x + Math.cos(angle)*dist, y + Math.sin(angle)*dist);
   if (okPt(t)) return t;
@@ -4465,6 +4616,7 @@ function autoSkillAim(i, fallbackAngle){
    남아 있으면 다른 스킬은 나가지 않는다. 화면 표시는 따로 하지 않는다. */
 function skillMotionBusy(p){
   return p.castT > 0 || p.charging || p.airT > 0 || (p.skillLockT || 0) > 0 ||
+         (p.staffFlurryLeft || 0) > 0 || /* 봉 난타 중에는 다른 스킬이 나가지 않는다 */
          (p.batT || 0) > 0; /* 박쥐인 동안에는 다른 스킬이 나가지 않는다 */
 }
 function tryUseSkill(i, aimAngle, skillDist, autoAim){
@@ -4489,6 +4641,8 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
     revealFromBush(p);
   /* 폴 그림자 순간이동은 쿨타임 대신 충전 횟수를 쓴다 */
   if (p.active === "paulBlink" && p.skillCharges <= 0) return false;
+  /* 준봉 봉 난타는 쿨타임 대신 충전 횟수를 쓴다 */
+  if (p.active === "staffFlurry" && (p.staffCharges || 0) <= 0) return false;
   /* 레이 흑마법 폭발은 자동 조준하지 않는다: 드래그 방향,
      드래그하지 않았으면 현재 조준 방향으로만 쏜다 */
   if (autoAim && p.active !== "chargeOrb"){
@@ -4512,6 +4666,8 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
     p.skillCharges -= 1;
     if (p.skillChargeT <= 0) p.skillChargeT = PAUL_BLINK_RECHARGE;
     p.skillCd = 0;
+  } else if (p.active === "staffFlurry"){
+    p.skillCd = 0; /* 충전은 발동 순간 한 번에 소모한다 */
   } else if (p.active === "guardStance" && zenonSwordForm(p)){
     p.skillCd = ZENON_PARRY_CD; /* 검 상태 패링은 방패 상태보다 빨리 돈다 */
   } else if (p.active === "axeStrike" && (p.axeStage || 0) === 0){
@@ -4748,6 +4904,48 @@ function executeSkill2(i){
       if (md <= VOID_WAVE_RADIUS + minionRadius(wm)){
         wm.vx = mdx/md * 520; wm.vy = mdy/md * 520;
         wm.stunT = Math.max(wm.stunT || 0, VOID_WAVE_STUN);
+      }
+    }
+  } else if (p.active2 === "bubbleOrbit"){
+    /* 방울방울: 몸 주위를 도는 물방울을 만든다. 강 안이면 5개,
+       밖이면 3개. 다시 쓰면 개수가 새로 채워진다 */
+    p.bubbleCount = bubbleMaxFor(p);
+    p.bubbleT = BUBBLE_DURATION;
+    pushEvent({t:"bubbleCast", x:p.x, y:p.y, who:i,
+               count:p.bubbleCount, river:lilyInRiver(p) ? 1 : 0});
+  } else if (p.active2 === "staffPush"){
+    /* 타구봉법: 사거리 안 상대를 봉 난타 사거리 안쪽 거리로
+       밀거나 끌어당기고, 자신도 반대쪽으로 밀려 거리를 벌린다.
+       빗나가도 자신은 뒤로 물러나므로 도주에도 쓸 수 있다 */
+    var pushFoe = sim.players[1-i];
+    var pushRes = meleeAttack(i, STAFF_PUSH_RANGE, STAFF_PUSH_HALF_ARC,
+                              STAFF_PUSH_DAMAGE, "staffPush", true, 0,
+                              { knockScale:0 });
+    p.vx -= Math.cos(p.angle)*430;
+    p.vy -= Math.sin(p.angle)*430;
+    pushEvent({t:"staffPush", x:p.x, y:p.y, who:i, angle:p.angle,
+               hit:pushRes.playerRes === 1 ? 1 : 0});
+    if (pushRes.playerRes === 1 && pushFoe.alive &&
+        !statusImmune(pushFoe)){
+      var pfDx = pushFoe.x-p.x, pfDy = pushFoe.y-p.y;
+      var pfD = len(pfDx, pfDy) || 1;
+      var pfDelta = STAFF_PUSH_TARGET_DIST - pfD;
+      var pfPower = clamp(pfDelta*7.5, -620, 620);
+      if (Math.abs(pfPower) < 190)
+        pfPower = (pfDelta >= 0 ? 1 : -1) * 190;
+      pushFoe.vx += pfDx/pfD*pfPower;
+      pushFoe.vy += pfDy/pfD*pfPower;
+      pushFoe.dashT = 0;
+    }
+    if (sim.phase === "playing"){
+      var pushMins = foeMinionsOf(i).filter(function(m){
+        return len(m.x-p.x, m.y-p.y) <= STAFF_PUSH_RANGE + minionRadius(m);
+      });
+      for (var pmi=0; pmi<pushMins.length; pmi++){
+        var pmDx = pushMins[pmi].x-p.x, pmDy = pushMins[pmi].y-p.y;
+        var pmD = len(pmDx, pmDy) || 1;
+        pushMins[pmi].vx += pmDx/pmD*420;
+        pushMins[pmi].vy += pmDy/pmD*420;
       }
     }
   } else if (p.active2 === "rangedBugSummon"){
@@ -4988,6 +5186,61 @@ function executeSkill(i){
     }
   } else if (p.active === "voidChain"){
     shootVoidChain(i, p.angle);
+  } else if (p.active === "wave"){
+    /* 파도: 넓고 짧은 캡슐 판정. 맞은 상대는 파도 끝까지 부드럽게
+       밀려나고, 미는 도중 벽·엄폐물·아레나 경계에 부딪히면
+       추가 피해를 입는다(stepWavePush). 강 안에서는 강화된다 */
+    var ws = waveStatsFor(p);
+    var waveFoe = sim.players[1-i];
+    var waveUx = Math.cos(p.angle), waveUy = Math.sin(p.angle);
+    var waveProj = waveFoe.alive
+      ? (waveFoe.x-p.x)*waveUx + (waveFoe.y-p.y)*waveUy : 0;
+    var waveRes = meleeAttack(i, ws.range, 0, ws.dmg, "wave", true,
+                              ws.halfW, { knockScale:0 });
+    pushEvent({t:"wave", x:p.x, y:p.y, who:i, angle:p.angle,
+               range:ws.range, halfW:ws.halfW, river:ws.river ? 1 : 0,
+               hit:waveRes.playerRes === 1 ? 1 : 0});
+    if (waveRes.playerRes === 1 && waveFoe.alive &&
+        !statusImmune(waveFoe)){
+      var waveNeed = clamp(ws.range - waveProj, 80, ws.range);
+      var waveSpeed = waveNeed / 0.34;
+      waveFoe.wavePushT = WAVE_PUSH_TIME;
+      waveFoe.wavePushVx = waveUx*waveSpeed;
+      waveFoe.wavePushVy = waveUy*waveSpeed;
+      waveFoe.wavePushBy = i;
+      waveFoe.waveWallDmg = ws.wallDmg;
+      waveFoe.dashT = 0;
+    }
+    if (sim.phase === "playing"){
+      var waveMins = foeMinionsOf(i).filter(function(m){
+        var mProj = (m.x-p.x)*waveUx + (m.y-p.y)*waveUy;
+        var mPerp = Math.abs((m.x-p.x)*-waveUy + (m.y-p.y)*waveUx);
+        return mProj > -20 && mProj < ws.range + minionRadius(m) &&
+               mPerp <= ws.halfW + minionRadius(m);
+      });
+      for (var wmi=0; wmi<waveMins.length; wmi++){
+        waveMins[wmi].vx += waveUx*640;
+        waveMins[wmi].vy += waveUy*640;
+      }
+    }
+  } else if (p.active === "staffFlurry"){
+    /* 봉 난타: 충전한 횟수만큼 0.11초 간격으로 빠르게 타격한다.
+       첫 타는 바로 나가고 나머지는 stepSim에서 이어진다 */
+    var flurryN = Math.max(0, p.staffCharges || 0);
+    p.staffCharges = 0;
+    p.staffChargeT = STAFF_FLURRY_RECHARGE;
+    p.staffFlurryLeft = flurryN;
+    p.staffFlurryAngle = p.angle;
+    p.staffFlurryAuto = !!p.castAuto;
+    p.skillLockT = Math.max(p.skillLockT || 0,
+                            flurryN*STAFF_FLURRY_INTERVAL + 0.16);
+    pushEvent({t:"staffFlurryStart", x:p.x, y:p.y, who:i,
+               angle:p.angle, count:flurryN});
+    if (flurryN > 0){
+      p.staffFlurryLeft -= 1;
+      p.staffFlurryT = STAFF_FLURRY_INTERVAL;
+      staffFlurryStrike(i);
+    }
   } else if (p.active === "divine"){
     /* 칸 신벌: 조준 위치에 예고 X가 뜨고, 잠시 뒤 빛광선이 떨어진다 */
     var dpos = resolveTargetPos(p.x, p.y, p.angle, skillDist,
@@ -5869,6 +6122,8 @@ function basicAttackPlan(p){
       ? { kind:"greatsword", interval:ZENON_SWORD_INTERVAL }
       : { kind:"shieldBash", interval:ZENON_BASH_INTERVAL };
     case "atakan": return { kind:"breathRec", interval:BREATH_INTERVAL };
+    case "lily": return { kind:"water", interval:LILY_BASIC_INTERVAL };
+    case "junbong": return { kind:"staff", interval:JUNBONG_BASIC_INTERVAL };
     default: return { kind:"arrow", interval:ARROW_INTERVAL };
   }
 }
@@ -5966,6 +6221,19 @@ function executeBasic(i){
     meleeAttack(i, ZENON_SWORD_RANGE, 0,
                 ZENON_SWORD_DAMAGE, "greatsword", true,
                 ZENON_SWORD_LINE_HALF_W, { knockScale:1.1 });
+  } else if (kind === "water"){
+    shootWater(i, p.angle);
+    /* 방울방울: 물방울이 남아 있으면 1개가 각도를 살짝 틀어 함께 나간다 */
+    if ((p.bubbleCount || 0) > 0){
+      var bubbleOff = (p.bubbleCount % 2 === 0 ? 1 : -1) * 0.07;
+      p.bubbleCount -= 1;
+      if (p.bubbleCount <= 0) p.bubbleT = 0;
+      shootBubble(i, p.angle + bubbleOff);
+    }
+  } else if (kind === "staff"){
+    meleeAttack(i, JUNBONG_BASIC_RANGE, 0, JUNBONG_BASIC_DAMAGE,
+                "staff", false, JUNBONG_BASIC_LINE_HALF_W,
+                { knockScale:0.7 });
   } else if (kind === "sniper"){
     shootSniper(i, p.atkAngle);
   } else {
@@ -5974,6 +6242,36 @@ function executeBasic(i){
   }
 }
 
+/* 파도에 밀려나는 중: 전용 속도로 부드럽게 이동하다가 벽·엄폐물·
+   아레나 경계에 닿으면 추가 피해를 입고 멈춘다. 강 둑은 벽으로
+   치지 않아 강을 가로질러 밀려날 수 있다. 반환값: 판 종료 여부 */
+function stepWavePush(i, dt){
+  var p = sim.players[i];
+  if ((p.wavePushT || 0) <= 0 || !p.alive) return false;
+  p.wavePushT -= dt;
+  var vx = p.wavePushVx || 0, vy = p.wavePushVy || 0;
+  var spd = len(vx, vy);
+  if (spd < 1){ p.wavePushT = 0; return false; }
+  var ux = vx/spd, uy = vy/spd;
+  var step = spd * dt;
+  var wallDist = rayObstacleDist(p.x, p.y, Math.atan2(uy, ux),
+                                 step + playerRadius(p), 0);
+  if (wallDist <= playerRadius(p) + step){
+    var by = p.wavePushBy, wallDmg = p.waveWallDmg || 0;
+    p.wavePushT = 0; p.wavePushVx = 0; p.wavePushVy = 0; p.wavePushBy = -1;
+    p.vx *= 0.25; p.vy *= 0.25;
+    pushEvent({t:"waveWall", x:p.x, y:p.y, who:i, by:by,
+               angle:Math.atan2(uy, ux), dmg:wallDmg});
+    if (by >= 0 && wallDmg > 0)
+      return damagePlayer(i, by, wallDmg, p.x, p.y,
+                          {kind:"waveWall", knock:0}) === 2;
+    return false;
+  }
+  p.x += vx*dt; p.y += vy*dt;
+  collideWalls(p, playerRadius(p));
+  if (p.wavePushT <= 0){ p.wavePushVx = 0; p.wavePushVy = 0; p.wavePushBy = -1; }
+  return false;
+}
 /* 공허의 속박 연결 진행: 2초를 버티면 속박+추가 피해.
    연결 거리 밖으로 벗어나거나 한쪽이 죽으면 끊긴다. */
 function stepVoidChain(dt){
@@ -6112,6 +6410,56 @@ function stepSim(dt){
       }
     }
     p.skillLockT = Math.max(0, (p.skillLockT || 0)-dt);
+    /* 릴리 방울방울 지속시간 + 강 진입 시 물방울 5개로 보충 */
+    if (p.char === "lily" && p.alive){
+      var lilyRiverNow = lilyInRiver(p);
+      if (lilyRiverNow && !p.riverWas){
+        pushEvent({t:"riverEnter", x:p.x, y:p.y, who:i});
+        if ((p.bubbleCount || 0) > 0 && p.bubbleCount < BUBBLE_RIVER_COUNT){
+          p.bubbleCount = BUBBLE_RIVER_COUNT;
+          p.bubbleT = Math.max(p.bubbleT || 0, BUBBLE_DURATION*0.6);
+          pushEvent({t:"bubbleBoost", x:p.x, y:p.y, who:i,
+                     count:p.bubbleCount});
+        }
+      }
+      p.riverWas = lilyRiverNow;
+      if ((p.bubbleCount || 0) > 0){
+        p.bubbleT = Math.max(0, (p.bubbleT || 0) - dt);
+        if (p.bubbleT <= 0){
+          p.bubbleCount = 0;
+          pushEvent({t:"bubbleExpire", x:p.x, y:p.y, who:i});
+        }
+      }
+    }
+    /* 준봉 봉 난타 충전 회복 + 연속 타격 진행 */
+    if (p.char === "junbong" && p.alive){
+      if ((p.staffFlurryLeft || 0) > 0){
+        if ((p.stunT || 0) > 0 || (p.rootT || 0) > 0 ||
+            (p.launchT || 0) > 0){
+          p.staffFlurryLeft = 0;
+        } else {
+          p.staffFlurryT = (p.staffFlurryT || 0) - dt;
+          while (p.staffFlurryT <= 0 && p.staffFlurryLeft > 0){
+            p.staffFlurryLeft -= 1;
+            p.staffFlurryT += STAFF_FLURRY_INTERVAL;
+            staffFlurryStrike(i);
+            if (sim.phase !== "playing") return;
+          }
+        }
+      }
+      if ((p.staffCharges || 0) < STAFF_FLURRY_MAX &&
+          (p.staffFlurryLeft || 0) <= 0){
+        p.staffChargeT = Math.max(0, (p.staffChargeT || 0) - dt);
+        if (p.staffChargeT <= 0){
+          p.staffCharges = Math.min(STAFF_FLURRY_MAX,
+                                     (p.staffCharges || 0) + 1);
+          p.staffChargeT = p.staffCharges < STAFF_FLURRY_MAX
+            ? STAFF_FLURRY_RECHARGE : 0;
+          if (p.staffCharges >= STAFF_FLURRY_MAX)
+            pushEvent({t:"staffChargeFull", x:p.x, y:p.y, who:i});
+        }
+      }
+    }
     p.blindT = Math.max(0, (p.blindT || 0)-dt);
     p.spellCd = Math.max(0, (p.spellCd || 0)-dt);
     p.divineShieldCdT = Math.max(0, p.divineShieldCdT-dt);
@@ -6422,6 +6770,7 @@ function stepSim(dt){
     if (inputs[i].aimActive && isFinite(inputs[i].aim))
       p.aimHoldAngle = inputs[i].aim;
     movePlayer(p, inputs[i], dt);
+    if (stepWavePush(i, dt)) return; /* 파도 벽 충돌로 판이 끝난 경우 */
     var skillPressed = !!inputs[i].skill;
     /* 입력 버퍼: 쿨타임·후딜·기절이 끝나기 직전에 누른 액티브를
        0.18초까지 기억해 바로 이어지게 한다 (씹히는 느낌 제거).
@@ -6536,6 +6885,7 @@ function stepSim(dt){
     if (p.char === "encore" && wantFire && isFinite(p.aimHoldAngle))
       p.angle = p.aimHoldAngle;
     if (wantFire && p.fireCd <= 0 && p.atkT <= 0 && p.stunT <= 0 && !p.charging &&
+        (p.staffFlurryLeft || 0) <= 0 && /* 봉 난타 중에는 기본 공격 불가 */
         (p.batT || 0) <= 0 && /* 박쥐인 동안 기본 공격 불가 */
         (p.guardT || 0) <= 0 &&
         (p.castT <= 0 || (p.castKind === "paulBlink" && p.castFired))){
@@ -6920,6 +7270,8 @@ function stepSim(dt){
                                      : bl.kind === "voidChain" ? 0.35
                                      : bl.kind === "rock" ? 1.7
                                      : bl.kind === "holyWave" ? 0.8
+                                     : bl.kind === "water" ? 0.7
+                                     : bl.kind === "bubble" ? 0.45
                                      : bl.kind === "arrow" ? 0.75 : 0.9,
                                    source:bl.kind === "spit" ? "knight" : undefined});
         if (hitRes === 2) return;
@@ -6953,6 +7305,7 @@ function stepSim(dt){
       if (bl.kind === "arrow" || bl.kind === "orb" || bl.kind === "orbBig" ||
           bl.kind === "breath" || bl.kind === "voidChain" ||
           bl.kind === "rock" || bl.kind === "holyWave" ||
+          bl.kind === "water" || bl.kind === "bubble" ||
           (bl.kind && bl.kind.indexOf("elem") === 0))
         pushEvent({t:"fizzle", x:bl.x, y:bl.y, who:bl.owner, kind:bl.kind,
                    element:bl.element, angle:Math.atan2(bl.vy, bl.vx)});
@@ -7131,7 +7484,7 @@ function botInput(dt){
      있으면 굳이 건너지 않고 제자리에서 견제한다. */
   var botWp = null;
   var wpCand = riverCrossingWaypoint(me.x, me.y, tx, ty);
-  if (wpCand && (me.batT || 0) <= 0 && /* 박쥐는 다리 없이 강을 건넌다 */
+  if (wpCand && (me.batT || 0) <= 0 && me.char !== "lily" && /* 박쥐·릴리는 다리 없이 강을 건넌다 */
       (kitTarget || scrapTarget || isMeleeChar(me.char) ||
                  foeDist0 > 540 ||
                  (targetTower &&
@@ -7193,7 +7546,7 @@ function botInput(dt){
     }
   } else if (me.char === "miller"){
     /* 짧은 사거리 침뱉기 범위 안에서 거리를 유지한다 */
-    radial = dist > 330 ? 1 : (dist < 215 ? -0.85 : 0);
+    radial = dist > 350 ? 1 : (dist < 225 ? -0.85 : 0);
     strafeAmt = 0.85;
   } else if (me.char === "paul"){
     /* 바짝 붙어 단검을 휘두르고, 상대 뒤를 노리며 빙글빙글 돈다 */
@@ -7239,6 +7592,22 @@ function botInput(dt){
     /* 거리를 유지하며 원소 탄환으로 견제한다. 풀밭 은신 중에는 더 크게 돈다 */
     radial = dist > 505 ? 1 : (dist < 290 ? -1 : 0); /* 비치 사거리 590 안 */
     strafeAmt = me.stealthT > 0 ? 1.15 : 0.85;
+  } else if (me.char === "lily"){
+    /* 물 마법 사거리 안에서 견제한다. 강 안이면 강화 이점을 살려
+       조금 더 붙어 파도 각을 노린다 */
+    radial = lilyInRiver(me)
+      ? (dist > 430 ? 1 : (dist < 250 ? -0.9 : 0))
+      : (dist > 490 ? 1 : (dist < 300 ? -1 : 0));
+    strafeAmt = 0.8;
+  } else if (me.char === "junbong"){
+    /* 긴 봉 사거리 가장자리를 유지하고, 충전이 쌓이면 난타 사거리로 파고든다 */
+    if ((me.staffCharges || 0) >= 6 || (me.staffFlurryLeft || 0) > 0){
+      radial = dist > 150 ? 1 : (dist < 88 ? -0.4 : 0);
+      strafeAmt = 0.55;
+    } else {
+      radial = dist > 182 ? 1 : (dist < 118 ? -0.55 : 0);
+      strafeAmt = 0.7;
+    }
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
     radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
@@ -7273,7 +7642,12 @@ function botInput(dt){
   /* 상황별 거리 조절: 상대 강화·패링·난무 중에는 빠지고,
      상대가 묶였거나 체력이 낮으면 파고든다 */
   if (!kitTarget && !scrapTarget && !targetTower && foe.alive){
-    if ((foe.flurryT || 0) > 0 && foeDist0 < FLURRY_RADIUS + 95){
+    if ((foe.staffFlurryLeft || 0) > 0 && foeDist0 < STAFF_FLURRY_RANGE + 80){
+      radial = -1; strafeAmt = 0.8; /* 봉 난타 범위 밖으로 빠진다 */
+    } else if (foe.char === "lily" && foe.skillCd <= 0 &&
+               foeDist0 < WAVE_RIVER_RANGE + 40 && !isMeleeChar(me.char)){
+      radial = -0.8; strafeAmt = Math.max(strafeAmt, 0.85); /* 파도 각을 피한다 */
+    } else if ((foe.flurryT || 0) > 0 && foeDist0 < FLURRY_RADIUS + 95){
       radial = -1; strafeAmt = 0.75;
     } else if ((foe.uppercutT || 0) > 0 && foe.uppercutReady &&
                foeDist0 < 285 && !isMeleeChar(me.char)){
@@ -7301,6 +7675,26 @@ function botInput(dt){
     if (dist < 30){ mx = 0; my = 0; }
   }
   if (botWp){ mx = ux; my = uy; } /* 다리 입구까지 곧장 간다 */
+  /* 릴리 봇: 강 근처에서는 강물로 들어가 강화 이점을 노리고,
+     강 안에서는 상대가 붙기 전까지 강 중앙 근처에 머문다 */
+  if (me.char === "lily" && !kitTarget && !targetTower && foe.alive){
+    if (lilyInRiver(me)){
+      if (foeDist0 > 250){
+        mx *= 0.3;
+        my = my*0.3 + clamp((ARENA_CY-me.y)/60, -1, 1)*0.75;
+      }
+    } else if (foeDist0 > 260 &&
+               (me.skillCd <= 0 || (me.bubbleCount || 0) > 0 ||
+                me.hp < 70)){
+      var riverTx = clamp(foe.x, ARENA_CX-520, ARENA_CX+520);
+      var riverDx = riverTx-me.x, riverDy = ARENA_CY-me.y;
+      var riverD = len(riverDx, riverDy);
+      if (riverD > 30 && riverD < 400 &&
+          len(riverTx-ARENA_CX, 0) < botSafeR){
+        mx = riverDx/riverD; my = riverDy/riverD;
+      }
+    }
+  }
   if ((me.rockChargeT || 0) > 0 && foe.alive && !kitTarget){
     var rcDx = foe.x-me.x, rcDy = foe.y-me.y, rcD = len(rcDx,rcDy) || 1;
     mx = rcDx/rcD; my = rcDy/rcD;
@@ -7473,6 +7867,9 @@ function botInput(dt){
     : me.char === "zenon" ? (zenonSwordForm(me)
         ? ZENON_SWORD_DAMAGE : ZENON_BASH_DAMAGE)
     : me.char === "atakan" ? BREATH_DAMAGE
+    : me.char === "lily" ? LILY_BASIC_DAMAGE +
+        ((me.bubbleCount || 0) > 0 ? BUBBLE_DAMAGE : 0)
+    : me.char === "junbong" ? JUNBONG_BASIC_DAMAGE
     : ARROW_DAMAGE;
   for (var bgi=0; bgi<sim.minions.length; bgi++){
     var bg = sim.minions[bgi];
@@ -7551,7 +7948,7 @@ function botInput(dt){
   /* 강 건너기: 강에는 들어갈 수 없으므로 근접 봇이거나 회복 오브를
      노릴 때는 가까운 다리로 돌아가 건넌다 */
   var botRiverSide = me.y - ARENA_CY, botTargetSide = ty - ARENA_CY;
-  if ((isMeleeChar(me.char) || kitTarget) &&
+  if (me.char !== "lily" && (isMeleeChar(me.char) || kitTarget) &&
       Math.abs(botTargetSide) > RIVER_HALF &&
       botRiverSide * botTargetSide < 0){
     var botBridgeX = ARENA_CX + nearestBridgeDx(me.x);
@@ -7559,7 +7956,7 @@ function botInput(dt){
       mx = me.x < botBridgeX ? 1 : -1;
       my = botRiverSide > 0 ? -0.35 : 0.35;
     }
-  } else if (inRiver(me.x, me.y)){
+  } else if (me.char !== "lily" && inRiver(me.x, me.y)){
     var botBridgeX2 = ARENA_CX + nearestBridgeDx(me.x);
     if (Math.abs(me.x - botBridgeX2) > 70)
       mx = me.x < botBridgeX2 ? 1 : -1;
@@ -7574,7 +7971,7 @@ function botInput(dt){
     var safeY = ARENA_CY + (me.y-ARENA_CY)/Math.max(1,botCenterD)*safeTargetR;
     var svx = safeX-me.x, svy = safeY-me.y, svd = len(svx,svy) || 1;
     mx = svx/svd; my = svy/svd;
-    if (inRiver(me.x + mx*80, me.y + my*80)){
+    if (me.char !== "lily" && inRiver(me.x + mx*80, me.y + my*80)){
       var zoneBridgeX = ARENA_CX + nearestBridgeDx(me.x);
       mx = me.x < zoneBridgeX ? 0.9 : -0.9;
       my = svy/svd*0.45;
@@ -7686,6 +8083,17 @@ function botInput(dt){
         var orbSpeed = (me.attackCount % 3 === 2) ? ORB_BIG_SPEED : ORB_SPEED;
         var leadO = aimDist/orbSpeed*0.55;
         inp.aim = Math.atan2(aimTy+aimVy*leadO-me.y, aimTx+aimVx*leadO-me.x) + bot.aimErr;
+        inp.fire = true;
+      }
+    }
+  } else if (me.char === "lily"){
+    if (bot.pause > 0){ bot.pause -= dt; }
+    else {
+      bot.burst -= dt;
+      if (bot.burst <= 0){ bot.burst = 0.9+Math.random()*0.6; bot.pause = 0.45+Math.random()*0.4; }
+      else if (aimDist < LILY_BASIC_RANGE - 20 && hasLOS(me.x, me.y, aimTx, aimTy)){
+        var leadW = aimDist/LILY_BASIC_SPEED*0.55;
+        inp.aim = Math.atan2(aimTy+aimVy*leadW-me.y, aimTx+aimVx*leadW-me.x) + bot.aimErr;
         inp.fire = true;
       }
     }
@@ -7918,6 +8326,20 @@ function botInput(dt){
       inp.aim = Math.atan2(foe.y+foe.vy*leadCh-me.y,
                            foe.x+foe.vx*leadCh-me.x) + bot.aimErr*0.6;
       inp.skill = true;
+    } else if (me.char === "lily" &&
+               realDist < waveStatsFor(me).range + 12 &&
+               hasLOS(me.x, me.y, foe.x, foe.y)){
+      /* 파도: 범위 안이면 밀어내 벽 충돌까지 노린다 */
+      inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x) + bot.aimErr*0.4;
+      inp.skill = true;
+    } else if (me.char === "junbong" && (me.staffCharges || 0) >= 4 &&
+               realDist < STAFF_FLURRY_RANGE + 22 &&
+               ((me.staffCharges || 0) >= 7 || foe.hp <= 60 ||
+                (foe.stunT || 0) > 0 || foe.rootT > 0 ||
+                realDist < 140)){
+      /* 봉 난타: 충전이 쌓이고 사거리 안이면 쏟아붓는다 */
+      inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x) + bot.aimErr*0.3;
+      inp.skill = true;
     } else if (me.char === "jaehi" && realDist >= 220 && realDist < TRIPLE_RANGE - 10 &&
                (!hasLOS(me.x, me.y, foe.x, foe.y) || realDist > 320 || me.hp < 45)){
       var lead2 = realDist/TRIPLE_SPEED*0.5;
@@ -7935,6 +8357,7 @@ function botInput(dt){
          예측한 위치로 수동 조준해 발동한다 */
       inp.skillAim = inp.aim; inp.skillAimActive = true;
       inp.skillAuto = (me.char === "mini" || me.char === "jaehi" ||
+                       me.char === "lily" || me.char === "junbong" ||
                        (me.char === "taikan" && (me.axeStage || 0) === 1));
     }
   }
@@ -8037,6 +8460,16 @@ function botInput(dt){
       s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = ZENON_SLASH_RANGE;
     } else if (me.char === "atakan" && realDist < VOID_WAVE_RADIUS + 36){
       s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = VOID_WAVE_RADIUS;
+    } else if (me.char === "lily" && (me.bubbleCount || 0) <= 0 &&
+               realDist < LILY_BASIC_RANGE + 60){
+      /* 방울방울: 물방울이 없을 때 미리 만들어 둔다 */
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = 120;
+    } else if (me.char === "junbong" && realDist < STAFF_PUSH_RANGE - 8 &&
+               (realDist < 112 || realDist > STAFF_FLURRY_RANGE + 14 ||
+                (me.hp < 55 && realDist < 190))){
+      /* 타구봉법: 너무 붙었으면 벌리고, 난타 사거리 바로 밖이면 끌어당긴다 */
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x);
+      s2Dist = STAFF_PUSH_RANGE;
     } else if (me.char === "miller" && realDist >= 170 && realDist < 640){
       /* 원거리 곤충: 상대 쪽에 불러 견제하게 한다 (이미 있으면 다시 부르지 않음) */
       var hasSpitBug = sim.minions.some(function(m){
@@ -66163,6 +66596,8 @@ function playEventSound(ev){
     else if (ev.kind === "orb" || ev.kind === "orbBig"){
       tone(ev.kind === "orbBig" ? 260 : 380,
            ev.kind === "orbBig" ? 760 : 820, 0.16, "sine", 0.026*pv); }
+    else if (ev.kind === "water"){ tone(520, 980, 0.14, "sine", 0.026*pv); }
+    else if (ev.kind === "staff"){ whoosh(0.032*pv, 600, 2000, 0.14); }
     else if (ev.kind === "elem" || ev.kind === "grand"){
       tone(420, ev.kind === "grand" ? 1180 : 840,
            ev.kind === "grand" ? 0.2 : 0.12, "triangle", 0.028*pv); }
@@ -66189,6 +66624,14 @@ function playEventSound(ev){
   if (ev.t === "zenonTank"){ thump(0.09,95,0.4); whoosh(0.05,500,180,0.3); return; }
   if (ev.t === "zenonSlash"){ whoosh(0.06,900,3000,0.22); clang(0.04,2100); return; }
   if (ev.t === "voidWave"){ tone(180,45,0.45,"sawtooth",0.08,0,900); thump(0.1,75,0.45); return; }
+  if (ev.t === "wave"){ noiseBurst(0.42,0.11,700,0,"bandpass",900); tone(300,120,0.4,"sine",0.06); return; }
+  if (ev.t === "waveWall"){ thump(0.14,68,0.5); noiseBurst(0.3,0.12,1100,0,"bandpass",1400); return; }
+  if (ev.t === "bubbleCast" || ev.t === "bubbleBoost"){ tone(660,1320,0.22,"sine",0.05); tone(990,1760,0.2,"sine",0.035,0.07); return; }
+  if (ev.t === "riverEnter"){ noiseBurst(0.3,0.05,900,0,"bandpass",1200); tone(520,880,0.25,"sine",0.04); return; }
+  if (ev.t === "staffFlurryStart"){ whoosh(0.06,1400,3200,0.3); return; }
+  if (ev.t === "staffPush"){ whoosh(0.055,700,2400,0.2); thump(0.06,120,0.25); return; }
+  if (ev.t === "evade"){ whoosh(0.04,1800,3200,0.14); tone(1180,1760,0.12,"sine",0.035); return; }
+  if (ev.t === "staffChargeFull"){ if (mine) tone(880,1320,0.16,"triangle",0.04); return; }
   if (ev.t === "parry"){ clang(0.08,2600); tone(1320,880,0.2,"sine",0.05); return; }
   if (ev.t === "launch"){ whoosh(0.05,500,1800,0.25); return; }
   if (ev.t === "rockCharge"){ thump(0.1,80,0.5); noiseBurst(0.35,0.07,700,0,"lowpass",180); return; }
@@ -66766,7 +67209,66 @@ function playEventSound(ev){
 }
 function handleEvent(ev){
   playEventSound(ev);
-  if (ev.t === "holyMove"){
+  if (ev.t === "wave"){
+    var wUx = Math.cos(ev.angle), wUy = Math.sin(ev.angle);
+    for (var wpi=0; wpi<26; wpi++){
+      var wpT = Math.random();
+      var wpOff = (Math.random()*2-1)*(ev.halfW || WAVE_HALF_W)*0.92;
+      spawnParticles(ev.x + wUx*(ev.range||WAVE_RANGE)*wpT - wUy*wpOff,
+                     ev.y + wUy*(ev.range||WAVE_RANGE)*wpT + wUx*wpOff,
+                     wpi % 3 ? "#38bdf8" : "#e0f2fe", 1, 130, 0.5, 4.6,
+                     "glow", ev.angle, 0.5, {maxDist:90});
+    }
+    spawnRing(ev.x + wUx*(ev.range||WAVE_RANGE)*0.55,
+              ev.y + wUy*(ev.range||WAVE_RANGE)*0.55,
+              ev.river ? "rgba(125,211,252,.95)" : "rgba(56,189,248,.9)",
+              (ev.halfW || WAVE_HALF_W)*0.95, 0.42, 6);
+    if (ev.river && ev.who === myIndex)
+      spawnFloater(ev.x, ev.y - 34, "강 강화 파도!", "#7dd3fc", 20);
+    if (navigator.vibrate && ev.who === myIndex) navigator.vibrate(24);
+  } else if (ev.t === "waveWall"){
+    spawnParticles(ev.x, ev.y, "#7dd3fc", 22, 380, 0.55, 5, "spark",
+                   (ev.angle || 0) + Math.PI, 2.2, {maxDist:80});
+    spawnParticles(ev.x, ev.y, "#ffffff", 12, 260, 0.45, 4, "glow",
+                   (ev.angle || 0) + Math.PI, 2.6, {maxDist:64});
+    spawnRing(ev.x, ev.y, "rgba(125,211,252,.95)", 74, 0.45, 6);
+    spawnFloater(ev.x, ev.y - 30, "벽 충돌!", "#bae6fd", 22);
+    shake = Math.max(shake, ev.who === myIndex || ev.by === myIndex ? 8 : 4);
+    if (navigator.vibrate && ev.who === myIndex) navigator.vibrate(55);
+  } else if (ev.t === "bubbleCast" || ev.t === "bubbleBoost"){
+    spawnParticles(ev.x, ev.y, "#bae6fd", 18, 190, 0.55, 4.4, "glow",
+                   0, Math.PI*2, {maxDist:62});
+    spawnRing(ev.x, ev.y, "rgba(186,230,253,.9)", 52, 0.4, 4.5);
+    if (ev.t === "bubbleBoost")
+      spawnFloater(ev.x, ev.y - 34, "물방울 " + (ev.count || 5) + "개!", "#7dd3fc", 19);
+  } else if (ev.t === "bubbleExpire"){
+    spawnParticles(ev.x, ev.y, "#bae6fd", 8, 120, 0.4, 3.6, "glow",
+                   0, Math.PI*2, {maxDist:44});
+  } else if (ev.t === "riverEnter"){
+    spawnParticles(ev.x, ev.y, "#7dd3fc", 16, 170, 0.55, 4.2, "glow",
+                   0, Math.PI*2, {maxDist:58});
+    spawnRing(ev.x, ev.y, "rgba(56,189,248,.9)", 56, 0.45, 4.5);
+    if (ev.who === myIndex)
+      spawnFloater(ev.x, ev.y - 36, "물의 정령 강화!", "#7dd3fc", 20);
+  } else if (ev.t === "staffFlurryStart"){
+    spawnParticles(ev.x, ev.y, "#facc15", 14, 240, 0.4, 4, "spark",
+                   ev.angle, 1.2, {maxDist:66});
+    if (navigator.vibrate && ev.who === myIndex) navigator.vibrate(20);
+  } else if (ev.t === "staffPush"){
+    spawnParticles(ev.x, ev.y, "#fde68a", 12, 260, 0.4, 4, "spark",
+                   ev.angle, 1.4, {maxDist:70});
+    spawnRing(ev.x, ev.y, "rgba(250,204,21,.8)", 50, 0.35, 4);
+  } else if (ev.t === "evade"){
+    spawnParticles(ev.x, ev.y, "#fde68a", 12, 220, 0.42, 4, "spark",
+                   ev.angle || 0, 1.6, {maxDist:56});
+    spawnRing(ev.x, ev.y, "rgba(253,224,71,.85)", 44, 0.34, 4);
+    spawnFloater(ev.x, ev.y - 32, "회피!", "#fde047", 21);
+  } else if (ev.t === "staffChargeFull"){
+    if (ev.who === myIndex){
+      spawnRing(ev.x, ev.y, "rgba(250,204,21,.8)", 46, 0.36, 4);
+      spawnFloater(ev.x, ev.y - 34, "봉 난타 충전 완료!", "#fde047", 18);
+    }
+  } else if (ev.t === "holyMove"){
     spawnParticles(ev.x, ev.y, "#fde68a", 16, 260, 0.42, 4.2, "glow",
                    ev.angle + Math.PI, 1.1, {maxDist:70});
     spawnParticles(ev.x, ev.y, "#ffffff", 8, 200, 0.34, 3.4, "spark",
@@ -67880,7 +68382,7 @@ function drainLocalEvents(){
 /* ---------------- 게스트 표시 상태 (보간/예측) ---------------- */
 var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
               predX:SPAWNS[1].x, predY:SPAWNS[1].y, predVx:0, predVy:0, predInit:false };
-var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword","zenonSlash"];
+var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword","zenonSlash","staff","staffFlurry","staffPush","wave"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
   guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; beams = []; tracers = []; wolfFx = [null, null];
@@ -67974,7 +68476,13 @@ function snapshotData(){
               Math.round((p.slowMult || 1)*100)/100,
               Math.round((p.rockChargeT || 0)*100)/100,
               r1((p.rockChargeAngle || 0)*1000)/1000,
-              Math.round((p.crownT || 0)*100)/100];
+              Math.round((p.crownT || 0)*100)/100,
+              p.bubbleCount|0, Math.round((p.bubbleT || 0)*100)/100,
+              p.staffCharges === undefined ? STAFF_FLURRY_MAX : p.staffCharges|0,
+              Math.round((p.staffChargeT || 0)*100)/100,
+              p.staffFlurryLeft|0,
+              Math.round((p.wavePushT || 0)*100)/100,
+              lilyInRiver(p) ? 1 : 0];
     }),
     b: sim.bullets.map(function(b){ return [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.owner, b.pierce?1:0, b.big?1:0,
                                              b.kind === "orbCharge" ? 3 : (b.kind === "orbBig" ? 2 : (b.kind === "orb" ? 1
@@ -67985,10 +68493,12 @@ function snapshotData(){
                                              : (b.kind === "rock" ? 14
                                              : (b.kind === "holyWave" ? 15
                                              : (b.kind === "thrownAxe" ? 16
+                                             : (b.kind === "water" ? 19
+                                             : (b.kind === "bubble" ? 20
                                              : (b.kind === "acidSpit" ? 18
                                              : (b.kind === "parryReflect" ? 17
                                              : (b.kind === "breath" ? 12
-                                             : (b.element !== undefined ? 4 + b.element : 0)))))))))))))),
+                                             : (b.element !== undefined ? 4 + b.element : 0)))))))))))))))),
                                              b.element === undefined ? -1 : b.element,
                                              Math.round((b.r || 0)*10)/10]; }),
     m: sim.minions.map(function(m){ return [r1(m.x), r1(m.y), r1(m.angle*100)/100, r1(m.hp), m.owner,
@@ -68151,6 +68661,10 @@ function applySnapshot(snap){
     p.slowMult = a[104] === undefined ? 1 : a[104];
     p.rockChargeT = a[105] || 0; p.rockChargeAngle = a[106] || 0;
     p.crownT = a[107] || 0;
+    p.bubbleCount = a[108] | 0; p.bubbleT = a[109] || 0;
+    p.staffCharges = a[110] === undefined ? STAFF_FLURRY_MAX : a[110]|0;
+    p.staffChargeT = a[111] || 0; p.staffFlurryLeft = a[112] | 0;
+    p.wavePushT = a[113] || 0; p.riverWas = !!a[114];
     p.burnT = a[44] || 0; p.rootT = a[45] || 0; p.castDist = a[46] || 0;
     p.divineShield = a[29] || 0;
     p.airT = a[17] || 0; p.airDur = a[18] || 0;
@@ -68369,10 +68883,12 @@ function guestBullets(){
       : (b[7] === 14 ? "rock"
       : (b[7] === 15 ? "holyWave"
       : (b[7] === 16 ? "thrownAxe"
+      : (b[7] === 19 ? "water"
+      : (b[7] === 20 ? "bubble"
       : (b[7] === 18 ? "acidSpit"
       : (b[7] === 17 ? "parryReflect"
       : (b[7] === 12 ? "breath"
-      : (b[7] >= 4 && b[7] <= 5 ? "elem" + ELEMENTS[b[7]-4].id : "arrow"))))))))))))));
+      : (b[7] >= 4 && b[7] <= 5 ? "elem" + ELEMENTS[b[7]-4].id : "arrow"))))))))))))))));
     var gx = b[0]+b[2]*age, gy = b[1]+b[3]*age;
     var gSpeed = len(b[2], b[3]);
     if (gSpeed > 1 && kind !== "towerShot"){
@@ -68404,9 +68920,11 @@ function guestBullets(){
                : (kind === "towerShot" ? 13
                : (kind === "orbCharge" ? ORB_CHARGE_R
                : (kind === "orbBig" ? ORB_BIG_R : (kind === "orb" ? ORB_R
+               : (kind === "water" ? LILY_BASIC_R
+               : (kind === "bubble" ? BUBBLE_R
                : (kind === "oneShot" ? ONE_SHOT_R
                : (kind === "sniper" ? SNIPER_R
-               : (kind.indexOf("elem") === 0 ? BEACH_BOLT_R : ARROW_R)))))))) };
+               : (kind.indexOf("elem") === 0 ? BEACH_BOLT_R : ARROW_R)))))))))) };
   });
 }
 
@@ -70584,7 +71102,7 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.closePath(); g.fill();
     g.fillStyle = "rgba(255,255,255,.92)";
     g.beginPath(); g.arc(1.2,-1.4,1.4,0,Math.PI*2); g.fill();
-  } else {
+  } else if (c.shape === "jaehi"){
     /* 세계수의 궁수 재히: 초록 초록한 엘프, 활과 화살통 */
     /* 잎 망토 */
     g.fillStyle = "#166534";
@@ -70650,6 +71168,106 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.fillStyle = "#14532d";
     g.beginPath(); g.arc(11,-5,2.4,0,Math.PI*2); g.fill();
     g.beginPath(); g.arc(11,5,2.4,0,Math.PI*2); g.fill();
+  } else if (c.shape === "lily"){
+    /* 흐르는 물의 공주: 물빛 드레스 + 흘러내리는 물결 머리 + 물방울 티아라 */
+    var lilyGrad = g.createRadialGradient(7,-9,4,0,0,PLAYER_R);
+    lilyGrad.addColorStop(0,"#e0f2fe"); lilyGrad.addColorStop(0.45,"#7dd3fc");
+    lilyGrad.addColorStop(0.8,"#0284c7"); lilyGrad.addColorStop(1,"#075985");
+    g.fillStyle = lilyGrad;
+    g.beginPath(); g.arc(0,0,PLAYER_R,0,Math.PI*2); g.fill();
+    g.strokeStyle = teamColor; g.lineWidth = 4.5;
+    g.beginPath(); g.arc(0,0,PLAYER_R-2.2,0,Math.PI*2); g.stroke();
+    /* 드레스 물결 자락 */
+    g.strokeStyle = "rgba(224,242,254,.85)"; g.lineWidth = 3; g.lineCap = "round";
+    [-14,-5,5,14].forEach(function(off){
+      g.beginPath();
+      g.moveTo(-16, off);
+      g.quadraticCurveTo(-4, off + (off > 0 ? 5 : -5), 10, off*0.7);
+      g.stroke();
+    });
+    /* 흘러내리는 물빛 머리 */
+    g.fillStyle = "#38bdf8";
+    g.beginPath(); g.arc(-3,0,13.5,Math.PI*0.42,Math.PI*1.58);
+    g.quadraticCurveTo(-20,0,-3,-13.5); g.closePath(); g.fill();
+    g.strokeStyle = "rgba(224,242,254,.9)"; g.lineWidth = 2.4;
+    [-9,0,9].forEach(function(off){
+      g.beginPath();
+      g.moveTo(-8, off);
+      g.quadraticCurveTo(-18, off*1.25, -24, off*1.05);
+      g.stroke();
+    });
+    /* 얼굴 */
+    g.fillStyle = "#ffe4ec";
+    g.beginPath(); g.arc(4,0,10.6,0,Math.PI*2); g.fill();
+    g.fillStyle = "#7dd3fc";
+    g.beginPath(); g.arc(1,0,10.6,Math.PI*0.55,Math.PI*1.45); g.closePath(); g.fill();
+    g.fillStyle = "#075985";
+    g.beginPath(); g.arc(9.5,-4,2,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(9.5,4,2,0,Math.PI*2); g.fill();
+    g.fillStyle = "rgba(244,114,182,.65)";
+    g.beginPath(); g.arc(7,-7.5,2.6,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(7,7.5,2.6,0,Math.PI*2); g.fill();
+    /* 물방울 티아라 */
+    g.fillStyle = "#bae6fd";
+    g.strokeStyle = "#0284c7"; g.lineWidth = 2;
+    [[-6,-10],[-9,0],[-6,10]].forEach(function(pt){
+      g.beginPath();
+      g.moveTo(pt[0]-6, pt[1]);
+      g.quadraticCurveTo(pt[0]+3, pt[1]-5, pt[0]+3, pt[1]);
+      g.quadraticCurveTo(pt[0]+3, pt[1]+5, pt[0]-6, pt[1]);
+      g.closePath(); g.fill(); g.stroke();
+    });
+    g.fillStyle = "#ffffff";
+    g.beginPath(); g.arc(-8,-1.5,1.7,0,Math.PI*2); g.fill();
+  } else if (c.shape === "junbong"){
+    /* 개방 거지: 낡은 패치 옷 + 헝클어진 머리 + 수염 + 밧줄 허리띠 */
+    var jbGrad = g.createRadialGradient(7,-8,4,0,0,PLAYER_R);
+    jbGrad.addColorStop(0,"#a8a29e"); jbGrad.addColorStop(0.55,"#78716c");
+    jbGrad.addColorStop(1,"#44403c");
+    g.fillStyle = jbGrad;
+    g.beginPath(); g.arc(0,0,PLAYER_R,0,Math.PI*2); g.fill();
+    g.strokeStyle = teamColor; g.lineWidth = 4.5;
+    g.beginPath(); g.arc(0,0,PLAYER_R-2.2,0,Math.PI*2); g.stroke();
+    /* 옷 패치 */
+    g.fillStyle = "#92400e";
+    rr(g,-18,-16,13,11,3); g.fill();
+    g.strokeStyle = "rgba(253,224,71,.85)"; g.lineWidth = 1.8;
+    g.setLineDash([4,3]); rr(g,-18,-16,13,11,3); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "#365314";
+    rr(g,-16,7,12,10,3); g.fill();
+    g.strokeStyle = "rgba(217,249,157,.8)";
+    g.setLineDash([4,3]); rr(g,-16,7,12,10,3); g.stroke(); g.setLineDash([]);
+    /* 밧줄 허리띠 */
+    g.strokeStyle = "#d6b25e"; g.lineWidth = 4; g.lineCap = "round";
+    g.beginPath(); g.arc(0,0,PLAYER_R-7,Math.PI*0.62,Math.PI*1.38); g.stroke();
+    g.beginPath(); g.moveTo(-14,-6); g.lineTo(-22,-12); g.stroke();
+    g.beginPath(); g.moveTo(-14,6); g.lineTo(-21,13); g.stroke();
+    /* 얼굴과 수염 */
+    g.fillStyle = "#e8b98a";
+    g.beginPath(); g.arc(4,0,11,0,Math.PI*2); g.fill();
+    g.fillStyle = "#57534e";
+    g.beginPath(); g.arc(7,0,9.5,-Math.PI*0.42,Math.PI*0.42);
+    g.quadraticCurveTo(2,0,7,-9.5); g.closePath(); g.fill();
+    /* 헝클어진 머리 */
+    g.fillStyle = "#292524";
+    [[-4,-11],[-9,-6],[-10,2],[-7,9],[-2,12]].forEach(function(pt){
+      g.beginPath(); g.arc(pt[0],pt[1],6.2,0,Math.PI*2); g.fill();
+    });
+    g.strokeStyle = "#44403c"; g.lineWidth = 2.2;
+    [[-12,-14],[-16,-4],[-15,7],[-10,15]].forEach(function(pt){
+      g.beginPath(); g.moveTo(-6,pt[1]*0.6); g.lineTo(pt[0],pt[1]); g.stroke();
+    });
+    g.fillStyle = "#1c1917";
+    g.beginPath(); g.arc(10,-4,2.1,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(10,4,2.1,0,Math.PI*2); g.fill();
+    /* 술병 표주박 (왼쪽 허리) */
+    g.fillStyle = "#b45309";
+    g.beginPath(); g.arc(-8,-24,7.5,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(-3,-27,5,0,Math.PI*2); g.fill();
+    g.strokeStyle = "rgba(3,6,14,.9)"; g.lineWidth = 2.6;
+    g.beginPath(); g.arc(-8,-24,7.5,0,Math.PI*2); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.55)";
+    g.beginPath(); g.arc(-11,-27,2.4,0,Math.PI*2); g.fill();
   }
   drawCharacterFinish(g, c, empoweredReady, altState);
   drawCharacterWeaponOverlay(g, c, empoweredReady, altState);
@@ -70768,13 +71386,61 @@ function drawCharacterBackSilhouette(g, c, altState){
       poly([[-8,side*16],[-46,side*36],[-34,side*12],[-52,side*18],[-30,side*2],[-12,side*2]], "#1e0a3d");
     });
   }
+  else if (c.shape === "lily"){
+    /* 투명한 물결 망토가 뒤로 흐른다 */
+    poly([[-6,-18],[-52,-26],[-40,-8],[-56,2],[-40,12],[-52,26],[-6,18]],
+         "rgba(2,132,199,.82)", "rgba(7,89,133,.92)");
+    g.strokeStyle = "rgba(186,230,253,.9)"; g.lineWidth = 2.6;
+    [-14,0,14].forEach(function(off){
+      g.beginPath();
+      g.moveTo(-10, off);
+      g.quadraticCurveTo(-30, off*1.3, -48, off*1.1);
+      g.stroke();
+    });
+    g.fillStyle = "rgba(224,242,254,.9)";
+    [[-34,-18],[-44,6],[-30,20]].forEach(function(pt){
+      g.beginPath(); g.arc(pt[0],pt[1],3.2,0,Math.PI*2); g.fill();
+    });
+  }
+  else if (c.shape === "junbong"){
+    /* 해진 거지 망토 */
+    poly([[-6,-17],[-46,-28],[-36,-10],[-52,0],[-36,11],[-46,27],[-6,17]],
+         "#57534e");
+    poly([[-10,-12],[-38,-20],[-30,-4],[-42,4],[-30,13],[-38,20],[-10,12]],
+         "#78716c", "rgba(3,6,14,.35)");
+    g.fillStyle = "#92400e";
+    rr(g,-34,-16,11,9,2.5); g.fill();
+    g.strokeStyle = "rgba(253,224,71,.8)"; g.lineWidth = 1.7;
+    g.setLineDash([3.5,3]); rr(g,-34,-16,11,9,2.5); g.stroke(); g.setLineDash([]);
+  }
   g.restore();
 }
 /* 캐릭터별 무기 오버레이: 무기를 크게, 진한 외곽선+하이라이트+그림자로 또렷하게.
    몸통 위에 마지막으로 그려져 어떤 상태에서도 무기가 묻히지 않는다. */
+var curWeaponPose = null; /* drawPlayer가 정하는 이번 프레임 무기 자세 */
 function drawCharacterWeaponOverlay(g, c, empoweredReady, altState){
   g.save();
   g.lineJoin = "round"; g.lineCap = "round";
+  /* 근접 무기 휘두르기: 무기 자체가 판정 범위를 가로질러 움직인다.
+     어깨를 축으로 스윙 각도만큼 돌고, 끝이 사거리까지 닿도록 늘어난다.
+     평소에는 걸음에 맞춰 살짝 흔들린다 */
+  var meleeShape = c.shape === "mini" || c.shape === "titan" ||
+    c.shape === "khan" || c.shape === "paul" || c.shape === "jetty" ||
+    c.shape === "lejin" || c.shape === "taikan" || c.shape === "zenon" ||
+    c.shape === "junbong";
+  if (meleeShape){
+    var wpPivotX = 8, wpPivotY = 20;
+    if (curWeaponPose){
+      g.translate(wpPivotX, wpPivotY);
+      g.rotate(curWeaponPose.sweep || 0);
+      g.scale(curWeaponPose.ext || 1, 1);
+      g.translate(-wpPivotX, -wpPivotY);
+    } else {
+      g.translate(wpPivotX, wpPivotY);
+      g.rotate(Math.sin(nowMs()/430)*0.045);
+      g.translate(-wpPivotX, -wpPivotY);
+    }
+  }
   var OUT = "rgba(3,6,14,.94)";
   function poly(pts, fill, lw){
     g.beginPath();
@@ -71021,6 +71687,53 @@ function drawCharacterWeaponOverlay(g, c, empoweredReady, altState){
     orb(42,0,14,"#4c1d95","rgba(232,121,249,.95)");
     g.strokeStyle = "#f0abfc"; g.lineWidth = 3;
     g.beginPath(); g.arc(42,0,19,nowMs()/260,nowMs()/260+4.4); g.stroke();
+  } else if (c.shape === "lily"){
+    /* 물 마법 지팡이: 물결 손잡이 + 큰 물방울 구슬 */
+    g.save(); g.translate(2,26); g.rotate(0.22);
+    g.strokeStyle = "rgba(2,6,16,.3)"; g.lineWidth = 9;
+    g.beginPath(); g.moveTo(-12,4); g.quadraticCurveTo(22,10,52,-8); g.stroke();
+    g.strokeStyle = "#075985"; g.lineWidth = 7;
+    g.beginPath(); g.moveTo(-14,0); g.quadraticCurveTo(20,6,50,-12); g.stroke();
+    g.strokeStyle = "#7dd3fc"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-10,0); g.quadraticCurveTo(20,5,46,-10); g.stroke();
+    g.restore();
+    orb(58,-22,16,"#0284c7","rgba(186,230,253,.95)");
+    g.strokeStyle = "rgba(224,242,254,.95)"; g.lineWidth = 3;
+    g.beginPath(); g.arc(58,-22,21,nowMs()/320,nowMs()/320+4.4); g.stroke();
+    g.fillStyle = "#bae6fd";
+    [[40,-40],[74,-34],[70,-6]].forEach(function(pt){
+      g.beginPath(); g.arc(pt[0],pt[1],4,0,Math.PI*2); g.fill();
+      g.fillStyle = "#ffffff";
+      g.beginPath(); g.arc(pt[0]-1.4,pt[1]-1.4,1.5,0,Math.PI*2); g.fill();
+      g.fillStyle = "#bae6fd";
+    });
+  } else if (c.shape === "junbong"){
+    /* 긴 타구봉: 뒤로 길게 빠지고 끝은 금빛으로 감겼다 */
+    g.save(); g.translate(6,22); g.rotate(0.14);
+    g.strokeStyle = "rgba(2,6,16,.32)"; g.lineWidth = 11;
+    g.beginPath(); g.moveTo(-44,5); g.lineTo(84,5); g.stroke();
+    g.strokeStyle = "#451a03"; g.lineWidth = 9;
+    g.beginPath(); g.moveTo(-46,0); g.lineTo(86,0); g.stroke();
+    g.strokeStyle = "#b45309"; g.lineWidth = 4.5;
+    g.beginPath(); g.moveTo(-42,0); g.lineTo(82,0); g.stroke();
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(-38,-1.6); g.lineTo(78,-1.6); g.stroke();
+    /* 마디 */
+    g.strokeStyle = "rgba(69,26,3,.85)"; g.lineWidth = 3;
+    [-28,-6,16,38,58].forEach(function(x){
+      g.beginPath(); g.moveTo(x,-4.5); g.lineTo(x,4.5); g.stroke();
+    });
+    /* 금빛 끝 */
+    g.fillStyle = "#facc15";
+    g.beginPath(); g.arc(88,0,9,0,Math.PI*2); g.fill();
+    g.strokeStyle = OUT; g.lineWidth = 3.2; g.stroke();
+    g.fillStyle = "rgba(255,255,255,.75)";
+    g.beginPath(); g.arc(85,-3.5,3,0,Math.PI*2); g.fill();
+    /* 뒤쪽 술병 끈 */
+    g.strokeStyle = "#dc2626"; g.lineWidth = 3.4;
+    g.beginPath(); g.moveTo(-46,0);
+    g.quadraticCurveTo(-56,8,-52,18); g.stroke();
+    g.restore();
   }
   g.restore();
 }
@@ -72239,6 +72952,12 @@ function drawPlayer(i, pos, isMe, clone){
   var shOffX = 4 - shVelX*0.018;
   var shOffY = shGroundY - shVelY*0.012;
   var shStretch = clamp(shSpeed/300, 0, 1)*5 + (p.dashT > 0 ? 10 : 0);
+  /* 부드러운 바깥 그림자: 몸이 뜰수록 넓어지고 옅어진다 */
+  ctx.fillStyle = "rgba(2,6,14,"+(0.20*shAlpha)+")";
+  ctx.beginPath();
+  ctx.ellipse(shOffX + 7, shOffY - upSign*shLift*0.16,
+              (pr+17)*shScale + shStretch, 15*shScale, 0, 0, Math.PI*2);
+  ctx.fill();
   ctx.fillStyle = "rgba(2,6,14,"+(0.34*shAlpha)+")";
   ctx.beginPath();
   ctx.ellipse(shOffX, shOffY, (pr+9)*shScale + shStretch,
@@ -72314,13 +73033,38 @@ function drawPlayer(i, pos, isMe, clone){
   vm.prevSpeed = moveSpeed;
   vm.stopT = Math.max(0, vm.stopT - renderDt);
   var bob = moveSpeed > 35
-    ? Math.abs(Math.sin(vm.phase))*5.2*speedK
+    ? Math.abs(Math.sin(vm.phase))*5.6*speedK
     : Math.sin(nowMs()/620 + i*2.1)*1.3; /* 가만히 있을 때 숨쉬듯 */
   var mTx = moveSpeed > 1 ? velX/moveSpeed*7*speedK : 0;
   var mTy = moveSpeed > 1 ? velY/moveSpeed*7*speedK : 0;
   var mRot = Math.sin(vm.phase)*0.05*speedK;
   var mSqX = 1 + 0.035*speedK, mSqY = 1 - 0.02*speedK;
   var mLift = bob;
+  /* 걷기·달리기 생동감: 걸음마다 몸이 좌우로 흔들리고 어깨가 번갈아
+     기울며, 발이 닿는 박자에 맞춰 몸이 살짝 눌렸다 솟는다.
+     멈춰 있을 때는 호흡처럼 천천히 부풀고, 출발할 때는 앞으로 쏠린다 */
+  var gaitSway = Math.sin(vm.phase)*4.6*speedK;
+  if (moveSpeed > 1){
+    mTx += -velY/moveSpeed*gaitSway;
+    mTy +=  velX/moveSpeed*gaitSway;
+  }
+  mRot += Math.sin(vm.phase)*0.075*speedK;
+  var gaitPress = Math.cos(vm.phase*2)*0.028*speedK;
+  mSqX *= 1 + gaitPress; mSqY *= 1 - gaitPress*0.8;
+  if (moveSpeed <= 35){
+    var breath = Math.sin(nowMs()/540 + i*2.1);
+    mSqX *= 1 + breath*0.016; mSqY *= 1 + breath*0.02;
+    mRot += Math.sin(nowMs()/900 + i*1.7)*0.018;
+    mTx += Math.sin(nowMs()/1100 + i*2.6)*1.1;
+  }
+  var accelK = clamp((moveSpeed - (vm.prevSpeedBefore || 0))/260, -1, 1);
+  if (moveSpeed > 1 && Math.abs(accelK) > 0.08){
+    mTx += velX/moveSpeed*accelK*5;
+    mTy += velY/moveSpeed*accelK*5;
+    mSqX *= 1 + accelK*0.045;
+  }
+  /* 위에서 보는 3D: 몸이 뜰수록(걸음·점프) 화면 위로 오르고 조금 커진다 */
+  var bodyLiftScale = 1 + clamp(mLift + airH, 0, 90)*0.0011;
   if (vm.stopT > 0){
     /* 멈출 때 살짝 눌렸다가 탄성으로 돌아온다 */
     var stopProg = 1 - vm.stopT/0.24;
@@ -72527,7 +73271,70 @@ function drawPlayer(i, pos, isMe, clone){
   ctx.save();
   ctx.translate(mTx, mTy + upSign*mLift);
   ctx.rotate(mRot);
-  ctx.scale(mSqX, mSqY);
+  ctx.scale(mSqX*bodyLiftScale, mSqY*bodyLiftScale);
+  /* 발: 걸음 박자에 맞춰 번갈아 앞으로 내딛고, 뜬 발은 작고 옅게 */
+  if (moveSpeed > 40 && (p.batT || 0) <= 0 && p.airT <= 0){
+    ctx.save();
+    ctx.rotate(Math.atan2(velY, velX));
+    for (var fti=-1; fti<=1; fti+=2){
+      var footPhase = vm.phase + (fti > 0 ? Math.PI : 0);
+      var footStep = Math.sin(footPhase)*17*speedK;
+      var footLift = Math.max(0, Math.cos(footPhase))*speedK;
+      ctx.fillStyle = "rgba(2,6,16,"+(0.34 - footLift*0.13)+")";
+      ctx.beginPath();
+      ctx.ellipse(footStep + 4, fti*(pr*0.52) - upSign*0,
+                  10.5 - footLift*2.2, 6.2 - footLift*1.3, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = characterById(p.char).dark;
+      ctx.beginPath();
+      ctx.ellipse(footStep, fti*(pr*0.52),
+                  9.5 - footLift*1.8, 5.6 - footLift*1.1, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.28)";
+      ctx.beginPath();
+      ctx.ellipse(footStep + 3.5, fti*(pr*0.52) - 1.6,
+                  4.6, 2.1, 0, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  /* 무기 휘두르기 포즈: 실제 스윙(판정 범위)과 같은 각도·길이로 */
+  curWeaponPose = null;
+  if (!clone && mode !== "lobby"){
+    var wpSwing = null;
+    for (var wsi=visualSwings.length-1; wsi>=0; wsi--){
+      var wsw = visualSwings[wsi];
+      if (wsw.owner === i && !wsw.minion &&
+          wsw.kind !== "wave"){ wpSwing = wsw; break; }
+    }
+    if ((p.staffFlurryLeft || 0) > 0){
+      curWeaponPose = { sweep:Math.sin(nowMs()/52)*0.95,
+                        ext:STAFF_FLURRY_RANGE/105 };
+    } else if (wpSwing){
+      var wpProg = 1 - clamp(wpSwing.life/wpSwing.maxLife, 0, 1);
+      var wpThrust = wpSwing.kind === "thrust" || wpSwing.kind === "spear" ||
+        wpSwing.kind === "shieldBash" || wpSwing.kind === "punch" ||
+        wpSwing.kind === "scrapPunch" || wpSwing.kind === "dagger" ||
+        wpSwing.kind === "staffPush";
+      var wpArc = wpThrust ? 0.28
+        : (wpSwing.line ? 0.95 : (wpSwing.halfArc || 0.9));
+      var wpEase = wpProg*wpProg*(3-2*wpProg);
+      var wpExtT = clamp((wpSwing.range || 120)/105, 1, 2.35);
+      var wpExtK = clamp(wpProg*3.2, 0, 1) *
+        (wpProg > 0.72 ? 1 - (wpProg-0.72)/0.28*0.55 : 1);
+      curWeaponPose = {
+        sweep:-wpArc + wpArc*2*wpEase,
+        ext:1 + (wpExtT-1)*wpExtK };
+    } else if (p.atkT > 0 && !p.atkFired && p.atkWindup > 0){
+      var wpWind = clamp(1 - p.atkFireT/p.atkWindup, 0, 1);
+      curWeaponPose = { sweep:-0.78*wpWind, ext:0.92 };
+    } else if (p.castT > 0 && !p.castFired &&
+               (p.castKind === "bigswing" || p.castKind === "axeStrike" ||
+                p.castKind === "staffFlurry" || p.castKind === "staffPush")){
+      var wpCast = clamp(1 - p.castFireT/Math.max(0.01, p.castWindup), 0, 1);
+      curWeaponPose = { sweep:-0.85*wpCast, ext:0.94 };
+    }
+  }
   if ((p.batT || 0) > 0 && !clone){
     /* 작은 박쥐: 날개를 빠르게 퍼덕이며 바라보는 방향으로 난다 */
     var flap = Math.sin(nowMs()/42);
@@ -72566,21 +73373,22 @@ function drawPlayer(i, pos, isMe, clone){
                      : (p.char === "beach" ? p.element
                      : (p.char === "lejin" ? (p.bloodT || 0) > 0
                      : (p.char === "zenon" ? zenonSwordForm(p) : false))));
+  curWeaponPose = null;
   /* 입체감: 위쪽 하이라이트 + 아래쪽 그늘 + 림라이트.
      빛 방향은 화면 기준으로 고정해 게스트 회전에서도 같다.
      그라데이션은 가장자리에서 사라져 실루엣 밖으로 새지 않는다 */
   var lightY = upSign; /* 화면 위 방향 (월드 좌표) */
   var hiGrad = ctx.createRadialGradient(-pr*0.28, lightY*pr*0.52, 2,
                                         -pr*0.1, lightY*pr*0.2, pr*1.25);
-  hiGrad.addColorStop(0, "rgba(255,255,255,.34)");
-  hiGrad.addColorStop(0.55, "rgba(255,255,255,.10)");
+  hiGrad.addColorStop(0, "rgba(255,255,255,.46)");
+  hiGrad.addColorStop(0.55, "rgba(255,255,255,.14)");
   hiGrad.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = hiGrad;
   ctx.beginPath(); ctx.arc(0, 0, pr*1.08, 0, Math.PI*2); ctx.fill();
   var bodyShade = ctx.createRadialGradient(pr*0.15, -lightY*pr*0.95, 2,
                                            0, -lightY*pr*0.35, pr*1.3);
-  bodyShade.addColorStop(0, "rgba(6,10,24,.34)");
-  bodyShade.addColorStop(0.6, "rgba(6,10,24,.14)");
+  bodyShade.addColorStop(0, "rgba(6,10,24,.46)");
+  bodyShade.addColorStop(0.6, "rgba(6,10,24,.20)");
   bodyShade.addColorStop(1, "rgba(6,10,24,0)");
   ctx.fillStyle = bodyShade;
   ctx.beginPath(); ctx.arc(0, 0, pr*1.08, 0, Math.PI*2); ctx.fill();
@@ -72681,6 +73489,74 @@ function drawPlayer(i, pos, isMe, clone){
     ctx.fillStyle = "#fff";
     ctx.beginPath(); ctx.arc(0,0,pr,0,Math.PI*2); ctx.fill();
     ctx.globalAlpha = 1;
+  }
+  if (p.char === "lily" && p.alive){
+    if (lilyInRiver(p)){
+      /* 강 강화: 발밑 물결 링이 퍼지고 몸 둘레가 밝게 빛난다 */
+      var riverPulse = 0.5 + 0.5*Math.sin(nowMs()/180);
+      ctx.strokeStyle = "rgba(125,211,252,"+(0.65+0.35*riverPulse)+")";
+      ctx.lineWidth = 4; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.ellipse(0, -upSign*(pr-3), pr+13+4*riverPulse, 12+3*riverPulse,
+                  0, 0, Math.PI*2);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(224,242,254,.55)"; ctx.lineWidth = 2.6;
+      ctx.setLineDash([9,8]); ctx.lineDashOffset = -nowMs()/10;
+      ctx.beginPath(); ctx.arc(0, 0, pr+8, 0, Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      if (Math.random() < 0.55)
+        spawnParticles(pos.x + (Math.random()-0.5)*52,
+                       pos.y - upSign*10, "#7dd3fc",
+                       1, 36, 0.55, 3.8, "glow");
+    }
+    if ((p.bubbleCount || 0) > 0){
+      /* 방울방울: 물방울이 몸 주위를 돈다 (남은 시간 호 포함) */
+      var bubN = p.bubbleCount;
+      for (var bubi=0; bubi<bubN; bubi++){
+        var bubA = bubi*Math.PI*2/Math.max(3, bubN) + nowMs()/620;
+        var bubX = Math.cos(bubA)*(pr+15);
+        var bubY = Math.sin(bubA)*(pr+15) - upSign*3;
+        ctx.fillStyle = "rgba(2,6,16,.25)";
+        ctx.beginPath();
+        ctx.ellipse(bubX+2, bubY+8, 8, 3.6, 0, 0, Math.PI*2); ctx.fill();
+        var bubGrad = ctx.createRadialGradient(bubX-3,bubY-3.5,1,bubX,bubY,9.5);
+        bubGrad.addColorStop(0,"rgba(255,255,255,.96)");
+        bubGrad.addColorStop(0.5,"rgba(186,230,253,.62)");
+        bubGrad.addColorStop(1,"rgba(2,132,199,.82)");
+        ctx.fillStyle = bubGrad;
+        ctx.beginPath(); ctx.arc(bubX, bubY, 9.5, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = "rgba(224,242,254,.95)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(bubX, bubY, 9.5, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(bubX-3.2, bubY-3.6, 2.5, 0, Math.PI*2); ctx.fill();
+      }
+      var bubFrac = clamp((p.bubbleT || 0)/BUBBLE_DURATION, 0, 1);
+      ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.arc(0, 0, pr+25, 0, Math.PI*2); ctx.stroke();
+      ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, 0, pr+25, -Math.PI/2, -Math.PI/2 + Math.PI*2*bubFrac);
+      ctx.stroke();
+    }
+  }
+  if (p.char === "junbong" && p.alive && mode !== "lobby"){
+    /* 봉 난타 충전: 머리 위 작은 점 10개로 남은 횟수를 보여준다 */
+    var chN = p.staffCharges || 0;
+    var chY = upSign*(pr+30);
+    for (var chi=0; chi<STAFF_FLURRY_MAX; chi++){
+      var chX = (chi - (STAFF_FLURRY_MAX-1)/2)*9.5;
+      ctx.fillStyle = chi < chN ? "#facc15" : "rgba(15,23,42,.55)";
+      ctx.beginPath(); ctx.arc(chX, chY, 3.4, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(chX, chY, 3.4, 0, Math.PI*2); ctx.stroke();
+    }
+    if ((p.staffFlurryLeft || 0) > 0){
+      ctx.strokeStyle = "rgba(250,204,21,.85)"; ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.setLineDash([12,9]); ctx.lineDashOffset = -nowMs()/8;
+      ctx.beginPath(); ctx.arc(0, 0, pr+11, 0, Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    }
   }
   if (p.char === "titan"){
     /* 단단묵직: 몸 둘레를 도는 바위 조각 */
@@ -74238,6 +75114,46 @@ function drawSkillPreview(positions){
         ctx.stroke();
       }
     }
+  } else if (me.char === "lily"){
+    /* 파도: 실제 길이·폭 그대로 넓은 물결 밴드 (강 안이면 강화 범위) */
+    var wStats = waveStatsFor(me);
+    ctx.save(); clipObstacleShadow(mp.x, mp.y);
+    ctx.strokeStyle = wStats.river ? "rgba(56,189,248,.34)" : "rgba(56,189,248,.26)";
+    ctx.lineWidth = wStats.halfW*2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y);
+    ctx.lineTo(mp.x+Math.cos(aim.angle)*wStats.range,
+               mp.y+Math.sin(aim.angle)*wStats.range);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(224,242,254,.85)"; ctx.lineWidth = 3.5;
+    [-1,1].forEach(function(side){
+      var wOff = side*(wStats.halfW-2);
+      ctx.beginPath();
+      ctx.moveTo(mp.x - Math.sin(aim.angle)*wOff, mp.y + Math.cos(aim.angle)*wOff);
+      ctx.lineTo(mp.x + Math.cos(aim.angle)*wStats.range - Math.sin(aim.angle)*wOff,
+                 mp.y + Math.sin(aim.angle)*wStats.range + Math.cos(aim.angle)*wOff);
+      ctx.stroke();
+    });
+    guideLine(mp.x+Math.cos(aim.angle)*wStats.range,
+              mp.y+Math.sin(aim.angle)*wStats.range);
+    ctx.restore();
+  } else if (me.char === "junbong"){
+    /* 봉 난타: 사거리 그대로 일자 밴드 + 충전 수 표시 */
+    ctx.save(); clipObstacleShadow(mp.x, mp.y);
+    ctx.strokeStyle = "rgba(250,204,21,.28)";
+    ctx.lineWidth = STAFF_FLURRY_LINE_HALF_W*2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y);
+    ctx.lineTo(mp.x+Math.cos(aim.angle)*STAFF_FLURRY_RANGE,
+               mp.y+Math.sin(aim.angle)*STAFF_FLURRY_RANGE);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(mp.x, mp.y);
+    ctx.lineTo(mp.x+Math.cos(aim.angle)*STAFF_FLURRY_RANGE,
+               mp.y+Math.sin(aim.angle)*STAFF_FLURRY_RANGE);
+    ctx.stroke();
+    guideLine(mp.x+Math.cos(aim.angle)*STAFF_FLURRY_RANGE,
+              mp.y+Math.sin(aim.angle)*STAFF_FLURRY_RANGE);
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -75390,6 +76306,47 @@ function drawSkill2Preview(positions){
     ctx.setLineDash([7,7]);
     ctx.beginPath(); ctx.arc(mp.x, mp.y, VOID_WAVE_PUSH_TO, 0, Math.PI*2); ctx.stroke();
     ctx.setLineDash([]);
+  } else if (me.char === "lily"){
+    /* 방울방울: 자기 중심 물방울 링 (강 안이면 5개) */
+    var bN = bubbleMaxFor(me);
+    ctx.strokeStyle = "rgba(125,211,252,.85)"; ctx.lineWidth = 4;
+    ctx.setLineDash([10,8]); ctx.lineDashOffset = -nowMs()/12;
+    ctx.beginPath();
+    ctx.arc(mp.x, mp.y, playerRadius(me)+20+3*pulse, 0, Math.PI*2);
+    ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    for (var bpi=0; bpi<bN; bpi++){
+      var bpA = bpi*Math.PI*2/bN + nowMs()/700;
+      var bpX = mp.x + Math.cos(bpA)*(playerRadius(me)+20);
+      var bpY = mp.y + Math.sin(bpA)*(playerRadius(me)+20);
+      ctx.fillStyle = "rgba(186,230,253,.9)";
+      ctx.beginPath(); ctx.arc(bpX, bpY, 9, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "rgba(2,132,199,.9)"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(bpX, bpY, 9, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(bpX-3, bpY-3, 2.6, 0, Math.PI*2); ctx.fill();
+    }
+  } else if (me.char === "junbong"){
+    /* 타구봉법: 사거리 부채꼴 + 거리 조정 지점 */
+    ctx.save(); clipObstacleShadow(mp.x, mp.y);
+    ctx.fillStyle = "rgba(250,204,21,.16)";
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y);
+    ctx.arc(mp.x, mp.y, STAFF_PUSH_RANGE,
+            angle-STAFF_PUSH_HALF_ARC, angle+STAFF_PUSH_HALF_ARC);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(253,224,71,.8)"; ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(mp.x, mp.y, STAFF_PUSH_RANGE,
+            angle-STAFF_PUSH_HALF_ARC, angle+STAFF_PUSH_HALF_ARC);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 3;
+    ctx.setLineDash([8,8]); ctx.lineDashOffset = -nowMs()/12;
+    ctx.beginPath();
+    ctx.arc(mp.x, mp.y, STAFF_PUSH_TARGET_DIST,
+            angle-STAFF_PUSH_HALF_ARC, angle+STAFF_PUSH_HALF_ARC);
+    ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    guideLine2(mp.x+Math.cos(angle)*STAFF_PUSH_RANGE,
+               mp.y+Math.sin(angle)*STAFF_PUSH_RANGE);
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -75862,6 +76819,9 @@ function render(dt){
       : swKind === "scrapPunch" ? "251,191,36"
       : swKind === "slash" ? "226,232,240"
       : swKind === "thrust" ? "250,204,21"
+      : swKind === "wave" ? "56,189,248"
+      : (swKind === "staff" || swKind === "staffFlurry" ||
+         swKind === "staffPush") ? "217,119,6"
       : swKind === "claw" ? "163,230,53"
       : swKind === "tankCat" ? (sw.owner === 0 ? "147,197,253" : "252,165,165")
       : swKind === "bug" ? "132,204,22"
@@ -75982,6 +76942,58 @@ function render(dt){
         ctx.lineTo(sw.x + swUx*swExt + ox, sw.y + swUy*swExt + oy);
         ctx.stroke();
       });
+    } else if (swKind === "wave"){
+      /* 파도 물마루: 밴드 끝을 따라 흰 포말이 쓸고 지나간다 */
+      var waveExt = swRange*Math.min(1, 0.55 + progress*1.1);
+      ctx.strokeStyle = "rgba(224,242,254,"+(0.95*swA)+")";
+      ctx.lineWidth = 7; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(sw.x + swUx*waveExt - swUy*swLine*0.92,
+                 sw.y + swUy*waveExt + swUx*swLine*0.92);
+      ctx.quadraticCurveTo(sw.x + swUx*(waveExt+22),
+                           sw.y + swUy*(waveExt+22),
+                           sw.x + swUx*waveExt + swUy*swLine*0.92,
+                           sw.y + swUy*waveExt - swUx*swLine*0.92);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(125,211,252,"+(0.7*swA)+")";
+      ctx.lineWidth = 4;
+      [-0.55, 0, 0.55].forEach(function(f){
+        ctx.beginPath();
+        ctx.moveTo(sw.x + swUx*24 - swUy*swLine*f,
+                   sw.y + swUy*24 + swUx*swLine*f);
+        ctx.lineTo(sw.x + swUx*waveExt*0.94 - swUy*swLine*f,
+                   sw.y + swUy*waveExt*0.94 + swUx*swLine*f);
+        ctx.stroke();
+      });
+    } else if (swKind === "staff" || swKind === "staffFlurry" ||
+               swKind === "staffPush"){
+      /* 봉 자체가 밴드를 가로질러 휘둘러진다: 갈색 봉 + 금빛 끝 */
+      var staffSweep = swKind === "staffPush" ? 0.35 : 0.95;
+      var staffA = sw.angle - staffSweep +
+        staffSweep*2*(progress*progress*(3-2*progress));
+      var staffUx = Math.cos(staffA), staffUy = Math.sin(staffA);
+      ctx.strokeStyle = "rgba(69,26,3,"+(0.95*swA)+")";
+      ctx.lineWidth = swKind === "staffFlurry" ? 8 : 10; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(sw.x - staffUx*26, sw.y - staffUy*26);
+      ctx.lineTo(sw.x + staffUx*swRange, sw.y + staffUy*swRange);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(217,119,6,"+(0.95*swA)+")";
+      ctx.lineWidth = swKind === "staffFlurry" ? 4.5 : 6;
+      ctx.beginPath();
+      ctx.moveTo(sw.x - staffUx*26, sw.y - staffUy*26);
+      ctx.lineTo(sw.x + staffUx*swRange, sw.y + staffUy*swRange);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(250,204,21,"+(0.97*swA)+")";
+      ctx.beginPath();
+      ctx.arc(sw.x + staffUx*swRange, sw.y + staffUy*swRange,
+              swKind === "staffFlurry" ? 7 : 9, 0, Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(133,77,14,"+(0.9*swA)+")"; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(sw.x + staffUx*swRange, sw.y + staffUy*swRange,
+              swKind === "staffFlurry" ? 7 : 9, 0, Math.PI*2);
+      ctx.stroke();
     } else if (swKind === "scrapPunch"){
       /* 고철 주먹이 앞으로 뻗고 금속 불꽃이 튄다 */
       var scrapD = 30 + (swRange-36)*Math.sin(progress*Math.PI*0.72);
@@ -76414,6 +77426,41 @@ function render(dt){
       ctx.fillStyle = "#fde68a"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(18,0); ctx.lineTo(2,-9); ctx.lineTo(5,0);
       ctx.lineTo(2,9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      continue;
+    }
+    if (bl.kind === "water" || bl.kind === "bubble"){
+      var watR = bl.r || (bl.kind === "bubble" ? BUBBLE_R : LILY_BASIC_R);
+      if (Math.random() < 0.8)
+        spawnParticles(bl.x-Math.cos(blAng)*watR, bl.y-Math.sin(blAng)*watR,
+                       bl.kind === "bubble" ? "#bae6fd" : "#38bdf8",
+                       1, 34, 0.38, 3.8, "glow");
+      ctx.save(); ctx.translate(bl.x, bl.y); ctx.rotate(blAng);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = bl.kind === "bubble"
+        ? "rgba(186,230,253,.4)" : "rgba(56,189,248,.45)";
+      ctx.lineWidth = watR*1.2;
+      ctx.beginPath(); ctx.moveTo(-watR*4.2,0); ctx.lineTo(-watR*0.4,0); ctx.stroke();
+      ctx.restore();
+      ctx.save(); ctx.translate(bl.x, bl.y);
+      /* 바닥 그림자 + 물방울 본체: 위에서 보는 입체감 */
+      ctx.fillStyle = "rgba(2,6,16,.28)";
+      ctx.beginPath(); ctx.ellipse(3, watR*0.85, watR*0.95, watR*0.42, 0, 0, Math.PI*2); ctx.fill();
+      var watGrad = ctx.createRadialGradient(-watR*0.35,-watR*0.4,1,0,0,watR);
+      if (bl.kind === "bubble"){
+        watGrad.addColorStop(0,"rgba(255,255,255,.95)");
+        watGrad.addColorStop(0.45,"rgba(186,230,253,.55)");
+        watGrad.addColorStop(1,"rgba(56,189,248,.75)");
+      } else {
+        watGrad.addColorStop(0,"#ffffff"); watGrad.addColorStop(0.35,"#bae6fd");
+        watGrad.addColorStop(0.75,"#38bdf8"); watGrad.addColorStop(1,"#075985");
+      }
+      ctx.fillStyle = watGrad;
+      ctx.beginPath(); ctx.arc(0,0,watR,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0,0,watR-1,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.92)";
+      ctx.beginPath(); ctx.arc(-watR*0.34,-watR*0.38,watR*0.24,0,Math.PI*2); ctx.fill();
       ctx.restore();
       continue;
     }
@@ -77294,6 +78341,14 @@ var SKILL_ICON_ART = {
   flash:'<path d="M27 3L10 28h11l-4 17L36 18H24z" fill="#fde047" stroke="#a16207" stroke-width="2.8" stroke-linejoin="round"/><circle cx="24" cy="24" r="20" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/>',
   ignite:'<path d="M24 3c4 10 14 15 14 27a14 14 0 0 1-28 0c0-8 5-13 8-19 1 5 4 8 7 9-1-7-1-12-1-17z" fill="#f97316" stroke="#7c2d12" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 22c3 5 7 8 7 13a7 7 0 0 1-14 0c0-5 4-8 7-13z" fill="#fde047"/>',
   cancel:'<circle cx="24" cy="24" r="19" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/><path d="M16 16l16 16M32 16L16 32" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+  lilyBasic:'<path d="M24 4c7 11 13 17 13 26a13 13 0 0 1-26 0C11 21 17 15 24 4z" fill="#38bdf8" stroke="#075985" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 30a7 7 0 0 0 6 7" fill="none" stroke="#e0f2fe" stroke-width="3.6" stroke-linecap="round"/><circle cx="20" cy="24" r="3" fill="#e0f2fe"/>',
+  wave:'<path d="M4 34c7-14 16-22 28-24-4 5-5 10-3 15 5-3 11-3 15 1-8 10-20 15-32 13z" fill="#0284c7" stroke="#082f49" stroke-width="2.8" stroke-linejoin="round"/><path d="M6 40c8-5 14-5 21 0 6 4 11 4 17 0" fill="none" stroke="#7dd3fc" stroke-width="4.4" stroke-linecap="round"/><path d="M14 28c5-7 11-11 18-13" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/>',
+  bubbleOrbit:'<circle cx="24" cy="24" r="9" fill="#38bdf8" stroke="#075985" stroke-width="2.8"/><circle cx="21" cy="21" r="2.6" fill="#e0f2fe"/><circle cx="10" cy="12" r="6" fill="rgba(186,230,253,.85)" stroke="#0284c7" stroke-width="2.4"/><circle cx="39" cy="15" r="5" fill="rgba(186,230,253,.85)" stroke="#0284c7" stroke-width="2.4"/><circle cx="37" cy="38" r="6.5" fill="rgba(186,230,253,.85)" stroke="#0284c7" stroke-width="2.4"/><circle cx="12" cy="38" r="4.4" fill="rgba(186,230,253,.85)" stroke="#0284c7" stroke-width="2.2"/>',
+  waterSpirit:'<path d="M24 3c5 9 11 14 11 22a11 11 0 0 1-22 0c0-8 6-13 11-22z" fill="#7dd3fc" stroke="#075985" stroke-width="2.8" stroke-linejoin="round"/><circle cx="20" cy="24" r="2.2" fill="#082f49"/><circle cx="28" cy="24" r="2.2" fill="#082f49"/><path d="M20 30c2.5 2 5.5 2 8 0M6 42c6-4 12-4 18 0 6 4 12 4 18 0" fill="none" stroke="#0284c7" stroke-width="3.6" stroke-linecap="round"/>',
+  junbongBasic:'<path d="M8 40L38 10" stroke="#92400e" stroke-width="7" stroke-linecap="round"/><path d="M8 40L38 10" stroke="#d97706" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="8" r="5" fill="#facc15" stroke="#854d0e" stroke-width="2.4"/><path d="M12 14c4 3 6 7 6 12M36 34c-4-3-6-7-6-12" fill="none" stroke="#fde68a" stroke-width="3.6" stroke-linecap="round"/>',
+  staffFlurry:'<path d="M6 42L30 18M14 44L38 20M4 32L26 10M18 42L42 16" stroke="#92400e" stroke-width="5" stroke-linecap="round"/><path d="M30 6l3 7 7-3-5 7 7 3-8 3 2 8-7-5-6 6 1-9-8-2 7-5-4-8 7 4z" fill="#facc15" stroke="#854d0e" stroke-width="2.2" stroke-linejoin="round"/>',
+  staffPush:'<path d="M6 38L34 12" stroke="#92400e" stroke-width="7" stroke-linecap="round"/><path d="M30 8a15 15 0 0 1 12 14M42 22l-9-1 5-8z" fill="none" stroke="#facc15" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 24a16 16 0 0 0 8 16M6 42l8-4-1 9z" fill="none" stroke="#fde68a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  beggarEvasion:'<path d="M8 24h32a16 12 0 0 1-32 0z" fill="#78716c" stroke="#292524" stroke-width="2.8" stroke-linejoin="round"/><path d="M14 24c3-6 17-6 20 0z" fill="#f5f5f4" stroke="#292524" stroke-width="2.4"/><path d="M18 12l4-6M28 12l6-5M36 15l7-3" stroke="#facc15" stroke-width="3.8" stroke-linecap="round"/><circle cx="24" cy="31" r="3.4" fill="#facc15"/>',
   _fallback:'<path d="M24 4l5 14 15 1-12 9 4 15-12-9-12 9 4-15L4 19l15-1z" fill="#fde047" stroke="#92400e" stroke-width="2.6" stroke-linejoin="round"/>'
 };
 function skillIconSvg(key){
@@ -77311,6 +78366,7 @@ function updateSkillButton(){
   var icon = me.active;
   var cls = "ready", cdCover = 0, cdText = "";
   var dots = -1, elColor = "", ariaState = "준비 완료";
+  var skillBadge = "";
   var cdLeft = 0, cdTotal = def.cd;
   if (me.char === "paul"){
     dots = me.skillCharges;
@@ -77358,6 +78414,22 @@ function updateSkillButton(){
     ariaState = "피의 진노 중 " + me.bloodT.toFixed(1) +
       "초 · 공격 속도 증가, 창끝 추가 피해";
     if (me.skillCd > 0) cdLeft = me.skillCd;
+  } else if (me.char === "junbong"){
+    skillBadge = (me.staffCharges || 0) + "/" + STAFF_FLURRY_MAX;
+    ariaState = "충전 " + skillBadge +
+      ((me.staffFlurryLeft || 0) > 0 ? " · 봉 난타 중"
+       : (me.staffCharges || 0) < STAFF_FLURRY_MAX
+         ? " · 다음 충전 " + (me.staffChargeT || 0).toFixed(1) + "초" : "");
+    if ((me.staffFlurryLeft || 0) > 0){ cls = "aiming"; elColor = "#facc15"; }
+    else if ((me.staffCharges || 0) <= 0){
+      cdLeft = me.staffChargeT || 0; cdTotal = STAFF_FLURRY_RECHARGE;
+    } else if ((me.staffCharges || 0) < STAFF_FLURRY_MAX){
+      cdCover = clamp((me.staffChargeT || 0)/STAFF_FLURRY_RECHARGE,0,1)*100;
+    }
+  } else if (me.char === "lily" && lilyInRiver(me)){
+    elColor = "#38bdf8";
+    ariaState = "강 강화 중 · 파도 피해 " + WAVE_RIVER_DAMAGE;
+    if (me.skillCd > 0) cdLeft = me.skillCd;
   } else if (me.skillCd > 0){
     cdLeft = me.skillCd;
   }
@@ -77403,7 +78475,7 @@ function updateSkillButton(){
   var aria = def.name + " · " + ariaState;
   var iconScale = (me.char === "ray" && me.charging)
     ? 1 + orbChargeFrac(me)*0.5 : 1;
-  var key = me.char + "|" + icon + "|" + cls + "|" + dots + "|" + elColor + "|" + aria +
+  var key = me.char + "|" + icon + "|" + cls + "|" + dots + "|" + skillBadge + "|" + elColor + "|" + aria +
     "|" + Math.round(iconScale*20);
   if (key !== skillBtnCache){
     skillBtnCache = key;
@@ -77422,6 +78494,11 @@ function updateSkillButton(){
         dotEls[di].className = di < dots ? "on" : "";
     }
     btn.setAttribute("aria-label", aria);
+    var skillCountEl = $("skillCount");
+    if (skillCountEl){
+      skillCountEl.hidden = !skillBadge;
+      if (skillBadge) skillCountEl.textContent = skillBadge;
+    }
   }
   setCdFill("skill", clamp(cdCover,0,100)/100);
 }
@@ -77473,12 +78550,22 @@ function updateSkill2Button(){
   if (me.char === "titan" && (me.rockChargeT || 0) > 0){
     cls = "aiming"; ariaState = "돌 돌진 중 " + me.rockChargeT.toFixed(1) + "초";
   }
-  var trapN = -1;
+  var trapN = -1, badge2Text = "";
   if (me.char === "jaehi"){
     trapN = (sim.traps || []).filter(function(t){
       return t.owner === myIndex; }).length;
     ariaState += " · 설치한 덫 " + trapN + "/" + TRAP_MAX;
+    badge2Text = trapN + "/" + TRAP_MAX;
   }
+  if (me.char === "lily"){
+    trapN = me.bubbleCount || 0;
+    badge2Text = "🫧" + trapN;
+    ariaState += " · 물방울 " + trapN + "개" +
+      (lilyInRiver(me) ? " · 강 강화 중" : "");
+    if (trapN > 0 && cdLeft <= 0) cls = "aiming";
+  }
+  if (me.char === "junbong")
+    ariaState += " · 봉 난타 충전 " + (me.staffCharges || 0) + "/" + STAFF_FLURRY_MAX;
   var dots2 = isHolyMove ? charges : -1;
   if ((me.blindT || 0) > 0) ariaState += " · 실명 중";
   if (skill2Drag){
@@ -77486,7 +78573,7 @@ function updateSkill2Button(){
     else { cls = "aiming"; ariaState = skill2Drag.active ? "놓으면 발동" : "자동 조준"; }
   }
   var aria = def.name + " · " + ariaState;
-  var key = me.char + "|" + icon + "|" + cls + "|" + trapN + "|" + dots2 + "|" + aria;
+  var key = me.char + "|" + icon + "|" + cls + "|" + trapN + "|" + badge2Text + "|" + dots2 + "|" + aria;
   if (key !== skill2BtnCache){
     skill2BtnCache = key;
     $("skill2BtnIcon").innerHTML = skillIconSvg(icon);
@@ -77503,7 +78590,7 @@ function updateSkill2Button(){
     btn.setAttribute("aria-label", aria);
     var countEl = $("skill2Count");
     countEl.hidden = trapN < 0;
-    if (trapN >= 0) countEl.textContent = trapN + "/" + TRAP_MAX;
+    if (trapN >= 0) countEl.textContent = badge2Text;
   }
   setCdFill("skill2", clamp(cdLeft > 0 ? cdLeft/(isHolyMove ? HOLY_MOVE_RECHARGE : def.cd) : 0, 0, 1));
 }
@@ -77649,7 +78736,7 @@ function skillInfo(key){
       stats:"공격력 " + MINI_BASIC_DAMAGE + " | 사정거리 " + MINI_BASIC_RANGE +
         " | 공격 간격 " + MINI_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "bigswing": return {
-      desc:"검을 크게 휘둘러 미니 기사는 관통하지만 벽에는 막혀, 앞쪽 적에게 " + BIG_SWING_DAMAGE + "의 피해를 입히고, 강타가 준비됐을 때 맞히면 적을 " + MINI_STUN_TIME + "초 동안 기절시켜요.",
+      desc:"검을 크게 휘둘러 앞쪽 적에게 " + BIG_SWING_DAMAGE + "의 피해를 입히고, 강타가 준비됐을 때 맞히면 적을 " + MINI_STUN_TIME + "초 동안 기절시켜요.",
       stats:"공격력 " + BIG_SWING_DAMAGE + " | 사정거리 " + BIG_SWING_RANGE +
         " | 쿨타임 " + SKILLS.bigswing.cd + "초 | 기사 관통 ○ · 벽 관통 ✕ | 기절 " + MINI_STUN_TIME + "초(강타 준비 시)" };
     case "stunStrike": return {
@@ -77660,7 +78747,7 @@ function skillInfo(key){
       stats:"공격력 " + ARROW_DAMAGE + " | 사정거리 " + ARROW_RANGE +
         " | 공격 간격 " + ARROW_INTERVAL + "초 | 벽 관통 ✕" };
     case "triple": return {
-      desc:"미니 기사는 관통하지만 벽에는 막히는 화살 3발을 한 번에 쏘아, 맞은 적에게 발당 " + TRIPLE_DAMAGE + "의 피해를 입히고 독을 걸어요.",
+      desc:"화살 3발을 한 번에 쏘아 발당 " + TRIPLE_DAMAGE + "의 피해를 입히고 독을 걸어요.",
       stats:"공격력 " + TRIPLE_DAMAGE + "×3발 | 사정거리 " + TRIPLE_RANGE +
         " | 쿨타임 " + SKILLS.triple.cd + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "poisonArrow": return {
@@ -77676,7 +78763,7 @@ function skillInfo(key){
       stats:"공격력 " + ORB_DAMAGE + " | 사정거리 " + ORB_RANGE +
         " | 공격 간격 " + ORB_INTERVAL + "초 | 벽 관통 ✕" };
     case "chargeOrb": return {
-      desc:"버튼을 누르고 있는 동안 흑마법이 점점 커지고, 손을 놓으면 드래그한 방향으로 미니 기사와 벽을 관통해 날아가 폭발하며, 폭발 피해도 벽 뒤까지 닿아 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요.",
+      desc:"누르고 있는 동안 커지고, 놓으면 벽을 관통해 날아가 폭발해 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE +
         " | 사정거리 " + ORB_CHARGE_RANGE + " | 쿨타임 " + SKILLS.chargeOrb.cd +
         "초 | 기사·벽 관통 ○ | 폭발 범위 " + ORB_CHARGE_MIN_EXPLODE + "~" + ORB_CHARGE_MAX_EXPLODE +
@@ -77702,7 +78789,7 @@ function skillInfo(key){
         " | 사정거리 " + KHAN_SLASH_RANGE + " → " + KHAN_THRUST_RANGE +
         " | 공격 간격 " + KHAN_SLASH_INTERVAL + " → " + KHAN_THRUST_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "divine": return {
-      desc:"표시된 X자 자리에 빛을 떨어뜨려 그 안에 있는 적에게 " + DIVINE_DAMAGE + "의 피해를 입히므로, 표시 밖으로 피하면 맞지 않아요.",
+      desc:"표시된 X자 자리에 빛을 떨어뜨려 그 안의 적에게 " + DIVINE_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + DIVINE_DAMAGE + " | 시전 거리 " + DIVINE_MIN_DIST + "~" + DIVINE_MAX_DIST +
         " | 쿨타임 " + SKILLS.divine.cd + "초 | 발동 지연 " + DIVINE_DELAY + "초 | 벽 관통 ✕" };
     case "divineShield": return {
@@ -77711,11 +78798,11 @@ function skillInfo(key){
         "초 | 재발동 대기 " + DIVINE_SHIELD_INTERNAL_CD + "초 | 이동속도 " +
         DIVINE_SPEED_MULT + "배(" + DIVINE_SPEED_TIME + "초)" };
     case "millerBasic": return {
-      desc:"산성 침을 뱉어 " + MILLER_BASIC_DAMAGE + "의 피해를 입혀요. 원거리 공격이지만 다른 원거리 캐릭터보다 사거리가 짧아요.",
+      desc:"산성 침을 뱉어 " + MILLER_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + MILLER_BASIC_DAMAGE + " | 사정거리 " + MILLER_BASIC_RANGE +
         " | 공격 간격 " + MILLER_BASIC_INTERVAL + "초 | 기사·벽 관통 ✕" };
     case "bigBugSummon": return {
-      desc:"큰 군체 곤충을 불러 " + MINION_DURATION + "초 동안 가장 가까운 적을 쫓으며 한 번에 " + MINION_DAMAGE + "의 피해를 입히게 하고, 작은 곤충들도 각자 가장 가까운 적에게 달려들어요.",
+      desc:"큰 군체 곤충을 불러 " + MINION_DURATION + "초 동안 적을 쫓으며 한 번에 " + MINION_DAMAGE + "의 피해를 입히게 해요.",
       stats:"소환수 공격력 " + MINION_DAMAGE + " | 체력 " + MINION_HP +
         " | 지속시간 " + MINION_DURATION + "초 | 소환 거리 " + SUMMON_MIN_DIST + "~" + SUMMON_MAX_DIST +
         " | 쿨타임 " + SKILLS.bigBugSummon.cd + "초" };
@@ -77726,7 +78813,7 @@ function skillInfo(key){
         " | 피해 대신받기 " + Math.round(BUG_SHIELD_RATIO*100) + "% | 폭발 피해 " +
         BUG_EXPLODE_DAMAGE + " | 회복 " + BUG_DEATH_HEAL };
     case "paulBasic": return {
-      desc:"가까이 붙어 단검을 조준 방향으로 빠르게 찔러 " + PAUL_BASIC_DAMAGE + "의 피해를 입혀요.",
+      desc:"단검을 빠르게 찔러 " + PAUL_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + PAUL_BASIC_DAMAGE + " | 사정거리 " + PAUL_BASIC_RANGE +
         " | 공격 간격 " + PAUL_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "paulBlink": return {
@@ -77748,7 +78835,7 @@ function skillInfo(key){
       desc:"원소를 불과 풀 사이에서 번갈아 바꿔 다음 탄환과 대마법의 효과를 바꿔요.",
       stats:"쿨타임 " + SKILLS.elementSwitch.cd + "초 | 불 ↔ 풀" };
     case "grandMagic": return {
-      desc:"5번째 공격마다 지금 원소의 대마법이 나가, 불은 운석으로 " + METEOR_DAMAGE + "의 피해와 화상을 입히고, 풀은 넓은 풀밭을 깔아 솟을 때 안에 있던 적을 " + GRASS_FIELD_ROOT_TIME + "초 속박하고 계속 피해를 입히면서 비치를 숨겨 줘요.",
+      desc:"5번째 공격마다 대마법이 나가요. 불은 운석 " + METEOR_DAMAGE + " 피해와 화상, 풀은 풀밭을 깔아 " + GRASS_FIELD_ROOT_TIME + "초 속박과 지속 피해를 입히고 비치를 숨겨요.",
       stats:"5번째 공격마다 | 운석 피해 " + METEOR_DAMAGE +
         " | 풀밭 초기 피해 " + GRASS_FIELD_INITIAL_DAMAGE + " · 속박 " +
         GRASS_FIELD_ROOT_TIME + "초 · 지속 " + GRASS_FIELD_DURATION + "초 | 벽 관통 ✕" };
@@ -77762,18 +78849,18 @@ function skillInfo(key){
         " | 쿨타임 " + SKILLS.scrapBoom.cd + "초 | 고철 " + SCRAP_COUNT +
         "개 | 자해 " + SCRAP_BOOM_SELF_DAMAGE + " | 벽 관통 ✕" };
     case "encoreBasic": return {
-      desc:"조준 스틱을 누르고 있는 동안 조준하고 손을 놓으면 저격탄을 쏘아 상대 최대 체력의 1/3 피해를 입혀요. 방어력과 보호막을 무시해 누구든 3발 맞으면 죽어요. 너무 짧게 눌렀다 놓으면 발사되지 않아요.",
+      desc:"조준하다 손을 놓으면 저격탄을 쏘아 상대 최대 체력의 1/3 피해를 입혀요. 누구든 3발 맞으면 죽어요.",
       stats:"공격력 최대 체력의 1/3" +
         " | 사정거리 " + SNIPER_RANGE + " | 재장전 " + SNIPER_INTERVAL + "초 | 벽 관통 ✕" };
     case "oneShot": return {
-      desc:"드래그해 조준한 방향으로, 짧게 톡 누르면 상대 쪽으로 미니 기사와 벽을 관통하는 강한 탄환 한 발을 쏘아 " + ONE_SHOT_DAMAGE + "의 피해를 입혀요.",
+      desc:"벽을 관통하는 강한 탄환 한 발을 쏘아 " + ONE_SHOT_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ONE_SHOT_DAMAGE + " | 사정거리 " + ONE_SHOT_RANGE +
         " | 쿨타임 " + SKILLS.oneShot.cd + "초 | 기사·벽 관통 ○" };
     case "killingIntent": return {
-      desc:"매처럼 멀리까지 보여 시야가 대폭 넓어져요.",
+      desc:"시야가 대폭 넓어져요.",
       stats:"시야 대폭 증가" };
     case "taikanBasic": return {
-      desc:"사거리는 짧지만 빠르게 도끼를 베어 " + TAIKAN_BASIC_DAMAGE + "의 피해를 입혀요.",
+      desc:"도끼를 베어 " + TAIKAN_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + TAIKAN_BASIC_DAMAGE + " | 사정거리 " + TAIKAN_BASIC_RANGE +
         " | 공격 간격 " + TAIKAN_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "axeStrike": return {
@@ -77782,11 +78869,11 @@ function skillInfo(key){
         " | 범위 " + AXE_SPIN_RADIUS + " | 2타 공격력 " + AXE_DASH_DAMAGE +
         " | 쿨타임 " + SKILLS.axeStrike.cd + "초 | 벽 관통 ✕" };
     case "blueBeast": return {
-      desc:"푸른 늑대가 타이론 옆을 따라다녀요. " + TAIKAN_BEAST_CD + "초마다 늑대가 달려들어 가장 가까운 적을 물어뜯어 " + TAIKAN_BEAST_DAMAGE + "의 피해를 입혀요. 상대 캐릭터가 타이론을 공격하면 늑대는 무조건 그 캐릭터를 노려요. 사거리 안에 적이 없으면 준비된 채로 기다려요.",
+      desc:"푸른 늑대가 " + TAIKAN_BEAST_CD + "초마다 가장 가까운 적을 물어뜯어 " + TAIKAN_BEAST_DAMAGE + "의 피해를 입혀요. 타이론을 공격한 상대 캐릭터를 우선 노려요.",
       stats:"공격력 " + TAIKAN_BEAST_DAMAGE + " | 사정거리 " + TAIKAN_BEAST_RANGE +
         " | 주기 " + TAIKAN_BEAST_CD + "초" };
     case "zenonBasic": return {
-      desc:"방패로 밀쳐 " + ZENON_BASH_DAMAGE + "의 피해와 " + ZENON_BASH_SLOW_TIME + "초 둔화(이동 속도 " + Math.round((1-ZENON_BASH_SLOW_MULT)*100) + "% 감소), 아주 짧은 넉백을 줘요. 대검 형태에서는 거대한 검으로 " + ZENON_SWORD_DAMAGE + "의 피해를 입히고 사거리와 이동 속도가 늘어나요.",
+      desc:"방패로 밀쳐 " + ZENON_BASH_DAMAGE + "의 피해와 " + ZENON_BASH_SLOW_TIME + "초 둔화(이동 속도 " + Math.round((1-ZENON_BASH_SLOW_MULT)*100) + "% 감소)를 줘요. 대검 형태에서는 " + ZENON_SWORD_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ZENON_BASH_DAMAGE + "·대검 " + ZENON_SWORD_DAMAGE +
         " | 사정거리 " + ZENON_BASH_RANGE + "·대검 " + ZENON_SWORD_RANGE +
         " | 공격 간격 " + ZENON_BASH_INTERVAL + "·" + ZENON_SWORD_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
@@ -77795,29 +78882,29 @@ function skillInfo(key){
       stats:"방패 무적 " + ZENON_GUARD_TIME + "초·쿨타임 " + SKILLS.guardStance.cd +
         "초 | 검 패링 " + ZENON_PARRY_TIME + "초·쿨타임 " + ZENON_PARRY_CD + "초" };
     case "abandonDefense": return {
-      desc:"기본 보호막 " + ZENON_SHIELD_MAX + "을 갖고 시작해요. 보호막이 깨지는 그 순간 바로 모든 갑주를 뭉쳐 거대한 검 형태로 해방돼 " + ZENON_SWORD_TIME + "초간 싸워요. 해방으로 체력이 깎이지는 않아요. 보호막은 잠시 맞지 않으면 천천히 재생되고, 다시 깨지면 또 해방돼요.",
+      desc:"기본 보호막 " + ZENON_SHIELD_MAX + "을 갖고 시작해요. 보호막이 깨지면 바로 대검 형태로 해방돼 " + ZENON_SWORD_TIME + "초간 싸워요. 보호막은 잠시 맞지 않으면 재생돼요.",
       stats:"보호막 " + ZENON_SHIELD_MAX + " | 보호막 파괴 즉시 해방 | 검 형태 " +
         ZENON_SWORD_TIME + "초·이동속도 +" + Math.round((ZENON_SWORD_SPEED_MULT-1)*100) +
         "% | 보호막 재생 " + ZENON_SHIELD_REGEN_RATE + "/초(" +
         ZENON_SHIELD_REGEN_DELAY + "초 뒤부터)" };
     case "atakanBasic": return {
-      desc:"조준을 누르고 있으면 소화기처럼 공허의 숨결을 계속 발사하고 게이지가 줄어요. 맞은 적은 약하게 뒤로 밀려나요. 손을 떼면 게이지가 다시 차고, 다 떨어지면 손을 떼기 전에는 쏠 수 없어요. 원거리 공격이라 기사·분신·적 타워에 막혀요.",
+      desc:"조준을 누르고 있으면 공허의 숨결을 계속 발사하고 게이지가 줄어요. 손을 떼면 게이지가 다시 차요.",
       stats:"공격력 " + BREATH_DAMAGE + " | 발사 간격 " + BREATH_INTERVAL +
         "초 | 사정거리 " + BREATH_RANGE + " | 약한 넉백 | 게이지 " +
         BREATH_GAUGE_DRAIN_TIME + "초 연속 발사 | 벽 관통 ✕" };
     case "voidChain": return {
-      desc:"상대에게 공허의 속박을 날려요. 맞으면 사슬이 연결되고 " + VOID_CHAIN_TETHER_TIME + "초 뒤 추가 피해와 함께 속박해요. 연결 거리 밖으로 벗어나면 사슬이 끊겨요. 기사·분신·적 타워에 막혀요.",
+      desc:"상대에게 공허의 속박을 날려요. 맞으면 사슬이 연결되고 " + VOID_CHAIN_TETHER_TIME + "초 뒤 추가 피해와 함께 속박해요. 연결 거리 밖으로 벗어나면 끊겨요.",
       stats:"공격력 " + VOID_CHAIN_DAMAGE + "·속박 " + VOID_CHAIN_ROOT_DAMAGE +
         " | 사정거리 " + VOID_CHAIN_RANGE + " | 연결 " +
         VOID_CHAIN_TETHER_TIME + "초 뒤 속박 " + VOID_CHAIN_ROOT_TIME +
         "초 | 쿨타임 " + SKILLS.voidChain.cd + "초 | 벽 관통 ✕" };
     case "voidClone": return {
-      desc:"체력이 " + Math.round(VOID_CLONE_HP_FRAC*100) + "% 이하로 처음 떨어지면 잠시 은신하며 빨라지고, 있던 자리에 본체와 똑같이 보이는 분신을 남겨요. 분신은 스스로 움직이고 공허의 숨결을 뿜는 척하지만 피해는 주지 않으며, 공격 한 번에 터져요. 한 판에 한 번만 발동해요.",
+      desc:"체력이 " + Math.round(VOID_CLONE_HP_FRAC*100) + "% 이하로 처음 떨어지면 은신하며 빨라지고 분신을 남겨요. 분신은 피해가 없고 공격 한 번에 터져요.",
       stats:"은신 " + VOID_CLONE_STEALTH_TIME + "초 | 분신 지속 " +
         VOID_CLONE_DURATION + "초 | 발동 체력 " +
         Math.round(VOID_CLONE_HP_FRAC*100) + "% 이하" };
     case "lejinBasic": return {
-      desc:"긴 창을 조준 방향으로 일자로 찔러 미니 기사를 관통해 " + LEJIN_BASIC_DAMAGE + "의 피해를 입혀요. 창끝 구간(거리 " + LEJIN_TIP_FROM + "~" + LEJIN_BASIC_RANGE + ")에서 맞히면 " + LEJIN_TIP_BONUS_BASE + "의 추가 피해를 입혀요. 근접 공격 중 사거리가 가장 길지만 느리고 판정이 좁아요.",
+      desc:"긴 창을 조준 방향으로 일자로 찔러 미니 기사를 관통해 " + LEJIN_BASIC_DAMAGE + "의 피해를 입혀요. 창끝 구간(거리 " + LEJIN_TIP_FROM + "~" + LEJIN_BASIC_RANGE + ")에서 맞히면 " + LEJIN_TIP_BONUS_BASE + "의 추가 피해를 입혀요.",
       stats:"공격력 " + LEJIN_BASIC_DAMAGE + " (창끝 +" + LEJIN_TIP_BONUS_BASE + ") | 사정거리 " + LEJIN_BASIC_RANGE +
         " | 공격 간격 " + LEJIN_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "bloodAwaken": return {
@@ -77836,7 +78923,7 @@ function skillInfo(key){
         " | 필요 고철 " + SCRAP_MEGA_NEED + "개 | 범위 " + SCRAP_MEGA_RADIUS +
         " | 자해 " + SCRAP_MEGA_SELF_DAMAGE };
     case "concussion": return {
-      desc:"빠르게 뛰어올라 착지한 자리를 머리로 찍어 주변 적에게 " + CONCUSSION_DAMAGE + "의 피해를 입히고 " + CONCUSSION_STUN + "초 동안 기절시켜요. 짧게 누르면 상대 쪽으로, 드래그하면 원하는 곳으로 뛰어올라요.",
+      desc:"빠르게 뛰어올라 착지한 자리를 머리로 찍어 주변 적에게 " + CONCUSSION_DAMAGE + "의 피해를 입히고 " + CONCUSSION_STUN + "초 동안 기절시켜요.",
       stats:"공격력 " + CONCUSSION_DAMAGE + " | 이동 거리 " + CONCUSSION_MIN_DIST + "~" + CONCUSSION_MAX_DIST +
         " | 착지 범위 " + CONCUSSION_RADIUS + " | 기절 " + CONCUSSION_STUN +
         "초 | 쿨타임 " + SKILLS.concussion.cd + "초 | 벽 관통 ✕" };
@@ -77846,21 +78933,21 @@ function skillInfo(key){
         " | 속박 " + TRAP_ROOT_TIME + "초 | 최대 " + TRAP_MAX + "개 | 지속 " + TRAP_LIFE +
         "초 | 쿨타임 " + SKILLS.soulTrap.cd + "초" };
     case "darkVeil": return {
-      desc:"넓은 암흑 장막을 만들어, 장막 안에 있는 상대는 근처밖에 보이지 않게 실명시켜요. 피해는 없지만 장막 밖으로 나와도 잠깐 시야가 돌아오지 않아요.",
+      desc:"암흑 장막을 만들어 안의 상대를 실명시켜요. 피해는 없어요.",
       stats:"범위 " + VEIL_RADIUS + " | 시전 거리 " + VEIL_MIN_DIST + "~" + VEIL_MAX_DIST +
         " | 지속시간 " + VEIL_TIME + "초 | 실명 시야 " + BLIND_VISION +
         " | 쿨타임 " + SKILLS.darkVeil.cd + "초" };
     case "rockCharge": return {
-      desc:"돌처럼 웅크려 " + ROCK_CHARGE_TIME + "초 동안 천천히 굴러가며 돌진해요. 이동 방향으로 조금씩 방향을 틀 수 있고, 상대 캐릭터와 충돌하면 " + ROCK_CHARGE_DAMAGE + "의 피해와 함께 크게 밀쳐내요. 소환수와 부딪혀도 피해와 넉백을 줘요.",
+      desc:"" + ROCK_CHARGE_TIME + "초 동안 굴러가며 돌진해요. 충돌하면 " + ROCK_CHARGE_DAMAGE + "의 피해와 함께 크게 밀쳐내요.",
       stats:"공격력 " + ROCK_CHARGE_DAMAGE + " | 지속시간 " + ROCK_CHARGE_TIME +
         "초 | 이동속도 " + ROCK_CHARGE_SPEED + " | 쿨타임 " + SKILLS.rockCharge.cd + "초" };
     case "holyMove": return {
-      desc:"아주 짧은 거리를 빠르게 이동해요. 2회까지 충전되고, 이동할 때마다 기본 공격 1번 판정으로 심판 스택이 1개 차요. 실제로 기본 공격이 나가지는 않아요.",
+      desc:"아주 짧은 거리를 빠르게 이동해요. 2회까지 충전되고, 이동마다 심판 스택이 1개 차요.",
       stats:"이동 거리 " + HOLY_MOVE_MIN_DIST + "~" + HOLY_MOVE_MAX_DIST +
         " | 충전 " + HOLY_MOVE_MAX + "회 | 재충전 " + HOLY_MOVE_RECHARGE +
         "초 | 심판 스택 +1" };
     case "shadowFlurry": return {
-      desc:"빠르게 딱 한 바퀴 회전하며 작은 범위 안 적에게 " + FLURRY_DAMAGE + "의 피해를 한 번 입혀요. 회전 중에도 이동할 수 있어요.",
+      desc:"빠르게 한 바퀴 회전하며 범위 안 적에게 " + FLURRY_DAMAGE + "의 피해를 한 번 입혀요.",
       stats:"공격력 " + FLURRY_DAMAGE + "×1 | 범위 " + FLURRY_RADIUS +
         " | 회전 " + FLURRY_TIME + "초·1회 | 쿨타임 " + SKILLS.shadowFlurry.cd + "초" };
     case "midMagic": return {
@@ -77878,11 +78965,11 @@ function skillInfo(key){
       desc:"맵 중심을 기준으로 반대편 대칭 위치로 순간이동해요.",
       stats:"이동 위치 맵 반대편 | 쿨타임 " + SKILLS.surprise.cd + "초" };
     case "batForm": return {
-      desc:"작은 박쥐가 되어 " + BAT_TIME + "초 동안 이동속도가 " + BAT_SPEED_MULT + "배로 매우 빨라지고, 강 위를 날아 다리 없이 건널 수 있어요. 몸이 작아져 맞히기도 어려워져요. 박쥐인 동안 기본 공격·스킬·스펠은 쓸 수 없고, 강 위에서 끝나면 둑으로 밀려나요.",
+      desc:"작은 박쥐가 되어 " + BAT_TIME + "초 동안 이동속도가 " + BAT_SPEED_MULT + "배가 되고 강 위를 날 수 있어요. 박쥐인 동안 공격·스킬은 쓸 수 없어요.",
       stats:"지속시간 " + BAT_TIME + "초 | 이동속도 " + BAT_SPEED_MULT +
         "배 | 강 넘기 가능 | 쿨타임 " + SKILLS.batForm.cd + "초" };
     case "axeThrow": return {
-      desc:"드래그한 거리만큼 도끼를 던져 던질 위치를 조절할 수 있어요. 맞은 적에게 " + AXE_THROW_DAMAGE + "의 피해를 입히고 " + AXE_THROW_SLOW_TIME + "초 동안 이동속도를 " + Math.round((1-AXE_THROW_SLOW_MULT)*100) + "% 늦춰요. 던진 도끼는 멈춘 자리에 " + AXE_PICKUP_LIFE + "초 동안 남고, 주우면 이 스킬이 바로 재충전돼요. 짧게 던지면 바로 주워 다시 던질 수 있어요.",
+      desc:"드래그한 거리만큼 도끼를 던져 던질 위치를 조절할 수 있어요. 맞은 적에게 " + AXE_THROW_DAMAGE + "의 피해를 입히고 " + AXE_THROW_SLOW_TIME + "초 동안 이동속도를 " + Math.round((1-AXE_THROW_SLOW_MULT)*100) + "% 늦춰요. 던진 도끼는 멈춘 자리에 " + AXE_PICKUP_LIFE + "초 동안 남고, 주우면 바로 재충전돼요.",
       stats:"공격력 " + AXE_THROW_DAMAGE + " | 던지는 거리 " + AXE_THROW_MIN_DIST + "~" + AXE_THROW_MAX_DIST +
         " | 둔화 " + Math.round((1-AXE_THROW_SLOW_MULT)*100) + "%·" + AXE_THROW_SLOW_TIME +
         "초 | 도끼 유지 " + AXE_PICKUP_LIFE + "초 | 쿨타임 " + SKILLS.axeThrow.cd + "초" };
@@ -77898,11 +78985,47 @@ function skillInfo(key){
         " | 밀어내는 거리 " + VOID_WAVE_PUSH_TO + " | 기절 " + VOID_WAVE_STUN +
         "초 | 쿨타임 " + SKILLS.voidWave.cd + "초" };
     case "rangedBugSummon": return {
-      desc:"원거리 공격을 하는 곤충을 불러 " + SPIT_BUG_DURATION + "초 동안 멀리서 산성 침을 뱉어 한 번에 " + SPIT_BUG_DAMAGE + "의 피해를 입히게 해요. 적이 붙으면 뒤로 빠지며 거리를 유지해요.",
+      desc:"원거리 공격을 하는 곤충을 불러 " + SPIT_BUG_DURATION + "초 동안 멀리서 산성 침을 뱉어 한 번에 " + SPIT_BUG_DAMAGE + "의 피해를 입히게 해요.",
       stats:"소환수 공격력 " + SPIT_BUG_DAMAGE + " | 체력 " + SPIT_BUG_HP +
         " | 사정거리 " + SPIT_BUG_RANGE + " | 지속시간 " + SPIT_BUG_DURATION +
         "초 | 소환 거리 " + SUMMON_MIN_DIST + "~" + SUMMON_MAX_DIST +
         " | 쿨타임 " + SKILLS.rangedBugSummon.cd + "초" };
+    case "lilyBasic": return {
+      desc:"물 마법을 날려 " + LILY_BASIC_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + LILY_BASIC_DAMAGE + " | 사정거리 " + LILY_BASIC_RANGE +
+        " | 공격 간격 " + LILY_BASIC_INTERVAL + "초 | 벽 관통 ✕" };
+    case "wave": return {
+      desc:"넓고 짧은 파도를 일으켜 " + WAVE_DAMAGE + "의 피해를 입히고 상대를 파도 끝까지 밀어내요. 벽에 부딪히면 " + WAVE_WALL_DAMAGE + "의 추가 피해를 입혀요. 강 안에서는 피해 " + WAVE_RIVER_DAMAGE + ", 벽 충돌 " + WAVE_RIVER_WALL_DAMAGE + "으로 강해지고 범위도 넓어져요.",
+      stats:"공격력 " + WAVE_DAMAGE + " (강 안 " + WAVE_RIVER_DAMAGE + ") | 벽 충돌 " +
+        WAVE_WALL_DAMAGE + " (강 안 " + WAVE_RIVER_WALL_DAMAGE + ") | 사정거리 " +
+        WAVE_RANGE + " (강 안 " + WAVE_RIVER_RANGE + ") | 폭 " + (WAVE_HALF_W*2) +
+        " (강 안 " + (WAVE_RIVER_HALF_W*2) + ") | 쿨타임 " + SKILLS.wave.cd + "초" };
+    case "bubbleOrbit": return {
+      desc:"몸 주위를 도는 물방울 " + BUBBLE_COUNT + "개를 만들어요(강 안에서는 " + BUBBLE_RIVER_COUNT + "개). 기본 공격마다 물방울 1개가 함께 나가 " + BUBBLE_DAMAGE + "의 추가 피해를 입혀요.",
+      stats:"물방울 " + BUBBLE_COUNT + "개 (강 안 " + BUBBLE_RIVER_COUNT + "개) | 추가 피해 " +
+        BUBBLE_DAMAGE + " | 지속시간 " + BUBBLE_DURATION + "초 | 쿨타임 " +
+        SKILLS.bubbleOrbit.cd + "초" };
+    case "waterSpirit": return {
+      desc:"강에 들어갈 수 있어요. 강 안에서는 파도가 강해지고 물방울이 " + BUBBLE_COUNT + "개에서 " + BUBBLE_RIVER_COUNT + "개로 늘며, 이동 속도가 " + Math.round((LILY_RIVER_SPEED_MULT-1)*100) + "% 빨라져요.",
+      stats:"강 진입 가능 | 파도 피해·범위 증가 | 물방울 " + BUBBLE_COUNT + "→" +
+        BUBBLE_RIVER_COUNT + "개 | 강 안 이동 속도 +" +
+        Math.round((LILY_RIVER_SPEED_MULT-1)*100) + "%" };
+    case "junbongBasic": return {
+      desc:"긴 봉을 휘둘러 " + JUNBONG_BASIC_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + JUNBONG_BASIC_DAMAGE + " | 사정거리 " + JUNBONG_BASIC_RANGE +
+        " | 공격 간격 " + JUNBONG_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+    case "staffFlurry": return {
+      desc:"최대 " + STAFF_FLURRY_MAX + "회까지 충전돼요. 누르면 충전한 만큼 " + STAFF_FLURRY_INTERVAL + "초 간격으로 빠르게 타격해 회당 " + STAFF_FLURRY_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + STAFF_FLURRY_DAMAGE + "×최대 " + STAFF_FLURRY_MAX +
+        "회 | 사정거리 " + STAFF_FLURRY_RANGE + " | 타격 간격 " +
+        STAFF_FLURRY_INTERVAL + "초 | 충전 " + STAFF_FLURRY_RECHARGE + "초마다 1회" };
+    case "staffPush": return {
+      desc:"사거리 안 상대를 봉 난타 사거리 안쪽 거리로 밀거나 끌어당겨 " + STAFF_PUSH_DAMAGE + "의 피해를 입히고, 자신도 뒤로 밀려 거리를 벌려요.",
+      stats:"공격력 " + STAFF_PUSH_DAMAGE + " | 사정거리 " + STAFF_PUSH_RANGE +
+        " | 쿨타임 " + SKILLS.staffPush.cd + "초" };
+    case "beggarEvasion": return {
+      desc:"직접 공격을 " + Math.round(JUNBONG_EVASION_CHANCE*100) + "% 확률로 회피해요. 지속 피해와 저격 탄환은 회피할 수 없어요.",
+      stats:"회피 확률 " + Math.round(JUNBONG_EVASION_CHANCE*100) + "%" };
   }
   return { desc:"", stats:"" };
 }
