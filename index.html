@@ -13,9 +13,13 @@
     --line:#3d5173; --blue:#3b82f6; --red:#ef4444; --stage:#0b1a24;
     --gold:#c8aa6e; --gold-bright:#e8c476;
     --joy:clamp(92px,29vw,128px);
-    --skill:clamp(70px,21vw,92px);
-    --spell:clamp(48px,14.5vw,60px);
-    --skill2:clamp(56px,17vw,70px);
+    /* 스킬1·스킬2는 반드시 같은 크기, 점멸·점화만 작게 따로 둔다 */
+    --skill:clamp(64px,19vw,78px);
+    --spell:clamp(46px,13.5vw,54px);
+    --skill2:var(--skill);
+    /* 공격 스틱 중심에서 각 버튼 중심까지의 거리 (원끼리 9px 간격) */
+    --arc:calc((var(--joy) + var(--skill)) / 2 + 9px);
+    --arc-spell:calc((var(--joy) + var(--spell)) / 2 + 9px);
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body{ height:100%; overflow:hidden; overscroll-behavior:none; }
@@ -113,13 +117,13 @@
      아레나가 화면 맨 아래까지 이어지고, 스틱·버튼은 반투명하게 떠서
      그 아래 캐릭터와 지형이 비쳐 보인다. 오버레이 자체는 터치를 받지
      않고 버튼·스틱 원만 받아, 사이 빈 곳의 터치는 맵으로 지나간다.
-     오른쪽 아래 배치 (롤 모바일식 엄지 아크): 큰 조준(공격) 스틱을
-     오른쪽 아래에 두고, 스킬1은 그 왼쪽 위 대각선에 원끼리 살짝
-     겹치게 붙이고, 스킬2는 스킬1 위쪽(공격 스틱 위)에, 점멸·점화는
-     스킬1 왼쪽에 작은 원으로 붙인다. 전부 공격 스틱 가까이에 모여
-     오른손 엄지가 부채꼴로 바로 닿는다. 각 버튼의 right/bottom은
+     오른쪽 아래 배치 (브롤스타즈식): 큰 조준(공격) 스틱을 오른쪽
+     아래에 두고, 같은 크기의 스킬2는 그 바로 위, 스킬1은 왼쪽 위
+     대각선, 작은 점멸·점화는 왼쪽 아래에 둔다. 버튼 원끼리 겹치지
+     않게 반지름 합 + 9px 간격으로 벌렸고, 전부 공격 스틱 가까이에
+     모여 오른손 엄지가 부채꼴로 바로 닿는다. 각 버튼의 right/bottom은
      조준 스틱 중심(right 26px+--joy/2, bottom 24px+--joy/2)에서
-     대각선 방향으로 반지름 합만큼 떨어진 자리로 계산한 값이다.
+     각도(스킬2 92도·스킬1 155도·스펠 205도)만큼 떨어진 자리다.
      (#app이 이미 하단 안전 영역만큼 짧아져
      있어 아래 24px 여백이면 탭 바에 가리지 않는다.)
      스틱·버튼을 화면 가장자리에서 26px(아래 24px) 안쪽으로 들여놔,
@@ -176,8 +180,8 @@
      밝게 차오르는 모습으로만 보여준다. 폴 충전은 점, 비치 원소는 색으로만
      표시한다. */
   #skillBtn{ position:absolute; flex:none; pointer-events:auto;
-    right:calc(18px + var(--joy) * .854 - var(--skill) * .146);
-    bottom:calc(16px + var(--joy) * .854 - var(--skill) * .146);
+    right:calc(26px + var(--joy) / 2 + var(--arc) * .906 - var(--skill) / 2);
+    bottom:calc(24px + var(--joy) / 2 + var(--arc) * .423 - var(--skill) / 2);
     width:var(--skill); height:var(--skill); z-index:6; display:none; border-radius:50%; padding:0;
     flex-direction:column; align-items:center; justify-content:center; overflow:hidden;
     /* 맵 위에 떠 있어도 아래 캐릭터가 비치게 반투명으로 둔다 */
@@ -217,11 +221,10 @@
   #skillBtn.cancel{ background:linear-gradient(180deg,rgba(127,29,29,.72),rgba(69,10,10,.72)); color:#fecaca;
     border-color:#f87171; box-shadow:0 0 18px rgba(239,68,68,.6); }
   #skillBtn.cooldown{ color:#e2e8f0; }
-  /* 스킬2: 스킬1 바로 위쪽에 살짝 오른쪽으로 치우쳐 붙인다
-     (공격 스틱 위쪽 자리). 스킬1과 원이 살짝 겹쳐 한 덩어리로 보인다. */
+  /* 스킬2: 스킬1과 같은 크기로 공격 스틱 바로 위에 둔다 (겹침 없음) */
   #skill2Btn{ position:absolute; z-index:6; pointer-events:auto;
-    right:calc(-10px + var(--joy) * .854 + var(--skill) * .354 - var(--skill2) * .5);
-    bottom:calc(6px + var(--joy) * .854 + var(--skill) * .854);
+    right:calc(26px + var(--joy) / 2 + var(--arc) * .035 - var(--skill2) / 2);
+    bottom:calc(24px + var(--joy) / 2 + var(--arc) * .999 - var(--skill2) / 2);
     width:var(--skill2); height:var(--skill2);
     display:none; border-radius:50%; padding:0; overflow:hidden;
     flex-direction:column; align-items:center; justify-content:center;
@@ -253,11 +256,11 @@
     background:rgba(4,80,42,.82); border:1.5px solid rgba(167,243,208,.85);
     pointer-events:none; font-variant-numeric:tabular-nums; }
   #skill2Count[hidden]{ display:none; }
-  /* 점멸·점화: 스킬1 왼쪽에 작은 원으로 붙인다. 스킬2가 없는
-     캐릭터도 같은 자리라 손가락 위치가 캐릭터마다 달라지지 않는다. */
+  /* 점멸·점화: 공격 스틱 왼쪽 아래에 작은 원으로 따로 둔다. 스킬2가
+     없는 캐릭터도 같은 자리라 손가락 위치가 캐릭터마다 달라지지 않는다. */
   #spellBtn{ position:absolute; z-index:6; pointer-events:auto;
-    right:calc(10px + var(--joy) * .854 + var(--skill) * .854);
-    bottom:calc(-2px + var(--joy) * .854 + var(--skill) * .354 - var(--spell) * .5);
+    right:calc(26px + var(--joy) / 2 + var(--arc-spell) * .906 - var(--spell) / 2);
+    bottom:calc(24px + var(--joy) / 2 - var(--arc-spell) * .423 - var(--spell) / 2);
     width:var(--spell); height:var(--spell);
     display:none; border-radius:50%; padding:0; overflow:hidden;
     flex-direction:column; align-items:center; justify-content:center;
@@ -437,7 +440,7 @@
     border:1px solid #3b4a61; box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
   .skillCard:hover{ border-color:#54677f; }
   .skillCard:focus-visible{ outline:2px solid #c8aa6e; outline-offset:2px; }
-  .skillCard .sIcon{ flex:none; width:33px; height:33px; display:flex; align-items:center; justify-content:center;
+  .skillCard .sIcon{ flex:none; width:40px; height:40px; display:flex; align-items:center; justify-content:center;
     text-align:center; font-size:20px; color:#f1f5f9; border-radius:8px;
     background:radial-gradient(circle at 35% 30%,#3d4f6b,#141e2b 75%);
     border:1px solid #8a744a; box-shadow:inset 0 0 0 1px rgba(0,0,0,.55); }
@@ -471,7 +474,7 @@
     border:1px solid #3b4a61; box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
   .spellCard:hover{ border-color:#54677f; }
   .spellCard:focus-visible{ outline:2px solid #c8aa6e; outline-offset:2px; }
-  .spellCard .spIcon{ flex:none; width:34px; height:34px; display:flex;
+  .spellCard .spIcon{ flex:none; width:40px; height:40px; display:flex;
     align-items:center; justify-content:center; font-size:20px; border-radius:50%;
     background:radial-gradient(circle at 35% 30%,#3d4f6b,#141e2b 75%);
     border:1.5px solid #8a744a; }
@@ -508,7 +511,7 @@
   #skillTip.tip-above::after{ bottom:-7px; background:#0d1a30;
     border-right:1px solid var(--gold); border-bottom:1px solid var(--gold); }
   .tipHead{ display:flex; align-items:center; gap:10px; }
-  .tipIcon{ flex:none; width:36px; height:36px; display:flex; align-items:center; justify-content:center;
+  .tipIcon{ flex:none; width:42px; height:42px; display:flex; align-items:center; justify-content:center;
     font-size:21px; border-radius:9px; border:1px solid #8a744a;
     background:radial-gradient(circle at 35% 30%,#3d4f6b,#141e2b 75%);
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.55); }
@@ -571,7 +574,7 @@
     font-size:15px; padding:8px 16px; border-radius:99px; pointer-events:none; white-space:nowrap; }
   /* 토스트는 오른쪽 아래 스킬 버튼보다 위에 떠서 가리지 않는다 */
   #toast{ position:absolute; left:50%;
-    bottom:calc(20px + var(--joy) * .854 + var(--skill) * .854 + var(--skill2));
+    bottom:calc(38px + var(--joy) / 2 + var(--arc) + var(--skill) / 2);
     transform:translateX(-50%) translateY(12px); z-index:20; background:#0d1830; border:1px solid var(--gold); color:#f0e6d2;
     font-weight:600; font-size:14px; padding:10px 16px; border-radius:14px; opacity:0;
     pointer-events:none; transition:.25s; max-width:calc(100% - 32px); text-align:center; line-height:1.45; }
@@ -585,22 +588,21 @@
     .buyBtn{ min-width:68px; }
   }
   @media (max-height:520px){
-    :root{ --skill:clamp(68px,21vw,78px); --spell:clamp(48px,14vw,56px); --skill2:clamp(54px,16.5vw,64px); }
+    :root{ --skill:clamp(62px,19vw,72px); --spell:clamp(46px,13.5vw,52px); --skill2:var(--skill); }
     .panel{ padding:16px 18px 14px; } .panel h1{ font-size:20px; }
   }
   @media (orientation:landscape) and (max-height:560px){
-    :root{ --joy:min(128px,36vh); --skill:min(84px,24vh);
-      --spell:min(60px,17vh); --skill2:min(66px,20vh); }
+    :root{ --joy:min(128px,36vh); --skill:min(74px,22vh);
+      --spell:min(54px,16vh); --skill2:var(--skill); }
     /* 가로 화면에서도 맵이 화면 전체를 채우고 스틱은 양쪽 가운데에
        겹친다. 버튼 뭉치는 조준 스틱 중심(세로 50%)을 기준으로
        같은 아크 배치를 유지한다. */
     #joyL{ left:26px; bottom:auto; top:50%; transform:translateY(-50%); }
     /* 코인·장비창은 가로 화면에서도 왼쪽 위 구석 그대로 (스틱은 가운데) */
     #joyR{ right:26px; bottom:auto; top:50%; transform:translateY(-50%); }
-    #skillBtn{ bottom:calc(50% + var(--joy) * .354 - var(--skill) * .146 - 8px); }
-    #skill2Btn{ bottom:calc(50% + var(--joy) * .354 + var(--skill) * .854 - 18px); }
-    #spellBtn{ bottom:calc(50% + var(--joy) * .354 + var(--skill) * .354
-      - var(--spell) * .5 - 26px); }
+    #skillBtn{ bottom:calc(50% + var(--arc) * .423 - var(--skill) / 2); }
+    #skill2Btn{ bottom:calc(50% + var(--arc) * .999 - var(--skill2) / 2); }
+    #spellBtn{ bottom:calc(50% - var(--arc-spell) * .423 - var(--spell) / 2); }
     #toast{ bottom:18px; }
   }
   /* 좁은 폰에서도 가장자리 여백은 20px 아래로 줄이지 않는다.
@@ -608,9 +610,9 @@
   @media (max-width:340px){
     #joyL{ left:20px; }
     #joyR{ right:20px; }
-    #skillBtn{ right:calc(12px + var(--joy) * .854 - var(--skill) * .146); }
-    #skill2Btn{ right:calc(-16px + var(--joy) * .854 + var(--skill) * .354 - var(--skill2) * .5); }
-    #spellBtn{ right:calc(4px + var(--joy) * .854 + var(--skill) * .854); }
+    #skillBtn{ right:calc(20px + var(--joy) / 2 + var(--arc) * .906 - var(--skill) / 2); }
+    #skill2Btn{ right:calc(20px + var(--joy) / 2 + var(--arc) * .035 - var(--skill2) / 2); }
+    #spellBtn{ right:calc(20px + var(--joy) / 2 + var(--arc-spell) * .906 - var(--spell) / 2); }
   }
   /* ---------- 품질 다듬기: 유리 질감·깊이·광택 ---------- */
   .panel{ background:linear-gradient(180deg,rgba(24,40,68,.96),rgba(10,20,40,.97));
@@ -701,8 +703,8 @@
     background:#0d1626; border:1px solid rgba(255,255,255,.14);
     box-shadow:none; color:#e2e8f0; }
   .skillCard .sIcon svg,.spellCard .spIcon svg,.tipIcon svg{
-    width:20px; height:20px; display:block; }
-  .tipIcon svg{ width:22px; height:22px; }
+    width:30px; height:30px; display:block; }
+  .tipIcon svg{ width:32px; height:32px; }
   .sType{ background:rgba(255,255,255,.07) !important;
     border:1px solid rgba(255,255,255,.16) !important; color:#cbd5e1 !important; }
   .spellPickLabel{ color:#94a3b8; }
@@ -734,36 +736,38 @@
   .joy .knob{ background:rgba(165,205,252,.88); border:none;
     box-shadow:0 3px 10px rgba(0,0,0,.35); }
   #joyR .knob{ background:rgba(252,175,175,.92); }
-  /* 스킬·스펠 버튼: 어두운 원 + 얇은 테두리 + 흰 선 아이콘 */
+  /* 스킬·스펠 버튼 (브롤스타즈식): 진한 색 원 + 굵은 흰 테두리 +
+     아래쪽 그림자로 눌리는 버튼처럼 보이고, 아이콘 그림이 원을 채운다 */
   #skillBtn,#skill2Btn,#spellBtn{
-    background:rgba(13,20,34,.62); color:#f8fafc;
-    border:1.5px solid rgba(255,255,255,.38);
-    box-shadow:0 4px 14px rgba(0,0,0,.35); }
+    color:#f8fafc; border:3px solid rgba(255,255,255,.92);
+    box-shadow:inset 0 0 0 3px rgba(0,0,0,.22),
+      inset 0 8px 14px rgba(255,255,255,.20),
+      0 5px 0 rgba(0,0,0,.38), 0 8px 18px rgba(0,0,0,.35); }
+  #skillBtn{ background:linear-gradient(180deg,rgba(45,170,150,.92),rgba(18,120,105,.92)); }
+  #skill2Btn{ background:linear-gradient(180deg,rgba(140,100,230,.92),rgba(92,58,180,.92)); }
+  #spellBtn{ background:linear-gradient(180deg,rgba(80,110,160,.92),rgba(48,72,115,.92)); }
   #skillBtn .skillIcon,#skill2Btn .skillIcon,#spellBtn .spellIcon{
     display:flex; align-items:center; justify-content:center;
-    filter:none; }
-  #skillBtn .skillIcon svg{ width:calc(var(--skill) * .48);
-    height:calc(var(--skill) * .48); display:block; }
-  #skill2Btn .skillIcon svg{ width:calc(var(--skill2) * .48);
-    height:calc(var(--skill2) * .48); display:block; }
-  #spellBtn .spellIcon svg{ width:calc(var(--spell) * .50);
-    height:calc(var(--spell) * .50); display:block; }
-  #skillBtn.ready{ background:rgba(20,30,48,.68);
-    border-color:rgba(125,211,252,.90); box-shadow:0 4px 14px rgba(0,0,0,.35); }
-  #skill2Btn.ready{ background:rgba(20,30,48,.68);
-    border-color:rgba(196,181,253,.90); box-shadow:0 4px 14px rgba(0,0,0,.35); }
-  #spellBtn.ready.flash{ border-color:rgba(253,224,71,.85);
-    box-shadow:0 4px 14px rgba(0,0,0,.35); }
-  #spellBtn.ready.ignite{ border-color:rgba(251,146,60,.90);
-    box-shadow:0 4px 14px rgba(0,0,0,.35); }
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+  #skillBtn .skillIcon svg{ width:calc(var(--skill) * .74);
+    height:calc(var(--skill) * .74); display:block; }
+  #skill2Btn .skillIcon svg{ width:calc(var(--skill2) * .74);
+    height:calc(var(--skill2) * .74); display:block; }
+  #spellBtn .spellIcon svg{ width:calc(var(--spell) * .74);
+    height:calc(var(--spell) * .74); display:block; }
+  #skillBtn.ready{ border-color:#ffffff; }
+  #skill2Btn.ready{ border-color:#ffffff; }
+  #spellBtn.ready.flash{ border-color:#fde047; }
+  #spellBtn.ready.ignite{ border-color:#fb923c; }
   #skillBtn.aiming,#skill2Btn.aiming,#spellBtn.aiming{
-    background:rgba(69,45,10,.68); border-color:#fbbf24;
-    box-shadow:0 4px 14px rgba(0,0,0,.35); }
+    background:linear-gradient(180deg,rgba(245,180,40,.95),rgba(200,130,15,.95));
+    border-color:#ffffff; }
   #skillBtn.cancel,#skill2Btn.cancel,#spellBtn.cancel{
-    background:rgba(69,16,16,.68); border-color:#f87171;
-    box-shadow:0 4px 14px rgba(0,0,0,.35); }
-  #skillBtn.element{ border-color:var(--el,#e8c476); border-width:2px;
-    box-shadow:0 4px 14px rgba(0,0,0,.35); }
+    background:linear-gradient(180deg,rgba(220,70,70,.95),rgba(160,30,30,.95));
+    border-color:#ffffff; }
+  #skillBtn.element{ border-color:var(--el,#e8c476); border-width:3px; }
+  #skillBtn.cooldown,#skill2Btn.cooldown,#spellBtn.cooldown{
+    filter:saturate(.45) brightness(.8); }
   #skillBtn.cooldown .skillIcon,#skill2Btn.cooldown .skillIcon,
   #spellBtn.cooldown .spellIcon{ opacity:.55; filter:none; }
   #skillBtn .skillCdFill,#skill2Btn .skillCdFill,#spellBtn .spellCdFill{
@@ -1097,7 +1101,8 @@ var SKILLS = {
   soulTrap:{ name:"영혼 덫", short:"영혼 덫", icon:"🪤", cd:5.5 },
   darkVeil:{ name:"암흑 장막", short:"암흑 장막", icon:"🌫️", cd:16.0 },
   rockThrow:{ name:"돌 던지기", short:"돌 던지기", icon:"🪨", cd:10.0 },
-  holyWave:{ name:"신의 가호", short:"신의 가호", icon:"🔆", cd:9.0 }
+  holyMove:{ name:"신성 이동", short:"신성 이동", icon:"🪽", cd:5.0 },
+  rangedBugSummon:{ name:"원거리 곤충 소환", short:"원거리 곤충 소환", icon:"🦗", cd:13.0 }
 };
 /* 밸런스 (2026-12-22 봇 자동 대전 728판으로 조정: 앵콜·레진·재히 하향,
    폴·제논·타이론·아타칸·미니·칸 상향):
@@ -1252,6 +1257,11 @@ var BUG_SHIELD_RATIO = 0.32, BUG_SHIELD_RADIUS = 260; /* 가까운 곤충이 직
 var BUG_DEATH_HEAL = 7;                               /* 곤충이 죽으면 밀러 체력 회복 */
 var BUG_CHARGE_TIME = 1.8, BUG_CHARGE_SPEED = 490;    /* 큰 곤충 소환 시 군체 전원 돌진 */
 var BUG_AGGRO_OWNER_DIST = 540, BUG_AGGRO_SELF_DIST = 380; /* 평소에는 밀러 곁을 지킨다 */
+/* 원거리 곤충 (밀러 두 번째 액티브): 멀리서 산성 침을 뱉는다. 큰 곤충보다
+   체력이 낮고 한 발 피해도 낮지만, 사거리 안에서 계속 견제한다 */
+var SPIT_BUG_HP = 58, SPIT_BUG_DAMAGE = 12, SPIT_BUG_R = 22;
+var SPIT_BUG_SPEED = 235, SPIT_BUG_RANGE = 360, SPIT_BUG_CD = 1.35;
+var SPIT_BUG_DURATION = 9, BUG_SPIT_SPEED = 760, BUG_SPIT_R = 9;
 /* 폴: 매우 짧은 사거리의 아주 빠른 그림자 단검 + 충전식 순간이동·은신 + 후방 1.7배 */
 var PAUL_BASIC_DAMAGE = 27, PAUL_BASIC_INTERVAL = 0.33; /* 공격력 1.5배(12→18)·공격 속도 약 1.2배(0.40→0.33초) */
 var PAUL_BASIC_RANGE = 98, PAUL_BASIC_LINE_HALF_W = 28;
@@ -1386,9 +1396,11 @@ var VOID_CLONE_DURATION = 6, VOID_CLONE_SPEED_MULT = 1.30;
      피해는 없지만 쿨타임이 가장 길다. 시야 차단이라 타이탄도 걸린다.
    - 타이탄 돌 던지기: 두꺼운 돌을 던지는 원거리 견제. 느리지만
      굵고 넉백이 세다. 벽·소환수에 막힌다.
-   - 칸 신의 가호: 빠른 신성 파동. 소환수는 관통하고 벽에 막힌다. */
-var CONCUSSION_DAMAGE = 30, CONCUSSION_RADIUS = 92, CONCUSSION_STUN = 0.9;
-var CONCUSSION_MIN_DIST = 90, CONCUSSION_MAX_DIST = 360, CONCUSSION_TAP_DIST = 240;
+   - 칸 신성 이동: 아주 짧은 거리를 빠르게 이동한다. 2회 충전되고,
+      이동 1번이 기본 공격 1번 판정으로 심판 스택을 1개 채운다
+      (실제로 기본 공격이 나가지는 않는다). */
+var CONCUSSION_DAMAGE = 30, CONCUSSION_RADIUS = 72, CONCUSSION_STUN = 0.9;
+var CONCUSSION_MIN_DIST = 80, CONCUSSION_MAX_DIST = 285, CONCUSSION_TAP_DIST = 195;
 var CONCUSSION_AIR_TIME = 0.36;
 var TRAP_DAMAGE = 14, TRAP_ROOT_TIME = 1.15, TRAP_MAX = 4;
 var TRAP_MIN_DIST = 40, TRAP_MAX_DIST = 200, TRAP_TAP_DIST = 130;
@@ -1396,7 +1408,9 @@ var TRAP_TRIGGER_R = 46, TRAP_LIFE = 30, TRAP_ARM_TIME = 0.5;
 var VEIL_RADIUS = 300, VEIL_TIME = 3.4, VEIL_MIN_DIST = 60;
 var VEIL_MAX_DIST = 430, VEIL_TAP_DIST = 300, BLIND_VISION = 165;
 var ROCK_DAMAGE = 36, ROCK_SPEED = 780, ROCK_R = 27, ROCK_RANGE = 580;
-var HOLY_DAMAGE = 30, HOLY_SPEED = 1550, HOLY_R = 17, HOLY_RANGE = 660;
+/* 신성 이동: 짧고 빠른 대시. 2회 충전, 충전 1개당 재충전 5초 */
+var HOLY_MOVE_MIN_DIST = 60, HOLY_MOVE_MAX_DIST = 165, HOLY_MOVE_TAP_DIST = 150;
+var HOLY_MOVE_TIME = 0.16, HOLY_MOVE_MAX = 2, HOLY_MOVE_RECHARGE = 5.0;
 /* 아레나 정중앙 회복 오브: 닿으면 체력 40 회복, 18초 뒤 재생성.
    중앙은 엄폐물이 비어 있어 먹으러 가면 싸움이 붙고, 회복량은
    기본 공격 두 방쯤을 되돌리는 수준이라 쟁탈 가치가 있다. */
@@ -1560,12 +1574,13 @@ var CAST = {
   soulTrap:   { windup:0.18, recovery:0.20, slow:0.65 }, /* 영혼 덫 설치 */
   darkVeil:   { windup:0.30, recovery:0.26, slow:0.5 },  /* 암흑 장막 */
   rockThrow:  { windup:0.30, recovery:0.30, slow:0.4 },  /* 돌 던지기: 묵직하게 든다 */
-  holyWave:   { windup:0.18, recovery:0.22, slow:0.55 }  /* 신의 가호 */
+  holyMove:   { windup:0.06, recovery:0.14, slow:0.7 },  /* 신성 이동: 거의 즉시 출발 */
+  rangedBugSummon:{ windup:0.28, recovery:0.26, slow:0.6 } /* 원거리 곤충 소환 */
 };
 var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon",
                   "paulBlink","elementSwitch","scrapBoom","oneShot","bloodAwaken",
                   "axeStrike","guardStance","voidChain",
-                  "concussion","soulTrap","darkVeil","rockThrow","holyWave"];
+                  "concussion","soulTrap","darkVeil","rockThrow","holyMove","rangedBugSummon"];
 /* 캐릭터는 열네 명. 각 캐릭터의 기본 공격·액티브 1개·패시브 1개가 고정이다. */
 var CHARACTERS = [
   { id:"mini",  name:"미니", title:"기사단장",
@@ -1581,10 +1596,10 @@ var CHARACTERS = [
     basic:"titanBasic", active:"slam", active2:"rockThrow", passive:"stoneArmor",
     color:"#97836c", dark:"#2c241c", accent:"#ffb020", shape:"titan", speed:0.94, maxHp:250, defense:0.20, radius:31 },
   { id:"khan", name:"칸", title:"성기사",
-    basic:"khanBasic", active:"divine", active2:"holyWave", passive:"divineShield",
+    basic:"khanBasic", active:"divine", active2:"holyMove", passive:"divineShield",
     color:"#f4f8ff", dark:"#54698c", accent:"#ffd60a", shape:"khan", speed:1.03, maxHp:220, defense:0.08, radius:25 },
   { id:"miller", name:"밀러", title:"군체의 왕",
-    basic:"millerBasic", active:"bigBugSummon", passive:"swarm",
+    basic:"millerBasic", active:"bigBugSummon", active2:"rangedBugSummon", passive:"swarm",
     color:"#00b84f", dark:"#022c16", accent:"#b6ff2e", shape:"miller", speed:1.06, maxHp:174, defense:0.04, radius:23 },
   { id:"paul", name:"폴", title:"그림자 암살자",
     basic:"paulBasic", active:"paulBlink", passive:"backstab",
@@ -1858,13 +1873,14 @@ function skillDistRange(charId){
   return [80, 270, 155];
 }
 function tapSkillDist(charId){ return skillDistRange(charId)[2]; }
-/* 두 번째 액티브 거리 범위 (미니·재히·레이·타이탄·칸만 있다) */
+/* 두 번째 액티브 거리 범위 (미니·재히·레이·타이탄·칸·밀러) */
 function skill2DistRange(charId){
   if (charId === "mini") return [CONCUSSION_MIN_DIST, CONCUSSION_MAX_DIST, CONCUSSION_TAP_DIST];
   if (charId === "jaehi") return [TRAP_MIN_DIST, TRAP_MAX_DIST, TRAP_TAP_DIST];
   if (charId === "ray") return [VEIL_MIN_DIST, VEIL_MAX_DIST, VEIL_TAP_DIST];
   if (charId === "titan") return [80, ROCK_RANGE, ROCK_RANGE];
-  if (charId === "khan") return [80, HOLY_RANGE, HOLY_RANGE];
+  if (charId === "khan") return [HOLY_MOVE_MIN_DIST, HOLY_MOVE_MAX_DIST, HOLY_MOVE_TAP_DIST];
+  if (charId === "miller") return [SUMMON_MIN_DIST, SUMMON_MAX_DIST, SUMMON_TAP_DIST];
   return [80, 270, 155];
 }
 function tapSkill2Dist(charId){ return skill2DistRange(charId)[2]; }
@@ -2123,6 +2139,7 @@ function makePlayer(i){
            hp:c.maxHp, alive:true, score:0, fireCd:0, respawn:0, prot:0, flash:0,
            char:c.id, basic:c.basic, active:c.active, active2:c.active2 || "",
            passive:c.passive, skill2Cd:0, skill2Prev:false, skill2BufT:0,
+           skill2Charges:HOLY_MOVE_MAX, skill2ChargeT:0,
            blindT:0, castIs2:false,
            spell:lo.s, spellCd:0, spellPrev:false,
            igniteT:0, igniteTickT:0, igniteBy:-1,
@@ -2157,6 +2174,7 @@ function makePlayer(i){
 function resetSkillState(p){
   p.fireCd = 0; p.skillCd = 0; p.skillBufT = 0; p.spellBufT = 0; p.skillPrev = false; p.aimHoldPrev = false; p.aimHoldT = 0; p.aimHoldAngle = p.angle;
   p.skill2Cd = 0; p.skill2Prev = false; p.skill2BufT = 0; p.blindT = 0; p.castIs2 = false;
+  p.skill2Charges = HOLY_MOVE_MAX; p.skill2ChargeT = 0;
   p.poisonT = 0; p.poisonTickT = 0; p.poisonBy = -1;
   p.attackCount = 0; p.lastHurtAt = -99; p.regen = false;
   p.divineShield = 0; p.divineShieldT = 0; p.divineShieldCdT = 0; p.divineSpeedT = 0;
@@ -4355,7 +4373,9 @@ function autoSkill2Aim(i, fallbackAngle){
 }
 function tryUseSkill2(i, aimAngle, skillDist, autoAim){
   var p = sim.players[i];
-  if (!p.active2 || !p.alive || (p.skill2Cd || 0) > 0 ||
+  if (!p.active2 || !p.alive ||
+      (p.active2 === "holyMove" ? (p.skill2Charges || 0) <= 0
+                                : (p.skill2Cd || 0) > 0) ||
       skillMotionBusy(p) || (p.guardT || 0) > 0 ||
       (p.atkT > 0 && !p.atkFired) ||
       (p.stunT || 0) > 0 || sim.phase !== "playing") return false;
@@ -4373,7 +4393,11 @@ function tryUseSkill2(i, aimAngle, skillDist, autoAim){
   if (!isFinite(aimAngle)) aimAngle = p.angle;
   if (!isFinite(skillDist)) skillDist = tapSkill2Dist(p.char);
   var cast = CAST[p.active2] || { windup:0.2, recovery:0.2, slow:0.6 };
-  p.skill2Cd = SKILLS[p.active2].cd;
+  if (p.active2 === "holyMove"){
+    p.skill2Charges = Math.max(0, (p.skill2Charges || 0) - 1);
+    if ((p.skill2ChargeT || 0) <= 0) p.skill2ChargeT = HOLY_MOVE_RECHARGE;
+    p.skill2Cd = 0;
+  } else p.skill2Cd = SKILLS[p.active2].cd;
   p.castKind = p.active2;
   p.castIs2 = true;
   p.castWindup = cast.windup;
@@ -4394,20 +4418,16 @@ function tryUseSkill2(i, aimAngle, skillDist, autoAim){
 }
 function shootSkill2Bullet(i, angle){
   var p = sim.players[i];
-  var rock = p.active2 === "rockThrow";
-  var r = rock ? ROCK_R : HOLY_R;
-  var speed = rock ? ROCK_SPEED : HOLY_SPEED;
-  var range = rock ? ROCK_RANGE : HOLY_RANGE;
-  var off = playerRadius(p) + r + 2;
-  var sp = projectileSpawnPos(i, p.x, p.y, angle, off, r);
-  sim.bullets.push({ x:sp.x, y:sp.y, vx:Math.cos(angle)*speed,
-                     vy:Math.sin(angle)*speed, owner:i,
-                     life:projLife(range, sp.dist, speed),
-                     pierce:!rock, big:true,
-                     dmg:rock ? ROCK_DAMAGE : HOLY_DAMAGE,
-                     kind:rock ? "rock" : "holyWave", r:r });
+  var off = playerRadius(p) + ROCK_R + 2;
+  var sp = projectileSpawnPos(i, p.x, p.y, angle, off, ROCK_R);
+  sim.bullets.push({ x:sp.x, y:sp.y, vx:Math.cos(angle)*ROCK_SPEED,
+                     vy:Math.sin(angle)*ROCK_SPEED, owner:i,
+                     life:projLife(ROCK_RANGE, sp.dist, ROCK_SPEED),
+                     pierce:false, big:true,
+                     dmg:ROCK_DAMAGE,
+                     kind:"rock", r:ROCK_R });
   pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:1, angle:angle,
-             kind:rock ? "rock" : "holyWave"});
+             kind:"rock"});
 }
 function executeSkill2(i){
   var p = sim.players[i];
@@ -4435,8 +4455,34 @@ function executeSkill2(i){
     sim.veils.push({ x:vPos.x, y:vPos.y, owner:i, t:VEIL_TIME,
                      r:VEIL_RADIUS, seed:Math.random()*Math.PI*2 });
     pushEvent({t:"veilCast", x:vPos.x, y:vPos.y, who:i, radius:VEIL_RADIUS});
-  } else if (p.active2 === "rockThrow" || p.active2 === "holyWave"){
+  } else if (p.active2 === "rockThrow"){
     shootSkill2Bullet(i, p.angle);
+  } else if (p.active2 === "holyMove"){
+    /* 신성 이동: 아주 짧은 거리를 빠르게 이동한다. 이동 1번이 기본 공격
+       1번 판정이라 심판 스택(attackCount)이 1개 차지만, 실제로 기본
+       공격이 나가지는 않는다 */
+    var moveDist = clamp(skillDist, HOLY_MOVE_MIN_DIST, HOLY_MOVE_MAX_DIST);
+    p.dashT = HOLY_MOVE_TIME;
+    p.dashVx = Math.cos(p.angle) * moveDist / HOLY_MOVE_TIME;
+    p.dashVy = Math.sin(p.angle) * moveDist / HOLY_MOVE_TIME;
+    p.attackCount += 1;
+    pushEvent({t:"holyMove", x:p.x, y:p.y, who:i, angle:p.angle,
+               dist:moveDist, stack:khanComboStage(p)});
+  } else if (p.active2 === "rangedBugSummon"){
+    /* 원거리 곤충 소환 (한 번에 한 마리): 사거리 안에서 침을 뱉어 견제한다 */
+    var sPos = resolveSummonPos(p.x, p.y, p.angle, skillDist);
+    sim.minions = sim.minions.filter(function(m){
+      return !(m.owner === i && m.kind === "spitBug");
+    });
+    var sFoe = sim.players[1-i];
+    sim.minions.push({ x:sPos.x, y:sPos.y, vx:0, vy:0, kind:"spitBug",
+                       r:SPIT_BUG_R,
+                       angle:Math.atan2(sFoe.y-sPos.y, sFoe.x-sPos.x),
+                       hp:SPIT_BUG_HP, maxHp:SPIT_BUG_HP, owner:i,
+                       life:SPIT_BUG_DURATION, attackCd:0.55, flash:0,
+                       spawnT:0.4, chargeT:0,
+                       lastSeenX:sFoe.x, lastSeenY:sFoe.y });
+    pushEvent({t:"summon", x:sPos.x, y:sPos.y, who:i, kind:"spitBug"});
   }
 }
 /* 영혼 덫·암흑 장막 진행. 반환값: 판이 끝났는지 */
@@ -5145,13 +5191,18 @@ function stepMinions(dt){
     var m = sim.minions[mi];
     if (isCaterpillar(m)){ kept.push(m); continue; }
     var isBug = m.kind === "bug";
+    var isSpitBug = m.kind === "spitBug";
     var mr = minionRadius(m);
     if (isBug) m.chargeT = Math.max(0, (m.chargeT || 0) - dt);
     var charging = isBug && m.chargeT > 0;
-    var speed = charging ? BUG_CHARGE_SPEED : (isBug ? BUG_SPEED : MINION_SPEED);
-    var atkRange = isBug ? BUG_ATTACK_RANGE : MINION_ATTACK_RANGE;
-    var atkCdMax = isBug ? BUG_ATTACK_CD : MINION_ATTACK_CD;
-    var atkDmg = isBug ? BUG_DAMAGE : MINION_DAMAGE;
+    var speed = charging ? BUG_CHARGE_SPEED
+      : (isBug ? BUG_SPEED : (isSpitBug ? SPIT_BUG_SPEED : MINION_SPEED));
+    var atkRange = isBug ? BUG_ATTACK_RANGE
+      : (isSpitBug ? SPIT_BUG_RANGE : MINION_ATTACK_RANGE);
+    var atkCdMax = isBug ? BUG_ATTACK_CD
+      : (isSpitBug ? SPIT_BUG_CD : MINION_ATTACK_CD);
+    var atkDmg = isBug ? BUG_DAMAGE
+      : (isSpitBug ? SPIT_BUG_DAMAGE : MINION_DAMAGE);
     if (!isBug) m.life -= dt;
     m.flash = Math.max(0, m.flash-dt);
     m.spawnT = Math.max(0, m.spawnT-dt);
@@ -5213,8 +5264,11 @@ function stepMinions(dt){
     var stopDist = mwp ? 16
       : ((isBug && !aggro) ? 20
          : (canAttack ? atkRange + targetInfo.r - 18 : 26));
-    if ((m.spawnT <= 0 || charging) && dist > stopDist){
+    /* 원거리 곤충은 적이 너무 붙으면 뒤로 빠지며 거리를 유지한다 */
+    var retreat = isSpitBug && canAttack && !mwp && dist < 215;
+    if ((m.spawnT <= 0 || charging) && (dist > stopDist || retreat)){
       var ux = dx/dist, uy = dy/dist;
+      if (retreat){ ux = -ux; uy = -uy; }
       /* 엄폐물에 막히면 옆으로 돌아간다 */
       var probeD = isBug ? 54 : 76;
       var probeX = m.x + ux*probeD, probeY = m.y + uy*probeD;
@@ -5247,6 +5301,26 @@ function stepMinions(dt){
         hasLOS(m.x, m.y, targetInfo.ref.x, targetInfo.ref.y)){
       m.attackCd = atkCdMax;
       m.angle = Math.atan2(targetInfo.ref.y-m.y, targetInfo.ref.x-m.x);
+      if (isSpitBug){
+        /* 산성 침 발사: 대상 이동을 살짝 앞질러 조준해 피할 여지를 남긴다 */
+        var spitLead = len(targetInfo.ref.x-m.x, targetInfo.ref.y-m.y) /
+                       BUG_SPIT_SPEED * 0.45;
+        var spitAimX = targetInfo.ref.x + (targetInfo.ref.vx || 0)*spitLead;
+        var spitAimY = targetInfo.ref.y + (targetInfo.ref.vy || 0)*spitLead;
+        var spitAng = Math.atan2(spitAimY-m.y, spitAimX-m.x);
+        m.angle = spitAng;
+        var spitSpawn = projectileSpawnPos(m.owner, m.x, m.y, spitAng,
+                                           mr + BUG_SPIT_R + 2, BUG_SPIT_R);
+        sim.bullets.push({ x:spitSpawn.x, y:spitSpawn.y,
+          vx:Math.cos(spitAng)*BUG_SPIT_SPEED,
+          vy:Math.sin(spitAng)*BUG_SPIT_SPEED, owner:m.owner,
+          life:(SPIT_BUG_RANGE + 90) / BUG_SPIT_SPEED,
+          pierce:false, big:false, dmg:atkDmg,
+          kind:"spit", r:BUG_SPIT_R });
+        pushEvent({t:"shot", x:spitSpawn.x, y:spitSpawn.y, who:m.owner,
+                   big:0, angle:spitAng, kind:"spit"});
+        continue;
+      }
       visualSwings.push({ x:m.x, y:m.y, angle:m.angle, owner:m.owner, big:false,
                           minion:true, kind:isBug ? "bug" : "bigBug",
                           range:atkRange+16, halfArc:0.85,
@@ -5555,6 +5629,16 @@ function stepSim(dt){
     p.fireCd -= dt;
     p.skillCd = Math.max(0, p.skillCd-dt);
     p.skill2Cd = Math.max(0, (p.skill2Cd || 0)-dt);
+    if (p.char === "khan" && (p.skill2Charges || 0) < HOLY_MOVE_MAX){
+      p.skill2ChargeT = Math.max(0, (p.skill2ChargeT || 0) - dt);
+      if (p.skill2ChargeT <= 0){
+        p.skill2Charges = Math.min(HOLY_MOVE_MAX, (p.skill2Charges || 0) + 1);
+        p.skill2ChargeT = p.skill2Charges < HOLY_MOVE_MAX
+          ? HOLY_MOVE_RECHARGE : 0;
+        pushEvent({t:"holyMoveCharge", x:p.x, y:p.y, who:i,
+                   charges:p.skill2Charges});
+      }
+    }
     p.skillLockT = Math.max(0, (p.skillLockT || 0)-dt);
     p.blindT = Math.max(0, (p.blindT || 0)-dt);
     p.spellCd = Math.max(0, (p.spellCd || 0)-dt);
@@ -7098,14 +7182,14 @@ function botInput(dt){
                        (me.char === "taikan" && (me.axeStage || 0) === 1));
     }
   }
-  /* 봇 두 번째 액티브 (미니·재히·레이·타이탄·칸만) */
+  /* 봇 두 번째 액티브 (미니·재히·레이·타이탄·칸·밀러) */
   bot.skill2Timer = Math.max(0, (bot.skill2Timer || 0) - dt);
   if (me.active2 && (me.skill2Cd || 0) <= 0 && bot.skill2Timer <= 0 &&
       !foeHidden && !bot.cloneFocus && foe.alive && foe.airT <= 0 &&
       me.castT <= 0 && me.airT <= 0 && (me.stunT || 0) <= 0 &&
       (foe.prot || 0) <= 0.3){
     var s2Aim = null, s2Dist = tapSkill2Dist(me.char);
-    if (me.char === "mini" && realDist >= 165 && realDist < 385 &&
+    if (me.char === "mini" && realDist >= 140 && realDist < 310 &&
         (foe.hp <= 78 || (foe.stunT || 0) > 0 || foe.rootT > 0 ||
          Math.random() < 0.55)){
       /* 뇌진탕: 상대 조금 앞 위치로 뛰어들어 기절을 노린다 */
@@ -7138,14 +7222,22 @@ function botInput(dt){
       s2Aim = Math.atan2(foe.y+foe.vy*leadRk-me.y,
                          foe.x+foe.vx*leadRk-me.x) + bot.aimErr*0.7;
       s2Dist = ROCK_RANGE;
-    } else if (me.char === "khan" && realDist >= 175 &&
-               realDist < HOLY_RANGE - 15 &&
-               hasLOS(me.x, me.y, foe.x, foe.y)){
-      /* 신의 가호: 빠른 파동으로 견제한다 */
-      var leadH = CAST.holyWave.windup + realDist/HOLY_SPEED*0.7;
-      s2Aim = Math.atan2(foe.y+foe.vy*leadH-me.y,
-                         foe.x+foe.vx*leadH-me.x) + bot.aimErr*0.6;
-      s2Dist = HOLY_RANGE;
+    } else if (me.char === "khan" && (me.skill2Charges || 0) > 0 &&
+               realDist >= 150 && realDist < 430){
+      /* 신성 이동: 상대 쪽으로 짧게 파고들며 심판 스택을 채운다.
+         체력이 낮으면 반대로 빠져나오는 데 쓴다 */
+      var retreatH = me.hp < 55 && realDist < 260;
+      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x) +
+              (retreatH ? Math.PI : 0) + bot.aimErr*0.4;
+      s2Dist = HOLY_MOVE_TAP_DIST;
+    } else if (me.char === "miller" && realDist >= 170 && realDist < 640){
+      /* 원거리 곤충: 상대 쪽에 불러 견제하게 한다 (이미 있으면 다시 부르지 않음) */
+      var hasSpitBug = sim.minions.some(function(m){
+        return m.owner === 1 && m.kind === "spitBug" && m.hp > 0; });
+      if (!hasSpitBug){
+        s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x);
+        s2Dist = clamp(realDist * 0.45, 130, 235);
+      }
     }
     if (s2Aim !== null){
       inp.aim = s2Aim;
@@ -9358,7 +9450,7 @@ function snapshotData(){
     m: sim.minions.map(function(m){ return [r1(m.x), r1(m.y), r1(m.angle*100)/100, r1(m.hp), m.owner,
                                              r1(m.life), r1(m.flash), Math.round(m.vx), Math.round(m.vy),
                                              m.kind === "bug" ? 1 : (m.kind === "tankCat" ? 2
-                                             : (m.kind === "spitCat" ? 3 : 0)), m.maxHp,
+                                             : (m.kind === "spitCat" ? 3 : (m.kind === "spitBug" ? 4 : 0))), m.maxHp,
                                              Math.round(m.spawnT*100)/100,
                                              Math.round((m.chargeT || 0)*100)/100,
                                              Math.round((m.stunT || 0)*100)/100,
@@ -9540,13 +9632,15 @@ function applySnapshot(snap){
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
     var mKind = isBug ? "bug" : (m[9] === 2 ? "tankCat"
-                : (m[9] === 3 ? "spitCat" : "bigBug"));
+                : (m[9] === 3 ? "spitCat" : (m[9] === 4 ? "spitBug" : "bigBug")));
     return { x:m[0], y:m[1], angle:m[2], hp:m[3],
              maxHp:m[10] || (isBug ? BUG_HP : (mKind === "tankCat" ? TANK_CAT_HP
-                : (mKind === "spitCat" ? SPIT_CAT_HP : MINION_HP))), owner:m[4],
+                : (mKind === "spitCat" ? SPIT_CAT_HP
+                : (mKind === "spitBug" ? SPIT_BUG_HP : MINION_HP)))), owner:m[4],
              kind:mKind,
              r:isBug ? BUG_R : (mKind === "tankCat" ? TANK_CAT_R
-                : (mKind === "spitCat" ? SPIT_CAT_R : MINION_R)),
+                : (mKind === "spitCat" ? SPIT_CAT_R
+                : (mKind === "spitBug" ? SPIT_BUG_R : MINION_R))),
              life:m[5], flash:m[6] || 0, vx:m[7] || 0, vy:m[8] || 0,
              chargeT:m[12] || 0, stunT:m[13] || 0,
              seed:(m[14] || 0)/1000,
@@ -12645,6 +12739,7 @@ function drawMinion(m, pos){
                    Math.random() < 0.5 ? "#a3e635" : "#bef264",
                    2, 40, 0.36, 4, "glow");
   if (m.kind === "bug"){ drawBugMinion(m, pos); return; }
+  if (m.kind === "spitBug"){ drawSpitBugMinion(m, pos); return; }
   /* 큰 군체 곤충: 작은 곤충과 같은 계열이지만 훨씬 큰 갑각·다리·큰턱.
      테두리 색이 주인 편 표시다 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.45)*0.45 : 1;
@@ -14597,7 +14692,7 @@ function drawSkillPreview(positions){
     return;
   }
   var aim = skillPreviewAim(positions);
-  var col = aim.auto ? "245,197,66" : "45,212,191";
+  var col = "255,255,255"; /* 모든 스킬 조준선은 하얀 반투명으로 통일 */
   var pulse = 0.5 + 0.5*Math.sin(nowMs()/110);
   var foePv = sim.players[1-myIndex], foePvPos = positions[1-myIndex];
   var renderMinionsPv = mode === "guest" ? guestMinions : sim.minions;
@@ -14616,14 +14711,28 @@ function drawSkillPreview(positions){
     return resolveTargetPos(mp.x, mp.y, aim.angle, aim.dist,
                             range[0], range[1], radius, allowObstacle);
   }
-  /* 조준선은 그리지 않는다. 범위 모양(부채꼴·밴드·목표 링)만 남긴다 */
-  function guideLine(tx, ty){}
+  /* 조준선: 기본 공격과 같은 형식 (하얀 반투명 점선 + 끝점) */
+  function guideLine(tx, ty){
+    var gdx = tx-mp.x, gdy = ty-mp.y, gd = len(gdx, gdy);
+    if (gd <= playerRadius(me) + 16) return;
+    var gux = gdx/gd, guy = gdy/gd;
+    ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath();
+    ctx.moveTo(mp.x + gux*(playerRadius(me)+12),
+               mp.y + guy*(playerRadius(me)+12));
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI*2); ctx.fill();
+  }
   function targetRing(tx, ty, r, fillA){
     ctx.fillStyle = "rgba("+col+","+fillA+")";
     ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+","+(0.75+0.25*pulse)+")"; ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba("+col+","+(0.38+0.12*pulse)+")"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(tx, ty, Math.max(2, r-2), 0, Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(tx-11, ty); ctx.lineTo(tx+11, ty);
     ctx.moveTo(tx, ty-11); ctx.lineTo(tx, ty+11);
@@ -14646,7 +14755,7 @@ function drawSkillPreview(positions){
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 4.5;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
@@ -14660,7 +14769,7 @@ function drawSkillPreview(positions){
       var ta = aim.angle + ti*TRIPLE_SPREAD;
       var tUx = Math.cos(ta), tUy = Math.sin(ta);
       var tBase = playerRadius(me) + 18;
-      ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 5.5;
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(mp.x + tUx*(tBase-8) - tUy*12, mp.y + tUy*(tBase-8) + tUx*12);
       ctx.lineTo(mp.x + tUx*(tBase+12), mp.y + tUy*(tBase+12));
@@ -17466,7 +17575,7 @@ function snapshotData(){
     m: sim.minions.map(function(m){ return [r1(m.x), r1(m.y), r1(m.angle*100)/100, r1(m.hp), m.owner,
                                              r1(m.life), r1(m.flash), Math.round(m.vx), Math.round(m.vy),
                                              m.kind === "bug" ? 1 : (m.kind === "tankCat" ? 2
-                                             : (m.kind === "spitCat" ? 3 : 0)), m.maxHp,
+                                             : (m.kind === "spitCat" ? 3 : (m.kind === "spitBug" ? 4 : 0))), m.maxHp,
                                              Math.round(m.spawnT*100)/100,
                                              Math.round((m.chargeT || 0)*100)/100,
                                              Math.round((m.stunT || 0)*100)/100,
@@ -17648,13 +17757,15 @@ function applySnapshot(snap){
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
     var mKind = isBug ? "bug" : (m[9] === 2 ? "tankCat"
-                : (m[9] === 3 ? "spitCat" : "bigBug"));
+                : (m[9] === 3 ? "spitCat" : (m[9] === 4 ? "spitBug" : "bigBug")));
     return { x:m[0], y:m[1], angle:m[2], hp:m[3],
              maxHp:m[10] || (isBug ? BUG_HP : (mKind === "tankCat" ? TANK_CAT_HP
-                : (mKind === "spitCat" ? SPIT_CAT_HP : MINION_HP))), owner:m[4],
+                : (mKind === "spitCat" ? SPIT_CAT_HP
+                : (mKind === "spitBug" ? SPIT_BUG_HP : MINION_HP)))), owner:m[4],
              kind:mKind,
              r:isBug ? BUG_R : (mKind === "tankCat" ? TANK_CAT_R
-                : (mKind === "spitCat" ? SPIT_CAT_R : MINION_R)),
+                : (mKind === "spitCat" ? SPIT_CAT_R
+                : (mKind === "spitBug" ? SPIT_BUG_R : MINION_R))),
              life:m[5], flash:m[6] || 0, vx:m[7] || 0, vy:m[8] || 0,
              chargeT:m[12] || 0, stunT:m[13] || 0,
              seed:(m[14] || 0)/1000,
@@ -20753,6 +20864,7 @@ function drawMinion(m, pos){
                    Math.random() < 0.5 ? "#a3e635" : "#bef264",
                    2, 40, 0.36, 4, "glow");
   if (m.kind === "bug"){ drawBugMinion(m, pos); return; }
+  if (m.kind === "spitBug"){ drawSpitBugMinion(m, pos); return; }
   /* 큰 군체 곤충: 작은 곤충과 같은 계열이지만 훨씬 큰 갑각·다리·큰턱.
      테두리 색이 주인 편 표시다 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.45)*0.45 : 1;
@@ -22705,7 +22817,7 @@ function drawSkillPreview(positions){
     return;
   }
   var aim = skillPreviewAim(positions);
-  var col = aim.auto ? "245,197,66" : "45,212,191";
+  var col = "255,255,255"; /* 모든 스킬 조준선은 하얀 반투명으로 통일 */
   var pulse = 0.5 + 0.5*Math.sin(nowMs()/110);
   var foePv = sim.players[1-myIndex], foePvPos = positions[1-myIndex];
   var renderMinionsPv = mode === "guest" ? guestMinions : sim.minions;
@@ -22724,14 +22836,28 @@ function drawSkillPreview(positions){
     return resolveTargetPos(mp.x, mp.y, aim.angle, aim.dist,
                             range[0], range[1], radius, allowObstacle);
   }
-  /* 조준선은 그리지 않는다. 범위 모양(부채꼴·밴드·목표 링)만 남긴다 */
-  function guideLine(tx, ty){}
+  /* 조준선: 기본 공격과 같은 형식 (하얀 반투명 점선 + 끝점) */
+  function guideLine(tx, ty){
+    var gdx = tx-mp.x, gdy = ty-mp.y, gd = len(gdx, gdy);
+    if (gd <= playerRadius(me) + 16) return;
+    var gux = gdx/gd, guy = gdy/gd;
+    ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath();
+    ctx.moveTo(mp.x + gux*(playerRadius(me)+12),
+               mp.y + guy*(playerRadius(me)+12));
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI*2); ctx.fill();
+  }
   function targetRing(tx, ty, r, fillA){
     ctx.fillStyle = "rgba("+col+","+fillA+")";
     ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+","+(0.75+0.25*pulse)+")"; ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba("+col+","+(0.38+0.12*pulse)+")"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(tx, ty, Math.max(2, r-2), 0, Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(tx-11, ty); ctx.lineTo(tx+11, ty);
     ctx.moveTo(tx, ty-11); ctx.lineTo(tx, ty+11);
@@ -22754,7 +22880,7 @@ function drawSkillPreview(positions){
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 4.5;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
@@ -22768,7 +22894,7 @@ function drawSkillPreview(positions){
       var ta = aim.angle + ti*TRIPLE_SPREAD;
       var tUx = Math.cos(ta), tUy = Math.sin(ta);
       var tBase = playerRadius(me) + 18;
-      ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 5.5;
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(mp.x + tUx*(tBase-8) - tUy*12, mp.y + tUy*(tBase-8) + tUx*12);
       ctx.lineTo(mp.x + tUx*(tBase+12), mp.y + tUy*(tBase+12));
@@ -22787,7 +22913,7 @@ function drawSkillPreview(positions){
     var prevOrbY = mp.y+Math.sin(aim.angle)*prevOrbD;
     ctx.fillStyle = "rgba(232,121,249,.85)";
     ctx.beginPath(); ctx.arc(prevOrbX, prevOrbY, rayStats.r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(prevOrbX, prevOrbY, rayStats.r, 0, Math.PI*2); ctx.stroke();
     targetRing(rayTx, rayTy, rayStats.explodeR, 0.10);
   } else if (me.char === "titan"){
@@ -22801,7 +22927,7 @@ function drawSkillPreview(positions){
     var jp = resolveSummonPos(mp.x, mp.y, aim.angle, aim.dist);
     guideLine(jp.x, jp.y);
     targetRing(jp.x, jp.y, MINION_R+14, 0.16);
-    ctx.strokeStyle = "rgba(190,242,100,.9)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
     ctx.setLineDash([7,7]); ctx.lineDashOffset = -nowMs()/14;
     ctx.beginPath(); ctx.arc(jp.x, jp.y, MINION_R+24, 0, Math.PI*2); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
@@ -22809,7 +22935,7 @@ function drawSkillPreview(positions){
     var myBugs = renderMinionsPv.filter(function(m){
       return m.owner === myIndex && m.kind === "bug" && m.hp > 0;
     });
-    ctx.strokeStyle = "rgba(163,230,53,.8)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
     for (var bi=0; bi<myBugs.length; bi++){
       ctx.beginPath(); ctx.arc(myBugs[bi].x, myBugs[bi].y, BUG_R+4, 0, Math.PI*2);
       ctx.stroke();
@@ -25662,7 +25788,7 @@ function snapshotData(){
     m: sim.minions.map(function(m){ return [r1(m.x), r1(m.y), r1(m.angle*100)/100, r1(m.hp), m.owner,
                                              r1(m.life), r1(m.flash), Math.round(m.vx), Math.round(m.vy),
                                              m.kind === "bug" ? 1 : (m.kind === "tankCat" ? 2
-                                             : (m.kind === "spitCat" ? 3 : 0)), m.maxHp,
+                                             : (m.kind === "spitCat" ? 3 : (m.kind === "spitBug" ? 4 : 0))), m.maxHp,
                                              Math.round(m.spawnT*100)/100,
                                              Math.round((m.chargeT || 0)*100)/100,
                                              Math.round((m.stunT || 0)*100)/100,
@@ -25844,13 +25970,15 @@ function applySnapshot(snap){
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
     var mKind = isBug ? "bug" : (m[9] === 2 ? "tankCat"
-                : (m[9] === 3 ? "spitCat" : "bigBug"));
+                : (m[9] === 3 ? "spitCat" : (m[9] === 4 ? "spitBug" : "bigBug")));
     return { x:m[0], y:m[1], angle:m[2], hp:m[3],
              maxHp:m[10] || (isBug ? BUG_HP : (mKind === "tankCat" ? TANK_CAT_HP
-                : (mKind === "spitCat" ? SPIT_CAT_HP : MINION_HP))), owner:m[4],
+                : (mKind === "spitCat" ? SPIT_CAT_HP
+                : (mKind === "spitBug" ? SPIT_BUG_HP : MINION_HP)))), owner:m[4],
              kind:mKind,
              r:isBug ? BUG_R : (mKind === "tankCat" ? TANK_CAT_R
-                : (mKind === "spitCat" ? SPIT_CAT_R : MINION_R)),
+                : (mKind === "spitCat" ? SPIT_CAT_R
+                : (mKind === "spitBug" ? SPIT_BUG_R : MINION_R))),
              life:m[5], flash:m[6] || 0, vx:m[7] || 0, vy:m[8] || 0,
              chargeT:m[12] || 0, stunT:m[13] || 0,
              seed:(m[14] || 0)/1000,
@@ -28949,6 +29077,7 @@ function drawMinion(m, pos){
                    Math.random() < 0.5 ? "#a3e635" : "#bef264",
                    2, 40, 0.36, 4, "glow");
   if (m.kind === "bug"){ drawBugMinion(m, pos); return; }
+  if (m.kind === "spitBug"){ drawSpitBugMinion(m, pos); return; }
   /* 큰 군체 곤충: 작은 곤충과 같은 계열이지만 훨씬 큰 갑각·다리·큰턱.
      테두리 색이 주인 편 표시다 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.45)*0.45 : 1;
@@ -30901,7 +31030,7 @@ function drawSkillPreview(positions){
     return;
   }
   var aim = skillPreviewAim(positions);
-  var col = aim.auto ? "245,197,66" : "45,212,191";
+  var col = "255,255,255"; /* 모든 스킬 조준선은 하얀 반투명으로 통일 */
   var pulse = 0.5 + 0.5*Math.sin(nowMs()/110);
   var foePv = sim.players[1-myIndex], foePvPos = positions[1-myIndex];
   var renderMinionsPv = mode === "guest" ? guestMinions : sim.minions;
@@ -30920,14 +31049,28 @@ function drawSkillPreview(positions){
     return resolveTargetPos(mp.x, mp.y, aim.angle, aim.dist,
                             range[0], range[1], radius, allowObstacle);
   }
-  /* 조준선은 그리지 않는다. 범위 모양(부채꼴·밴드·목표 링)만 남긴다 */
-  function guideLine(tx, ty){}
+  /* 조준선: 기본 공격과 같은 형식 (하얀 반투명 점선 + 끝점) */
+  function guideLine(tx, ty){
+    var gdx = tx-mp.x, gdy = ty-mp.y, gd = len(gdx, gdy);
+    if (gd <= playerRadius(me) + 16) return;
+    var gux = gdx/gd, guy = gdy/gd;
+    ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath();
+    ctx.moveTo(mp.x + gux*(playerRadius(me)+12),
+               mp.y + guy*(playerRadius(me)+12));
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI*2); ctx.fill();
+  }
   function targetRing(tx, ty, r, fillA){
     ctx.fillStyle = "rgba("+col+","+fillA+")";
     ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+","+(0.75+0.25*pulse)+")"; ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba("+col+","+(0.38+0.12*pulse)+")"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(tx, ty, Math.max(2, r-2), 0, Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(tx-11, ty); ctx.lineTo(tx+11, ty);
     ctx.moveTo(tx, ty-11); ctx.lineTo(tx, ty+11);
@@ -30950,7 +31093,7 @@ function drawSkillPreview(positions){
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 4.5;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
@@ -30964,7 +31107,7 @@ function drawSkillPreview(positions){
       var ta = aim.angle + ti*TRIPLE_SPREAD;
       var tUx = Math.cos(ta), tUy = Math.sin(ta);
       var tBase = playerRadius(me) + 18;
-      ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 5.5;
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(mp.x + tUx*(tBase-8) - tUy*12, mp.y + tUy*(tBase-8) + tUx*12);
       ctx.lineTo(mp.x + tUx*(tBase+12), mp.y + tUy*(tBase+12));
@@ -33770,7 +33913,7 @@ function snapshotData(){
     m: sim.minions.map(function(m){ return [r1(m.x), r1(m.y), r1(m.angle*100)/100, r1(m.hp), m.owner,
                                              r1(m.life), r1(m.flash), Math.round(m.vx), Math.round(m.vy),
                                              m.kind === "bug" ? 1 : (m.kind === "tankCat" ? 2
-                                             : (m.kind === "spitCat" ? 3 : 0)), m.maxHp,
+                                             : (m.kind === "spitCat" ? 3 : (m.kind === "spitBug" ? 4 : 0))), m.maxHp,
                                              Math.round(m.spawnT*100)/100,
                                              Math.round((m.chargeT || 0)*100)/100,
                                              Math.round((m.stunT || 0)*100)/100,
@@ -33952,13 +34095,15 @@ function applySnapshot(snap){
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
     var mKind = isBug ? "bug" : (m[9] === 2 ? "tankCat"
-                : (m[9] === 3 ? "spitCat" : "bigBug"));
+                : (m[9] === 3 ? "spitCat" : (m[9] === 4 ? "spitBug" : "bigBug")));
     return { x:m[0], y:m[1], angle:m[2], hp:m[3],
              maxHp:m[10] || (isBug ? BUG_HP : (mKind === "tankCat" ? TANK_CAT_HP
-                : (mKind === "spitCat" ? SPIT_CAT_HP : MINION_HP))), owner:m[4],
+                : (mKind === "spitCat" ? SPIT_CAT_HP
+                : (mKind === "spitBug" ? SPIT_BUG_HP : MINION_HP)))), owner:m[4],
              kind:mKind,
              r:isBug ? BUG_R : (mKind === "tankCat" ? TANK_CAT_R
-                : (mKind === "spitCat" ? SPIT_CAT_R : MINION_R)),
+                : (mKind === "spitCat" ? SPIT_CAT_R
+                : (mKind === "spitBug" ? SPIT_BUG_R : MINION_R))),
              life:m[5], flash:m[6] || 0, vx:m[7] || 0, vy:m[8] || 0,
              chargeT:m[12] || 0, stunT:m[13] || 0,
              seed:(m[14] || 0)/1000,
@@ -37057,6 +37202,7 @@ function drawMinion(m, pos){
                    Math.random() < 0.5 ? "#a3e635" : "#bef264",
                    2, 40, 0.36, 4, "glow");
   if (m.kind === "bug"){ drawBugMinion(m, pos); return; }
+  if (m.kind === "spitBug"){ drawSpitBugMinion(m, pos); return; }
   /* 큰 군체 곤충: 작은 곤충과 같은 계열이지만 훨씬 큰 갑각·다리·큰턱.
      테두리 색이 주인 편 표시다 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.45)*0.45 : 1;
@@ -39009,7 +39155,7 @@ function drawSkillPreview(positions){
     return;
   }
   var aim = skillPreviewAim(positions);
-  var col = aim.auto ? "245,197,66" : "45,212,191";
+  var col = "255,255,255"; /* 모든 스킬 조준선은 하얀 반투명으로 통일 */
   var pulse = 0.5 + 0.5*Math.sin(nowMs()/110);
   var foePv = sim.players[1-myIndex], foePvPos = positions[1-myIndex];
   var renderMinionsPv = mode === "guest" ? guestMinions : sim.minions;
@@ -39028,14 +39174,28 @@ function drawSkillPreview(positions){
     return resolveTargetPos(mp.x, mp.y, aim.angle, aim.dist,
                             range[0], range[1], radius, allowObstacle);
   }
-  /* 조준선은 그리지 않는다. 범위 모양(부채꼴·밴드·목표 링)만 남긴다 */
-  function guideLine(tx, ty){}
+  /* 조준선: 기본 공격과 같은 형식 (하얀 반투명 점선 + 끝점) */
+  function guideLine(tx, ty){
+    var gdx = tx-mp.x, gdy = ty-mp.y, gd = len(gdx, gdy);
+    if (gd <= playerRadius(me) + 16) return;
+    var gux = gdx/gd, guy = gdy/gd;
+    ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath();
+    ctx.moveTo(mp.x + gux*(playerRadius(me)+12),
+               mp.y + guy*(playerRadius(me)+12));
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI*2); ctx.fill();
+  }
   function targetRing(tx, ty, r, fillA){
     ctx.fillStyle = "rgba("+col+","+fillA+")";
     ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+","+(0.75+0.25*pulse)+")"; ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba("+col+","+(0.38+0.12*pulse)+")"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(tx, ty, Math.max(2, r-2), 0, Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(tx-11, ty); ctx.lineTo(tx+11, ty);
     ctx.moveTo(tx, ty-11); ctx.lineTo(tx, ty+11);
@@ -39058,7 +39218,7 @@ function drawSkillPreview(positions){
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 4.5;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
@@ -39072,7 +39232,7 @@ function drawSkillPreview(positions){
       var ta = aim.angle + ti*TRIPLE_SPREAD;
       var tUx = Math.cos(ta), tUy = Math.sin(ta);
       var tBase = playerRadius(me) + 18;
-      ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 5.5;
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(mp.x + tUx*(tBase-8) - tUy*12, mp.y + tUy*(tBase-8) + tUx*12);
       ctx.lineTo(mp.x + tUx*(tBase+12), mp.y + tUy*(tBase+12));
@@ -39091,7 +39251,7 @@ function drawSkillPreview(positions){
     var prevOrbY = mp.y+Math.sin(aim.angle)*prevOrbD;
     ctx.fillStyle = "rgba(232,121,249,.85)";
     ctx.beginPath(); ctx.arc(prevOrbX, prevOrbY, rayStats.r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(prevOrbX, prevOrbY, rayStats.r, 0, Math.PI*2); ctx.stroke();
     targetRing(rayTx, rayTy, rayStats.explodeR, 0.10);
   } else if (me.char === "titan"){
@@ -39105,7 +39265,7 @@ function drawSkillPreview(positions){
     var jp = resolveSummonPos(mp.x, mp.y, aim.angle, aim.dist);
     guideLine(jp.x, jp.y);
     targetRing(jp.x, jp.y, MINION_R+14, 0.16);
-    ctx.strokeStyle = "rgba(190,242,100,.9)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
     ctx.setLineDash([7,7]); ctx.lineDashOffset = -nowMs()/14;
     ctx.beginPath(); ctx.arc(jp.x, jp.y, MINION_R+24, 0, Math.PI*2); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
@@ -39113,7 +39273,7 @@ function drawSkillPreview(positions){
     var myBugs = renderMinionsPv.filter(function(m){
       return m.owner === myIndex && m.kind === "bug" && m.hp > 0;
     });
-    ctx.strokeStyle = "rgba(163,230,53,.8)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
     for (var bi=0; bi<myBugs.length; bi++){
       ctx.beginPath(); ctx.arc(myBugs[bi].x, myBugs[bi].y, BUG_R+4, 0, Math.PI*2);
       ctx.stroke();
@@ -39124,7 +39284,7 @@ function drawSkillPreview(positions){
     guideLine(bp.x, bp.y);
     ctx.fillStyle = "rgba(31,36,48,.55)";
     ctx.beginPath(); ctx.arc(bp.x, bp.y, playerRadius(me), 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba(167,139,250,.95)"; ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3.5;
     ctx.setLineDash([7,7]); ctx.lineDashOffset = -nowMs()/12;
     ctx.beginPath(); ctx.arc(bp.x, bp.y, playerRadius(me)+7, 0, Math.PI*2); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
@@ -41932,7 +42092,7 @@ function snapshotData(){
     m: sim.minions.map(function(m){ return [r1(m.x), r1(m.y), r1(m.angle*100)/100, r1(m.hp), m.owner,
                                              r1(m.life), r1(m.flash), Math.round(m.vx), Math.round(m.vy),
                                              m.kind === "bug" ? 1 : (m.kind === "tankCat" ? 2
-                                             : (m.kind === "spitCat" ? 3 : 0)), m.maxHp,
+                                             : (m.kind === "spitCat" ? 3 : (m.kind === "spitBug" ? 4 : 0))), m.maxHp,
                                              Math.round(m.spawnT*100)/100,
                                              Math.round((m.chargeT || 0)*100)/100,
                                              Math.round((m.stunT || 0)*100)/100,
@@ -42114,13 +42274,15 @@ function applySnapshot(snap){
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
     var mKind = isBug ? "bug" : (m[9] === 2 ? "tankCat"
-                : (m[9] === 3 ? "spitCat" : "bigBug"));
+                : (m[9] === 3 ? "spitCat" : (m[9] === 4 ? "spitBug" : "bigBug")));
     return { x:m[0], y:m[1], angle:m[2], hp:m[3],
              maxHp:m[10] || (isBug ? BUG_HP : (mKind === "tankCat" ? TANK_CAT_HP
-                : (mKind === "spitCat" ? SPIT_CAT_HP : MINION_HP))), owner:m[4],
+                : (mKind === "spitCat" ? SPIT_CAT_HP
+                : (mKind === "spitBug" ? SPIT_BUG_HP : MINION_HP)))), owner:m[4],
              kind:mKind,
              r:isBug ? BUG_R : (mKind === "tankCat" ? TANK_CAT_R
-                : (mKind === "spitCat" ? SPIT_CAT_R : MINION_R)),
+                : (mKind === "spitCat" ? SPIT_CAT_R
+                : (mKind === "spitBug" ? SPIT_BUG_R : MINION_R))),
              life:m[5], flash:m[6] || 0, vx:m[7] || 0, vy:m[8] || 0,
              chargeT:m[12] || 0, stunT:m[13] || 0,
              seed:(m[14] || 0)/1000,
@@ -45219,6 +45381,7 @@ function drawMinion(m, pos){
                    Math.random() < 0.5 ? "#a3e635" : "#bef264",
                    2, 40, 0.36, 4, "glow");
   if (m.kind === "bug"){ drawBugMinion(m, pos); return; }
+  if (m.kind === "spitBug"){ drawSpitBugMinion(m, pos); return; }
   /* 큰 군체 곤충: 작은 곤충과 같은 계열이지만 훨씬 큰 갑각·다리·큰턱.
      테두리 색이 주인 편 표시다 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.45)*0.45 : 1;
@@ -47171,7 +47334,7 @@ function drawSkillPreview(positions){
     return;
   }
   var aim = skillPreviewAim(positions);
-  var col = aim.auto ? "245,197,66" : "45,212,191";
+  var col = "255,255,255"; /* 모든 스킬 조준선은 하얀 반투명으로 통일 */
   var pulse = 0.5 + 0.5*Math.sin(nowMs()/110);
   var foePv = sim.players[1-myIndex], foePvPos = positions[1-myIndex];
   var renderMinionsPv = mode === "guest" ? guestMinions : sim.minions;
@@ -47190,14 +47353,28 @@ function drawSkillPreview(positions){
     return resolveTargetPos(mp.x, mp.y, aim.angle, aim.dist,
                             range[0], range[1], radius, allowObstacle);
   }
-  /* 조준선은 그리지 않는다. 범위 모양(부채꼴·밴드·목표 링)만 남긴다 */
-  function guideLine(tx, ty){}
+  /* 조준선: 기본 공격과 같은 형식 (하얀 반투명 점선 + 끝점) */
+  function guideLine(tx, ty){
+    var gdx = tx-mp.x, gdy = ty-mp.y, gd = len(gdx, gdy);
+    if (gd <= playerRadius(me) + 16) return;
+    var gux = gdx/gd, guy = gdy/gd;
+    ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath();
+    ctx.moveTo(mp.x + gux*(playerRadius(me)+12),
+               mp.y + guy*(playerRadius(me)+12));
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI*2); ctx.fill();
+  }
   function targetRing(tx, ty, r, fillA){
     ctx.fillStyle = "rgba("+col+","+fillA+")";
     ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+","+(0.75+0.25*pulse)+")"; ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba("+col+","+(0.38+0.12*pulse)+")"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(tx, ty, Math.max(2, r-2), 0, Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(tx-11, ty); ctx.lineTo(tx+11, ty);
     ctx.moveTo(tx, ty-11); ctx.lineTo(tx, ty+11);
@@ -47220,7 +47397,7 @@ function drawSkillPreview(positions){
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 4.5;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
@@ -47234,7 +47411,7 @@ function drawSkillPreview(positions){
       var ta = aim.angle + ti*TRIPLE_SPREAD;
       var tUx = Math.cos(ta), tUy = Math.sin(ta);
       var tBase = playerRadius(me) + 18;
-      ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 5.5;
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(mp.x + tUx*(tBase-8) - tUy*12, mp.y + tUy*(tBase-8) + tUx*12);
       ctx.lineTo(mp.x + tUx*(tBase+12), mp.y + tUy*(tBase+12));
@@ -50040,7 +50217,7 @@ function snapshotData(){
     m: sim.minions.map(function(m){ return [r1(m.x), r1(m.y), r1(m.angle*100)/100, r1(m.hp), m.owner,
                                              r1(m.life), r1(m.flash), Math.round(m.vx), Math.round(m.vy),
                                              m.kind === "bug" ? 1 : (m.kind === "tankCat" ? 2
-                                             : (m.kind === "spitCat" ? 3 : 0)), m.maxHp,
+                                             : (m.kind === "spitCat" ? 3 : (m.kind === "spitBug" ? 4 : 0))), m.maxHp,
                                              Math.round(m.spawnT*100)/100,
                                              Math.round((m.chargeT || 0)*100)/100,
                                              Math.round((m.stunT || 0)*100)/100,
@@ -50222,13 +50399,15 @@ function applySnapshot(snap){
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
     var mKind = isBug ? "bug" : (m[9] === 2 ? "tankCat"
-                : (m[9] === 3 ? "spitCat" : "bigBug"));
+                : (m[9] === 3 ? "spitCat" : (m[9] === 4 ? "spitBug" : "bigBug")));
     return { x:m[0], y:m[1], angle:m[2], hp:m[3],
              maxHp:m[10] || (isBug ? BUG_HP : (mKind === "tankCat" ? TANK_CAT_HP
-                : (mKind === "spitCat" ? SPIT_CAT_HP : MINION_HP))), owner:m[4],
+                : (mKind === "spitCat" ? SPIT_CAT_HP
+                : (mKind === "spitBug" ? SPIT_BUG_HP : MINION_HP)))), owner:m[4],
              kind:mKind,
              r:isBug ? BUG_R : (mKind === "tankCat" ? TANK_CAT_R
-                : (mKind === "spitCat" ? SPIT_CAT_R : MINION_R)),
+                : (mKind === "spitCat" ? SPIT_CAT_R
+                : (mKind === "spitBug" ? SPIT_BUG_R : MINION_R))),
              life:m[5], flash:m[6] || 0, vx:m[7] || 0, vy:m[8] || 0,
              chargeT:m[12] || 0, stunT:m[13] || 0,
              seed:(m[14] || 0)/1000,
@@ -53327,6 +53506,7 @@ function drawMinion(m, pos){
                    Math.random() < 0.5 ? "#a3e635" : "#bef264",
                    2, 40, 0.36, 4, "glow");
   if (m.kind === "bug"){ drawBugMinion(m, pos); return; }
+  if (m.kind === "spitBug"){ drawSpitBugMinion(m, pos); return; }
   /* 큰 군체 곤충: 작은 곤충과 같은 계열이지만 훨씬 큰 갑각·다리·큰턱.
      테두리 색이 주인 편 표시다 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.45)*0.45 : 1;
@@ -55279,7 +55459,7 @@ function drawSkillPreview(positions){
     return;
   }
   var aim = skillPreviewAim(positions);
-  var col = aim.auto ? "245,197,66" : "45,212,191";
+  var col = "255,255,255"; /* 모든 스킬 조준선은 하얀 반투명으로 통일 */
   var pulse = 0.5 + 0.5*Math.sin(nowMs()/110);
   var foePv = sim.players[1-myIndex], foePvPos = positions[1-myIndex];
   var renderMinionsPv = mode === "guest" ? guestMinions : sim.minions;
@@ -55298,14 +55478,28 @@ function drawSkillPreview(positions){
     return resolveTargetPos(mp.x, mp.y, aim.angle, aim.dist,
                             range[0], range[1], radius, allowObstacle);
   }
-  /* 조준선은 그리지 않는다. 범위 모양(부채꼴·밴드·목표 링)만 남긴다 */
-  function guideLine(tx, ty){}
+  /* 조준선: 기본 공격과 같은 형식 (하얀 반투명 점선 + 끝점) */
+  function guideLine(tx, ty){
+    var gdx = tx-mp.x, gdy = ty-mp.y, gd = len(gdx, gdy);
+    if (gd <= playerRadius(me) + 16) return;
+    var gux = gdx/gd, guy = gdy/gd;
+    ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath();
+    ctx.moveTo(mp.x + gux*(playerRadius(me)+12),
+               mp.y + guy*(playerRadius(me)+12));
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI*2); ctx.fill();
+  }
   function targetRing(tx, ty, r, fillA){
     ctx.fillStyle = "rgba("+col+","+fillA+")";
     ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+","+(0.75+0.25*pulse)+")"; ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba("+col+","+(0.38+0.12*pulse)+")"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(tx, ty, Math.max(2, r-2), 0, Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(tx-11, ty); ctx.lineTo(tx+11, ty);
     ctx.moveTo(tx, ty-11); ctx.lineTo(tx, ty+11);
@@ -55328,7 +55522,7 @@ function drawSkillPreview(positions){
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 4.5;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
@@ -55342,7 +55536,7 @@ function drawSkillPreview(positions){
       var ta = aim.angle + ti*TRIPLE_SPREAD;
       var tUx = Math.cos(ta), tUy = Math.sin(ta);
       var tBase = playerRadius(me) + 18;
-      ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 5.5;
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(mp.x + tUx*(tBase-8) - tUy*12, mp.y + tUy*(tBase-8) + tUx*12);
       ctx.lineTo(mp.x + tUx*(tBase+12), mp.y + tUy*(tBase+12));
@@ -55361,7 +55555,7 @@ function drawSkillPreview(positions){
     var prevOrbY = mp.y+Math.sin(aim.angle)*prevOrbD;
     ctx.fillStyle = "rgba(232,121,249,.85)";
     ctx.beginPath(); ctx.arc(prevOrbX, prevOrbY, rayStats.r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(prevOrbX, prevOrbY, rayStats.r, 0, Math.PI*2); ctx.stroke();
     targetRing(rayTx, rayTy, rayStats.explodeR, 0.10);
   } else if (me.char === "titan"){
@@ -55375,7 +55569,7 @@ function drawSkillPreview(positions){
     var jp = resolveSummonPos(mp.x, mp.y, aim.angle, aim.dist);
     guideLine(jp.x, jp.y);
     targetRing(jp.x, jp.y, MINION_R+14, 0.16);
-    ctx.strokeStyle = "rgba(190,242,100,.9)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
     ctx.setLineDash([7,7]); ctx.lineDashOffset = -nowMs()/14;
     ctx.beginPath(); ctx.arc(jp.x, jp.y, MINION_R+24, 0, Math.PI*2); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
@@ -55383,7 +55577,7 @@ function drawSkillPreview(positions){
     var myBugs = renderMinionsPv.filter(function(m){
       return m.owner === myIndex && m.kind === "bug" && m.hp > 0;
     });
-    ctx.strokeStyle = "rgba(163,230,53,.8)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
     for (var bi=0; bi<myBugs.length; bi++){
       ctx.beginPath(); ctx.arc(myBugs[bi].x, myBugs[bi].y, BUG_R+4, 0, Math.PI*2);
       ctx.stroke();
@@ -58236,7 +58430,7 @@ function snapshotData(){
     m: sim.minions.map(function(m){ return [r1(m.x), r1(m.y), r1(m.angle*100)/100, r1(m.hp), m.owner,
                                              r1(m.life), r1(m.flash), Math.round(m.vx), Math.round(m.vy),
                                              m.kind === "bug" ? 1 : (m.kind === "tankCat" ? 2
-                                             : (m.kind === "spitCat" ? 3 : 0)), m.maxHp,
+                                             : (m.kind === "spitCat" ? 3 : (m.kind === "spitBug" ? 4 : 0))), m.maxHp,
                                              Math.round(m.spawnT*100)/100,
                                              Math.round((m.chargeT || 0)*100)/100,
                                              Math.round((m.stunT || 0)*100)/100,
@@ -58418,13 +58612,15 @@ function applySnapshot(snap){
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
     var mKind = isBug ? "bug" : (m[9] === 2 ? "tankCat"
-                : (m[9] === 3 ? "spitCat" : "bigBug"));
+                : (m[9] === 3 ? "spitCat" : (m[9] === 4 ? "spitBug" : "bigBug")));
     return { x:m[0], y:m[1], angle:m[2], hp:m[3],
              maxHp:m[10] || (isBug ? BUG_HP : (mKind === "tankCat" ? TANK_CAT_HP
-                : (mKind === "spitCat" ? SPIT_CAT_HP : MINION_HP))), owner:m[4],
+                : (mKind === "spitCat" ? SPIT_CAT_HP
+                : (mKind === "spitBug" ? SPIT_BUG_HP : MINION_HP)))), owner:m[4],
              kind:mKind,
              r:isBug ? BUG_R : (mKind === "tankCat" ? TANK_CAT_R
-                : (mKind === "spitCat" ? SPIT_CAT_R : MINION_R)),
+                : (mKind === "spitCat" ? SPIT_CAT_R
+                : (mKind === "spitBug" ? SPIT_BUG_R : MINION_R))),
              life:m[5], flash:m[6] || 0, vx:m[7] || 0, vy:m[8] || 0,
              chargeT:m[12] || 0, stunT:m[13] || 0,
              seed:(m[14] || 0)/1000,
@@ -61523,6 +61719,7 @@ function drawMinion(m, pos){
                    Math.random() < 0.5 ? "#a3e635" : "#bef264",
                    2, 40, 0.36, 4, "glow");
   if (m.kind === "bug"){ drawBugMinion(m, pos); return; }
+  if (m.kind === "spitBug"){ drawSpitBugMinion(m, pos); return; }
   /* 큰 군체 곤충: 작은 곤충과 같은 계열이지만 훨씬 큰 갑각·다리·큰턱.
      테두리 색이 주인 편 표시다 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.45)*0.45 : 1;
@@ -63475,7 +63672,7 @@ function drawSkillPreview(positions){
     return;
   }
   var aim = skillPreviewAim(positions);
-  var col = aim.auto ? "245,197,66" : "45,212,191";
+  var col = "255,255,255"; /* 모든 스킬 조준선은 하얀 반투명으로 통일 */
   var pulse = 0.5 + 0.5*Math.sin(nowMs()/110);
   var foePv = sim.players[1-myIndex], foePvPos = positions[1-myIndex];
   var renderMinionsPv = mode === "guest" ? guestMinions : sim.minions;
@@ -63494,14 +63691,28 @@ function drawSkillPreview(positions){
     return resolveTargetPos(mp.x, mp.y, aim.angle, aim.dist,
                             range[0], range[1], radius, allowObstacle);
   }
-  /* 조준선은 그리지 않는다. 범위 모양(부채꼴·밴드·목표 링)만 남긴다 */
-  function guideLine(tx, ty){}
+  /* 조준선: 기본 공격과 같은 형식 (하얀 반투명 점선 + 끝점) */
+  function guideLine(tx, ty){
+    var gdx = tx-mp.x, gdy = ty-mp.y, gd = len(gdx, gdy);
+    if (gd <= playerRadius(me) + 16) return;
+    var gux = gdx/gd, guy = gdy/gd;
+    ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath();
+    ctx.moveTo(mp.x + gux*(playerRadius(me)+12),
+               mp.y + guy*(playerRadius(me)+12));
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI*2); ctx.fill();
+  }
   function targetRing(tx, ty, r, fillA){
     ctx.fillStyle = "rgba("+col+","+fillA+")";
     ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+","+(0.75+0.25*pulse)+")"; ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba("+col+","+(0.38+0.12*pulse)+")"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(tx, ty, Math.max(2, r-2), 0, Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(tx-11, ty); ctx.lineTo(tx+11, ty);
     ctx.moveTo(tx, ty-11); ctx.lineTo(tx, ty+11);
@@ -63524,7 +63735,7 @@ function drawSkillPreview(positions){
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 4.5;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
@@ -63538,7 +63749,7 @@ function drawSkillPreview(positions){
       var ta = aim.angle + ti*TRIPLE_SPREAD;
       var tUx = Math.cos(ta), tUy = Math.sin(ta);
       var tBase = playerRadius(me) + 18;
-      ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 5.5;
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(mp.x + tUx*(tBase-8) - tUy*12, mp.y + tUy*(tBase-8) + tUx*12);
       ctx.lineTo(mp.x + tUx*(tBase+12), mp.y + tUy*(tBase+12));
@@ -65284,7 +65495,18 @@ function playEventSound(ev){
 }
 function handleEvent(ev){
   playEventSound(ev);
-  if (ev.t === "hit"){
+  if (ev.t === "holyMove"){
+    spawnParticles(ev.x, ev.y, "#fde68a", 16, 260, 0.42, 4.2, "glow",
+                   ev.angle + Math.PI, 1.1, {maxDist:70});
+    spawnParticles(ev.x, ev.y, "#ffffff", 8, 200, 0.34, 3.4, "spark",
+                   ev.angle + Math.PI, 1.4, {maxDist:56});
+    spawnRing(ev.x, ev.y, "rgba(253,224,71,.85)", 46, 0.34, 4);
+    tone(720, 1320, 0.16, "sine", ev.who === myIndex ? 0.045 : 0.03);
+    if (navigator.vibrate && ev.who === myIndex) navigator.vibrate(18);
+  } else if (ev.t === "holyMoveCharge"){
+    if (ev.who === myIndex)
+      spawnRing(ev.x, ev.y, "rgba(253,224,71,.7)", 38, 0.3, 3);
+  } else if (ev.t === "hit"){
     endTracer(ev.by, ev.kind, ev.x, ev.y);
     var tier = impactTier(ev.dmg);
     var bigHit = tier >= 2;
@@ -66378,7 +66600,9 @@ function snapshotData(){
               Math.round((p.slowT || 0)*100)/100,
               Math.round((p.skill2Cd || 0)*100)/100,
               Math.round((p.blindT || 0)*100)/100,
-              p.castIs2 ? 1 : 0];
+              p.castIs2 ? 1 : 0,
+              p.skill2Charges|0,
+              Math.round((p.skill2ChargeT || 0)*100)/100];
     }),
     b: sim.bullets.map(function(b){ return [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.owner, b.pierce?1:0, b.big?1:0,
                                              b.kind === "orbCharge" ? 3 : (b.kind === "orbBig" ? 2 : (b.kind === "orb" ? 1
@@ -66395,7 +66619,7 @@ function snapshotData(){
     m: sim.minions.map(function(m){ return [r1(m.x), r1(m.y), r1(m.angle*100)/100, r1(m.hp), m.owner,
                                              r1(m.life), r1(m.flash), Math.round(m.vx), Math.round(m.vy),
                                              m.kind === "bug" ? 1 : (m.kind === "tankCat" ? 2
-                                             : (m.kind === "spitCat" ? 3 : 0)), m.maxHp,
+                                             : (m.kind === "spitCat" ? 3 : (m.kind === "spitBug" ? 4 : 0))), m.maxHp,
                                              Math.round(m.spawnT*100)/100,
                                              Math.round((m.chargeT || 0)*100)/100,
                                              Math.round((m.stunT || 0)*100)/100,
@@ -66447,7 +66671,8 @@ function snapshotData(){
                                                 sw.stunReady?1:0, sw.line || 0, sw.hit?1:0,
                                                 Math.round((sw.maxLife || 0.21)*100)/100,
                                                 sw.blood?1:0]; }),
-    tr: (sim.traps || []).map(function(t){ return [r1(t.x), r1(t.y), t.owner,
+    tr: (sim.traps || []).filter(function(t){ return t.owner === 1; })
+      .map(function(t){ return [r1(t.x), r1(t.y), t.owner,
                                                 Math.round(t.life*10)/10,
                                                 Math.round((t.armT || 0)*100)/100]; }),
     vl: (sim.veils || []).map(function(v){ return [r1(v.x), r1(v.y), v.owner,
@@ -66532,6 +66757,8 @@ function applySnapshot(snap){
     p.breathEmpty = !!a[88];
     p.bushHidden = !!a[89]; /* 부쉬 은신 동기화 (상대 화면에서 숨김) */
     p.skill2Cd = a[91] || 0; p.blindT = a[92] || 0; p.castIs2 = !!a[93];
+    p.skill2Charges = a[94] === undefined ? HOLY_MOVE_MAX : a[94];
+    p.skill2ChargeT = a[95] || 0;
     p.burnT = a[44] || 0; p.rootT = a[45] || 0; p.castDist = a[46] || 0;
     p.divineShield = a[29] || 0;
     p.airT = a[17] || 0; p.airDur = a[18] || 0;
@@ -66588,13 +66815,15 @@ function applySnapshot(snap){
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
     var mKind = isBug ? "bug" : (m[9] === 2 ? "tankCat"
-                : (m[9] === 3 ? "spitCat" : "bigBug"));
+                : (m[9] === 3 ? "spitCat" : (m[9] === 4 ? "spitBug" : "bigBug")));
     return { x:m[0], y:m[1], angle:m[2], hp:m[3],
              maxHp:m[10] || (isBug ? BUG_HP : (mKind === "tankCat" ? TANK_CAT_HP
-                : (mKind === "spitCat" ? SPIT_CAT_HP : MINION_HP))), owner:m[4],
+                : (mKind === "spitCat" ? SPIT_CAT_HP
+                : (mKind === "spitBug" ? SPIT_BUG_HP : MINION_HP)))), owner:m[4],
              kind:mKind,
              r:isBug ? BUG_R : (mKind === "tankCat" ? TANK_CAT_R
-                : (mKind === "spitCat" ? SPIT_CAT_R : MINION_R)),
+                : (mKind === "spitCat" ? SPIT_CAT_R
+                : (mKind === "spitBug" ? SPIT_BUG_R : MINION_R))),
              life:m[5], flash:m[6] || 0, vx:m[7] || 0, vy:m[8] || 0,
              chargeT:m[12] || 0, stunT:m[13] || 0,
              seed:(m[14] || 0)/1000,
@@ -69747,6 +69976,7 @@ function drawMinion(m, pos){
                    Math.random() < 0.5 ? "#a3e635" : "#bef264",
                    2, 40, 0.36, 4, "glow");
   if (m.kind === "bug"){ drawBugMinion(m, pos); return; }
+  if (m.kind === "spitBug"){ drawSpitBugMinion(m, pos); return; }
   /* 큰 군체 곤충: 작은 곤충과 같은 계열이지만 훨씬 큰 갑각·다리·큰턱.
      테두리 색이 주인 편 표시다 */
   var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.45)*0.45 : 1;
@@ -71679,8 +71909,115 @@ function drawDivineX(x, y, color, fillColor, pulse, progress){
   ctx.restore();
 }
 
+/* 원거리 곤충 (밀러 두 번째 액티브): 등에 산성 주머니를 달고 입으로
+   침을 뱉는 중간 크기 곤충. 큰 곤충보다 작고 연두색 주머니가 특징이다 */
+function drawSpitBugMinion(m, pos){
+  var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.4)*0.45 : 1;
+  var expiring = m.life < 1;
+  ctx.save();
+  ctx.translate(pos.x, pos.y);
+  ctx.globalAlpha = (m.alphaMul || 1) *
+                    (m.spawnT > 0 ? 0.55 + 0.45*(1-m.spawnT/0.4) : 1) *
+                    (expiring ? 0.55 + 0.35*Math.sin(nowMs()/70) : 1);
+  var groundY = (mode === "guest" ? -1 : 1)*(SPIT_BUG_R-2);
+  ctx.fillStyle = "rgba(2,6,14,.30)";
+  ctx.beginPath(); ctx.ellipse(4, groundY, SPIT_BUG_R+7, 10, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "rgba(190,242,100,.55)"; ctx.lineWidth = 3;
+  ctx.setLineDash([7,7]); ctx.lineDashOffset = -nowMs()/18;
+  ctx.beginPath(); ctx.arc(0,0,SPIT_BUG_R+10,0,Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  ctx.save();
+  ctx.rotate(m.angle);
+  ctx.scale(spawnScale, spawnScale);
+  var scuttle = Math.sin(nowMs()/60 + pos.x*0.04);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  /* 다리 6개 */
+  [-1,1].forEach(function(side){
+    [[10,26,36],[0,30,40],[-10,28,38]].forEach(function(leg, li){
+      var wig = scuttle*(li%2 ? 3 : -3)*side;
+      ctx.strokeStyle = "#0b1a0e"; ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.moveTo(leg[0], side*10);
+      ctx.lineTo(leg[0]-5+wig, side*leg[1]);
+      ctx.lineTo(leg[0]-14+wig*1.3, side*leg[2]);
+      ctx.stroke();
+    });
+  });
+  /* 투명한 날개 */
+  ctx.fillStyle = "rgba(217,249,157,.35)";
+  [-1,1].forEach(function(side){
+    ctx.save(); ctx.translate(-6, side*12); ctx.rotate(side*0.7);
+    ctx.beginPath(); ctx.ellipse(-13,0,23,8.5,0,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+  /* 배 갑각 (주인 편 색 테두리) */
+  ctx.fillStyle = "#166534";
+  ctx.beginPath(); ctx.ellipse(-7,0,25,19,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = COLORS[m.owner]; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(-7,0,25,19,0,0,Math.PI*2); ctx.stroke();
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(-7,0,25,19,0,0,Math.PI*2); ctx.clip();
+  ctx.fillStyle = "#22c55e";
+  [-24,-12,0].forEach(function(off){
+    ctx.beginPath(); ctx.ellipse(off,0,7,20,0,0,Math.PI*2); ctx.fill();
+  });
+  ctx.restore();
+  /* 등 산성 주머니: 공격 쿨타임이 찰수록 부풀어 오른다 */
+  var sacPulse = 1 + 0.16*Math.sin(nowMs()/160);
+  var sacR = 11*sacPulse;
+  ctx.fillStyle = "#a3e635";
+  ctx.beginPath(); ctx.ellipse(-12,0,sacR+3,sacR,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#365314"; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.ellipse(-12,0,sacR+3,sacR,0,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle = "rgba(236,252,203,.85)";
+  ctx.beginPath(); ctx.ellipse(-16,-4,6,3.6,-0.4,0,Math.PI*2); ctx.fill();
+  /* 머리 + 침 뱉는 입(대롱) + 더듬이 */
+  ctx.fillStyle = "#15803d";
+  ctx.beginPath(); ctx.arc(17,0,14,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#052e16"; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(17,0,14,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle = "#365314";
+  ctx.beginPath();
+  ctx.moveTo(27,-5); ctx.lineTo(44,-2.4); ctx.lineTo(44,2.4); ctx.lineTo(27,5);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#bef264";
+  ctx.beginPath(); ctx.arc(45,0,3.4,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#1a2e05"; ctx.lineWidth = 3.2;
+  [-1,1].forEach(function(side){
+    ctx.beginPath();
+    ctx.moveTo(22,side*8);
+    ctx.quadraticCurveTo(34,side*18,44,side*14);
+    ctx.stroke();
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath(); ctx.arc(23,side*7,4.4,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#fecaca";
+    ctx.beginPath(); ctx.arc(24.5,side*5.6,1.6,0,Math.PI*2); ctx.fill();
+  });
+  ctx.restore();
+  if (m.flash > 0){
+    ctx.globalAlpha = Math.min(0.5, m.flash/0.14);
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(0,0,SPIT_BUG_R,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  /* 체력바 + 남은 시간 */
+  ctx.save(); ctx.translate(pos.x, pos.y);
+  if (mode === "guest") ctx.rotate(Math.PI);
+  var bw = 64;
+  ctx.fillStyle = "rgba(2,6,14,.55)";
+  roundRect(-bw/2, -SPIT_BUG_R-20, bw, 8, 4); ctx.fill();
+  ctx.fillStyle = COLORS[m.owner];
+  var hpFrac = clamp(m.hp/(m.maxHp || SPIT_BUG_HP), 0, 1);
+  if (hpFrac > 0){ roundRect(-bw/2+1, -SPIT_BUG_R-19, (bw-2)*hpFrac, 6, 3); ctx.fill(); }
+  ctx.fillStyle = "rgba(190,242,100,.9)";
+  var lifeFrac = clamp(m.life/SPIT_BUG_DURATION, 0, 1);
+  roundRect(-bw/2, -SPIT_BUG_R-10, bw*lifeFrac, 3, 1.5); ctx.fill();
+  ctx.restore();
+}
 /* 스킬 드래그 미리보기: 캐릭터마다 실제 발동 범위·착지 위치를 그대로 보여준다.
-   자동 조준(짧게 터치)은 금색, 수동 드래그는 청록색, 취소 구역은 빨간 X다. */
+   조준선은 기본 공격과 같은 하얀 반투명 점선으로 통일하고, 취소 구역만
+   빨간 X로 보여준다. */
 function drawSkillPreview(positions){
   var me = sim.players[myIndex], mp = positions[myIndex];
   var upSign = mode === "guest" ? 1 : -1;
@@ -71699,7 +72036,7 @@ function drawSkillPreview(positions){
     return;
   }
   var aim = skillPreviewAim(positions);
-  var col = aim.auto ? "245,197,66" : "45,212,191";
+  var col = "255,255,255"; /* 모든 스킬 조준선은 하얀 반투명으로 통일 */
   var pulse = 0.5 + 0.5*Math.sin(nowMs()/110);
   var foePv = sim.players[1-myIndex], foePvPos = positions[1-myIndex];
   var renderMinionsPv = mode === "guest" ? guestMinions : sim.minions;
@@ -71718,14 +72055,28 @@ function drawSkillPreview(positions){
     return resolveTargetPos(mp.x, mp.y, aim.angle, aim.dist,
                             range[0], range[1], radius, allowObstacle);
   }
-  /* 조준선은 그리지 않는다. 범위 모양(부채꼴·밴드·목표 링)만 남긴다 */
-  function guideLine(tx, ty){}
+  /* 조준선: 기본 공격과 같은 형식 (하얀 반투명 점선 + 끝점) */
+  function guideLine(tx, ty){
+    var gdx = tx-mp.x, gdy = ty-mp.y, gd = len(gdx, gdy);
+    if (gd <= playerRadius(me) + 16) return;
+    var gux = gdx/gd, guy = gdy/gd;
+    ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath();
+    ctx.moveTo(mp.x + gux*(playerRadius(me)+12),
+               mp.y + guy*(playerRadius(me)+12));
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI*2); ctx.fill();
+  }
   function targetRing(tx, ty, r, fillA){
     ctx.fillStyle = "rgba("+col+","+fillA+")";
     ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+","+(0.75+0.25*pulse)+")"; ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba("+col+","+(0.38+0.12*pulse)+")"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(tx, ty, Math.max(2, r-2), 0, Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(tx-11, ty); ctx.lineTo(tx+11, ty);
     ctx.moveTo(tx, ty-11); ctx.lineTo(tx, ty+11);
@@ -71748,7 +72099,7 @@ function drawSkillPreview(positions){
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 4.5;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.arc(mp.x, mp.y, BIG_SWING_RANGE,
             aim.angle-BIG_SWING_HALF_ARC, aim.angle+BIG_SWING_HALF_ARC);
@@ -71762,7 +72113,7 @@ function drawSkillPreview(positions){
       var ta = aim.angle + ti*TRIPLE_SPREAD;
       var tUx = Math.cos(ta), tUy = Math.sin(ta);
       var tBase = playerRadius(me) + 18;
-      ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 5.5;
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(mp.x + tUx*(tBase-8) - tUy*12, mp.y + tUy*(tBase-8) + tUx*12);
       ctx.lineTo(mp.x + tUx*(tBase+12), mp.y + tUy*(tBase+12));
@@ -71781,7 +72132,7 @@ function drawSkillPreview(positions){
     var prevOrbY = mp.y+Math.sin(aim.angle)*prevOrbD;
     ctx.fillStyle = "rgba(232,121,249,.85)";
     ctx.beginPath(); ctx.arc(prevOrbX, prevOrbY, rayStats.r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(prevOrbX, prevOrbY, rayStats.r, 0, Math.PI*2); ctx.stroke();
     targetRing(rayTx, rayTy, rayStats.explodeR, 0.10);
   } else if (me.char === "titan"){
@@ -71795,7 +72146,7 @@ function drawSkillPreview(positions){
     var jp = resolveSummonPos(mp.x, mp.y, aim.angle, aim.dist);
     guideLine(jp.x, jp.y);
     targetRing(jp.x, jp.y, MINION_R+14, 0.16);
-    ctx.strokeStyle = "rgba(190,242,100,.9)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
     ctx.setLineDash([7,7]); ctx.lineDashOffset = -nowMs()/14;
     ctx.beginPath(); ctx.arc(jp.x, jp.y, MINION_R+24, 0, Math.PI*2); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
@@ -71803,7 +72154,7 @@ function drawSkillPreview(positions){
     var myBugs = renderMinionsPv.filter(function(m){
       return m.owner === myIndex && m.kind === "bug" && m.hp > 0;
     });
-    ctx.strokeStyle = "rgba(163,230,53,.8)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
     for (var bi=0; bi<myBugs.length; bi++){
       ctx.beginPath(); ctx.arc(myBugs[bi].x, myBugs[bi].y, BUG_R+4, 0, Math.PI*2);
       ctx.stroke();
@@ -71814,7 +72165,7 @@ function drawSkillPreview(positions){
     guideLine(bp.x, bp.y);
     ctx.fillStyle = "rgba(31,36,48,.55)";
     ctx.beginPath(); ctx.arc(bp.x, bp.y, playerRadius(me), 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba(167,139,250,.95)"; ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3.5;
     ctx.setLineDash([7,7]); ctx.lineDashOffset = -nowMs()/12;
     ctx.beginPath(); ctx.arc(bp.x, bp.y, playerRadius(me)+7, 0, Math.PI*2); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
@@ -71822,7 +72173,7 @@ function drawSkillPreview(positions){
   } else if (me.char === "beach"){
     /* 원소 전환: 다음 원소 색 링과 아이콘 */
     var nextEl = ELEMENTS[(me.element+1)%2];
-    ctx.strokeStyle = nextEl.color; ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 5;
     ctx.setLineDash([10,8]); ctx.lineDashOffset = -nowMs()/12;
     ctx.beginPath(); ctx.arc(mp.x, mp.y, playerRadius(me)+18+3*pulse, 0, Math.PI*2);
     ctx.stroke();
@@ -71831,7 +72182,7 @@ function drawSkillPreview(positions){
     ctx.translate(mp.x, mp.y + upSign*(playerRadius(me)+58));
     if (mode === "guest") ctx.rotate(Math.PI);
     ctx.font = "900 24px system-ui, sans-serif"; ctx.textAlign = "center";
-    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,20,40,.85)"; ctx.lineJoin = "round";
+    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineJoin = "round";
     var switchLabel = elementOf(me).icon + " → " + nextEl.icon;
     ctx.strokeText(switchLabel, 0, 0);
     ctx.fillStyle = nextEl.light;
@@ -71852,7 +72203,7 @@ function drawSkillPreview(positions){
     ctx.translate(mp.x, mp.y + upSign*(playerRadius(me)+58));
     if (mode === "guest") ctx.rotate(Math.PI);
     ctx.font = "900 24px system-ui, sans-serif"; ctx.textAlign = "center";
-    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,20,40,.85)";
+    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(255,255,255,.5)";
     ctx.lineJoin = "round";
     ctx.strokeText("🩸 피의 진노", 0, 0);
     ctx.fillStyle = "#fda4af";
@@ -71863,7 +72214,7 @@ function drawSkillPreview(positions){
       /* 회전 베기 / 돌진 참격 2타: 돌진 일자 밴드 */
       var axEx = mp.x+Math.cos(aim.angle)*AXE_DASH_RANGE;
       var axEy = mp.y+Math.sin(aim.angle)*AXE_DASH_RANGE;
-      ctx.strokeStyle = "rgba(56,189,248,.26)";
+      ctx.strokeStyle = "rgba(255,255,255,.26)";
       ctx.lineWidth = AXE_DASH_LINE_HALF_W*2; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(axEx, axEy);
       ctx.stroke();
@@ -71874,7 +72225,7 @@ function drawSkillPreview(positions){
       ctx.fillStyle = "rgba(56,189,248,.12)";
       ctx.beginPath(); ctx.arc(mp.x, mp.y, AXE_SPIN_RADIUS, 0, Math.PI*2);
       ctx.fill();
-      ctx.strokeStyle = "rgba(125,211,252,.55)";
+      ctx.strokeStyle = "rgba(255,255,255,.5)";
       ctx.lineWidth = AXE_SPIN_RADIUS - AXE_SPIN_EDGE_FROM;
       ctx.beginPath();
       ctx.arc(mp.x, mp.y, (AXE_SPIN_RADIUS+AXE_SPIN_EDGE_FROM)/2,
@@ -71886,7 +72237,7 @@ function drawSkillPreview(positions){
       ctx.beginPath(); ctx.arc(mp.x, mp.y, AXE_SPIN_RADIUS, 0, Math.PI*2);
       ctx.stroke();
       ctx.setLineDash([]); ctx.lineDashOffset = 0;
-      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(mp.x, mp.y, AXE_SPIN_EDGE_FROM, 0, Math.PI*2);
       ctx.stroke();
     }
@@ -71905,7 +72256,7 @@ function drawSkillPreview(positions){
     ctx.translate(mp.x, mp.y + upSign*(playerRadius(me)+58));
     if (mode === "guest") ctx.rotate(Math.PI);
     ctx.font = "900 24px system-ui, sans-serif"; ctx.textAlign = "center";
-    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,20,40,.85)";
+    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(255,255,255,.5)";
     ctx.lineJoin = "round";
     ctx.strokeText("🛡 방어 태세", 0, 0);
     ctx.fillStyle = "#fde68a";
@@ -71917,7 +72268,7 @@ function drawSkillPreview(positions){
                                false);
     var vcPvEx = mp.x + Math.cos(aim.angle)*vcPvLen;
     var vcPvEy = mp.y + Math.sin(aim.angle)*vcPvLen;
-    ctx.strokeStyle = "rgba(168,85,247,.34)";
+    ctx.strokeStyle = "rgba(255,255,255,.34)";
     ctx.lineWidth = 24; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(vcPvEx, vcPvEy);
     ctx.stroke();
@@ -71930,7 +72281,7 @@ function drawSkillPreview(positions){
       ctx.translate(mp.x + Math.cos(aim.angle)*vcPvLen*vlf,
                     mp.y + Math.sin(aim.angle)*vcPvLen*vlf);
       ctx.rotate(aim.angle + (vli%2 ? 0.5 : -0.5));
-      ctx.strokeStyle = "rgba(240,171,252,.95)"; ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.ellipse(0, 0, 9, 5, 0, 0, Math.PI*2); ctx.stroke();
       ctx.restore();
     }
@@ -71947,7 +72298,7 @@ function drawSkillPreview(positions){
       var jsa = jsi*Math.PI*2/SCRAP_COUNT + nowMs()/1400;
       var jsx = mp.x + Math.cos(jsa)*112, jsy = mp.y + Math.sin(jsa)*112;
       ctx.fillStyle = "rgba(251,191,36,.92)";
-      ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.lineWidth = 1.8;
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1.8;
       ctx.save(); ctx.translate(jsx, jsy); ctx.rotate(jsa);
       ctx.fillRect(-7,-7,14,14); ctx.strokeRect(-7,-7,14,14);
       ctx.restore();
@@ -71959,16 +72310,16 @@ function drawSkillPreview(positions){
     var osLen = previewBlock(aim.angle, ONE_SHOT_RANGE, ONE_SHOT_R, true);
     var osEx = mp.x + Math.cos(aim.angle)*osLen;
     var osEy = mp.y + Math.sin(aim.angle)*osLen;
-    ctx.strokeStyle = "rgba(244,63,94,.30)"; ctx.lineWidth = 17;
+    ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 17;
     ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(osEx, osEy); ctx.stroke();
-    ctx.strokeStyle = "rgba("+col+",.95)"; ctx.lineWidth = 4.5;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 4.5;
     ctx.setLineDash([14,10]); ctx.lineDashOffset = -nowMs()/12;
     ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(osEx, osEy); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
-    ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(osEx, osEy); ctx.stroke();
     /* 조준경 십자선 */
-    ctx.strokeStyle = "rgba(244,63,94,.98)"; ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.arc(osEx, osEy, 19, 0, Math.PI*2); ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(osEx-29, osEy); ctx.lineTo(osEx-9, osEy);
@@ -71985,7 +72336,7 @@ function drawSkillPreview(positions){
                             osdy*Math.cos(aim.angle));
       if (osProj > 0 && osProj <= osLen + playerRadius(osFoe) &&
           osPerp <= playerRadius(osFoe) + ONE_SHOT_R){
-        ctx.strokeStyle = "rgba(253,224,71,.98)"; ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.arc(osFoePos.x, osFoePos.y, playerRadius(osFoe)+11+3*pulse,
                 0, Math.PI*2);
@@ -72019,12 +72370,23 @@ function drawFlashPreview(positions){
   var angle = spellDrag.active ? spellDrag.angle : me.angle;
   var pos = resolveTargetPos(mp.x, mp.y, angle, FLASH_DIST, 0, FLASH_DIST,
                              playerRadius(me), false);
-  var col = spellDrag.active ? "45,212,191" : "245,215,138";
-  /* 이동선 없이 착지 자리만 보여준다 */
+  var col = "255,255,255"; /* 점멸 조준선도 같은 하얀 반투명 */
+  /* 착지 자리까지 기본 공격과 같은 하얀 반투명 점선 */
+  var fdx = pos.x-mp.x, fdy = pos.y-mp.y, fd = len(fdx, fdy);
+  if (fd > playerRadius(me) + 16){
+    ctx.strokeStyle = "rgba(255,255,255,.30)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath();
+    ctx.moveTo(mp.x + fdx/fd*(playerRadius(me)+12),
+               mp.y + fdy/fd*(playerRadius(me)+12));
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   /* 착지 자리 고스트 + 링 */
   ctx.fillStyle = "rgba("+col+",.28)";
   ctx.beginPath(); ctx.arc(pos.x, pos.y, playerRadius(me), 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = "rgba("+col+","+(0.75+0.25*pulse)+")"; ctx.lineWidth = 4;
+  ctx.strokeStyle = "rgba("+col+","+(0.38+0.12*pulse)+")"; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.arc(pos.x, pos.y, playerRadius(me)+8, 0, Math.PI*2); ctx.stroke();
   ctx.fillStyle = "rgba(255,255,255,.95)";
   ctx.font = "900 22px system-ui, sans-serif"; ctx.textAlign = "center";
@@ -72053,13 +72415,14 @@ function drawCastTelegraphs(positions){
         (cp.castKind === "bigswing" || cp.castKind === "triple" ||
          cp.castKind === "slam" || cp.castKind === "divine" ||
          cp.castKind === "concussion" || cp.castKind === "darkVeil" ||
-         cp.castKind === "soulTrap" ||
-         cp.castKind === "bigBugSummon" || cp.castKind === "voidChain" ||
+         cp.castKind === "soulTrap" || cp.castKind === "holyMove" ||
+         cp.castKind === "bigBugSummon" || cp.castKind === "rangedBugSummon" ||
+         cp.castKind === "voidChain" ||
          (cp.castKind === "axeStrike" && (cp.axeStage || 0) === 1)))
       continue;
     var windup = cp.castWindup || 0.2;
     var prog = clamp(1 - cp.castFireT/windup, 0, 1);
-    var col = ci === myIndex ? "245,197,66" : "248,113,113";
+    var col = ci === myIndex ? "255,255,255" : "248,113,113"; /* 내 조준선은 하얀 반투명 */
     var fillA = 0.09 + 0.15*prog, lineA = 0.5 + 0.45*prog;
     var ang = cp.castAngle;
     ctx.save();
@@ -72114,6 +72477,9 @@ function drawCastTelegraphs(positions){
     } else if (cp.castKind === "bigBugSummon"){
       var jp2 = resolveSummonPos(cpos.x, cpos.y, ang, cp.castDist);
       ringAt(jp2.x, jp2.y, MINION_R+14);
+    } else if (cp.castKind === "rangedBugSummon"){
+      var jp3 = resolveSummonPos(cpos.x, cpos.y, ang, cp.castDist);
+      ringAt(jp3.x, jp3.y, SPIT_BUG_R+14);
     } else if (cp.castKind === "scrapBoom"){
       ringAt(cpos.x, cpos.y, SCRAP_BOOM_RADIUS);
       /* 폭발이 임박할수록 안쪽 경고 링이 조여든다 */
@@ -72210,12 +72576,16 @@ function drawCastTelegraphs(positions){
       var vp2 = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
                                  VEIL_MIN_DIST, VEIL_MAX_DIST, 10, true);
       ringAt(vp2.x, vp2.y, VEIL_RADIUS);
-    } else if (cp.castKind === "rockThrow" || cp.castKind === "holyWave"){
+    } else if (cp.castKind === "holyMove"){
+      var hm2 = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
+                                 HOLY_MOVE_MIN_DIST, HOLY_MOVE_MAX_DIST,
+                                 playerRadius(cp), false);
+      ringAt(hm2.x, hm2.y, playerRadius(cp)+14);
+    } else if (cp.castKind === "rockThrow"){
       var s2Ux = Math.cos(ang), s2Uy = Math.sin(ang);
       var s2Base = playerRadius(cp) + 18;
-      ctx.strokeStyle = cp.castKind === "rockThrow"
-        ? "rgba(214,211,209,"+lineA+")" : "rgba(253,224,71,"+lineA+")";
-      ctx.lineWidth = cp.castKind === "rockThrow" ? 9 : 6.5;
+      ctx.strokeStyle = "rgba(255,255,255,"+(ci === myIndex ? 0.45 : lineA)+")";
+      ctx.lineWidth = 9;
       ctx.beginPath();
       ctx.moveTo(cpos.x + s2Ux*(s2Base-9) - s2Uy*14,
                  cpos.y + s2Uy*(s2Base-9) + s2Ux*14);
@@ -72576,13 +72946,18 @@ function drawRiverBase(){
   });
   ctx.restore();
 }
-/* 강물 흐름(동적): 물결 대시가 옆으로 흘러 강임을 또렷하게 한다 */
+/* 강물 흐름(동적): 물결 대시가 옆으로 흘러 강임을 또렷하게 한다.
+   다리 덱 위로는 물결이 지나가지 않게 다리 영역을 클립에서 뺀다 */
 function drawRiverFlow(inView){
   if (!inView(ARENA_CX, ARENA_CY, ARENA_R)) return;
   var y0 = ARENA_CY - RIVER_HALF, y1 = ARENA_CY + RIVER_HALF;
   ctx.save();
   ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, ARENA_R, 0, Math.PI*2);
-  ctx.clip();
+  BRIDGES.forEach(function(br){
+    ctx.rect(ARENA_CX + br.dx - br.half - 3, y0 - 24,
+             br.half*2 + 6, RIVER_HALF*2 + 48);
+  });
+  ctx.clip("evenodd");
   ctx.strokeStyle = "rgba(224,242,254,.4)"; ctx.lineWidth = 3.5;
   ctx.lineCap = "round";
   ctx.setLineDash([34, 52]);
@@ -72905,14 +73280,29 @@ function drawSkill2Preview(positions){
   var range = skill2DistRange(me.char);
   var angle = skill2Drag.active ? skill2Drag.angle : lastAim;
   var dist = skill2Drag.active ? skill2Drag.dist : range[2];
-  var col = "167,139,250";
+  var col = "255,255,255"; /* 스킬2 조준선도 하얀 반투명 */
   var pulse = 0.5 + 0.5*Math.sin(nowMs()/110);
+  function guideLine2(tx, ty){
+    var gdx = tx-mp.x, gdy = ty-mp.y, gd = len(gdx, gdy);
+    if (gd <= playerRadius(me) + 16) return;
+    var gux = gdx/gd, guy = gdy/gd;
+    ctx.strokeStyle = "rgba(255,255,255,.30)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath();
+    ctx.moveTo(mp.x + gux*(playerRadius(me)+12),
+               mp.y + guy*(playerRadius(me)+12));
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI*2); ctx.fill();
+  }
   function ring2(tx, ty, r, fillA){
     ctx.fillStyle = "rgba("+col+","+fillA+")";
     ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba("+col+","+(0.75+0.25*pulse)+")"; ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba("+col+","+(0.38+0.12*pulse)+")"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(tx, ty, Math.max(2, r-2), 0, Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(tx-11, ty); ctx.lineTo(tx+11, ty);
     ctx.moveTo(tx, ty-11); ctx.lineTo(tx, ty+11);
@@ -72929,10 +73319,12 @@ function drawSkill2Preview(positions){
       var ay2 = mp.y + (cp.y-mp.y)*at2 + upSign*Math.sin(at2*Math.PI)*54;
       ctx.beginPath(); ctx.arc(ax2, ay2, 4.2, 0, Math.PI*2); ctx.fill();
     }
+    guideLine2(cp.x, cp.y);
     ring2(cp.x, cp.y, CONCUSSION_RADIUS, 0.15);
   } else if (me.char === "jaehi"){
     var tp = resolveTargetPos(mp.x, mp.y, angle, dist,
                               TRAP_MIN_DIST, TRAP_MAX_DIST, 20, false);
+    guideLine2(tp.x, tp.y);
     ring2(tp.x, tp.y, TRAP_TRIGGER_R, 0.14);
     ctx.font = "900 26px system-ui, sans-serif"; ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -72943,29 +73335,49 @@ function drawSkill2Preview(positions){
                               VEIL_MIN_DIST, VEIL_MAX_DIST, 10, true);
     ctx.fillStyle = "rgba(24,8,48,.42)";
     ctx.beginPath(); ctx.arc(vp.x, vp.y, VEIL_RADIUS, 0, Math.PI*2); ctx.fill();
+    guideLine2(vp.x, vp.y);
     ring2(vp.x, vp.y, VEIL_RADIUS, 0.05);
-  } else if (me.char === "titan" || me.char === "khan"){
+  } else if (me.char === "miller"){
+    var sp2 = resolveSummonPos(mp.x, mp.y, angle, dist);
+    guideLine2(sp2.x, sp2.y);
+    ring2(sp2.x, sp2.y, SPIT_BUG_R+14, 0.14);
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2.5;
+    ctx.setLineDash([7,7]); ctx.lineDashOffset = -nowMs()/14;
+    ctx.beginPath(); ctx.arc(sp2.x, sp2.y, SPIT_BUG_RANGE, 0, Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  } else if (me.char === "khan"){
+    /* 신성 이동: 착지 자리 미리보기 */
+    var hp2 = resolveTargetPos(mp.x, mp.y, angle, dist,
+                               HOLY_MOVE_MIN_DIST, HOLY_MOVE_MAX_DIST,
+                               playerRadius(me), false);
+    guideLine2(hp2.x, hp2.y);
+    ring2(hp2.x, hp2.y, playerRadius(me)+14, 0.12);
+  } else if (me.char === "titan"){
     var foePv2 = sim.players[1-myIndex], foePv2Pos = positions[1-myIndex];
     var renderMinionsPv2 = mode === "guest" ? guestMinions : sim.minions;
-    var isRock = me.char === "titan";
     var lineLen = rayBlockDist(myIndex, mp.x, mp.y, angle,
-      isRock ? ROCK_RANGE : HOLY_RANGE,
-      { wall:true, pad:isRock ? ROCK_R : HOLY_R,
-        hitPad:isRock ? ROCK_R : HOLY_R,
-        blockMinions:isRock, minions:renderMinionsPv2,
+      ROCK_RANGE,
+      { wall:true, pad:ROCK_R,
+        hitPad:ROCK_R,
+        blockMinions:true, minions:renderMinionsPv2,
         blockPlayer:true, playerX:foePv2Pos.x, playerY:foePv2Pos.y,
         playerR:playerRadius(foePv2),
         playerAlive:foePv2.alive && foePv2.stealthT <= 0 });
     var ex2 = mp.x + Math.cos(angle)*lineLen;
     var ey2 = mp.y + Math.sin(angle)*lineLen;
-    ctx.strokeStyle = "rgba("+col+",.28)";
-    ctx.lineWidth = (isRock ? ROCK_R : HOLY_R)*2;
+    ctx.strokeStyle = "rgba(255,255,255,.28)";
+    ctx.lineWidth = ROCK_R*2;
     ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(ex2, ey2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.30)"; ctx.lineWidth = 3;
     ctx.setLineDash([10,9]);
-    ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(ex2, ey2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(mp.x + Math.cos(angle)*(playerRadius(me)+12),
+               mp.y + Math.sin(angle)*(playerRadius(me)+12));
+    ctx.lineTo(ex2, ey2); ctx.stroke();
     ctx.setLineDash([]);
-    ring2(ex2, ey2, isRock ? ROCK_R : HOLY_R+6, 0.12);
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.beginPath(); ctx.arc(ex2, ey2, 3.5, 0, Math.PI*2); ctx.fill();
+    ring2(ex2, ey2, ROCK_R, 0.12);
   }
   ctx.restore();
 }
@@ -73146,13 +73558,14 @@ function render(dt){
                        "#7c3aed", 1, 24, 0.7, 4.6, "glow");
     }
   }
-  /* 영혼 덫: 주인에게는 옅게, 상대에게는 거의 투명하게 보인다 */
+  /* 영혼 덫: 설치한 본인에게만 보인다. 상대 화면에는 아예 그리지 않는다 */
   if (mode !== "lobby" && sim.traps){
     for (var tdi=0; tdi<sim.traps.length; tdi++){
       var td = sim.traps[tdi];
+      if (td.owner !== myIndex) continue;
       if (!inView(td.x, td.y, 80)) continue;
-      var mineTrap = td.owner === myIndex;
-      var tAlpha = mineTrap ? 0.75 : 0.08;
+      var mineTrap = true;
+      var tAlpha = 0.75;
       var tPulse = 0.5 + 0.5*Math.sin(nowMs()/240 + (td.seed || 0));
       ctx.save();
       ctx.translate(td.x, td.y);
@@ -73979,7 +74392,7 @@ function render(dt){
       /* 초승달 머리 */
       ctx.strokeStyle = "#fef9c3"; ctx.lineWidth = 7;
       ctx.beginPath();
-      ctx.arc(2, 0, HOLY_R+4, -Math.PI*0.62, Math.PI*0.62);
+      ctx.arc(2, 0, 21, -Math.PI*0.62, Math.PI*0.62);
       ctx.stroke();
       ctx.fillStyle = "rgba(254,249,195,.9)";
       ctx.beginPath(); ctx.arc(6, 0, 6.5, 0, Math.PI*2); ctx.fill();
@@ -74758,68 +75171,66 @@ function setCdFill(which, frac){
   el.style.transform = "scaleY(" + frac.toFixed(3) + ")";
 }
 
-/* 단순한 선 아이콘: 이모지 대신 24x24 선 그림으로 또렷하게 보여준다 */
-var ICON_SHAPES = {
-  sword:'<path d="M5 19l1-3 9-9 2 2-9 9-3 1z"/><path d="M13 5l6 6M4 20l2.5-2.5"/>',
-  swing:'<path d="M5 19a10 10 0 0 1 14-14"/><path d="M19 4v6h-6"/>',
-  star:'<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',
-  arrow:'<path d="M4 20L18 6"/><path d="M11 5h7v7"/><path d="M4 20l1-5M4 20l5-1"/>',
-  triple:'<path d="M3 6h13M13 3l4 3-4 3M3 12h15M15 9l4 3-4 3M3 18h13M13 15l4 3-4 3"/>',
-  orb:'<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
-  burst:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M18.5 5.5l-2.8 2.8M8.3 15.7l-2.8 2.8"/>',
-  drop:'<path d="M12 3c3 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 3-6.5 6-11z"/>',
-  fist:'<rect x="6" y="10" width="12" height="9" rx="3"/><path d="M9.5 10V6.5a1.8 1.8 0 0 1 3.6 0V10M13.1 10V6.5a1.8 1.8 0 0 1 3.6 0V10"/>',
-  slam:'<path d="M6 5l6 6 6-6M6 11l6 6 6-6"/><path d="M4 21h16"/>',
-  rock:'<path d="M7 5h8l4 6-3 8H8L4 12z"/><path d="M7 5l3 7 9-1M10 12l-2 7"/>',
-  bolt:'<path d="M13 2L5 13h5l-1 9 8-11h-5z"/>',
-  shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
-  bug:'<ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M12 8V5M9 6C8 4.5 6.5 4 5 4M15 6c1-1.5 2.5-2 4-2M7.5 11L4 9M7 15H3.5M8 19l-3 2M16.5 11L20 9M17 15h3.5M16 19l3 2"/>',
-  moon:'<path d="M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10z"/>',
-  leaf:'<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15"/><path d="M5 19c3-6 7-10 12-12"/>',
-  switch:'<path d="M20 8A8 8 0 0 0 6.5 5.5L4 8"/><path d="M4 4v4h4"/><path d="M4 16a8 8 0 0 0 13.5 2.5L20 16"/><path d="M20 20v-4h-4"/>',
-  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
-  bomb:'<circle cx="11" cy="14.5" r="6.5"/><path d="M14 9c1-2.5 3-4 5.5-4.5"/><path d="M19.5 2.5v3M17.5 4h4"/>',
-  magnet:'<path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 8h4M14 8h4M6 4h4M14 4h4"/>',
-  crosshair:'<circle cx="12" cy="12" r="6.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
-  eye:'<path d="M2.5 12C5 6.5 8.5 4.5 12 4.5S19 6.5 21.5 12C19 17.5 15.5 19.5 12 19.5S5 17.5 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
-  spear:'<path d="M5 19L16 8"/><path d="M14 4l6 6-7 1 1-7z"/><path d="M5 19l-1 1"/>',
-  wings:'<path d="M12 11C10 8 6 6.5 3 7.5c1.2 1.2 1.6 2.8 1.2 4.5C6 11 8 11.8 9.5 13.5L12 12l2.5 1.5C16 11.8 18 11 19.8 12c-.4-1.7 0-3.3 1.2-4.5C18 6.5 14 8 12 11z"/><path d="M12 12v7"/>',
-  axe:'<path d="M6 21L15.5 9.5"/><path d="M12.5 3.5c4.5-.5 8 2.5 8.5 7-4.5.5-8.5-2-9.5-6z"/>',
-  wolf:'<path d="M6 4l3 2.5h6L18 4v7l-6 9-6-9z"/><circle cx="9.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="11" r="1" fill="currentColor" stroke="none"/>',
-  wind:'<path d="M3 8h11a3 3 0 1 0-3-3M2 12h15a3 3 0 1 1-3 3M3 16h7"/>',
-  chain:'<circle cx="9" cy="12" r="4.5"/><circle cx="15" cy="12" r="4.5"/>',
-  clone:'<circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c.8-3.5 2.8-5 5.5-5s4.7 1.5 5.5 5"/><path d="M15.5 5.5a3.5 3.5 0 0 1 0 6.5M17 15.3c2 .6 3.2 2.2 3.7 4.7"/>',
-  trap:'<path d="M12 4l8 8-8 8-8-8z"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
-  veil:'<path d="M2.5 12C5 6.5 8.5 4.5 12 4.5S19 6.5 21.5 12C19 17.5 15.5 19.5 12 19.5S5 17.5 2.5 12z"/><path d="M4 20L20 4"/>',
-  wave:'<path d="M6 5a9 9 0 0 1 0 14M11 3.5a12 12 0 0 1 0 17M16 6a7 7 0 0 1 0 12"/>',
-  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
-  flame:'<path d="M12 3c1.5 3.5 6 6 6 11a6 6 0 0 1-12 0c0-3 1.8-5 3-7 .8 1.8 1.8 2.8 3 3.2C11.8 7.5 11.8 5 12 3z"/>',
-  cancel:'<path d="M6 6l12 12M18 6L6 18"/>'
-};
-var SKILL_ICON_SHAPE = {
-  miniBasic:"sword", bigswing:"swing", stunStrike:"burst",
-  jaehiBasic:"arrow", triple:"triple", poisonArrow:"drop",
-  rayBasic:"orb", chargeOrb:"orb", empoweredOrb:"star",
-  titanBasic:"fist", slam:"slam", stoneArmor:"rock",
-  khanBasic:"sword", divine:"bolt", divineShield:"shield",
-  millerBasic:"bug", bigBugSummon:"bug", swarm:"bug",
-  paulBasic:"sword", paulBlink:"moon", backstab:"bolt",
-  beachBasic:"leaf", elementSwitch:"switch", grandMagic:"star",
-  jettyBasic:"gear", scrapBoom:"bomb", scrapCollect:"magnet",
-  encoreBasic:"crosshair", oneShot:"crosshair", killingIntent:"eye",
-  lejinBasic:"spear", bloodAwaken:"drop", lifesteal:"wings",
-  taikanBasic:"axe", axeStrike:"axe", blueBeast:"wolf",
-  zenonBasic:"shield", guardStance:"shield", abandonDefense:"sword",
-  atakanBasic:"wind", voidChain:"chain", voidClone:"clone",
-  concussion:"burst", soulTrap:"trap", darkVeil:"veil",
-  rockThrow:"rock", holyWave:"sun",
-  flash:"bolt", ignite:"flame", cancel:"cancel"
+/* 스킬 아이콘: 스킬마다 특징을 딴 색 그림 (48x48). 굵은 외곽선 + 밝은
+   채움 + 하이라이트로 버튼 안에서 그림처럼 보이게 한다. */
+var SKILL_ICON_ART = {
+  miniBasic:'<path d="M10 38c8-2 20-14 26-26l4-6-2 8C34 26 24 36 14 40z" fill="#dbeafe" stroke="#17263f" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 34l-5 6 7-2 3-4z" fill="#f5c542" stroke="#17263f" stroke-width="2.2" stroke-linejoin="round"/><path d="M30 12l6 6M26 8l8 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  bigswing:'<path d="M8 34a18 18 0 0 1 26-24" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/><path d="M8 40a22 22 0 0 1 32-30" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/><path d="M14 38L36 12l3-7-1 9L20 40z" fill="#f1f5f9" stroke="#17263f" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 37l-6 6 8-2z" fill="#f5c542" stroke="#17263f" stroke-width="2.2" stroke-linejoin="round"/>',
+  stunStrike:'<path d="M24 4l3 8 8-4-5 8 9 2-9 4 5 8-9-4-2 9-3-9-9 4 5-8-9-4 9-2-5-8 8 4z" fill="#fde047" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="23" r="6" fill="#fff7cc" stroke="#92400e" stroke-width="2.2"/><path d="M14 42h20" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>',
+  concussion:'<circle cx="24" cy="20" r="12" fill="#fbbf24" stroke="#7c2d12" stroke-width="2.6"/><path d="M15 18l6 3M33 18l-6 3M18 28c4 3 8 3 12 0" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/><path d="M8 8l4 4M40 8l-4 4M24 3v6" stroke="#fde047" stroke-width="4" stroke-linecap="round"/><path d="M6 42l12-4 6 4 6-4 12 4" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  jaehiBasic:'<path d="M8 40L34 14" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round"/><path d="M30 6l12 2-2 12-6-8z" fill="#d9f99d" stroke="#14532d" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 40l2-10 6 6zM8 40l10-2-6-6z" fill="#4ade80" stroke="#14532d" stroke-width="2.2" stroke-linejoin="round"/><circle cx="17" cy="31" r="5" fill="#ecfdf5" opacity=".85"/>',
+  triple:'<g stroke-linecap="round"><path d="M6 14h26" stroke="#a7f3d0" stroke-width="4"/><path d="M6 24h30" stroke="#d9f99d" stroke-width="4"/><path d="M6 34h26" stroke="#a7f3d0" stroke-width="4"/></g><path d="M32 8l10 6-10 6 2-6zM36 18l10 6-10 6 2-6zM32 28l10 6-10 6 2-6z" fill="#4ade80" stroke="#14532d" stroke-width="2.2" stroke-linejoin="round"/>',
+  poisonArrow:'<path d="M8 40L32 16" stroke="#bef264" stroke-width="4" stroke-linecap="round"/><path d="M28 6l14 2-2 14-7-9z" fill="#84cc16" stroke="#365314" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 34c4 5 4 9 0 11-4-2-4-6 0-11z" fill="#a3e635" stroke="#365314" stroke-width="2.2"/><circle cx="36" cy="36" r="3" fill="#d9f99d"/><circle cx="41" cy="29" r="2.2" fill="#d9f99d"/>',
+  soulTrap:'<path d="M8 36a16 12 0 0 1 32 0z" fill="#475569" stroke="#0f172a" stroke-width="2.6"/><path d="M12 36l4-8 4 8 4-9 4 9 4-8 4 8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="18" r="8" fill="#c4b5fd" stroke="#4c1d95" stroke-width="2.4"/><circle cx="21" cy="17" r="1.8" fill="#312e81"/><circle cx="27" cy="17" r="1.8" fill="#312e81"/><path d="M18 24c2 2 10 2 12 0" fill="none" stroke="#4c1d95" stroke-width="2.4" stroke-linecap="round"/><path d="M6 42h36" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>',
+  rayBasic:'<circle cx="24" cy="24" r="14" fill="#7c3aed" stroke="#2e1065" stroke-width="2.8"/><circle cx="24" cy="24" r="8" fill="#c084fc"/><circle cx="19" cy="18" r="4" fill="#f5d0fe"/><path d="M8 38c6-4 10-4 16 0M24 38c6-4 10-4 16 0" fill="none" stroke="#a855f7" stroke-width="3.4" stroke-linecap="round"/>',
+  chargeOrb:'<circle cx="22" cy="26" r="15" fill="#6d28d9" stroke="#2e1065" stroke-width="2.8"/><circle cx="22" cy="26" r="9" fill="#e879f9"/><circle cx="16" cy="19" r="4.5" fill="#fae8ff"/><path d="M36 8l2 6 6-2-5 5 6 3-7 1 2 7-6-4-4 6-1-8-7 2 4-6-6-4 7-1-2-7 6 4z" fill="#f0abfc" stroke="#701a75" stroke-width="2" stroke-linejoin="round"/>',
+  empoweredOrb:'<circle cx="24" cy="27" r="13" fill="#8b5cf6" stroke="#2e1065" stroke-width="2.8"/><circle cx="19" cy="21" r="4" fill="#f5d0fe"/><path d="M24 3l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1z" fill="#fde047" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/>',
+  darkVeil:'<path d="M10 36c-6-8 0-18 9-18 2-7 12-9 17-3 8 0 11 10 6 15-4 5-12 4-17 2-5 3-12 5-15 4z" fill="#1e1b4b" stroke="#0f0a2e" stroke-width="2.6"/><path d="M14 27c3-5 8-7 12-7s9 2 12 7c-3 5-8 7-12 7s-9-2-12-7z" fill="#ede9fe"/><circle cx="26" cy="27" r="4" fill="#4c1d95"/><path d="M12 38L38 12" stroke="#f472b6" stroke-width="4.4" stroke-linecap="round"/>',
+  titanBasic:'<path d="M12 22V14a5 5 0 0 1 10 0V12a5 5 0 0 1 10 0v2a6 6 0 0 1 6 6v10a12 12 0 0 1-12 12h-2a12 12 0 0 1-12-12z" fill="#d6a05a" stroke="#451a03" stroke-width="2.8" stroke-linejoin="round"/><path d="M12 24h26M22 14v8M32 14v8" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/><path d="M16 34c5 3 11 3 16 0" fill="none" stroke="#fff7ed" stroke-width="3" stroke-linecap="round"/>',
+  slam:'<path d="M16 8h16v12H16z" fill="#d6a05a" stroke="#451a03" stroke-width="2.8"/><path d="M20 8v12M28 8v12" stroke="#92400e" stroke-width="2.6"/><path d="M24 22v6M14 16l4 6M34 16l-4 6" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/><path d="M4 40l14-6 6 5 6-5 14 6-8 2-6-3-6 3-8-2z" fill="#78716c" stroke="#292524" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 34l-3 8M24 34l5 7" stroke="#292524" stroke-width="2.6" stroke-linecap="round"/>',
+  stoneArmor:'<path d="M24 4l16 6v14c0 11-7 17-16 20C15 41 8 35 8 24V10z" fill="#a8a29e" stroke="#292524" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 10l10 4v10c0 7-4 11-10 13-6-2-10-6-10-13V14z" fill="#d6d3d1"/><path d="M14 20l8 6M34 18l-7 8M20 36l3-9" stroke="#78716c" stroke-width="2.8" stroke-linecap="round"/>',
+  rockThrow:'<path d="M18 10h16l8 14-6 16H18L8 26z" fill="#a8a29e" stroke="#292524" stroke-width="2.8" stroke-linejoin="round"/><path d="M18 10l8 14 16 0M26 24l-4 16M34 10l-8 14" fill="none" stroke="#78716c" stroke-width="2.8" stroke-linejoin="round"/><path d="M14 18c4-3 9-4 14-3" fill="none" stroke="#f5f5f4" stroke-width="3.4" stroke-linecap="round"/><path d="M4 14h8M2 24h7" stroke="#e7e5e4" stroke-width="3.6" stroke-linecap="round"/>',
+  khanBasic:'<path d="M12 40L36 10l6-6-2 10L18 42z" fill="#f8fafc" stroke="#334155" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 34l-7 7 9-2 3-5z" fill="#f5c542" stroke="#7c4a03" stroke-width="2.2" stroke-linejoin="round"/><path d="M34 6l4 8M40 12l-8 2" stroke="#fde047" stroke-width="3.4" stroke-linecap="round"/>',
+  divine:'<path d="M10 8l28 32M38 8L10 40" stroke="#fde047" stroke-width="9" stroke-linecap="round"/><path d="M10 8l28 32M38 8L10 40" stroke="#fff7cc" stroke-width="3.6" stroke-linecap="round"/><circle cx="24" cy="24" r="7" fill="#fff" stroke="#d97706" stroke-width="2.6"/><path d="M24 3v6M24 39v6M3 24h6M39 24h6" stroke="#fbbf24" stroke-width="3.6" stroke-linecap="round"/>',
+  divineShield:'<path d="M24 3l17 6v15c0 11-7 18-17 21C14 42 7 35 7 24V9z" fill="#facc15" stroke="#854d0e" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 9l11 4v11c0 7-4 12-11 14-7-2-11-7-11-14V13z" fill="#fef9c3"/><path d="M24 15v16M17 22h14" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>',
+  holyMove:'<path d="M8 34c8 2 18-2 24-12l8-14-3 16c-3 10-13 16-24 15z" fill="#fef9c3" stroke="#a16207" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 32c6 0 12-4 16-10M12 26c5 1 10-1 14-6" fill="none" stroke="#facc15" stroke-width="3.2" stroke-linecap="round"/><path d="M4 16h12M2 26h10" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="10" r="5" fill="#fff" stroke="#d97706" stroke-width="2.4"/>',
+  holyWaveOld:'<circle cx="16" cy="24" r="9" fill="#fde047" stroke="#b45309" stroke-width="2.6"/><path d="M16 6v5M16 37v5M4 12l4 4M4 36l4-4" stroke="#fbbf24" stroke-width="3.6" stroke-linecap="round"/><path d="M28 12a16 16 0 0 1 0 24M36 7a22 22 0 0 1 0 34" fill="none" stroke="#fef08a" stroke-width="5" stroke-linecap="round"/>',
+  millerBasic:'<ellipse cx="22" cy="27" rx="13" ry="15" fill="#16a34a" stroke="#052e16" stroke-width="2.8"/><path d="M22 13v28M12 20c6 4 14 4 20 0M11 32c7-4 15-4 22 0" fill="none" stroke="#052e16" stroke-width="2.6"/><path d="M12 16C6 10 4 6 5 3c5 1 9 5 11 10M32 16c6-6 8-10 7-13-5 1-9 5-11 10" fill="#84cc16" stroke="#365314" stroke-width="2.4" stroke-linejoin="round"/><circle cx="17" cy="22" r="3" fill="#ef4444"/><circle cx="27" cy="22" r="3" fill="#ef4444"/><path d="M8 30H3M36 30h5M10 40l-5 4M34 40l5 4" stroke="#052e16" stroke-width="3.4" stroke-linecap="round"/>',
+  bigBugSummon:'<ellipse cx="23" cy="28" rx="16" ry="15" fill="#14532d" stroke="#052e16" stroke-width="3"/><path d="M23 14v28M10 21c8 5 18 5 26 0M9 33c9-5 19-5 28 0" fill="none" stroke="#052e16" stroke-width="2.8"/><path d="M12 15C6 8 5 4 7 2c5 2 9 6 10 11M34 15c6-7 7-11 5-13-5 2-9 6-10 11" fill="#365314" stroke="#1a2e05" stroke-width="2.4" stroke-linejoin="round"/><circle cx="17" cy="23" r="3.4" fill="#ef4444"/><circle cx="29" cy="23" r="3.4" fill="#ef4444"/><path d="M15 38c5 3 11 3 16 0" fill="none" stroke="#a3e635" stroke-width="3.4" stroke-linecap="round"/><path d="M6 28H2M44 28h-4" stroke="#052e16" stroke-width="4" stroke-linecap="round"/>',
+  swarm:'<g fill="#16a34a" stroke="#052e16" stroke-width="2.2"><ellipse cx="15" cy="30" rx="9" ry="11"/><ellipse cx="33" cy="30" rx="9" ry="11"/><ellipse cx="24" cy="18" rx="10" ry="12"/></g><circle cx="20" cy="15" r="2.4" fill="#ef4444"/><circle cx="28" cy="15" r="2.4" fill="#ef4444"/><path d="M16 8c-3-4-6-5-8-5M32 8c3-4 6-5 8-5M6 34H2M42 34h4" stroke="#052e16" stroke-width="3" stroke-linecap="round"/><path d="M24 8v20" stroke="#052e16" stroke-width="2.4"/>',
+  rangedBugSummon:'<ellipse cx="18" cy="29" rx="13" ry="14" fill="#15803d" stroke="#052e16" stroke-width="2.8"/><path d="M18 16v26M8 23c6 4 14 4 20 0" fill="none" stroke="#052e16" stroke-width="2.6"/><circle cx="13" cy="24" r="3" fill="#ef4444"/><circle cx="23" cy="24" r="3" fill="#ef4444"/><path d="M28 18c6-3 10-3 13 0-3 3-7 4-13 2z" fill="#a3e635" stroke="#365314" stroke-width="2.4" stroke-linejoin="round"/><circle cx="40" cy="12" r="4.5" fill="#bef264" stroke="#365314" stroke-width="2.2"/><circle cx="45" cy="22" r="3.4" fill="#d9f99d" stroke="#365314" stroke-width="2"/><circle cx="38" cy="30" r="2.6" fill="#ecfccb"/><path d="M9 15C5 9 4 5 6 3c4 2 7 6 8 10" fill="#84cc16" stroke="#365314" stroke-width="2.2" stroke-linejoin="round"/>',
+  paulBasic:'<path d="M14 38L36 8l5-5-1 9L20 40z" fill="#c4b5fd" stroke="#1e1b4b" stroke-width="2.6" stroke-linejoin="round"/><path d="M15 33l-8 8 10-2 3-6z" fill="#312e81" stroke="#0f0a2e" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 18c6 2 10 6 12 12" fill="none" stroke="#8b5cf6" stroke-width="3.6" stroke-linecap="round"/>',
+  paulBlink:'<circle cx="24" cy="24" r="17" fill="#1e1b4b" stroke="#7c3aed" stroke-width="3"/><path d="M24 10a14 14 0 1 1-12 22" fill="none" stroke="#c4b5fd" stroke-width="4.4" stroke-linecap="round"/><circle cx="24" cy="24" r="6" fill="#ede9fe"/><path d="M38 8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ddd6fe"/>',
+  backstab:'<path d="M10 40L34 12l6-7-1 10L18 42z" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/><path d="M13 34l-7 7 9-2 3-5z" fill="#7c3aed" stroke="#2e1065" stroke-width="2.2" stroke-linejoin="round"/><path d="M36 28l3 7 7 1-6 4 2 7-6-4-6 4 2-7-6-4 7-1z" fill="#f43f5e" stroke="#881337" stroke-width="2" stroke-linejoin="round"/>',
+  beachBasic:'<path d="M24 4c4 9 13 14 13 25a13 13 0 0 1-26 0c0-7 4-11 7-16 1 4 3 6 6 7-1-6-1-11 0-16z" fill="#fb923c" stroke="#7c2d12" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 40c2-10 9-17 20-19-1 11-8 18-20 19z" fill="#4ade80" stroke="#14532d" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 38c5-6 10-10 16-13" fill="none" stroke="#bbf7d0" stroke-width="2.8" stroke-linecap="round"/>',
+  elementSwitch:'<path d="M38 14A16 16 0 0 0 13 8" fill="none" stroke="#fb923c" stroke-width="5.4" stroke-linecap="round"/><path d="M40 4v12H28z" fill="#f97316" stroke="#7c2d12" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 34a16 16 0 0 0 25 6" fill="none" stroke="#4ade80" stroke-width="5.4" stroke-linecap="round"/><path d="M8 44V32h12z" fill="#22c55e" stroke="#14532d" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="24" r="5" fill="#fef9c3" stroke="#a16207" stroke-width="2.2"/>',
+  grandMagic:'<circle cx="30" cy="16" r="11" fill="#f97316" stroke="#7c2d12" stroke-width="2.8"/><circle cx="26" cy="12" r="4" fill="#fed7aa"/><path d="M22 22L6 40M28 26L14 42M18 18L4 30" stroke="#fb923c" stroke-width="4.4" stroke-linecap="round"/><path d="M10 44c1-8 7-14 16-15-1 9-7 15-16 15z" fill="#4ade80" stroke="#14532d" stroke-width="2.4" stroke-linejoin="round"/>',
+  jettyBasic:'<rect x="12" y="18" width="24" height="20" rx="6" fill="#94a3b8" stroke="#1e293b" stroke-width="2.8"/><path d="M16 18v-5a4 4 0 0 1 8 0v5M24 18v-5a4 4 0 0 1 8 0v5" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.6"/><circle cx="19" cy="28" r="3" fill="#fbbf24"/><circle cx="29" cy="28" r="3" fill="#fbbf24"/><path d="M17 35h14" stroke="#334155" stroke-width="3.4" stroke-linecap="round"/><path d="M38 10l4 4M42 10l-4 4" stroke="#f59e0b" stroke-width="3.4" stroke-linecap="round"/>',
+  scrapBoom:'<circle cx="22" cy="29" r="15" fill="#334155" stroke="#0f172a" stroke-width="3"/><circle cx="16" cy="23" r="4.5" fill="#94a3b8"/><path d="M30 16c3-6 8-9 13-9" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/><path d="M43 2v8M38 6h10M39 2l7 7" stroke="#fde047" stroke-width="3.6" stroke-linecap="round"/><path d="M14 34l6-6M28 36l-5-7" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/>',
+  scrapCollect:'<path d="M14 6v16a10 10 0 0 0 20 0V6" fill="none" stroke="#ef4444" stroke-width="10"/><path d="M14 6v16a10 10 0 0 0 20 0V6" fill="none" stroke="#991b1b" stroke-width="10" stroke-dasharray="0 999" opacity="0"/><path d="M9 6h10v10H9zM29 6h10v10H29z" fill="#f1f5f9" stroke="#334155" stroke-width="2.4"/><rect x="17" y="36" width="7" height="7" fill="#fbbf24" stroke="#92400e" stroke-width="2"/><rect x="27" y="38" width="6" height="6" fill="#94a3b8" stroke="#334155" stroke-width="2"/>',
+  encoreBasic:'<circle cx="24" cy="24" r="15" fill="none" stroke="#f43f5e" stroke-width="4.4"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10" stroke="#fda4af" stroke-width="4.4" stroke-linecap="round"/><path d="M17 31l10-10 6-2-2 6-10 10z" fill="#fde68a" stroke="#92400e" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="24" r="3" fill="#fff"/>',
+  oneShot:'<path d="M6 34L34 12l9-3-4 8L14 38z" fill="#fbbf24" stroke="#92400e" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 40l8-2-4-6z" fill="#f43f5e" stroke="#881337" stroke-width="2.2" stroke-linejoin="round"/><path d="M38 26l4 8M44 20l-2 9M32 32l9 3" stroke="#fda4af" stroke-width="3.6" stroke-linecap="round"/><circle cx="40" cy="10" r="4" fill="#fff1f2"/>',
+  killingIntent:'<path d="M6 24c6-11 14-16 18-16s12 5 18 16c-6 11-14 16-18 16S12 35 6 24z" fill="#fef3c7" stroke="#92400e" stroke-width="2.8"/><circle cx="24" cy="24" r="9" fill="#f59e0b" stroke="#7c2d12" stroke-width="2.6"/><circle cx="24" cy="24" r="4" fill="#111827"/><circle cx="27" cy="20" r="1.8" fill="#fff"/><path d="M8 10l10 6M40 10L30 16" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>',
+  lejinBasic:'<path d="M10 40L34 14" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/><path d="M30 4l14 4-6 12-8-8z" fill="#f43f5e" stroke="#881337" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 40l3-9 6 6z" fill="#475569" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 34c3 4 3 8 0 10-3-2-3-6 0-10z" fill="#e11d48"/>',
+  bloodAwaken:'<path d="M24 4c7 10 13 16 13 25a13 13 0 0 1-26 0c0-9 6-15 13-25z" fill="#e11d48" stroke="#881337" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 29c0 5 3 8 7 8" fill="none" stroke="#fecdd3" stroke-width="3.6" stroke-linecap="round"/><path d="M8 14l6 6M40 14l-6 6" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/>',
+  lifesteal:'<path d="M24 20c-4-7-12-11-20-9 2 2 3 5 2 8 3-1 6 0 8 3 2-3 6-4 10-2 4-2 8-1 10 2 2-3 5-4 8-3-1-3 0-6 2-8-8-2-16 2-20 9z" fill="#312e81" stroke="#0f0a2e" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="24" cy="27" rx="7" ry="10" fill="#4c1d95" stroke="#0f0a2e" stroke-width="2.4"/><circle cx="21" cy="24" r="2" fill="#fda4af"/><circle cx="27" cy="24" r="2" fill="#fda4af"/><path d="M20 31l2 5 2-5 2 5 2-5" fill="#fff"/>',
+  taikanBasic:'<path d="M14 42L34 16" stroke="#92400e" stroke-width="6" stroke-linecap="round"/><path d="M24 6c10-2 18 5 19 15-9 2-18-3-20-12z" fill="#7dd3fc" stroke="#075985" stroke-width="2.8" stroke-linejoin="round"/><path d="M28 10c5 0 9 3 11 7" fill="none" stroke="#e0f2fe" stroke-width="3.4" stroke-linecap="round"/>',
+  axeStrike:'<path d="M8 32a17 17 0 0 1 24-22" fill="none" stroke="#38bdf8" stroke-width="5.4" stroke-linecap="round"/><path d="M40 16a17 17 0 0 1-24 22" fill="none" stroke="#bae6fd" stroke-width="5.4" stroke-linecap="round"/><path d="M18 38L34 16" stroke="#92400e" stroke-width="5.4" stroke-linecap="round"/><path d="M26 8c8-1 14 4 15 12-7 1-14-2-16-10z" fill="#7dd3fc" stroke="#075985" stroke-width="2.6" stroke-linejoin="round"/>',
+  blueBeast:'<path d="M12 6l8 6h8l8-6v16l-12 18L12 22z" fill="#2563eb" stroke="#172554" stroke-width="2.8" stroke-linejoin="round"/><path d="M16 14l4 8M32 14l-4 8" stroke="#93c5fd" stroke-width="3.2" stroke-linecap="round"/><circle cx="18" cy="24" r="2.6" fill="#bae6fd"/><circle cx="30" cy="24" r="2.6" fill="#bae6fd"/><path d="M20 34l4 5 4-5" fill="#eff6ff"/>',
+  zenonBasic:'<path d="M24 3l17 6v15c0 11-7 18-17 21C14 42 7 35 7 24V9z" fill="#94a3b8" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 9v29M13 15h22" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="24" r="6" fill="#f5c542" stroke="#854d0e" stroke-width="2.4"/>',
+  guardStance:'<path d="M24 3l17 6v15c0 11-7 18-17 21C14 42 7 35 7 24V9z" fill="#facc15" stroke="#854d0e" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 9l11 4v11c0 7-4 12-11 14-7-2-11-7-11-14V13z" fill="#fef9c3"/><path d="M16 24l6 6 10-12" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+  abandonDefense:'<path d="M16 42L38 8l5-5-1 9L22 44z" fill="#f8fafc" stroke="#334155" stroke-width="2.8" stroke-linejoin="round"/><path d="M18 36l-9 7 11-1 3-6z" fill="#f5c542" stroke="#7c4a03" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 14l8 6M8 24l9 3" stroke="#fde68a" stroke-width="3.6" stroke-linecap="round"/>',
+  atakanBasic:'<path d="M8 30c8-12 20-18 34-16-4 5-6 9-5 14-8 6-19 7-29 2z" fill="#7c3aed" stroke="#2e1065" stroke-width="2.8" stroke-linejoin="round"/><circle cx="34" cy="19" r="3" fill="#f0abfc"/><path d="M12 38c8 4 18 4 26-1M16 43c6 2 13 2 19-1" fill="none" stroke="#c084fc" stroke-width="3.6" stroke-linecap="round"/>',
+  voidChain:'<circle cx="17" cy="24" r="11" fill="none" stroke="#c084fc" stroke-width="6"/><circle cx="32" cy="24" r="11" fill="none" stroke="#e879f9" stroke-width="6"/><circle cx="24" cy="24" r="4" fill="#fae8ff"/><path d="M8 8l5 5M40 8l-5 5M8 40l5-5M40 40l-5-5" stroke="#a855f7" stroke-width="3.4" stroke-linecap="round"/>',
+  voidClone:'<circle cx="18" cy="16" r="8" fill="#7c3aed" stroke="#2e1065" stroke-width="2.6"/><path d="M6 42c2-10 7-15 12-15s10 5 12 15z" fill="#4c1d95" stroke="#2e1065" stroke-width="2.6"/><circle cx="34" cy="13" r="7" fill="#e879f9" opacity=".75"/><path d="M24 38c2-8 6-12 10-12s8 4 10 12z" fill="#a855f7" opacity=".75"/><circle cx="15" cy="15" r="1.8" fill="#fae8ff"/><circle cx="21" cy="15" r="1.8" fill="#fae8ff"/>',
+  flash:'<path d="M27 3L10 28h11l-4 17L36 18H24z" fill="#fde047" stroke="#a16207" stroke-width="2.8" stroke-linejoin="round"/><circle cx="24" cy="24" r="20" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/>',
+  ignite:'<path d="M24 3c4 10 14 15 14 27a14 14 0 0 1-28 0c0-8 5-13 8-19 1 5 4 8 7 9-1-7-1-12-1-17z" fill="#f97316" stroke="#7c2d12" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 22c3 5 7 8 7 13a7 7 0 0 1-14 0c0-5 4-8 7-13z" fill="#fde047"/>',
+  cancel:'<circle cx="24" cy="24" r="19" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/><path d="M16 16l16 16M32 16L16 32" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+  _fallback:'<path d="M24 4l5 14 15 1-12 9 4 15-12-9-12 9 4-15L4 19l15-1z" fill="#fde047" stroke="#92400e" stroke-width="2.6" stroke-linejoin="round"/>'
 };
 function skillIconSvg(key){
-  var shape = ICON_SHAPES[SKILL_ICON_SHAPE[key]] || ICON_SHAPES.star;
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-    'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ' +
-    'aria-hidden="true">' + shape + '</svg>';
+  var art = SKILL_ICON_ART[key] || SKILL_ICON_ART._fallback;
+  return '<svg viewBox="0 0 48 48" aria-hidden="true">' + art + '</svg>';
 }
 
 var skillBtnCache = "";
@@ -74937,8 +75348,8 @@ function updateSkillButton(){
 }
 
 var skill2BtnCache = "";
-/* 두 번째 액티브 버튼: 미니·재히·레이·타이탄·칸만 보인다.
-   재히는 설치한 덫 개수를 작은 배지로 보여준다. */
+/* 두 번째 액티브 버튼: 미니·재히·레이·타이탄·칸·밀러만 보인다.
+   재히는 설치한 덫 개수, 칸은 신성 이동 충전 횟수를 배지로 보여준다. */
 function updateSkill2Button(){
   var me = sim.players[myIndex];
   var key2 = skill2Of(me.char);
@@ -74954,16 +75365,24 @@ function updateSkill2Button(){
     return;
   }
   var def = SKILLS[key2];
-  var cdLeft = me.skill2Cd || 0;
+  var isHolyMove = key2 === "holyMove";
+  var charges = isHolyMove ? (me.skill2Charges || 0) : -1;
+  var cdLeft = isHolyMove
+    ? (charges > 0 ? 0 : (me.skill2ChargeT || 0))
+    : (me.skill2Cd || 0);
   var cls = cdLeft > 0 ? "cooldown" : "ready";
   var icon = key2;
-  var ariaState = cdLeft > 0 ? "쿨타임 " + Math.ceil(cdLeft) + "초" : "준비 완료";
+  var ariaState = isHolyMove
+    ? "충전 " + charges + "/" + HOLY_MOVE_MAX +
+      (charges <= 0 ? " · 재충전 " + Math.ceil(cdLeft) + "초" : "")
+    : (cdLeft > 0 ? "쿨타임 " + Math.ceil(cdLeft) + "초" : "준비 완료");
   var trapN = -1;
   if (me.char === "jaehi"){
     trapN = (sim.traps || []).filter(function(t){
       return t.owner === myIndex; }).length;
     ariaState += " · 설치한 덫 " + trapN + "/" + TRAP_MAX;
   }
+  if (isHolyMove) trapN = charges; /* 충전 횟수를 배지로 보여준다 */
   if ((me.blindT || 0) > 0) ariaState += " · 실명 중";
   if (skill2Drag){
     if (skill2Drag.cancel){ icon = "cancel"; cls = "cancel"; ariaState = "놓으면 취소"; }
@@ -74978,9 +75397,10 @@ function updateSkill2Button(){
     btn.setAttribute("aria-label", aria);
     var countEl = $("skill2Count");
     countEl.hidden = trapN < 0;
-    if (trapN >= 0) countEl.textContent = trapN + "/" + TRAP_MAX;
+    if (trapN >= 0) countEl.textContent = trapN + "/" +
+      (isHolyMove ? HOLY_MOVE_MAX : TRAP_MAX);
   }
-  setCdFill("skill2", clamp(cdLeft > 0 ? cdLeft/def.cd : 0, 0, 1));
+  setCdFill("skill2", clamp(cdLeft > 0 ? cdLeft/(isHolyMove ? HOLY_MOVE_RECHARGE : def.cd) : 0, 0, 1));
 }
 
 var spellBtnCache = "";
@@ -75316,7 +75736,7 @@ function skillInfo(key){
         " | 착지 범위 " + CONCUSSION_RADIUS + " | 기절 " + CONCUSSION_STUN +
         "초 | 쿨타임 " + SKILLS.concussion.cd + "초 | 벽 관통 ✕" };
     case "soulTrap": return {
-      desc:"짧은 거리 안에 투명한 영혼 덫을 설치해요. 최대 " + TRAP_MAX + "개까지 깔 수 있고, 밟은 상대는 " + TRAP_DAMAGE + "의 피해를 입고 " + TRAP_ROOT_TIME + "초 동안 속박돼요. 상대에게는 거의 보이지 않아요.",
+      desc:"짧은 거리 안에 투명한 영혼 덫을 설치해요. 최대 " + TRAP_MAX + "개까지 깔 수 있고, 밟은 상대는 " + TRAP_DAMAGE + "의 피해를 입고 " + TRAP_ROOT_TIME + "초 동안 속박돼요. 상대에게는 아예 보이지 않아요.",
       stats:"공격력 " + TRAP_DAMAGE + " | 설치 거리 " + TRAP_MIN_DIST + "~" + TRAP_MAX_DIST +
         " | 속박 " + TRAP_ROOT_TIME + "초 | 최대 " + TRAP_MAX + "개 | 지속 " + TRAP_LIFE +
         "초 | 쿨타임 " + SKILLS.soulTrap.cd + "초" };
@@ -75329,10 +75749,17 @@ function skillInfo(key){
       desc:"두꺼운 돌을 던져 맞은 적에게 " + ROCK_DAMAGE + "의 피해를 입히고 멀리 밀쳐내요. 돌이 굵어 맞히기 쉽지만 날아가는 속도는 느리고, 벽과 소환수에 막혀요.",
       stats:"공격력 " + ROCK_DAMAGE + " | 사정거리 " + ROCK_RANGE +
         " | 쿨타임 " + SKILLS.rockThrow.cd + "초 | 벽 관통 ✕" };
-    case "holyWave": return {
-      desc:"신성한 에너지 파를 빠르게 발사해 맞은 적에게 " + HOLY_DAMAGE + "의 피해를 입혀요. 소환수는 관통하지만 벽에는 막혀요.",
-      stats:"공격력 " + HOLY_DAMAGE + " | 사정거리 " + HOLY_RANGE +
-        " | 쿨타임 " + SKILLS.holyWave.cd + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+    case "holyMove": return {
+      desc:"아주 짧은 거리를 빠르게 이동해요. 2회까지 충전되고, 이동할 때마다 기본 공격 1번 판정으로 심판 스택이 1개 차요. 실제로 기본 공격이 나가지는 않아요.",
+      stats:"이동 거리 " + HOLY_MOVE_MIN_DIST + "~" + HOLY_MOVE_MAX_DIST +
+        " | 충전 " + HOLY_MOVE_MAX + "회 | 재충전 " + HOLY_MOVE_RECHARGE +
+        "초 | 심판 스택 +1" };
+    case "rangedBugSummon": return {
+      desc:"원거리 공격을 하는 곤충을 불러 " + SPIT_BUG_DURATION + "초 동안 멀리서 산성 침을 뱉어 한 번에 " + SPIT_BUG_DAMAGE + "의 피해를 입히게 해요. 적이 붙으면 뒤로 빠지며 거리를 유지해요.",
+      stats:"소환수 공격력 " + SPIT_BUG_DAMAGE + " | 체력 " + SPIT_BUG_HP +
+        " | 사정거리 " + SPIT_BUG_RANGE + " | 지속시간 " + SPIT_BUG_DURATION +
+        "초 | 소환 거리 " + SUMMON_MIN_DIST + "~" + SUMMON_MAX_DIST +
+        " | 쿨타임 " + SKILLS.rangedBugSummon.cd + "초" };
   }
   return { desc:"", stats:"" };
 }
@@ -75961,7 +76388,7 @@ function handleHostData(c, msg){
                   skill2:!!msg.sk2,
                   skill2Aim:+msg.sk2a||0, skill2AimActive:!!msg.sk2aa,
                   skill2Auto:!!msg.sk2auto,
-                  skill2Dist:clamp(+msg.sk2d||tapSkill2Dist(sim.players[1].char), 40, HOLY_RANGE) };
+                  skill2Dist:clamp(+msg.sk2d||tapSkill2Dist(sim.players[1].char), 40, 700) };
     if (msg.cx){
       /* 게스트 쪽 취소(터치 취소·죽음·연출 등): 발사 없이 홀드만 끊는다 */
       var guestP = sim.players[1];
