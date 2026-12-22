@@ -1033,7 +1033,7 @@
         </div>
         <div class="note" id="roomInviteNote" hidden></div>
         <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
-        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b>은 ㄴ자·ㄱ자·ㅁ자 모양에 문이 3곳씩 뚫려 있고, 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>성벽·폐허·나무·바위·상자·울타리·부쉬</b>가 투사체를 막아줘요 · 중앙에는 <b>👑 왕관 보물</b>이 나타나고, 양옆 다리 위 <b>✚ 체력 키트</b>는 +16, 집 안 작은 키트는 +11 회복해요 · 단단하고 세게 무는 <b>미니 기사</b>를 잡을 때마다 체력+20·공격력+7%·이동 속도+4%·공격 속도+5%·방어력+2%p씩 쌓여요(최대 5단계, 머리 위 기사 머리 표시 옆 숫자가 늘어나고, 체력도 조금 회복해요) · 동·서 양쪽 원형 둥지의 <b>👑 엘리트 미니 기사</b>는 회전 참격을 쓰지만 잡으면 강화 3단계를 한 번에 줘요 · <b>액티브1은 미니 기사 3마리, 액티브2는 6마리</b>를 잡아야 해방돼요(엘리트는 3마리로 세고, 해방 전에는 스킬 버튼이 🔒 잠겨 보여요) · 가장자리 <b>웅덩이</b>를 밟으면 이동이 조금 느려져요 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
+        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b>은 ㄴ자·ㄱ자·ㅁ자 모양에 문이 3곳씩 뚫려 있고, 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>성벽·폐허·나무·바위·상자·울타리·부쉬</b>가 투사체를 막아줘요 · 중앙에는 <b>👑 왕관 보물</b>이 나타나고, 양옆 다리 위 <b>✚ 체력 키트</b>는 +16, 집 안 작은 키트는 +11 회복해요 · 단단하고 세게 무는 <b>미니 기사</b>를 잡을 때마다 체력+20·공격력+7%·이동 속도+4%·공격 속도+5%·방어력+2%p씩 쌓여요(최대 5단계, 머리 위 기사 머리 표시 옆 숫자가 늘어나고, 체력도 조금 회복해요) · 동·서 양쪽 원형 둥지의 <b>👑 엘리트 미니 기사</b>는 회전 참격을 쓰지만 잡으면 강화 3단계를 한 번에 줘요 · <b>액티브1은 미니 기사 3마리, 액티브2는 6마리</b>를 잡아야 해방돼요(엘리트는 3마리로 세고, 해방 전에는 스킬 버튼이 🔒 잠겨 보여요) · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
         <p style="margin:10px 0 0"><b>3판 2선승제</b>예요 · 한 판에서 한 명이 죽으면 그 판이 끝나고 <b>둘 다 시작 위치·풀피·스킬 초기화</b>로 다시 시작해요 · 구역·폭발 통·회복 오브도 판마다 새로 시작해요 · 먼저 <b>2판</b>을 이기면 최종 승리해요.</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
@@ -2618,29 +2618,6 @@ var BUSH_ZONES = [
   {x:ARENA_CX+430,y:ARENA_CY-800,rx:88,ry:56},
   {x:ARENA_CX-430,y:ARENA_CY+800,rx:88,ry:56}
 ];
-/* 웅덩이: 맵 가장자리 여덟 곳. 밟으면 이동이 조금 느려지고
-   물결이 퍼진다. 전부 대칭이라 어느 쪽도 유리하지 않다 */
-var PUDDLE_SLOW_MULT = 0.82;
-var PUDDLES = [
-  {dx:1100,dy:430,rx:118,ry:64}, {dx:-1100,dy:-430,rx:118,ry:64},
-  {dx:-1100,dy:430,rx:104,ry:58}, {dx:1100,dy:-430,rx:104,ry:58},
-  {dx:455,dy:1075,rx:112,ry:60}, {dx:-455,dy:-1075,rx:112,ry:60},
-  {dx:-455,dy:1075,rx:96,ry:54}, {dx:455,dy:-1075,rx:96,ry:54}
-].map(function(c){
-  return { x:ARENA_CX+c.dx, y:ARENA_CY+c.dy, rx:c.rx, ry:c.ry,
-           /* 긴 축이 원 가장자리를 따라 눕는다 */
-           a:Math.atan2(c.dy, c.dx) + Math.PI/2 };
-});
-function puddleAt(x, y){
-  for (var i=0;i<PUDDLES.length;i++){
-    var z = PUDDLES[i];
-    var dx = x-z.x, dy = y-z.y;
-    var ca = Math.cos(-z.a), sa = Math.sin(-z.a);
-    var ex = (dx*ca - dy*sa)/z.rx, ey = (dx*sa + dy*ca)/z.ry;
-    if (ex*ex + ey*ey <= 1) return z;
-  }
-  return null;
-}
 var TORCHES = []; /* 횃불 장식 제거 (가시성·렉) */
 /* 이동 충돌 대상: 엄폐물 (원 경계는 collideWalls가 따로 막는다) */
 var COLLIDERS = OBSTACLES.slice();
@@ -3103,8 +3080,6 @@ function movePlayer(p, input, dt){
   if ((p.flurryT || 0) > 0) spd *= 1.08; /* 그림자 난무 중에도 움직일 수 있다 */
   if ((p.batT || 0) > 0) spd *= BAT_SPEED_MULT; /* 박쥐술: 매우 빠른 비행 */
   if (lilyInRiver(p)) spd *= LILY_RIVER_SPEED_MULT;
-  if ((p.airT || 0) <= 0 && puddleAt(p.x, p.y))
-    spd *= PUDDLE_SLOW_MULT; /* 웅덩이: 발이 젖어 조금 느려진다 */
   if ((p.gearT || 0) > 0) spd *= GEAR_SECOND_SPEED_MULT; /* 루피 기어 세컨드 */
   if (wolfForm(p)) spd *= TAIKAN_CLAW_SPEED_MULT; /* 타이론 푸른 갈퀴 변신 */ /* 릴리: 물속에서 헤엄치듯 빨라진다 */
   if ((p.staffFlurryLeft || 0) > 0) spd *= 0.45; /* 봉 난타 중에는 느리게 움직인다 */
@@ -75988,7 +75963,6 @@ function drawPlayer(i, pos, isMe, clone){
   if ((p.parryT || 0) > 0) statusIcons.push("⚔");
   if ((p.launchT || 0) > 0) statusIcons.push("⬆");
   if ((p.slowMult || 1) < 0.99) statusIcons.push("🐌");
-  if (puddleAt(p.x, p.y)) statusIcons.push("💧");
   if ((p.rockChargeT || 0) > 0) statusIcons.push("🪨");
   if (statusIcons.length){
     ctx.font = "900 15px system-ui, sans-serif"; ctx.textAlign = "center";
@@ -78138,57 +78112,6 @@ function drawHouseRoof(house, alpha){
   roundRect(house.chimney.x-7, house.chimney.y-7, 14, 14, 3); ctx.fill();
   ctx.restore();
 }
-/* 웅덩이(정적): 진흙 테두리 + 물웅덩이 + 갈대 */
-function drawPuddle(z, idx){
-  ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(z.a);
-  ctx.fillStyle = "rgba(58,44,28,.55)";
-  ctx.beginPath(); ctx.ellipse(3, 6, z.rx+11, z.ry+9, 0, 0, Math.PI*2);
-  ctx.fill();
-  var water = ctx.createRadialGradient(-z.rx*0.25, -z.ry*0.3, 8,
-                                       0, 0, z.rx);
-  water.addColorStop(0, "rgba(125,211,252,.78)");
-  water.addColorStop(0.55, "rgba(56,150,205,.72)");
-  water.addColorStop(1, "rgba(3,80,130,.78)");
-  ctx.fillStyle = water;
-  ctx.beginPath(); ctx.ellipse(0, 0, z.rx, z.ry, 0, 0, Math.PI*2);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(186,230,253,.65)"; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.ellipse(0, 0, z.rx-2, z.ry-2, 0, 0, Math.PI*2);
-  ctx.stroke();
-  /* 하늘 반사 */
-  ctx.fillStyle = "rgba(224,242,254,.4)";
-  ctx.beginPath();
-  ctx.ellipse(-z.rx*0.32, -z.ry*0.34, z.rx*0.34, z.ry*0.2, -0.25,
-              0, Math.PI*2);
-  ctx.fill();
-  ctx.fillStyle = "rgba(224,242,254,.25)";
-  ctx.beginPath();
-  ctx.ellipse(z.rx*0.3, z.ry*0.3, z.rx*0.22, z.ry*0.14, -0.25,
-              0, Math.PI*2);
-  ctx.fill();
-  /* 테두리 돌멩이 */
-  for (var si=0; si<6; si++){
-    var sa2 = bushHash(idx*47.3 + si*19.7)*Math.PI*2;
-    var sx2 = Math.cos(sa2)*(z.rx+4), sy2 = Math.sin(sa2)*(z.ry+4);
-    ctx.fillStyle = "rgba(141,155,175,.8)";
-    ctx.beginPath();
-    ctx.ellipse(sx2, sy2, 6+bushHash(idx+si*7.1)*5, 4, sa2, 0, Math.PI*2);
-    ctx.fill();
-  }
-  /* 갈대 */
-  ctx.strokeStyle = "rgba(74,160,92,.9)"; ctx.lineWidth = 2.6;
-  ctx.lineCap = "round";
-  for (var gi=0; gi<7; gi++){
-    var ga = bushHash(idx*31.9 + gi*23.3)*Math.PI*2;
-    var gx = Math.cos(ga)*(z.rx-4), gy = Math.sin(ga)*(z.ry-3);
-    var lean = (bushHash(idx*13.7 + gi*5.9) - 0.5)*10;
-    ctx.beginPath();
-    ctx.moveTo(gx, gy);
-    ctx.quadraticCurveTo(gx+lean*0.4, gy-13, gx+lean, gy-24);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
 /* 엘리트 둥지(정적): 가장자리를 원형으로 뚫은 공터.
    돌 테두리 + 흙바닥 + 금빛 룬 원으로 엘리트 자리임을 알린다 */
 function drawElitePit(pit, idx){
@@ -78409,10 +78332,6 @@ function drawStaticMapLayer(viewL, viewR, viewT, viewB, inView){
   for (var epi=0; epi<ELITE_PITS.length; epi++)
     if (inView(ELITE_PITS[epi].x, ELITE_PITS[epi].y, ELITE_PITS[epi].r + 60))
       drawElitePit(ELITE_PITS[epi], epi);
-  /* 가장자리 웅덩이 */
-  for (var pdi=0; pdi<PUDDLES.length; pdi++)
-    if (inView(PUDDLES[pdi].x, PUDDLES[pdi].y, PUDDLES[pdi].rx + 50))
-      drawPuddle(PUDDLES[pdi], pdi);
   /* 강과 다리, 집 바닥 */
   drawRiverBase();
   for (var hfi=0; hfi<HOUSES.length; hfi++)
@@ -78483,37 +78402,6 @@ function drawStaticMapLayer(viewL, viewR, viewT, viewB, inView){
 function drawDynamicMapOverlay(viewL, viewR, viewT, viewB, inView){
   /* 강물 흐름 */
   drawRiverFlow(inView);
-  /* 웅덩이 물결: 잔잔히 퍼지는 타원 + 밟고 지나가는 발밑 물결 */
-  for (var pwi=0; pwi<PUDDLES.length; pwi++){
-    var pz = PUDDLES[pwi];
-    if (!inView(pz.x, pz.y, pz.rx + 50)) continue;
-    ctx.save(); ctx.translate(pz.x, pz.y); ctx.rotate(pz.a);
-    for (var pk=0; pk<2; pk++){
-      var phase = (nowMs()/1600 + pwi*0.37 + pk*0.5) % 1;
-      var pr2 = 0.22 + phase*0.68;
-      ctx.strokeStyle = "rgba(186,230,253,"+((1-phase)*0.4)+")";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, pz.rx*pr2, pz.ry*pr2, 0, 0, Math.PI*2);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  if (sim && sim.players){
-    for (var ppi=0; ppi<sim.players.length; ppi++){
-      var pp = sim.players[ppi];
-      if (!pp || !pp.alive || (pp.airT || 0) > 0) continue;
-      if (!puddleAt(pp.x, pp.y)) continue;
-      var splashPhase = (nowMs()/520 + ppi*0.5) % 1;
-      ctx.strokeStyle = "rgba(224,242,254,"+((1-splashPhase)*0.75)+")";
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.ellipse(pp.x, pp.y + playerRadius(pp)*0.55,
-                  12 + splashPhase*30, 6 + splashPhase*14,
-                  0, 0, Math.PI*2);
-      ctx.stroke();
-    }
-  }
   /* 좁아지는 구역: 구역 밖을 붉게 덮고 경계 링을 또렷하게 */
   var zoneR = sim.zoneR === undefined ? ARENA_R : sim.zoneR;
   if (zoneR < ARENA_R - 1){
