@@ -1130,13 +1130,15 @@ var SKILLS = {
   axeStrike:{ name:"회전 베기 / 돌진 참격", short:"회전 베기 / 돌진 참격", icon:"🪓", cd:11 },
   blueBeast:{ name:"푸른 늑대", short:"푸른 늑대", icon:"🐺", cd:0 },
   zenonBasic:{ name:"방패 타격", short:"방패 타격", icon:"🛡", cd:0 },
-  guardStance:{ name:"방어 태세", short:"방어 태세", icon:"🛡", cd:14 },
+  guardStance:{ name:"방어 태세", short:"방어 태세", icon:"🛡", cd:12 },
   abandonDefense:{ name:"해방", short:"해방", icon:"⚔", cd:0 },
   atakanBasic:{ name:"공허의 숨결", short:"공허의 숨결", icon:"🐲", cd:0 },
   voidChain:{ name:"공허의 속박", short:"공허의 속박", icon:"⛓", cd:12 },
   voidClone:{ name:"공허의 환술", short:"공허의 환술", icon:"👥", cd:0 }
 };
-/* 밸런스 (2026-12-22 템포 조정): 게임 템포를 확 늦췄다. 기본 이동속도
+/* 밸런스 (2026-12-22 봇 자동 대전 728판으로 조정: 앵콜·레진·재히 하향,
+   폴·제논·타이칸·아타칸·미니·칸 상향):
+   템포 조정: 게임 템포를 확 늦췄다. 기본 이동속도
    221→190(캐릭터별 배율 유지), 기본 공격 간격·스킬 쿨타임 약 +15%,
    한 방 피해 약 +10%, 투사체 속도 약 -15%로 피할 시간을 벌었다.
    준비·후딜과 예고 시간도 약 +10% 늘려 멈춤 비율을 유지했다.
@@ -1145,87 +1147,88 @@ var SKILLS = {
    근접은 붙으면 초당 피해가 높고 조준 방향 일자로 기사 대열을 함께 찌르는 대신
    접근해야 하고, 근접 기본 공격은 기사를 뚫어 뒤의 상대까지 함께 맞히며,
    원거리는 기사에게 막혀 웨이브 뒤를 못 때리는 대신
-   거리에서 견제한다. 일반 원거리 사거리는 500 수준(재히 520·비치 500·
+   거리에서 견제한다. 일반 원거리 사거리는 500 수준(재히 490·비치 500·
    레이 480)으로 줄여 근접이 붙을 기회를 주고, 앵콜만 미친 저격수라 1700이다.
    조준선·투사체 수명·스킬 설명 수치는 모두 아래 사거리 상수를 공유한다.
    체력은 역할군 기준: 근거리 전사(미니·타이탄·칸·제티·레진) 200 근처
    (타이탄 220으로 가장 높음), 암살자·기동형(폴·밀러) 150 근처,
    원거리(재히·레이·비치·앵콜) 100 근처(앵콜 90으로 가장 낮음).
-   - 미니: 체력 200·방어 7%·속도 +7%, 검 23/0.83초. 강타는 6.3초마다
+   - 미니: 체력 212·방어 7%·속도 +7%, 검 26/0.83초. 강타는 5.6초마다
      준비돼 명중 시 0.75초 기절(빗나가면 유지, 타이탄은 면역이지만 소모).
-     휩쓸기 39 피해·사거리 230·쿨타임 10.4초, 기사 뒤까지 닿는다.
-   - 재히: 체력 100, 영혼 화살 18/0.62초·사거리 520 + 독 총 6(3초).
-     난사는 발당 20·사거리 700·쿨타임 11.5초로 기사를 뚫는다.
-   - 레이: 체력 105, 흑마법 17/0.83초·사거리 480, 3번째 30 피해+0.65초
-     기절. 흑마법 폭발은 충전식 19~51 피해·사거리 720·쿨타임 12.7초,
+     휩쓸기 46 피해·사거리 230·쿨타임 10.4초, 기사 뒤까지 닿는다.
+   - 재히: 체력 100, 영혼 화살 14/0.66초·사거리 490 + 독 총 6(3초).
+     난사는 발당 15·사거리 700·쿨타임 11.5초로 기사를 뚫는다.
+   - 레이: 체력 105, 흑마법 15/0.83초·사거리 480, 3번째 26 피해+0.65초
+     기절. 흑마법 폭발은 충전식 17~46 피해·사거리 720·쿨타임 12.7초,
      관통 후 폭발하며 충전 중에는 둔해지고 자동 조준이 없다.
    - 타이탄: 체력 220·방어 20%·상태이상 면역·속도 -10%, 주먹 29/1.06초·
      사거리 144. 내려 찍기 37 피해·쿨타임 12.7초가 접근·마무리 수단이다.
-   - 칸: 체력 195·방어 8%·속도 +3%, 약베기 12/0.52초×4 뒤 5번째 찌르기
-     48/1.04초·사거리 295. 신벌 40 피해·쿨타임 13.2초(예고 후 X자),
+   - 칸: 체력 195·방어 8%·속도 +3%, 약베기 13/0.52초×4 뒤 5번째 찌르기
+     53/1.04초·사거리 295. 신벌 44 피해·쿨타임 13.2초(예고 후 X자),
      보호막 15(3초·내부 쿨타임 9초)가 사라지면 속도 1.45배·1.4초.
-   - 밀러: 체력 155·속도 +6%, 앞다리 21/0.92초에 짧은 대시. 작은 곤충
+   - 밀러: 체력 155·속도 +6%, 앞다리 20/0.92초에 짧은 대시. 작은 곤충
      최대 4마리(체력 32·피해 6)가 직접 피해 32%를 대신 받고, 죽으면
      폭발 13+회복 5. 큰 곤충 소환은 체력 88·피해 15·쿨타임 16.1초이며,
      큰 곤충과 돌진하는 작은 곤충은 각자 가장 가까운 적을 노린다.
-   - 폴: 체력 145·속도 +13%로 가장 빠르지만 단검 사거리 98, 18/0.33초,
-     뒤에서 27(1.5배). 그림자 순간이동 최대 3회·충전 3.0초+은신 0.85초.
+   - 폴: 체력 182·방어 6%·속도 +16%로 가장 빠르지만 단검 사거리 98, 21/0.33초,
+     뒤에서 36(1.7배). 그림자 순간이동 최대 3회·충전 3.0초+은신 0.85초.
    - 비치: 체력 100, 불 / 풀 마법 17/0.76초·사거리 500. 불 화상 총 5·
      풀 속박 0.40초, 5번째마다 대마법(운석 36+화상·풀밭 초기 12+지속
      피해와 은신). 원소 전환(불↔풀) 쿨타임 0.7초.
    - 제티: 체력 190·방어 9%, 고철 펀치 18/0.71초, 맞히면 고철 1개가
      떨어져 개당 6 회복. 자폭 33 피해(자신 10)·쿨타임 13.8초, 고철 8개를
      먹으면 대폭발 57 피해(자신 15, 죽지는 않는다).
-   - 앵콜: 체력 90·속도 -1%, 저격 탄환 36 피해·1초에 한 발·사거리 1700으로
-     기사·적 타워에 막힌다. 즉시 사격 75 피해·쿨타임 13.8초로
+   - 앵콜: 체력 85·속도 -5%, 저격 탄환 22 피해·1초에 한 발·사거리 1700으로
+     기사·적 타워에 막힌다. 즉시 사격 48 피해·쿨타임 13.8초로
      기사를 관통한다. 패시브 살의: 상대 체력이 최대의 15% 미만일 때
      앵콜의 공격(기본·즉시 사격)이 맞으면 방어력·보호막을 무시하고 즉사한다.
      맵 전체 시야와 거리 비례 피해는 없어져 카메라는 다른 캐릭터와 같다.
-   - 레진: 체력 185·방어 6%·속도 +2%, 긴 창 32/1.20초·사거리 215로 근접 중
+   - 레진: 체력 178·방어 6%·속도 +2%, 긴 창 28/1.20초·사거리 215로 근접 중
      가장 길지만 판정이 좁고(반폭 22) 간격이 길어 빗나가면 손해가 크다.
      피의 진노 3.5초 동안 공격 속도 +40%, 창끝 구간(140~215)에서 맞히면
-     추가 피해 +12, 쿨타임 13초. 체력 50% 이하에서는 기본 공격 피해의
+     추가 피해 +9, 쿨타임 13초. 체력 50% 이하에서는 기본 공격 피해의
      30%를 흡혈해 회복하되 한 번 찌르기로 최대 12까지만 차오른다.
-   - 타이칸: 체력 175·방어 5%·속도 +8%, 도끼 16/0.55초·사거리 118로
-     짧지만 빠르다. 회전 베기 / 돌진 참격 쿨타임 11초: 1타 원형 150 범위 24 피해,
-     가장자리(95~150) 36 피해+흡혈 40%(최대 14), 3.5초 안에 2타 돌진
-     베기 30 피해. 패시브는 3초마다 155 안 가장 가까운 적을 12 피해로
+   - 타이칸: 체력 198·방어 5%·속도 +8%, 도끼 19/0.50초·사거리 118로
+     짧지만 빠르다. 회전 베기 / 돌진 참격 쿨타임 11초: 1타 원형 150 범위 27 피해,
+     가장자리(95~150) 40 피해+흡혈 40%(최대 14), 3.5초 안에 2타 돌진
+     베기 36 피해. 패시브는 3초마다 155 안 가장 가까운 적을 14 피해로
      물어뜯는다(없으면 준비 상태 유지).
-   - 제논: 체력 190·방어 10%·속도 -4%, 방패 타격 14/0.90초·사거리
-     128·기절 0.35초·넉백 아주 약함. 방어 태세 1.6초 무적·쿨타임 14초
-     (무적 중 기본 공격 불가, 이동 둔화). 보호막 100이 깨지면 5초간
-     대검 형태(32/0.85초·사거리 178·속도 +22%)가 되고, 돌아온 뒤에는
-     6초간 맞지 않으면 보호막이 초당 12씩 다시 찬다.
-   - 아타칸: 체력 115·방어 3%·속도 -2%, 브레스는 누르고 있으면
-     계속 발사(5 피해·0.17초 간격·사거리 440, 게이지 2.5초 연속
+   - 제논: 체력 202·방어 12%·속도 -4%, 방패 타격 17/0.78초·사거리
+     128·기절 0.35초·넉백 아주 약함. 방어 태세 1.6초 무적·쿨타임 12초
+     (무적 중 기본 공격 불가, 이동 둔화). 기본 보호막 30을 두르고,
+     체력이 50% 이하로 내려가면 5초간 대검 형태(36/0.75초·사거리
+     178·속도 +30%, 최대 체력 145)가 되며, 끝나면 최대 체력이
+     원래대로 돌아온다. 보호막은 5초간 맞지 않으면 초당 16씩 다시 찬다.
+   - 아타칸: 체력 136·방어 3%·속도 -2%, 브레스는 누르고 있으면
+     계속 발사(6 피해·0.145초 간격·사거리 440, 게이지 2.5초 연속
      발사 후 소진, 놓으면 0.35초 뒤부터 초당 0.55씩 재충전,
      기사·분신·적 타워에 막힘). 공허의 속박 쿨타임 12초: 맞히면
-     14 피해+연결, 2초 뒤 18 피해+1.4초 속박, 연결 거리 550 밖으로
+     16 피해+연결, 2초 뒤 21 피해+1.4초 속박, 연결 거리 550 밖으로
      벗어나면 끊긴다. 패시브 공허의 환술: 체력 50% 이하로 처음
      떨어지면 1.6초 은신·속도 +30%와 함께 6초간 남는 분신을
      소환한다(한 목숨에 한 번).
    - 타워: 체력 520, 부수면 즉시 승리(먼저 3킬도 유지). 아군
      소환수가 타워 사거리 안에 없을 때 캐릭터·소환수 피해는
      18%로 줄어 웨이브 없는 백도어는 아주 느리다.
-   방어력은 받는 직접 피해를 줄이는 실제 수치다(타이탄 20%·제논 10%·
-   제티 9%·칸 8%·미니 7%·레진 6%·타이칸 5%·밀러 4%·레이/비치/아타칸
-   3%·재히/폴/앵콜 2%). 캐릭터 선택
+   방어력은 받는 직접 피해를 줄이는 실제 수치다(타이탄 20%·제논 12%·
+   제티 9%·칸 8%·미니 7%·레진/폴 6%·타이칸 5%·밀러 4%·레이/비치/아타칸
+   3%·재히/앵콜 2%). 캐릭터 선택
    화면의 체력·공격력·공격 속도·방어력과 스킬 설명 수치는 아래 실제
    상수와 같은 값을 쓴다. 맵 정중앙 치료 키트는 체력 +32·20초 재생성. */
-var MINI_BASIC_DAMAGE = 23, MINI_BASIC_INTERVAL = 0.83;
+var MINI_BASIC_DAMAGE = 26, MINI_BASIC_INTERVAL = 0.83;
 var MINI_BASIC_RANGE = 150, MINI_BASIC_LINE_HALF_W = 32; /* 기본 공격은 부채꼴이 아니라 조준 방향 일자 판정(반폭, 조준이 살짝 빗나가도 맞는 너비) */
-var BIG_SWING_DAMAGE = 39, BIG_SWING_RANGE = 230, BIG_SWING_HALF_ARC = 1.35;
-var MINI_STUN_CD = 6.3, MINI_STUN_TIME = 0.75; /* 강타: 6.3초마다 준비, 명중 시 0.75초 기절 */
-var ARROW_DAMAGE = 18, ARROW_INTERVAL = 0.62, ARROW_SPEED = 730, ARROW_R = 5, ARROW_RANGE = 520; /* 일반 원거리 중 가장 길다 */
-var TRIPLE_DAMAGE = 20, TRIPLE_SPEED = 835, TRIPLE_SPREAD = 0.16, TRIPLE_RANGE = 700;
+var BIG_SWING_DAMAGE = 46, BIG_SWING_RANGE = 230, BIG_SWING_HALF_ARC = 1.35;
+var MINI_STUN_CD = 5.6, MINI_STUN_TIME = 0.75; /* 강타: 5.6초마다 준비, 명중 시 0.75초 기절 */
+var ARROW_DAMAGE = 14, ARROW_INTERVAL = 0.66, ARROW_SPEED = 730, ARROW_R = 5, ARROW_RANGE = 490; /* 일반 원거리 중 가장 길다 */
+var TRIPLE_DAMAGE = 15, TRIPLE_SPEED = 835, TRIPLE_SPREAD = 0.16, TRIPLE_RANGE = 700;
 var POISON_TIME = 3, POISON_TICK_INTERVAL = 0.5, POISON_TICK_DAMAGE = 1; /* 초당 2, 총 6 */
-var ORB_DAMAGE = 17, ORB_INTERVAL = 0.83, ORB_SPEED = 610, ORB_R = 9, ORB_RANGE = 480; /* 일반 원거리 중 가장 짧은 대신 크고 기절이 있다 */
-var ORB_BIG_DAMAGE = 30, ORB_BIG_SPEED = 680, ORB_BIG_R = 16;
+var ORB_DAMAGE = 15, ORB_INTERVAL = 0.83, ORB_SPEED = 610, ORB_R = 9, ORB_RANGE = 480; /* 일반 원거리 중 가장 짧은 대신 크고 기절이 있다 */
+var ORB_BIG_DAMAGE = 26, ORB_BIG_SPEED = 680, ORB_BIG_R = 16;
 var ORB_STUN_TIME = 0.65; /* 레이 3번째 흑마법 강화 명중 시 기절 시간 */
 /* 레이 액티브 홀드 충전: 누르는 동안 커지고 놓으면 발사. 충전 비율에 따라
    피해·크기·폭발 범위가 커지고 탄속은 조금 느려진다 */
 var ORB_CHARGE_MAX_TIME = 1.3;
-var ORB_CHARGE_MIN_DAMAGE = 19, ORB_CHARGE_MAX_DAMAGE = 51;
+var ORB_CHARGE_MIN_DAMAGE = 17, ORB_CHARGE_MAX_DAMAGE = 46;
 var ORB_CHARGE_MIN_R = 13, ORB_CHARGE_MAX_R = 30;
 var ORB_CHARGE_MIN_SPEED = 715, ORB_CHARGE_MAX_SPEED = 595;
 var ORB_CHARGE_RANGE = 720;
@@ -1261,17 +1264,17 @@ var SLAM_MIN_DIST = 90, SLAM_MAX_DIST = 260, SLAM_TAP_DIST = 180;
    콤보 단계는 attackCount % KHAN_COMBO로 정해져 스냅샷으로 동기화되고,
    죽으면 resetSkillState가 attackCount를 0으로 돌려 콤보가 초기화된다 */
 var KHAN_COMBO = 5;
-var KHAN_SLASH_DAMAGE = 12, KHAN_SLASH_INTERVAL = 0.52;
+var KHAN_SLASH_DAMAGE = 13, KHAN_SLASH_INTERVAL = 0.52;
 var KHAN_SLASH_RANGE = 155, KHAN_SLASH_LINE_HALF_W = 30;
-var KHAN_THRUST_DAMAGE = 48, KHAN_THRUST_INTERVAL = 1.04;
+var KHAN_THRUST_DAMAGE = 53, KHAN_THRUST_INTERVAL = 1.04;
 var KHAN_THRUST_RANGE = 295, KHAN_THRUST_LINE_HALF_W = 26;
-var DIVINE_DAMAGE = 40, DIVINE_DELAY = 0.68;
+var DIVINE_DAMAGE = 44, DIVINE_DELAY = 0.68;
 var DIVINE_ARM_HALF_LEN = 82, DIVINE_ARM_HALF_WIDTH = 38;
 var DIVINE_MIN_DIST = 70, DIVINE_MAX_DIST = 340, DIVINE_TAP_DIST = 215;
 var DIVINE_SHIELD_AMOUNT = 15, DIVINE_SHIELD_TIME = 3, DIVINE_SHIELD_INTERNAL_CD = 9;
 var DIVINE_SPEED_MULT = 1.45, DIVINE_SPEED_TIME = 1.4; /* 보호막이 사라지면 속도 1.45배 */
 /* 밀러 */
-var MILLER_BASIC_DAMAGE = 21, MILLER_BASIC_INTERVAL = 0.92;
+var MILLER_BASIC_DAMAGE = 20, MILLER_BASIC_INTERVAL = 0.92;
 var MILLER_BASIC_RANGE = 152, MILLER_BASIC_LINE_HALF_W = 34;
 var MILLER_DASH_SPEED = 290, MILLER_DASH_TIME = 0.16, MILLER_ATK_SLOW_TIME = 0.22;
 var BUG_INTERVAL = 5, BUG_MAX = 4;
@@ -1282,10 +1285,10 @@ var BUG_SHIELD_RATIO = 0.32, BUG_SHIELD_RADIUS = 260; /* 가까운 곤충이 직
 var BUG_DEATH_HEAL = 5;                               /* 곤충이 죽으면 밀러 체력 회복 */
 var BUG_CHARGE_TIME = 1.8, BUG_CHARGE_SPEED = 490;    /* 큰 곤충 소환 시 군체 전원 돌진 */
 var BUG_AGGRO_OWNER_DIST = 540, BUG_AGGRO_SELF_DIST = 380; /* 평소에는 밀러 곁을 지킨다 */
-/* 폴: 매우 짧은 사거리의 아주 빠른 그림자 단검 + 충전식 순간이동·은신 + 후방 1.5배 */
-var PAUL_BASIC_DAMAGE = 18, PAUL_BASIC_INTERVAL = 0.33; /* 공격력 1.5배(12→18)·공격 속도 약 1.2배(0.40→0.33초) */
+/* 폴: 매우 짧은 사거리의 아주 빠른 그림자 단검 + 충전식 순간이동·은신 + 후방 1.7배 */
+var PAUL_BASIC_DAMAGE = 21, PAUL_BASIC_INTERVAL = 0.33; /* 공격력 1.5배(12→18)·공격 속도 약 1.2배(0.40→0.33초) */
 var PAUL_BASIC_RANGE = 98, PAUL_BASIC_LINE_HALF_W = 28;
-var PAUL_BACKSTAB_MULT = 1.5;               /* 뒤에서 공격하면 피해 1.5배 */
+var PAUL_BACKSTAB_MULT = 1.7;               /* 뒤에서 공격하면 피해 1.7배 */
 var PAUL_BLINK_MAX = 3, PAUL_BLINK_RECHARGE = 3.0; /* 최대 3회 */
 var PAUL_BLINK_MIN_DIST = 39, PAUL_BLINK_MAX_DIST = 210, PAUL_BLINK_TAP_DIST = 158; /* 기존 거리의 70% */
 var PAUL_STEALTH_TIME = 0.85;
@@ -1324,15 +1327,15 @@ var SCRAP_MAX_ON_FLOOR = 16;      /* 한 명 몫 바닥 고철 상한 (오래된
    다른 캐릭터와 같고, 사거리만 길게 유지한다.
    스탯 표시(characterStats)와 스킬 설명(skillInfo)도 이 상수를 쓴다 */
 var SNIPER_INTERVAL = 1.0;                    /* 한 발 쏘고 1초 재장전 */
-var SNIPER_SPEED = 2000, SNIPER_R = 4, SNIPER_RANGE = 1700;
-var SNIPER_DAMAGE = 36;                       /* 거리 비례 없이 고정 */
+var SNIPER_SPEED = 1700, SNIPER_R = 4, SNIPER_RANGE = 1700;
+var SNIPER_DAMAGE = 22;                       /* 거리 비례 없이 고정 */
 var ENCORE_EXECUTE_FRAC = 0.15;               /* 살의: 상대 체력 15% 미만이면 즉사 */
-var SNIPER_RECOIL = 280;
-/* 즉시 사격: 피해 75 고정, 기사 관통, 평타보다 빠르고 굵은 탄환에
+var SNIPER_RECOIL = 190;
+/* 즉시 사격: 피해 48 고정, 기사 관통, 평타보다 빠르고 굵은 탄환에
    훨씬 강한 반동이 붙는다. 쿨타임 13.8초는 SKILLS.oneShot.cd가 정한다.
    너무 느려서 탄속 2340→3200으로 올리고, 시전 준비·후딜은 CAST.oneShot에서
    0.22/0.42초→0.12/0.22초로 줄였다 */
-var ONE_SHOT_DAMAGE = 75;
+var ONE_SHOT_DAMAGE = 48;
 var ONE_SHOT_SPEED = 3200, ONE_SHOT_R = 7, ONE_SHOT_RANGE = 1700;
 var ONE_SHOT_RECOIL = 485;
 /* 레진(뱀파이어 창술사): 긴 창으로 느리지만 강하게 일자로 찌른다.
@@ -1343,36 +1346,40 @@ var ONE_SHOT_RECOIL = 485;
    이하에서만 기본 공격으로 입힌 피해의 일부를 흡혈해 회복하되,
    기사 무리를 한꺼번에 찔러도 과하게 회복하지 않게 한 번
    찌르기당 회복량에 상한을 둔다. */
-var LEJIN_BASIC_DAMAGE = 32, LEJIN_BASIC_INTERVAL = 1.20;
+var LEJIN_BASIC_DAMAGE = 28, LEJIN_BASIC_INTERVAL = 1.20;
 var LEJIN_BASIC_RANGE = 215, LEJIN_BASIC_LINE_HALF_W = 22;
-var LEJIN_TIP_FROM = 140, LEJIN_TIP_BONUS = 12; /* 창끝 구간: 중심 거리 140~215 */
+var LEJIN_TIP_FROM = 140, LEJIN_TIP_BONUS = 9; /* 창끝 구간: 중심 거리 140~215 */
 var LEJIN_BLOOD_TIME = 3.5, LEJIN_BLOOD_AS = 0.40; /* 피의 진노: 공격 속도 +40% */
 var LEJIN_LEECH_FRAC = 0.30, LEJIN_LEECH_CAP = 12, LEJIN_LEECH_HP_FRAC = 0.5;
 /* 타이칸(푸른 학살자): 짧고 빠른 도끼 + 2단 액티브 + 주기적 물어뜯기.
    1타는 원형 범위라 붙은 적을 떼어내고, 가장자리에서 맞힐수록 강하고
    흡혈까지 붙어 거리 조절이 실력이 된다. 2타는 돌진 베기로 마무리한다.
    쿨타임은 2타를 쓰거나 3.5초 창이 끝나면 시작된다. */
-var TAIKAN_BASIC_DAMAGE = 16, TAIKAN_BASIC_INTERVAL = 0.55;
+var TAIKAN_BASIC_DAMAGE = 19, TAIKAN_BASIC_INTERVAL = 0.50;
 var TAIKAN_BASIC_RANGE = 118, TAIKAN_BASIC_LINE_HALF_W = 34;
-var AXE_SPIN_DAMAGE = 24, AXE_SPIN_EDGE_DAMAGE = 36;
+var AXE_SPIN_DAMAGE = 27, AXE_SPIN_EDGE_DAMAGE = 40;
 var AXE_SPIN_RADIUS = 150, AXE_SPIN_EDGE_FROM = 95;
 var AXE_SPIN_LEECH_FRAC = 0.40, AXE_SPIN_LEECH_CAP = 14;
 var AXE_RECAST_WINDOW = 3.5;
-var AXE_DASH_DAMAGE = 30, AXE_DASH_RANGE = 165, AXE_DASH_LINE_HALF_W = 40;
+var AXE_DASH_DAMAGE = 36, AXE_DASH_RANGE = 165, AXE_DASH_LINE_HALF_W = 40;
 var AXE_DASH_SPEED = 640, AXE_DASH_TIME = 0.18;
-var TAIKAN_BEAST_CD = 3, TAIKAN_BEAST_DAMAGE = 12, TAIKAN_BEAST_RANGE = 155;
-/* 제논(철의 기사): 보호막 100을 두른 방어 형태와, 보호막이 깨지면
-   갑주를 뭉쳐 만든 대검으로 싸우는 5초의 공격 형태를 오간다.
-   방어 형태 기본 공격은 약한 대신 짧은 기절이 붙고, 대검 형태는
-   빠르고 강하지만 보호막이 없어 맞으면 그대로 깎인다. */
-var ZENON_BASH_DAMAGE = 14, ZENON_BASH_INTERVAL = 0.90;
+var TAIKAN_BEAST_CD = 3, TAIKAN_BEAST_DAMAGE = 14, TAIKAN_BEAST_RANGE = 155;
+/* 제논(철의 기사): 기본 보호막 30을 두른 방어 형태와, 체력이
+   50% 이하로 내려가면 갑주를 뭉쳐 만든 대검으로 싸우는 5초의
+   공격 형태를 오간다. 방어 형태 기본 공격은 약한 대신 짧은
+   기절이 붙고, 대검 형태는 빠르고 강하지만 최대 체력이 암살자
+   수준(145)으로 낮아진다. 변신이 끝나면 최대 체력은 원래대로
+   돌아오고, 현재 체력은 그대로 유지된다. */
+var ZENON_BASH_DAMAGE = 17, ZENON_BASH_INTERVAL = 0.78;
 var ZENON_BASH_RANGE = 128, ZENON_BASH_LINE_HALF_W = 42;
 var ZENON_BASH_STUN = 0.35;
-var ZENON_SWORD_DAMAGE = 32, ZENON_SWORD_INTERVAL = 0.85;
+var ZENON_SWORD_DAMAGE = 36, ZENON_SWORD_INTERVAL = 0.75;
 var ZENON_SWORD_RANGE = 178, ZENON_SWORD_LINE_HALF_W = 38;
-var ZENON_SWORD_TIME = 5, ZENON_SWORD_SPEED_MULT = 1.22;
-var ZENON_SHIELD_MAX = 100;
-var ZENON_SHIELD_REGEN_DELAY = 6, ZENON_SHIELD_REGEN_RATE = 12;
+var ZENON_SWORD_TIME = 5, ZENON_SWORD_SPEED_MULT = 1.30;
+var ZENON_SHIELD_MAX = 30;
+var ZENON_TRANSFORM_HP_FRAC = 0.5; /* 원래 최대 체력의 50% 이하에서 변신 */
+var ZENON_SWORD_MAX_HP = 145;      /* 대검 형태 최대 체력 (폴과 같은 수준) */
+var ZENON_SHIELD_REGEN_DELAY = 5, ZENON_SHIELD_REGEN_RATE = 16;
 var ZENON_GUARD_TIME = 1.6;
 /* 아타칸(공허의 주인): 브레스는 소화기처럼 누르고 있으면 계속
    발사되고 게이지가 줄어든다. 손을 떼면 잠깐 뒤 게이지가 다시 차며,
@@ -1380,7 +1387,7 @@ var ZENON_GUARD_TIME = 1.6;
    적 타워에 막힌다. 액티브 공허의 속박은 맞히면 연결돼 2초 뒤
    속박하고, 연결 거리 밖으로 벗어나면 끊긴다. 패시브는 체력이
    절반 이하로 처음 떨어질 때 은신하며 똑같이 생긴 분신을 남긴다. */
-var BREATH_DAMAGE = 5, BREATH_INTERVAL = 0.17;
+var BREATH_DAMAGE = 6, BREATH_INTERVAL = 0.145;
 var BREATH_RANGE = 440, BREATH_R = 9, BREATH_SPEED = 630;
 var BREATH_GAUGE_DRAIN_TIME = 2.5;      /* 가득 찬 게이지로 2.5초 연속 발사 */
 var BREATH_RECHARGE_DELAY = 0.35;       /* 손을 뗀 뒤 다시 차기까지 */
@@ -1388,9 +1395,9 @@ var BREATH_RECHARGE_RATE = 0.55;        /* 초당 게이지 회복량 */
 var BREATH_MIN_GAUGE = 0.035;           /* 이보다 적으면 새로 발사 시작 불가 */
 var BREATH_SPREAD = 0.035, BREATH_MOVE_SLOW = 0.58;
 var VOID_CHAIN_RANGE = 520, VOID_CHAIN_SPEED = 760, VOID_CHAIN_R = 10;
-var VOID_CHAIN_DAMAGE = 14, VOID_CHAIN_TETHER_TIME = 2.0;
+var VOID_CHAIN_DAMAGE = 16, VOID_CHAIN_TETHER_TIME = 2.0;
 var VOID_CHAIN_BREAK_RANGE = 550, VOID_CHAIN_SLOW = 0.80;
-var VOID_CHAIN_ROOT_TIME = 1.4, VOID_CHAIN_ROOT_DAMAGE = 18;
+var VOID_CHAIN_ROOT_TIME = 1.4, VOID_CHAIN_ROOT_DAMAGE = 21;
 var VOID_CLONE_HP_FRAC = 0.5, VOID_CLONE_STEALTH_TIME = 1.6;
 var VOID_CLONE_DURATION = 6, VOID_CLONE_SPEED_MULT = 1.30;
 /* 맵 정중앙 치료 키트: 닿으면 체력 32 회복, 20초 뒤 재생성.
@@ -1526,7 +1533,7 @@ var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon"
 var CHARACTERS = [
   { id:"mini",  name:"미니", title:"기사단장",
     basic:"miniBasic", active:"bigswing", passive:"stunStrike",
-    color:"#a9bcd8", dark:"#26364f", accent:"#ffd23f", shape:"mini", speed:1.07, maxHp:200, defense:0.07, radius:25 },
+    color:"#a9bcd8", dark:"#26364f", accent:"#ffd23f", shape:"mini", speed:1.07, maxHp:212, defense:0.07, radius:25 },
   { id:"jaehi", name:"재히", title:"엘프 궁수",
     basic:"jaehiBasic", active:"triple", passive:"poisonArrow",
     color:"#00d95f", dark:"#04502a", accent:"#d8ff7a", shape:"jaehi", speed:1.01, maxHp:100, defense:0.02, radius:25 },
@@ -1544,7 +1551,7 @@ var CHARACTERS = [
     color:"#00b84f", dark:"#022c16", accent:"#b6ff2e", shape:"miller", speed:1.06, maxHp:155, defense:0.04, radius:23 },
   { id:"paul", name:"폴", title:"그림자 암살자",
     basic:"paulBasic", active:"paulBlink", passive:"backstab",
-    color:"#252d42", dark:"#02040a", accent:"#b18cff", shape:"paul", speed:1.13, maxHp:145, defense:0.02, radius:23 },
+    color:"#252d42", dark:"#02040a", accent:"#b18cff", shape:"paul", speed:1.16, maxHp:182, defense:0.06, radius:23 },
   { id:"beach", name:"비치", title:"자연 마법사",
     basic:"beachBasic", active:"elementSwitch", passive:"grandMagic",
     color:"#22c55e", dark:"#14532d", accent:"#fb923c", shape:"beach", speed:1.02, maxHp:100, defense:0.03, radius:24 },
@@ -1553,19 +1560,19 @@ var CHARACTERS = [
     color:"#b9c9da", dark:"#2b3d52", accent:"#ffb020", shape:"jetty", speed:1.02, maxHp:190, defense:0.09, radius:27 },
   { id:"encore", name:"앵콜", title:"미친 저격수",
     basic:"encoreBasic", active:"oneShot", passive:"killingIntent",
-    color:"#3a2d6b", dark:"#0a0618", accent:"#ff2e63", shape:"encore", speed:0.99, maxHp:90, defense:0.02, radius:24 },
+    color:"#3a2d6b", dark:"#0a0618", accent:"#ff2e63", shape:"encore", speed:0.95, maxHp:85, defense:0.02, radius:24 },
   { id:"lejin", name:"레진", title:"뱀파이어 창술사",
     basic:"lejinBasic", active:"bloodAwaken", passive:"lifesteal",
-    color:"#3d4454", dark:"#0b0e14", accent:"#e11d48", shape:"lejin", speed:1.02, maxHp:185, defense:0.06, radius:25 },
+    color:"#3d4454", dark:"#0b0e14", accent:"#e11d48", shape:"lejin", speed:1.02, maxHp:178, defense:0.06, radius:25 },
   { id:"taikan", name:"타이칸", title:"푸른 학살자",
     basic:"taikanBasic", active:"axeStrike", passive:"blueBeast",
-    color:"#2563eb", dark:"#0a1e42", accent:"#7dd3fc", shape:"taikan", speed:1.08, maxHp:175, defense:0.05, radius:24 },
+    color:"#2563eb", dark:"#0a1e42", accent:"#7dd3fc", shape:"taikan", speed:1.08, maxHp:198, defense:0.05, radius:24 },
   { id:"zenon", name:"제논", title:"철의 기사",
     basic:"zenonBasic", active:"guardStance", passive:"abandonDefense",
-    color:"#9fb2c8", dark:"#232f42", accent:"#e8c476", shape:"zenon", speed:0.96, maxHp:190, defense:0.10, radius:27 },
+    color:"#9fb2c8", dark:"#232f42", accent:"#e8c476", shape:"zenon", speed:0.96, maxHp:202, defense:0.12, radius:27 },
   { id:"atakan", name:"아타칸", title:"공허의 주인",
     basic:"atakanBasic", active:"voidChain", passive:"voidClone",
-    color:"#7c3aed", dark:"#1e0a3d", accent:"#e879f9", shape:"atakan", speed:0.98, maxHp:115, defense:0.03, radius:27 }
+    color:"#7c3aed", dark:"#1e0a3d", accent:"#e879f9", shape:"atakan", speed:0.98, maxHp:136, defense:0.03, radius:27 }
 ];
 var CHARACTER_BY_ID = {};
 CHARACTERS.forEach(function(c, idx){ c.index = idx; CHARACTER_BY_ID[c.id] = c; });
@@ -1580,6 +1587,12 @@ function loadoutForCharacter(id, spell){
 }
 function otherLoadout(id){
   var oc = otherCharacter(id);
+  return { c:oc.id, s:botSpellFor(oc.id, id) };
+}
+/* 봇전 상대는 내가 고른 캐릭터를 제외하고 랜덤으로 고른다 */
+function randomBotLoadout(id){
+  var pool = CHARACTERS.filter(function(c){ return c.id !== id; });
+  var oc = pool[Math.floor(Math.random()*pool.length)];
   return { c:oc.id, s:botSpellFor(oc.id, id) };
 }
 function maxHpForChar(id){ return characterById(id).maxHp; }
@@ -1654,8 +1667,17 @@ function decodeEquipOrder(code, counts){
   return order.length === total ? order : [];
 }
 function itemCount(p, idx){ return (p && p.items && p.items[idx]) | 0; }
-function maxHpForPlayer(p){
+/* 원래(방어 형태) 최대 체력: 변신 판정 기준은 대검 형태에서
+   최대 체력이 낮아져도 이 값을 쓴다 */
+function baseMaxHpForPlayer(p){
   return maxHpForChar(p && p.char) + SHIELD_HP_PER * itemCount(p, 1);
+}
+function maxHpForPlayer(p){
+  /* 제논 대검 형태에서는 최대 체력이 145(태초의 방패 보너스 별도)로
+     낮아지고, 변신이 끝나면 원래 최대 체력으로 돌아온다 */
+  if (zenonSwordForm(p))
+    return ZENON_SWORD_MAX_HP + SHIELD_HP_PER * itemCount(p, 1);
+  return baseMaxHpForPlayer(p);
 }
 function atkMultFor(p){ return 1 + SWORD_ATK_PER * itemCount(p, 0); }
 function defenseFor(p){
@@ -1741,13 +1763,49 @@ function inGrassField(x, y, zone){
   return grassFieldActive(zone) &&
          len(x-zone.x, y-zone.y) <= (zone.r || GRASS_FIELD_RADIUS);
 }
+/* 부쉬 판정: 타원 범위 안에 중심이 들어오면 부쉬 안이다 */
+function bushAt(x, y){
+  for (var i=0;i<BUSH_ZONES.length;i++){
+    var z = BUSH_ZONES[i];
+    var dx = (x-z.x)/z.rx, dy = (y-z.y)/z.ry;
+    if (dx*dx + dy*dy <= 1) return z;
+  }
+  return null;
+}
+/* 공격하면 부쉬 은신이 풀리고 잠시 다시 숨을 수 없다 */
+function revealFromBush(p){
+  if (!p) return;
+  p.bushRevealT = BUSH_REVEAL_TIME;
+  if (p.bushHidden){ p.bushHidden = false; p.stealthT = 0; }
+}
+/* 부쉬 은신 갱신: 부쉬 안에 있고 공격 직후가 아니면 숨는다.
+   상대가 같은 부쉬에 함께 있으면 서로 보이므로 숨지 않는다.
+   은신 상태(stealthT)는 스냅샷으로 동기화돼 상대 화면에서도 숨고,
+   봇·타워·기사·자동 조준도 은신한 상대를 찾지 못한다 */
+function updateBushStealth(dt){
+  var zones = [null, null];
+  for (var i=0;i<2;i++){
+    var p = sim.players[i];
+    p.bushRevealT = Math.max(0, (p.bushRevealT || 0) - dt);
+    zones[i] = p.alive ? bushAt(p.x, p.y) : null;
+  }
+  for (var j=0;j<2;j++){
+    var q = sim.players[j];
+    var hidden = !!zones[j] && q.bushRevealT <= 0 &&
+                 zones[1-j] !== zones[j];
+    if (hidden && !q.bushHidden)
+      pushEvent({t:"bushEnter", x:q.x, y:q.y, who:j});
+    q.bushHidden = hidden;
+    if (hidden) q.stealthT = Math.max(q.stealthT, 0.22);
+  }
+}
 /* 앵콜 패시브 살의: 상대 체력이 최대 체력의 15% 미만이면 즉사 구간이다.
    체력바 해골 표시·봇 판단·실제 즉사 판정이 모두 이 기준을 공유한다 */
 function encoreExecuteReady(target){
   return !!target && target.alive && target.hp > 0 &&
          target.hp < maxHpForPlayer(target) * ENCORE_EXECUTE_FRAC;
 }
-/* 제논 대검 형태 여부 (보호막이 깨져 변신한 5초 동안) */
+/* 제논 대검 형태 여부 (체력 50% 이하에서 변신한 5초 동안) */
 function zenonSwordForm(p){
   return !!p && p.char === "zenon" && (p.swordT || 0) > 0;
 }
@@ -1880,14 +1938,20 @@ var OBSTACLES = (function(){
   });
   return obs;
 })();
-/* 수풀: 진영 근처 4곳 + 알코브 안쪽 모서리 6곳 (장식·은폐 분위기) */
-var BUSHES = [
-  {x:300,y:H-170,s:0.9}, {x:620,y:170,s:0.9},
-  {x:620,y:H-170,s:0.9}, {x:300,y:170,s:0.9}
+/* 부쉬(수풀 은신 지대): 안에 들어가면 상대에게 보이지 않고,
+   공격하면 잠시 드러난다. 같은 부쉬에 상대가 함께 있으면 서로 보인다.
+   진영 근처 4곳 + 라인 양옆 매복 부쉬 4곳 + 알코브 안쪽 6곳으로,
+   좌우 대칭이자 180도 회전 대칭이라 어느 진영도 유리하지 않다 */
+var BUSH_REVEAL_TIME = 1.1; /* 공격 후 부쉬에서 드러나 있는 시간 */
+var BUSH_ZONES = [
+  {x:300,y:H-170,rx:78,ry:58}, {x:620,y:170,rx:78,ry:58},
+  {x:620,y:H-170,rx:78,ry:58}, {x:300,y:170,rx:78,ry:58},
+  {x:345,y:720,rx:74,ry:56}, {x:575,y:1080,rx:74,ry:56},
+  {x:575,y:720,rx:74,ry:56}, {x:345,y:1080,rx:74,ry:56}
 ];
 ALCOVE_YS.forEach(function(cy){
-  BUSHES.push({x:182, y:cy+84, s:0.72});
-  BUSHES.push({x:W-182, y:cy-84, s:0.72});
+  BUSH_ZONES.push({x:182, y:cy+84, rx:52, ry:58});
+  BUSH_ZONES.push({x:W-182, y:cy-84, rx:52, ry:58});
 });
 /* 횃불: 성벽 위 양끝과 부서진 벽 토막 위에 대칭으로 */
 var TORCHES = [];
@@ -2011,6 +2075,7 @@ function resetSeries(){
 var shake = 0, hitVignette = 0, shakePhase = 0;
 var shakeDirX = 0, shakeDirY = 0; /* 명중 방향으로 밀리는 화면 흔들림 */
 var impactFlashes = []; /* 명중 순간 번쩍이는 충격 섬광 */
+var flashBursts = [];   /* 점멸 출발·도착 노란 빛 폭발 (양쪽 화면 공통) */
 var hitStopT = 0;       /* 아주 짧은 히트스톱 (시뮬레이션만 잠깐 늦춘다) */
 var killFx = [];        /* 처치 연출: 금빛 충격파·빛기둥 (죽인 쪽 화면에만) */
 var killScreen = null;  /* 처치 순간 화면 전체 연출 {kind:"win"|"lose",t,dur} */
@@ -2035,7 +2100,7 @@ function makePlayer(i){
            divineShield:0, divineShieldT:0, divineShieldCdT:0, divineSpeedT:0, bloodT:0, leechAcc:0, charging:false, chargeT:0, chargeAngle:0, chargeAuto:false, atkSlowT:0,
            axeStage:0, axeWindowT:0, beastT:TAIKAN_BEAST_CD,
            zenonShield:(c.id === "zenon" ? ZENON_SHIELD_MAX : 0),
-           swordT:0, guardT:0, shieldRegenT:0,
+           swordT:0, guardT:0, shieldRegenT:0, zenonTransformUsed:false,
            breathFiring:false, breathGauge:1, breathAngle:SPAWN_ANGLES[i],
            breathShotT:0, breathEmpty:false, breathRegenDelayT:0,
            chainT:0, chainBy:-1, voidCloneUsed:false, voidStealthT:0,
@@ -2043,7 +2108,7 @@ function makePlayer(i){
            atkT:0, atkDur:0, atkFireT:0, atkWindup:0, atkKind:"", atkAngle:SPAWN_ANGLES[i],
            atkFired:false, atkAuto:false, atkMoveSlow:1,
            hitT:0, hitAngle:0, hitPower:0,
-           stealthT:0, element:0, grassRevealT:0, skillCharges:PAUL_BLINK_MAX, skillChargeT:0,
+           stealthT:0, element:0, grassRevealT:0, bushHidden:false, bushRevealT:0, skillCharges:PAUL_BLINK_MAX, skillChargeT:0,
            scrapCount:0, autoAimT:0, autoAimAngle:0,
            burnT:0, burnTickT:0, burnBy:-1, rootT:0,
            stunT:0, stunStrikeT:0, lastImmuneAt:-99,
@@ -2066,7 +2131,7 @@ function resetSkillState(p){
   p.bloodT = 0; p.leechAcc = 0; /* 피의 진노도 죽으면 풀린다 */
   p.axeStage = 0; p.axeWindowT = 0; p.beastT = 1.2; /* 회전 베기 / 돌진 참격·맹수 초기화 */
   p.zenonShield = p.char === "zenon" ? ZENON_SHIELD_MAX : 0;
-  p.swordT = 0; p.guardT = 0; p.shieldRegenT = 0; /* 제논은 보호막 가득히 리스폰 */
+  p.swordT = 0; p.guardT = 0; p.shieldRegenT = 0; p.zenonTransformUsed = false; /* 제논은 보호막 가득히 리스폰 */
   p.breathFiring = false; p.breathGauge = 1; p.breathAngle = p.angle;
   p.breathShotT = 0; p.breathEmpty = false; p.breathRegenDelayT = 0;
   p.chainT = 0; p.chainBy = -1;
@@ -2079,7 +2144,7 @@ function resetSkillState(p){
   p.atkKind = ""; p.atkAngle = p.angle; p.atkFired = false;
   p.atkAuto = false; p.atkMoveSlow = 1;
   p.hitT = 0; p.hitAngle = 0; p.hitPower = 0;
-  p.stealthT = 0; p.element = 0; p.grassRevealT = 0; /* 비치는 불 원소로 리스폰 */
+  p.stealthT = 0; p.element = 0; p.grassRevealT = 0; p.bushHidden = false; p.bushRevealT = 0; /* 비치는 불 원소로 리스폰 */
   p.skillCharges = PAUL_BLINK_MAX; p.skillChargeT = 0;
   p.scrapCount = 0; p.autoAimT = 0; p.autoAimAngle = 0; /* 제티 고철 누적 초기화 */
   p.burnT = 0; p.burnTickT = 0; p.burnBy = -1;
@@ -2151,7 +2216,7 @@ function resetMatch(){
       if (sim.players[bi].char === "miller") spawnStartingBugs(bi);
   }
   visualSwings = []; rings = []; floaters = []; guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; beams = []; tracers = []; wolfFx = [null, null];
-  impactFlashes = []; hitStopT = 0; shake = 0; hitVignette = 0;
+  impactFlashes = []; flashBursts = []; hitStopT = 0; shake = 0; hitVignette = 0;
   killFx = []; killScreen = null; killSlowT = 0;
   sim.phase = "countdown"; sim.countdown = 2.4;
   sim.players[0].prot = 1.2; sim.players[1].prot = 1.2;
@@ -2601,6 +2666,27 @@ function maybeTriggerVoidClone(i){
   pushEvent({t:"cloneSpawn", x:p.x, y:p.y, who:i});
   return true;
 }
+/* 제논 패시브 해방: 체력이 원래 최대 체력의 50% 이하로 내려가면
+   5초간 대검 형태로 변신한다. 한 번 변신하면 체력이 다시 50% 위로
+   올라갔다가 내려오기 전에는 재발동하지 않아, 변신이 끝나도
+   체력이 낮은 동안 계속 변신 상태로 남지 않는다 */
+function maybeTriggerZenonTransform(i){
+  var p = sim.players[i];
+  if (!p || p.char !== "zenon" || !p.alive || p.hp <= 0 ||
+      sim.phase !== "playing") return false;
+  if (p.hp > baseMaxHpForPlayer(p) * ZENON_TRANSFORM_HP_FRAC){
+    p.zenonTransformUsed = false;
+    return false;
+  }
+  if (p.zenonTransformUsed) return false;
+  p.zenonTransformUsed = true;
+  p.swordT = ZENON_SWORD_TIME;
+  p.hp = Math.min(p.hp, maxHpForPlayer(p)); /* 낮아진 최대 체력에 맞춘다 */
+  p.shieldRegenT = 0;
+  pushEvent({t:"zenonTransform", x:p.x, y:p.y, who:i,
+             dur:ZENON_SWORD_TIME});
+  return true;
+}
 /* 공격 행동은 환술 은신을 푼다 (분신은 그대로 남는다) */
 function breakVoidStealth(p){
   if (p && (p.voidStealthT || 0) > 0){
@@ -2693,9 +2779,9 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
       divineShieldBroken = true;
     }
   }
-  /* 제논 패시브 해방: 보호막이 피해를 대신 흡수하고, 깨지는
-     순간 갑주를 뭉쳐 대검 형태로 변신한다. 초과 피해는 체력으로
-     그대로 들어간다. 앵콜 살의 즉사는 보호막을 무시한다. */
+  /* 제논 기본 보호막: 피해를 대신 흡수한다. 초과 피해는 체력으로
+     그대로 들어가고, 체력이 50% 이하로 내려가면 아래에서 변신한다.
+     앵콜 살의 즉사는 보호막을 무시한다. */
   var zenonAbsorbed = 0, zenonShieldBroken = false;
   if (!executeHit && target.char === "zenon" &&
       (target.zenonShield || 0) > 0 && dmg > 0){
@@ -2776,15 +2862,6 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
      깨뜨린 피해로 쓰러지면 발동하지 않는다 */
   if (divineShieldBroken && target.hp > 0 && target.alive)
     grantDivineSpeed(targetIdx, true);
-  /* 제논 보호막이 깨지면 대검 형태로 변신한다 (깨뜨린 피해로
-     쓰러지면 변신하지 않는다). 변신 중에는 보호막이 차지 않는다. */
-  if (zenonShieldBroken && target.hp > 0 && target.alive &&
-      sim.phase === "playing"){
-    target.swordT = ZENON_SWORD_TIME;
-    target.shieldRegenT = 0;
-    pushEvent({t:"zenonTransform", x:target.x, y:target.y, who:targetIdx,
-               dur:ZENON_SWORD_TIME});
-  }
   /* 라인전 어그로: 캐릭터가 상대 캐릭터를 때리면 상대 기사들이
      잠깐 공격자를 노리고, 상대 타워 사거리 안에서 때렸으면 타워도
      기사보다 캐릭터를 먼저 공격한다. 기사·타워·지속 피해는
@@ -2805,6 +2882,8 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
       agTower.aggroT = 2.5;
   }
   if (target.hp > 0){
+    /* 제논 패시브: 체력 50% 이하로 내려가면 대검 형태로 변신 */
+    maybeTriggerZenonTransform(targetIdx);
     /* 아타칸 패시브: 절반 이하로 처음 떨어지는 순간 은신+분신 */
     maybeTriggerVoidClone(targetIdx);
     /* 대신 받은 몫은 곤충 체력에서 깎인다. 이걸로 곤충이 죽으면 폭발·회복도
@@ -3011,6 +3090,7 @@ function tryUseSpell(i, input){
     }
     if (applyIgnite(1-i, i)){
       p.stealthT = 0; /* 공격성 스펠이라 은신이 풀린다 */
+      revealFromBush(p);
       breakVoidStealth(p);
       if (p.char === "beach") p.grassRevealT = GRASS_FIELD_REVEAL_TIME;
       p.spellCd = spell.cd;
@@ -3265,7 +3345,7 @@ function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW, opts){
   var applied = (foeInArc && foe.prot <= 0) || minsInArc.length > 0 ||
                 towerInArc || cloneInArc;
   swingFx.hit = applied; /* 명중 궤적은 밝게, 빗나간 궤적은 옅게 그린다 */
-  /* 폴 패시브 습격: 상대가 바라보는 반대쪽(뒤)에서 맞히면 피해 1.5배 */
+  /* 폴 패시브 습격: 상대가 바라보는 반대쪽(뒤)에서 맞히면 피해 1.7배 */
   function backstabDmg(tx, ty, tAngle){
     if (kind !== "dagger") return dmg;
     var dx2 = p.x-tx, dy2 = p.y-ty, d2 = len(dx2,dy2) || 1;
@@ -3772,7 +3852,7 @@ function stepGrassFields(dt){
       if (bp.stealthT <= 0)
         pushEvent({t:"beachStealth", x:bp.x, y:bp.y, who:pi});
       bp.stealthT = Math.max(bp.stealthT, 0.22);
-    } else {
+    } else if (!bp.bushHidden) {
       bp.stealthT = 0;
     }
   }
@@ -3890,8 +3970,9 @@ function autoSkillAim(i, fallbackAngle){
   var range = skillDistRange(p.char);
   var fallback = isFinite(fallbackAngle) ? fallbackAngle : p.angle;
   if (!foe || !foe.alive) return { angle:fallback, dist:range[2] };
-  /* 즉시 사격 자동 조준은 은신한 상대를 찾아내지 못한다 (조준 방향으로 쏜다) */
-  if (p.active === "oneShot" && foe.stealthT > 0)
+  /* 자동 조준은 은신한 상대를 찾아내지 못한다 (조준 방향으로 쏜다).
+     부쉬에 숨은 상대도 마찬가지다 */
+  if (foe.stealthT > 0)
     return { angle:fallback, dist:range[2] };
   var dx = foe.x-p.x, dy = foe.y-p.y, d = len(dx,dy);
   /* 폴을 그냥 톡 누르면 상대 바로 뒤로 순간이동한다 */
@@ -3917,6 +3998,10 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
     p.breathRegenDelayT = BREATH_RECHARGE_DELAY;
   }
   breakVoidStealth(p); /* 액티브 사용은 환술 은신을 푼다 */
+  /* 공격성 액티브는 부쉬 은신을 푼다 (순간이동·원소 전환·방어 태세 제외) */
+  if (p.active !== "paulBlink" && p.active !== "elementSwitch" &&
+      p.active !== "guardStance")
+    revealFromBush(p);
   /* 폴 그림자 순간이동은 쿨타임 대신 충전 횟수를 쓴다 */
   if (p.active === "paulBlink" && p.skillCharges <= 0) return false;
   /* 레이 흑마법 폭발은 자동 조준하지 않는다: 드래그 방향,
@@ -4026,7 +4111,7 @@ function executeSkill(i){
     p.stealthT = PAUL_STEALTH_TIME;
     collideWalls(p, playerRadius(p));
     /* 톡 눌러 상대 뒤로 이동했으면 곧장 상대 쪽을 바라본다.
-       바로 찔러 후방 1.5배를 노릴 수 있다 */
+       바로 찔러 후방 1.7배를 노릴 수 있다 */
     var blinkFoe = sim.players[1-i];
     if (p.castAuto && blinkFoe.alive){
       p.angle = Math.atan2(blinkFoe.y-p.y, blinkFoe.x-p.x);
@@ -4797,6 +4882,7 @@ function tryStartBasic(i, angle){
   p.atkFired = false;
   p.atkAuto = false;
   p.atkMoveSlow = motion.slow;
+  revealFromBush(p); /* 부쉬에서 공격하면 드러난다 */
   if (p.char === "paul" || p.char === "beach") p.stealthT = 0; /* 공격 준비부터 은신 해제 */
   if (p.char === "beach") p.grassRevealT = GRASS_FIELD_REVEAL_TIME; /* 풀밭에서도 잠깐 드러난다 */
   pushEvent({t:"atkStart", x:p.x, y:p.y, who:i, kind:plan.kind,
@@ -5001,10 +5087,13 @@ function stepSim(dt){
         pushEvent({t:"axeExpire", x:p.x, y:p.y, who:i});
       }
     }
-    /* 제논: 대검 형태·방어 태세 타이머와 보호막 재생.
-       대검이 끝나 방어 형태로 돌아오면 보호막은 바로 차지 않고,
-       잠시 맞지 않은 뒤부터 천천히 다시 찬다. */
+    /* 제논: 체력 50% 이하 변신 판정(회복으로 50% 위로 올라가면
+       재발동 가능하게 풀린다)과 대검 형태·방어 태세 타이머,
+       보호막 재생. 대검이 끝나 방어 형태로 돌아오면 최대 체력이
+       원래대로 돌아오고, 보호막은 바로 차지 않고 잠시 맞지 않은
+       뒤부터 천천히 다시 찬다. */
     if (p.char === "zenon"){
+      maybeTriggerZenonTransform(i);
       if ((p.swordT || 0) > 0){
         p.swordT = Math.max(0, p.swordT - dt);
         if (p.swordT <= 0 && p.alive){
@@ -5058,7 +5147,7 @@ function stepSim(dt){
       /* 즉시 사격은 자동 조준이어도 누른 순간 상대 위치로 방향이 고정돼,
          준비 동작 동안 움직이면 빗나간다 */
       if (!p.castFired && p.castAuto && castFoe.alive &&
-          p.castKind !== "oneShot"){
+          castFoe.stealthT <= 0 && p.castKind !== "oneShot"){
         p.castAngle = Math.atan2(castFoe.y-p.y, castFoe.x-p.x);
         var castRange = skillDistRange(p.char);
         p.castDist = clamp(len(castFoe.x-p.x, castFoe.y-p.y) +
@@ -5152,8 +5241,8 @@ function stepSim(dt){
     if (!p.alive){
       p.respawn -= dt;
       if (p.respawn <= 0){
+        resetSkillState(p); /* 리스폰 때도 한 번 더 확실히 처음 상태로 (대검 형태 해제 포함) */
         p.alive = true; p.hp = maxHpForPlayer(p); p.prot = 1.2; /* 아이템 유지한 채 풀피 리스폰 */
-        resetSkillState(p); /* 리스폰 때도 한 번 더 확실히 처음 상태로 */
         p.x = SPAWNS[i].x; p.y = SPAWNS[i].y; p.vx = 0; p.vy = 0;
         p.angle = SPAWN_ANGLES[i]; p.aimHoldAngle = p.angle; p.aimHoldPrev = false;
         pushEvent({t:"respawn", x:p.x, y:p.y, who:i});
@@ -5275,6 +5364,7 @@ function stepSim(dt){
           p.breathShotT = 0;
           p.angle = p.breathAngle;
           breakVoidStealth(p);
+          revealFromBush(p); /* 브레스를 뿜으면 부쉬에서 드러난다 */
           shootBreath(i, p.breathAngle +
             (Math.random()*2-1) * BREATH_SPREAD);
           p.breathShotT = BREATH_INTERVAL * atkIntervalMultFor(p);
@@ -5383,6 +5473,7 @@ function stepSim(dt){
     }
     sim.scraps = keptScraps;
   }
+  updateBushStealth(dt); /* 부쉬 은신: 이동·공격이 끝난 뒤 판정한다 */
   if (stepVoidChain(dt)) return;
   stepClones(dt);
   if (stepGrassFields(dt)) return;
@@ -6416,7 +6507,7 @@ function spawnRing(x,y,color,maxR,life,width){
 }
 function spawnFloater(x,y,text,color,size,power){
   /* 플레이 중 글자는 상태이상·코인·아이템 알림만 남긴다 */
-  if (!/(기절!|화상!|속박!|독!|점화!)$/.test(String(text).trim()) &&
+  if (!/(기절!|화상!|속박!|독!|점화!|점멸!|은신!)$/.test(String(text).trim()) &&
       !/코인|태초의|물약|타워|분신|사슬/.test(String(text))) return;
   var upOff = mode === "guest" ? 34 : -34; /* 게스트는 월드 아래가 화면 위 */
   floaters.push({ x:x+(Math.random()-0.5)*16, y:y+upOff, text:text, color:color,
@@ -6443,6 +6534,14 @@ function spawnImpactFlash(x,y,color,r,angle,power){
                        power:fxPower, life:0.11, maxLife:0.11,
                        seed:Math.random()*Math.PI });
   if (impactFlashes.length > 7) impactFlashes.splice(0, impactFlashes.length-7);
+}
+/* 점멸 빛 폭발: 출발지와 도착지에 노란 빛이 촥 터져 상대도
+   어디서 사라져 어디에 나타났는지 한눈에 알아본다. 도착 쪽이 더 크다 */
+function spawnFlashBurst(x, y, big){
+  flashBursts.push({ x:x, y:y, r:big ? 108 : 88,
+                     life:0.62, maxLife:0.62,
+                     seed:Math.random()*Math.PI });
+  if (flashBursts.length > 6) flashBursts.splice(0, flashBursts.length-6);
 }
 /* 저격 궤적 종료: 실제 명중 지점에서 끊고 그 뒤로는 이어지지 않게 한다 */
 function endTracer(owner, kind, x, y){
@@ -8131,7 +8230,10 @@ function handleEvent(ev){
                    "#c4b5fd", 17);
     }
   } else if (ev.t === "flash"){
-    /* 출발·도착 지점에 금빛 섬광과 링, 사이를 잇는 잔상 */
+    /* 출발·도착 지점에 노란 빛이 촥 터지고, 금빛 입자와 링,
+       사이를 잇는 잔상이 남는다 (상대 화면에서도 똑같이 보인다) */
+    spawnFlashBurst(ev.x, ev.y, false);
+    spawnFlashBurst(ev.toX, ev.toY, true);
     spawnParticles(ev.x, ev.y, "#f5d78a", 16, 280, 0.45, 4.6, "spark");
     spawnParticles(ev.x, ev.y, "#ffffff", 10, 190, 0.4, 4, "glow");
     spawnRing(ev.x, ev.y, "rgba(245,215,138,.95)", 62, 0.42, 5);
@@ -8196,6 +8298,13 @@ function handleEvent(ev){
     spawnRing(ev.x, ev.y, gmEl.color, 92, 0.55, 6);
     spawnFloater(ev.x, ev.y - 18, gmName, gmEl.light, 26);
     shake = Math.max(shake, ev.who === myIndex ? 4 : 6);
+  } else if (ev.t === "bushEnter"){
+    /* 부쉬에 들어가 잎이 바스락거린다. 잎 입자는 양쪽 화면 모두
+       보이지만(부쉬 위치는 공개 정보), 글자는 본인 화면에만 뜬다 */
+    spawnParticles(ev.x, ev.y, "#4ade80", 15, 170, 0.55, 4.4, "leaf");
+    spawnParticles(ev.x, ev.y, "#bbf7d0", 7, 120, 0.5, 3.6, "glow");
+    if (ev.who === myIndex)
+      spawnFloater(ev.x, ev.y - 14, "🌿 부쉬 은신!", "#bbf7d0", 21);
   } else if (ev.t === "beachStealth"){
     /* 풀밭에 들어가 잎그늘에 숨어든다 (글자는 본인 화면에만) */
     spawnParticles(ev.x, ev.y, "#4ade80", 16, 200, 0.6, 4.4, "leaf");
@@ -8500,7 +8609,7 @@ function snapshotData(){
               Math.round((p.chainT || 0)*100)/100, p.chainBy === undefined ? -1 : p.chainBy,
               p.voidCloneUsed?1:0,
               Math.round((p.voidStealthT || 0)*100)/100,
-              p.breathEmpty?1:0];
+              p.breathEmpty?1:0, p.bushHidden?1:0];
     }),
     b: sim.bullets.map(function(b){ return [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.owner, b.pierce?1:0, b.big?1:0,
                                              b.kind === "orbCharge" ? 3 : (b.kind === "orbBig" ? 2 : (b.kind === "orb" ? 1
@@ -8624,6 +8733,7 @@ function applySnapshot(snap){
     p.voidCloneUsed = !!a[86];
     p.voidStealthT = a[87] || 0;
     p.breathEmpty = !!a[88];
+    p.bushHidden = !!a[89]; /* 부쉬 은신 동기화 (상대 화면에서 숨김) */
     p.burnT = a[44] || 0; p.rootT = a[45] || 0; p.castDist = a[46] || 0;
     p.divineShield = a[29] || 0;
     p.airT = a[17] || 0; p.airDur = a[18] || 0;
@@ -12147,8 +12257,8 @@ function drawVoidChains(positions){
 }
 function drawPlayer(i, pos, isMe, clone){
   var p = sim.players[i];
-  /* 환술 은신 중인 본체는 상대 화면에 전혀 보이지 않는다 */
-  if (!clone && p && (p.voidStealthT || 0) > 0 && !isMe &&
+  /* 환술 은신·부쉬 은신 중인 상대는 상대 화면에 전혀 보이지 않는다 */
+  if (!clone && p && ((p.voidStealthT || 0) > 0 || p.bushHidden) && !isMe &&
       mode !== "lobby") return;
   var pr = playerRadius(p);
   ctx.save();
@@ -12695,31 +12805,33 @@ function drawPlayer(i, pos, isMe, clone){
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
   }
   if (p.charging){
-    /* 흑마법 폭발 홀드 충전: 누르는 동안 점점 커지는 보라 구체와 궤적 예고선.
-       양쪽 화면 모두 보여서 상대도 피할 수 있다 */
+    /* 흑마법 폭발 홀드 충전: 누르는 동안 점점 커지는 보라 구체는
+       양쪽 화면 모두 보이지만, 궤적 조준선은 내 화면에만 그린다 */
     var chProg = orbChargeFrac(p);
     var chPulse = 0.5 + 0.5*Math.sin(nowMs()/60);
     var chA = p.chargeAngle;
-    var chFoe = sim.players[1-i];
-    var chLen = rayBlockDist(i, pos.x, pos.y, chA, 300, {
-      pad:orbChargeStats(chProg).r, hitPad:orbChargeStats(chProg).r,
-      blockPlayer:true, playerX:chFoe.x, playerY:chFoe.y,
-      playerR:playerRadius(chFoe),
-      playerAlive:chFoe.alive && (i !== myIndex || chFoe.stealthT <= 0) });
-    ctx.strokeStyle = "rgba(232,121,249,"+(0.35+0.45*chProg)+")";
-    ctx.lineWidth = orbChargeStats(chProg).r*1.7; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(chA)*(pr+10), Math.sin(chA)*(pr+10));
-    ctx.lineTo(Math.cos(chA)*chLen, Math.sin(chA)*chLen);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,"+(0.55+0.4*chProg)+")";
-    ctx.lineWidth = 3;
-    ctx.setLineDash([12,9]); ctx.lineDashOffset = -nowMs()/12;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(chA)*(pr+10), Math.sin(chA)*(pr+10));
-    ctx.lineTo(Math.cos(chA)*chLen, Math.sin(chA)*chLen);
-    ctx.stroke();
-    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    if (isMe){
+      var chFoe = sim.players[1-i];
+      var chLen = rayBlockDist(i, pos.x, pos.y, chA, 300, {
+        pad:orbChargeStats(chProg).r, hitPad:orbChargeStats(chProg).r,
+        blockPlayer:true, playerX:chFoe.x, playerY:chFoe.y,
+        playerR:playerRadius(chFoe),
+        playerAlive:chFoe.alive && chFoe.stealthT <= 0 });
+      ctx.strokeStyle = "rgba(232,121,249,"+(0.35+0.45*chProg)+")";
+      ctx.lineWidth = orbChargeStats(chProg).r*1.7; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(chA)*(pr+10), Math.sin(chA)*(pr+10));
+      ctx.lineTo(Math.cos(chA)*chLen, Math.sin(chA)*chLen);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,"+(0.55+0.4*chProg)+")";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12,9]); ctx.lineDashOffset = -nowMs()/12;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(chA)*(pr+10), Math.sin(chA)*(pr+10));
+      ctx.lineTo(Math.cos(chA)*chLen, Math.sin(chA)*chLen);
+      ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    }
     var orbCr = orbChargeStats(chProg).r + (chProg >= 1 ? 3.5*chPulse : 1.2*chPulse);
     var orbCx = Math.cos(chA)*(pr+orbCr+6), orbCy = Math.sin(chA)*(pr+orbCr+6);
     ctx.fillStyle = "rgba(168,85,247,.35)";
@@ -13269,7 +13381,7 @@ function roundRect(x,y,w,h,r){
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
 /* 아레나 장식: 잔디·돌은 고정 배치라 프레임마다 흔들리지 않는다 */
-var GRASS_TUFTS = [], FIELD_STONES = [];
+var GRASS_TUFTS = [], FIELD_STONES = [], GRASS_PATCHES = [], FIELD_FLOWERS = [];
 (function(){
   var seed = 987654321;
   function rnd(){ seed = (seed*1103515245 + 12345) % 2147483648; return seed/2147483648; }
@@ -13280,18 +13392,94 @@ var GRASS_TUFTS = [], FIELD_STONES = [];
   for (i=0;i<84;i++) FIELD_STONES.push({
     x:WALL+20+rnd()*(W-WALL*2-40), y:WALL+20+rnd()*(H-WALL*2-40),
     r:3+rnd()*6 });
+  /* 잔디 얼룩: 밝고 어두운 덩어리로 바닥 질감을 만든다 */
+  for (i=0;i<130;i++) GRASS_PATCHES.push({
+    x:WALL+30+rnd()*(W-WALL*2-60), y:WALL+30+rnd()*(H-WALL*2-60),
+    rx:34+rnd()*72, ry:18+rnd()*34, a:rnd()*Math.PI, light:rnd() > 0.5 });
+  var flowerCols = ["#fbcfe8", "#fde68a", "#c4b5fd", "#fda4af", "#ffffff"];
+  for (i=0;i<150;i++) FIELD_FLOWERS.push({
+    x:WALL+24+rnd()*(W-WALL*2-48), y:WALL+24+rnd()*(H-WALL*2-48),
+    r:2.2+rnd()*2.4, c:flowerCols[i % flowerCols.length] });
 })();
-function drawBush(x, y, scale){
-  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-  var blobs = [[0,0,30],[-26,8,22],[26,8,22],[-13,-14,20],[15,-13,19],[0,16,24]];
-  for (var i=0;i<blobs.length;i++){
-    ctx.fillStyle = i%2 ? "rgba(20,83,45,.92)" : "rgba(27,104,56,.92)";
-    ctx.beginPath(); ctx.arc(blobs[i][0], blobs[i][1], blobs[i][2], 0, Math.PI*2); ctx.fill();
+function bushHash(n){
+  var x = Math.sin(n)*43758.5453;
+  return x - Math.floor(x);
+}
+/* 부쉬 지대: 어두운 흙바닥 위에 잎 덩어리가 빽빽하게 겹친 수풀.
+   경계 타원이 은신 범위를 그대로 알려준다 */
+function drawBushZone(z, idx){
+  ctx.save(); ctx.translate(z.x, z.y);
+  /* 그림자와 흙바닥 */
+  ctx.fillStyle = "rgba(2,10,5,.42)";
+  ctx.beginPath(); ctx.ellipse(4, 8, z.rx+7, z.ry+7, 0, 0, Math.PI*2); ctx.fill();
+  var soil = ctx.createRadialGradient(0,0,8,0,0,Math.max(z.rx,z.ry));
+  soil.addColorStop(0, "#14532d"); soil.addColorStop(0.72, "#0f3d22");
+  soil.addColorStop(1, "#0a2e19");
+  ctx.fillStyle = soil;
+  ctx.beginPath(); ctx.ellipse(0, 0, z.rx, z.ry, 0, 0, Math.PI*2); ctx.fill();
+  /* 잎 덩어리: 안쪽일수록 밝고 가장자리는 어둡다 */
+  var sway = Math.sin(nowMs()/720 + idx*1.7)*2.2;
+  for (var k=0;k<30;k++){
+    var ka = bushHash(idx*91.7 + k*17.31)*Math.PI*2;
+    var kd = Math.sqrt(bushHash(idx*57.3 + k*29.77))*0.84;
+    var kx = Math.cos(ka)*z.rx*kd + sway*kd;
+    var ky = Math.sin(ka)*z.ry*kd;
+    var kr = (15 + bushHash(idx*31.9 + k*43.13)*17) * (z.rx/76);
+    ctx.fillStyle = kd < 0.45 ? "rgba(34,139,74,.96)"
+      : (k%2 ? "rgba(22,101,52,.96)" : "rgba(27,120,60,.96)");
+    ctx.beginPath(); ctx.arc(kx, ky, kr, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "rgba(134,239,172,.28)";
+    ctx.beginPath();
+    ctx.ellipse(kx-kr*0.3, ky-kr*0.42, kr*0.42, kr*0.24, -0.5, 0, Math.PI*2);
+    ctx.fill();
   }
-  ctx.fillStyle = "rgba(74,222,128,.35)";
-  [[-16,-12],[8,-20],[22,2],[-4,8]].forEach(function(pt){
-    ctx.beginPath(); ctx.arc(pt[0], pt[1], 6, 0, Math.PI*2); ctx.fill();
-  });
+  /* 잎맥 가닥 */
+  ctx.strokeStyle = "rgba(187,247,208,.4)"; ctx.lineWidth = 2; ctx.lineCap = "round";
+  ctx.beginPath();
+  for (var li=0;li<22;li++){
+    var la = bushHash(idx*71.3 + li*23.9)*Math.PI*2;
+    var ld = Math.sqrt(bushHash(idx*41.7 + li*37.1))*0.88;
+    var lx = Math.cos(la)*z.rx*ld, ly = Math.sin(la)*z.ry*ld;
+    var ls = Math.sin(nowMs()/480 + li*1.9 + idx)*2.4;
+    ctx.moveTo(lx, ly+6);
+    ctx.quadraticCurveTo(lx+ls*0.4, ly-4, lx+ls, ly-11);
+  }
+  ctx.stroke();
+  /* 꽃송이 */
+  for (var fi=0;fi<7;fi++){
+    var fa = bushHash(idx*113.5 + fi*51.7)*Math.PI*2;
+    var fd = Math.sqrt(bushHash(idx*67.9 + fi*19.3))*0.78;
+    ctx.fillStyle = fi%2 ? "#fbcfe8" : "#fde68a";
+    ctx.beginPath();
+    ctx.arc(Math.cos(fa)*z.rx*fd, Math.sin(fa)*z.ry*fd, 3.1, 0, Math.PI*2);
+    ctx.fill();
+  }
+  /* 은신 범위 경계 */
+  ctx.strokeStyle = "rgba(134,239,172,.42)"; ctx.lineWidth = 3;
+  ctx.setLineDash([13,10]); ctx.lineDashOffset = -nowMs()/22;
+  ctx.beginPath(); ctx.ellipse(0, 0, z.rx, z.ry, 0, 0, Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  ctx.restore();
+}
+/* 부쉬 캐노피: 캐릭터 위에 반투명 잎을 얹어 수풀 속에 들어간
+   깊이감을 준다. 본인은 잎 사이로 비쳐 보인다 */
+function drawBushCanopy(z, idx){
+  ctx.save(); ctx.translate(z.x, z.y);
+  ctx.globalAlpha = 0.52;
+  var sway = Math.sin(nowMs()/640 + idx*2.1)*3;
+  for (var k=0;k<16;k++){
+    var ka = (k/16)*Math.PI*2 + bushHash(idx*83.1 + k*13.7)*0.5;
+    var kd = 0.55 + bushHash(idx*47.9 + k*27.3)*0.42;
+    var kx = Math.cos(ka)*z.rx*kd + sway;
+    var ky = Math.sin(ka)*z.ry*kd - 7;
+    var kr = (14 + bushHash(idx*29.3 + k*39.7)*15) * (z.rx/76);
+    ctx.fillStyle = k%2 ? "rgba(27,120,60,.95)" : "rgba(34,150,80,.95)";
+    ctx.beginPath(); ctx.arc(kx, ky, kr, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "rgba(187,247,208,.35)";
+    ctx.beginPath();
+    ctx.ellipse(kx-kr*0.3, ky-kr*0.45, kr*0.4, kr*0.22, -0.5, 0, Math.PI*2);
+    ctx.fill();
+  }
   ctx.restore();
 }
 function drawObstacleStone(ob, idx){
@@ -14000,10 +14188,10 @@ function drawFlashPreview(positions){
   ctx.restore();
   ctx.restore();
 }
-/* 시전 준비 동작 예고: 발동 전에 실제 범위·착지 위치를 양쪽 화면에 보여줘
-   무슨 스킬이 어디로 오는지 보고 피할 수 있게 한다.
-   내 스킬은 금색, 상대 스킬은 빨강으로 구분하고, 준비가 차오를수록 진해진다.
-   레이 충전 궤적은 drawPlayer가 이미 그리므로 여기서는 건너뛴다. */
+/* 시전 준비 동작 예고: 내 스킬은 발동 전에 실제 범위·착지 위치를
+   금색으로 보여준다. 상대 스킬의 조준선·목표 위치 표시는 내 화면에
+   그리지 않는다(방향이 없는 몸 둘레 예고 링만 빨강으로 남는다).
+   레이 충전 궤적은 drawPlayer가 내 화면에만 그리므로 여기서는 건너뛴다. */
 function drawCastTelegraphs(positions){
   if (mode === "lobby" || sim.phase !== "playing") return;
   var upSign = mode === "guest" ? 1 : -1;
@@ -14012,6 +14200,14 @@ function drawCastTelegraphs(positions){
     if (!cp.alive || cp.castT <= 0 || cp.castFired || !cp.castKind) continue;
     if (cp.castKind === "chargeOrb") continue;
     if (cp.stealthT > 0 && ci !== myIndex) continue;
+    /* 상대 스킬 조준선·목표 표시는 숨긴다. 부채꼴·일자 밴드·목표
+       링/X처럼 방향이나 착지 위치를 알려주는 표시는 내 스킬만 그린다 */
+    if (ci !== myIndex &&
+        (cp.castKind === "bigswing" || cp.castKind === "triple" ||
+         cp.castKind === "slam" || cp.castKind === "divine" ||
+         cp.castKind === "bigBugSummon" || cp.castKind === "voidChain" ||
+         (cp.castKind === "axeStrike" && (cp.axeStage || 0) === 1)))
+      continue;
     var windup = cp.castWindup || 0.2;
     var prog = clamp(1 - cp.castFireT/windup, 0, 1);
     var col = ci === myIndex ? "245,197,66" : "248,113,113";
@@ -14672,10 +14868,42 @@ function render(dt){
     if (stn.x < LANE_X+14 || stn.x > LANE_X+LANE_W-14) continue;
     ctx.beginPath(); ctx.ellipse(stn.x, stn.y, stn.r, stn.r*0.62, 0, 0, Math.PI*2); ctx.fill();
   }
-  /* 수풀 */
-  for (var bui=0;bui<BUSHES.length;bui++)
-    if (inView(BUSHES[bui].x, BUSHES[bui].y, 70))
-      drawBush(BUSHES[bui].x, BUSHES[bui].y, BUSHES[bui].s);
+  /* 잔디 얼룩과 꽃: 라인·알코브 바닥에만 깔아 질감을 만든다 */
+  for (var gpi=0;gpi<GRASS_PATCHES.length;gpi++){
+    var gp = GRASS_PATCHES[gpi];
+    if (!inView(gp.x, gp.y, 120)) continue;
+    if (gp.x < ALCOVE_L-10 || gp.x > ALCOVE_R+10) continue;
+    ctx.fillStyle = gp.light ? "rgba(74,222,128,.07)" : "rgba(2,20,10,.16)";
+    ctx.beginPath(); ctx.ellipse(gp.x, gp.y, gp.rx, gp.ry, gp.a, 0, Math.PI*2);
+    ctx.fill();
+  }
+  for (var ffi=0;ffi<FIELD_FLOWERS.length;ffi++){
+    var ff = FIELD_FLOWERS[ffi];
+    if (!inView(ff.x, ff.y, 24)) continue;
+    if (ff.x < LANE_X+10 || ff.x > LANE_X+LANE_W-10) continue;
+    ctx.fillStyle = ff.c; ctx.globalAlpha = 0.75;
+    ctx.beginPath(); ctx.arc(ff.x, ff.y, ff.r, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  /* 라인 양옆 조약돌 경계 */
+  for (var cby=Math.max(WALL+24, Math.floor(viewT/46)*46);
+       cby<H-WALL-10 && cby<viewB+46; cby+=46){
+    [LANE_X+9, LANE_X+LANE_W-9].forEach(function(cbx, sideIdx){
+      var cbOff = ((cby/46 + sideIdx) % 2) ? 5 : -5;
+      ctx.fillStyle = "rgba(148,163,184,.5)";
+      ctx.beginPath();
+      ctx.ellipse(cbx+cbOff*0.4, cby, 9, 6.5, cbOff*0.05, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(226,232,240,.28)";
+      ctx.beginPath();
+      ctx.ellipse(cbx+cbOff*0.4-2.5, cby-2, 4, 2.6, 0, 0, Math.PI*2);
+      ctx.fill();
+    });
+  }
+  /* 부쉬 지대 (은신 범위) */
+  for (var bui=0;bui<BUSH_ZONES.length;bui++)
+    if (inView(BUSH_ZONES[bui].x, BUSH_ZONES[bui].y, 130))
+      drawBushZone(BUSH_ZONES[bui], bui);
   /* 진영 광장 */
   for (var s=0;s<2;s++){
     if (!inView(SPAWNS[s].x, SPAWNS[s].y, 190)) continue;
@@ -14694,9 +14922,23 @@ function render(dt){
       ctx.stroke();
     }
   }
-  /* 중앙 금색 룬 원 */
-  ctx.strokeStyle = "rgba(232,196,118,.4)"; ctx.lineWidth = 2.5;
+  /* 중앙 금색 룬 원: 천천히 도는 점선 링과 룬 마름모 */
+  ctx.strokeStyle = "rgba(232,196,118,.42)"; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(W/2, H/2, 112, 0, Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = "rgba(232,196,118,.3)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(W/2, H/2, 92, 0, Math.PI*2); ctx.stroke();
+  ctx.save(); ctx.translate(W/2, H/2); ctx.rotate(nowMs()/9000);
+  ctx.strokeStyle = "rgba(245,215,138,.55)"; ctx.lineWidth = 3;
+  ctx.setLineDash([16,14]); ctx.lineDashOffset = -nowMs()/30;
+  ctx.beginPath(); ctx.arc(0, 0, 102, 0, Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  ctx.fillStyle = "rgba(232,196,118,.65)";
+  for (var rdi2=0;rdi2<8;rdi2++){
+    var rda = rdi2*Math.PI/4;
+    ctx.save(); ctx.translate(Math.cos(rda)*102, Math.sin(rda)*102);
+    ctx.rotate(rda + Math.PI/4); ctx.fillRect(-4.5,-4.5,9,9); ctx.restore();
+  }
+  ctx.restore();
   /* 외벽 석조 프레임 + 금색 장식 */
   ctx.strokeStyle = "#33465f"; ctx.lineWidth = 12;
   ctx.strokeRect(WALL-6, WALL-6, W-WALL*2+12, H-WALL*2+12);
@@ -14831,8 +15073,8 @@ function render(dt){
   drawCastTelegraphs(positions);
   /* 제티 대폭발 범위 예고 (고철 6~7개) */
   drawJettyMegaTelegraphs(positions);
-  /* 상대 조준선은 내 화면에 그리지 않는다. 내 기본 공격·스킬 조준선과
-     범위·시전 예고 표시는 그대로 유지한다 */
+  /* 상대 기본 공격·스킬 조준선은 내 화면에 그리지 않는다.
+     내 조준선과 상대 몸 둘레 시전 예고 링은 그대로 유지한다 */
   /* 앵콜 저격 궤적선: 발사 직후 맵을 가로지르는 밝은 선이 남는다 */
   for (var tri=tracers.length-1; tri>=0; tri--){
     var trc = tracers[tri];
@@ -15785,6 +16027,24 @@ function render(dt){
   /* 플레이어: 상대 먼저, 나 나중 */
   drawPlayer(1-myIndex, positions[1-myIndex], false);
   drawPlayer(myIndex, positions[myIndex], true);
+  /* 부쉬 캐노피를 캐릭터 위에 얹고, 내가 숨어 있으면 초록 링으로 알린다 */
+  if (mode !== "lobby"){
+    for (var bci=0;bci<BUSH_ZONES.length;bci++)
+      if (inView(BUSH_ZONES[bci].x, BUSH_ZONES[bci].y, 130))
+        drawBushCanopy(BUSH_ZONES[bci], bci);
+    var myPosBush = positions[myIndex];
+    if (me.alive && me.stealthT > 0 && bushAt(myPosBush.x, myPosBush.y)){
+      var bushPulse = 0.5 + 0.5*Math.sin(nowMs()/160);
+      ctx.strokeStyle = "rgba(74,222,128,"+(0.65+0.35*bushPulse)+")";
+      ctx.lineWidth = 3.5; ctx.lineCap = "round";
+      ctx.setLineDash([9,7]); ctx.lineDashOffset = -nowMs()/14;
+      ctx.beginPath();
+      ctx.arc(myPosBush.x, myPosBush.y, playerRadius(me)+13+3*bushPulse,
+              0, Math.PI*2);
+      ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    }
+  }
   /* 명중 섬광: 흰 중심에서 방향성 가시가 번쩍인다 */
   for (var ifi=impactFlashes.length-1; ifi>=0; ifi--){
     var imf = impactFlashes[ifi];
@@ -15829,6 +16089,75 @@ function render(dt){
     }
     ctx.fillStyle = "#ffffff";
     ctx.beginPath(); ctx.arc(0, 0, Math.max(2, imR*0.15*imA), 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  /* 점멸 빛 폭발: 플레이어 위에 그려 출발·도착이 확실히 보인다.
+     노란 중심 섬광 + 빛기둥 + 퍼지는 이중 링 + 방사 가시 */
+  for (var fbi=flashBursts.length-1; fbi>=0; fbi--){
+    var fb = flashBursts[fbi];
+    fb.life -= fxDt;
+    if (fb.life <= 0){ flashBursts.splice(fbi,1); continue; }
+    var fbProg = clamp(1 - fb.life/fb.maxLife, 0, 1);
+    var fbEase = 1 - Math.pow(1-fbProg, 3);
+    var fbAlpha = 0.95*(1 - fbProg*0.82);
+    var fbUp = mode === "guest" ? 1 : -1;
+    ctx.save();
+    ctx.translate(fb.x, fb.y);
+    ctx.globalCompositeOperation = "lighter";
+    /* 위로 솟는 빛기둥 */
+    var pillarH = 128*(0.55 + 0.45*fbEase);
+    var pillarW = 30*(1 - fbProg*0.55);
+    var pillarGrad = ctx.createLinearGradient(0, 0, 0, fbUp*pillarH);
+    pillarGrad.addColorStop(0, "rgba(254,240,138,"+(0.75*fbAlpha)+")");
+    pillarGrad.addColorStop(0.55, "rgba(250,204,21,"+(0.34*fbAlpha)+")");
+    pillarGrad.addColorStop(1, "rgba(250,204,21,0)");
+    ctx.fillStyle = pillarGrad;
+    ctx.beginPath();
+    ctx.moveTo(-pillarW/2, 0);
+    ctx.lineTo(0, fbUp*pillarH);
+    ctx.lineTo(pillarW/2, 0);
+    ctx.closePath(); ctx.fill();
+    /* 중심 섬광 */
+    var fbR = fb.r*(0.42 + 0.78*fbEase);
+    var fbGrad = ctx.createRadialGradient(0,0,1,0,0,fbR);
+    fbGrad.addColorStop(0, "rgba(255,255,255,"+(0.95*fbAlpha)+")");
+    fbGrad.addColorStop(0.32, "rgba(253,224,71,"+(0.82*fbAlpha)+")");
+    fbGrad.addColorStop(0.68, "rgba(245,158,11,"+(0.34*fbAlpha)+")");
+    fbGrad.addColorStop(1, "rgba(245,158,11,0)");
+    ctx.fillStyle = fbGrad;
+    ctx.beginPath(); ctx.arc(0, 0, fbR, 0, Math.PI*2); ctx.fill();
+    /* 방사 가시 */
+    ctx.strokeStyle = "rgba(253,224,71,"+fbAlpha+")";
+    ctx.lineCap = "round";
+    for (var fsi=0; fsi<8; fsi++){
+      var fsa = fb.seed + fbProg*0.4 + fsi*Math.PI/4;
+      var fsLen = fb.r*(0.55 + 0.8*fbEase)*(fsi%2 ? 0.66 : 1);
+      ctx.lineWidth = Math.max(1.6, 5.5*(1-fbProg));
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(fsa)*13, Math.sin(fsa)*13);
+      ctx.lineTo(Math.cos(fsa)*fsLen, Math.sin(fsa)*fsLen);
+      ctx.stroke();
+    }
+    /* 퍼지는 이중 링 */
+    ctx.strokeStyle = "rgba(254,240,138,"+fbAlpha+")";
+    ctx.lineWidth = Math.max(2, 8*(1-fbProg));
+    ctx.beginPath();
+    ctx.arc(0, 0, 16 + (fb.r-16)*fbEase, 0, Math.PI*2); ctx.stroke();
+    var fbProg2 = clamp((fbProg-0.16)/0.84, 0, 1);
+    if (fbProg2 > 0){
+      ctx.strokeStyle = "rgba(250,204,21,"+(0.8*fbAlpha)+")";
+      ctx.lineWidth = Math.max(1.6, 5.5*(1-fbProg2));
+      ctx.beginPath();
+      ctx.arc(0, 0, 12 + (fb.r*0.78-12)*(1-Math.pow(1-fbProg2,3)),
+              0, Math.PI*2);
+      ctx.stroke();
+    }
+    /* 흰 중심점 */
+    ctx.fillStyle = "rgba(255,255,255,"+fbAlpha+")";
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(3, 15*(1-fbProg*0.7)), 0, Math.PI*2);
     ctx.fill();
     ctx.restore();
   }
@@ -16733,9 +17062,11 @@ function skillInfo(key){
       desc:ZENON_GUARD_TIME + "초 동안 무적이 돼요. 대신 이동이 느려지고 기본 공격을 할 수 없어요.",
       stats:"무적 " + ZENON_GUARD_TIME + "초 | 쿨타임 " + SKILLS.guardStance.cd + "초" };
     case "abandonDefense": return {
-      desc:"보호막 " + ZENON_SHIELD_MAX + "을 갖고 시작해요. 보호막이 깨지는 순간 모든 갑주를 뭉쳐 거대한 검으로 변신해 " + ZENON_SWORD_TIME + "초간 싸우고, 방어 형태로 돌아온 뒤에는 잠시 후 보호막이 천천히 재생돼요.",
-      stats:"보호막 " + ZENON_SHIELD_MAX + " | 대검 형태 " + ZENON_SWORD_TIME +
-        "초 | 보호막 재생 " + ZENON_SHIELD_REGEN_RATE + "/초(" +
+      desc:"기본 보호막 " + ZENON_SHIELD_MAX + "을 갖고 시작해요. 체력이 최대 체력의 " + Math.round(ZENON_TRANSFORM_HP_FRAC*100) + "% 이하로 내려가면 모든 갑주를 뭉쳐 거대한 검으로 변신해 " + ZENON_SWORD_TIME + "초간 싸워요. 변신 중에는 최대 체력이 " + ZENON_SWORD_MAX_HP + "로 낮아지고, 끝나면 원래 최대 체력으로 돌아와요. 보호막은 잠시 맞지 않으면 천천히 재생돼요.",
+      stats:"보호막 " + ZENON_SHIELD_MAX + " | 변신 체력 " +
+        Math.round(ZENON_TRANSFORM_HP_FRAC*100) + "% 이하 | 대검 형태 " +
+        ZENON_SWORD_TIME + "초·최대 체력 " + ZENON_SWORD_MAX_HP +
+        " | 보호막 재생 " + ZENON_SHIELD_REGEN_RATE + "/초(" +
         ZENON_SHIELD_REGEN_DELAY + "초 뒤부터)" };
     case "atakanBasic": return {
       desc:"조준을 누르고 있으면 소화기처럼 공허의 숨결을 계속 발사하고 게이지가 줄어요. 손을 떼면 게이지가 다시 차고, 다 떨어지면 손을 떼기 전에는 쏠 수 없어요. 원거리 공격이라 기사·분신·적 타워에 막혀요.",
@@ -17233,7 +17564,7 @@ function requestRematch(){
   if (sim.phase !== "ended") return;
   if (mode === "bot"){
     loadouts[0] = myLoadout();
-    loadouts[1] = otherLoadout(myCharacter);
+    loadouts[1] = randomBotLoadout(myCharacter); /* 재대결마다 새 랜덤 상대 */
     startNextRoundOrSeries();
     return;
   }
@@ -17864,7 +18195,7 @@ function startBot(){
   lobbyError("");
   mode = "bot"; myIndex = 0; hostWaiting = false; guestWelcomed = false; guestWaiting = false; statusOverride = "";
   names = [myName("나"), "봇"];
-  loadouts = [myLoadout(), otherLoadout(myCharacter)];
+  loadouts = [myLoadout(), randomBotLoadout(myCharacter)];
   lastAim = -Math.PI/2;
   inputs[1] = {mx:0,my:0,aim:Math.PI/2,aimActive:false,fire:false,skill:false,spell:false};
   bot = { strafeDir:1, strafeTimer:0, aimErr:0, burst:0, pause:0.4, skillTimer:2.2,
