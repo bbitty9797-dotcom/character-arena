@@ -84,35 +84,48 @@
   #killDots .kdFoe i.on{ background:#f87171; border-color:#fecaca;
     box-shadow:0 0 7px rgba(248,113,113,.9); }
   #killDots .kdSep{ width:1px; height:12px; background:rgba(240,230,210,.45); }
-  /* 상점 버튼 + 장비창 3칸: 조작 버튼이 없는 왼쪽 위 구석, 소리 버튼
+  /* 코인 수 + 장비창 3칸: 조작 버튼이 없는 왼쪽 위 구석, 소리 버튼
      아래에 작고 반투명하게 세로로 쌓는다. 이동·조준 조이스틱과
      스킬·스펠 버튼(전부 아래쪽)을 전혀 가리지 않는다.
-     상점 버튼에 코인 개수를 함께 보여주고, 산 장비는 아래 3칸에
-     산 순서대로 아이콘이 들어간다. 살 수 있으면 금빛으로 빛난다. */
+     코인 수와 장비창은 살아 있을 때도 작게 보이지만, 상점 버튼은
+     죽어서 리스폰을 기다리는 동안에만 코인 옆에 나타난다(상점은
+     죽으면 자동으로 열리고, 직접 닫았을 때 다시 여는 용도다).
+     산 장비는 아래 3칸에 산 순서대로 아이콘이 들어간다. */
   #itemBar{ position:absolute; z-index:30; left:18px;
     top:calc(56px + env(safe-area-inset-top,0px));
     display:none; flex-direction:column; align-items:flex-start;
     gap:4px; pointer-events:none; }
   #stage.playing #itemBar{ display:flex; }
-  /* VS 연출 중에는 상점 버튼·장비창을 숨기고, 전투가 시작되면 다시 보인다 */
+  /* VS 연출 중에는 코인·장비창을 숨기고, 전투가 시작되면 다시 보인다 */
   #stage.playing.vs-active #itemBar{ display:none; }
   #shopBtn{ position:relative; flex:none; height:34px; min-height:34px;
     padding:0 8px 0 6px; border-radius:10px; pointer-events:auto;
-    touch-action:none; display:flex; align-items:center; gap:5px;
+    touch-action:none; display:none; align-items:center; gap:5px;
     background:linear-gradient(180deg,rgba(36,54,90,.48),rgba(16,29,51,.48));
     border:1.5px solid rgba(200,170,110,.55);
     backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 3px 10px rgba(0,0,0,.35);
     color:var(--ink); }
+  .itemTopRow{ display:flex; align-items:center; gap:4px; }
+  /* 코인 수는 살아 있을 때도 작게 보인다 (상점 버튼만 죽었을 때 나타난다) */
+  #coinBar{ flex:none; height:34px; padding:0 9px 0 6px; border-radius:10px;
+    display:flex; align-items:center; gap:4px; pointer-events:none;
+    background:linear-gradient(180deg,rgba(36,54,90,.48),rgba(16,29,51,.48));
+    border:1.5px solid rgba(200,170,110,.55);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 3px 10px rgba(0,0,0,.35); }
+  #coinBar svg{ width:17px; height:17px; flex:none;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+  #coinBar.canBuy{ border-color:rgba(245,215,138,.9);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 0 11px rgba(245,197,66,.5),
+      0 3px 10px rgba(0,0,0,.35); }
+  /* 상점 버튼은 죽어서 리스폰을 기다리는 동안에만 보인다 */
+  #itemBar.dead-waiting #shopBtn{ display:flex; }
   #shopBtn .shopBtnIcon{ width:21px; height:21px; flex:none; pointer-events:none;
     filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
   #shopBtn .shopBtnLabel{ font-size:12.5px; font-weight:900; letter-spacing:.01em;
     pointer-events:none; text-shadow:0 1px 3px rgba(0,0,0,.9); }
-  #shopBtn .coinPill{ display:flex; align-items:center; gap:3px; pointer-events:none;
-    padding:1px 6px 1px 3px; border-radius:99px;
-    background:rgba(2,6,16,.45); border:1px solid rgba(245,215,138,.45); }
-  #shopBtn .coinPill svg{ width:13px; height:13px; flex:none; }
-  #coinCount{ font-size:11.5px; font-weight:900; color:#f5d78a; line-height:1.15;
+  #coinCount{ font-size:13px; font-weight:900; color:#f5d78a; line-height:1.15;
     font-variant-numeric:tabular-nums; text-shadow:0 1px 3px rgba(0,0,0,.9); }
   #shopBtn.canBuy{ border-color:rgba(245,215,138,.9);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 0 11px rgba(245,197,66,.5),
@@ -124,7 +137,7 @@
   #shopBtn.canBuy #shopBadge{ display:block; }
   /* 장비 슬롯: 빈 칸은 움푹 들어간 어두운 칸, 차면 아이템 타일이 들어간다 */
   .equipSlots{ display:flex; gap:4px; pointer-events:none; }
-  /* 게임 화면 장비창은 상점 버튼 아래에 작게: 칸 25px, 아이콘 20px */
+  /* 게임 화면 장비창은 코인 아래에 작게: 칸 25px, 아이콘 20px */
   #itemBar .equipSlots{ gap:3px; }
   #itemBar .equipSlot{ width:25px; height:25px; border-radius:7px; }
   #itemBar .equipSlot svg{ width:20px; height:20px; }
@@ -155,7 +168,7 @@
   .tile-shield{ background:radial-gradient(circle at 32% 26%,#3d6db5,#16345e 72%); }
   .tile-boots{ background:radial-gradient(circle at 32% 26%,#1f9d7a,#0a4a3a 72%); }
   .tile-potion{ background:radial-gradient(circle at 32% 26%,#c23b4e,#5e1220 72%); }
-  /* ---------- 상점 창 (게임은 멈추지 않는다) ---------- */
+  /* ---------- 상점 창 (리스폰 대기 중에만 열리고, 게임은 멈추지 않는다) ---------- */
   #shopBackdrop{ position:absolute; inset:0; z-index:35; display:none;
     align-items:center; justify-content:center; padding:14px;
     background:rgba(4,8,18,.55); touch-action:none;
@@ -186,6 +199,22 @@
     background:rgba(255,255,255,.05); border:1px solid var(--line);
     touch-action:none; }
   #shopCloseBtn:hover{ color:var(--ink); border-color:#8a744a; }
+  /* 리스폰 카운트다운: 상점 맨 위에 남은 시간과 줄어드는 막대로 */
+  .shopRespawn{ display:flex; align-items:center; gap:10px; margin-top:11px;
+    padding:8px 11px; border-radius:13px;
+    background:rgba(2,6,16,.4); border:1px solid rgba(200,170,110,.3); }
+  #shopRespawnText{ flex:none; font-size:13.5px; font-weight:900;
+    color:#f5d78a; font-variant-numeric:tabular-nums; white-space:nowrap;
+    text-shadow:0 1px 3px rgba(0,0,0,.9); }
+  .shopRespawnBar{ flex:1; height:8px; border-radius:99px; overflow:hidden;
+    background:rgba(255,255,255,.1);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.6); }
+  #shopRespawnFill{ display:block; width:100%; height:100%;
+    border-radius:99px; transform-origin:left center;
+    background:linear-gradient(90deg,#b98f45,#f5c542); }
+  .shopRespawn.urgent #shopRespawnText{ color:#fca5a5; }
+  .shopRespawn.urgent #shopRespawnFill{
+    background:linear-gradient(90deg,#b91c1c,#f87171); }
   .shopEquipRow{ display:flex; align-items:center; gap:9px; margin-top:12px;
     padding:8px 11px; border-radius:13px;
     background:rgba(2,6,16,.4); border:1px solid rgba(200,170,110,.3); }
@@ -660,7 +689,7 @@
   #overlay.result.lose #ovTitle{ color:#f87171; }
   #overlay.final #ovTitle{ font-size:92px; }
   #overlay.final #ovDesc{ text-align:center; }
-  #respawnMsg{ position:absolute; left:50%; top:16%; transform:translateX(-50%); z-index:6; display:none;
+  #respawnMsg{ position:absolute; left:50%; top:16%; transform:translateX(-50%); z-index:31; display:none;
     background:rgba(13,24,48,.94); border:1px solid var(--gold); color:#f0e6d2; font-weight:700;
     font-size:15px; padding:8px 16px; border-radius:99px; pointer-events:none; white-space:nowrap; }
   /* 토스트는 오른쪽 아래 스킬 버튼보다 위에 떠서 가리지 않는다 */
@@ -692,7 +721,7 @@
        겹친다. 스킬은 조준 스틱(오른쪽 가운데) 바로 위쪽에 중심을
        맞춰 10px 간격으로 두고, 스펠은 그 왼쪽 옆에 그대로 붙는다. */
     #joyL{ left:26px; bottom:auto; top:50%; transform:translateY(-50%); }
-    /* 상점·장비창은 가로 화면에서도 왼쪽 위 구석 그대로 (스틱은 가운데) */
+    /* 코인·장비창은 가로 화면에서도 왼쪽 위 구석 그대로 (스틱은 가운데) */
     #joyR{ right:26px; bottom:auto; top:50%; transform:translateY(-50%); }
     #skillCol{ bottom:auto;
       top:calc(50% - var(--joy) / 2 - var(--skill) - 10px); }
@@ -882,13 +911,15 @@
       <button class="hudBtn" id="exitBtn" aria-label="게임 나가기" title="나가기" hidden>✕</button>
     </div>
 
-    <div id="itemBar" aria-label="상점과 장비창">
-      <button type="button" id="shopBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="상점 열기, 코인 0개">
-        <svg class="shopBtnIcon" aria-hidden="true"><use href="#icon-bag"/></svg>
-        <span class="shopBtnLabel">상점</span>
-        <span class="coinPill"><svg aria-hidden="true"><use href="#icon-coin"/></svg><span id="coinCount">0</span></span>
-        <span id="shopBadge" aria-hidden="true"></span>
-      </button>
+    <div id="itemBar" aria-label="코인과 장비창">
+      <div class="itemTopRow">
+        <div id="coinBar" aria-label="보유 코인 0개"><svg aria-hidden="true"><use href="#icon-coin"/></svg><span id="coinCount">0</span></div>
+        <button type="button" id="shopBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="상점 열기">
+          <svg class="shopBtnIcon" aria-hidden="true"><use href="#icon-bag"/></svg>
+          <span class="shopBtnLabel">상점</span>
+          <span id="shopBadge" aria-hidden="true"></span>
+        </button>
+      </div>
       <div class="equipSlots" id="equipSlots" role="img" aria-label="장비창 비어 있음">
         <div class="equipSlot" aria-hidden="true"></div>
         <div class="equipSlot" aria-hidden="true"></div>
@@ -902,6 +933,7 @@
           <div class="shopCoins" aria-label="보유 코인"><svg aria-hidden="true"><use href="#icon-coin"/></svg><span id="shopCoinCount">0</span></div>
           <button type="button" id="shopCloseBtn" aria-label="상점 닫기">✕</button>
         </div>
+        <div class="shopRespawn" id="shopRespawn"><span id="shopRespawnText">리스폰까지 5.0초</span><div class="shopRespawnBar" aria-hidden="true"><i id="shopRespawnFill"></i></div></div>
         <div class="shopEquipRow">
           <span class="shopEquipLabel">장비창</span>
           <div class="equipSlots" id="shopEquipSlots" aria-hidden="true">
@@ -912,7 +944,7 @@
           <span id="shopEquipCount">0/3</span>
         </div>
         <div class="shopList" id="shopList"></div>
-        <div class="shopFoot">장비는 최대 3개까지 장착해요 · 물약은 장비칸을 차지하지 않고 사면 바로 마셔요<br>상점을 열어둔 동안에도 게임은 계속 진행돼요</div>
+        <div class="shopFoot">죽어서 리스폰을 기다리는 동안에만 살 수 있어요 · 장비는 최대 3개까지 장착해요<br>리스폰되면 상점이 자동으로 닫혀요</div>
       </section>
     </div>
     <div id="foeItems" aria-label="상대 장비"></div>
@@ -972,7 +1004,7 @@
         <div class="note" id="roomInviteNote" hidden></div>
         <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
         <p style="margin:10px 0 0">넓은 다리 라인에서 <b>기사 웨이브</b>와 함께 대치해요 · 양옆 <b>성벽 뒤 엄폐 공간</b>에 숨을 수 있어요 · <b>타워</b>는 부술 수 없고 공격이 관통해요 · 중앙 <b>✚ 치료 키트</b>는 체력 +32</p>
-        <p style="margin:10px 0 0"><b>먼저 3킬</b>하면 승리해요 · 기사 <b>막타</b>를 치면 코인 1개, 왼쪽 위 <b>상점</b>에서 <b>코인 5개</b>로 태초의 검·방패·신발을 살 수 있어요. 장비는 <b>최대 3개</b>까지 장비창에 들어가고, 물약은 코인 1개로 사면 바로 체력이 +20 회복돼요. 적 기사 체력이 <b>아군 기사 한 방에 죽을 만큼</b> 낮아지면 머리 위에 금빛 표시가 떠요 — 아군이 먹기 전에 막타를 치세요!</p>
+        <p style="margin:10px 0 0"><b>먼저 3킬</b>하면 승리해요 · 기사 <b>막타</b>를 치면 코인 1개. 죽으면 <b>5초</b> 뒤 리스폰하는데, 그 동안 <b>상점</b>이 자동으로 열려요. <b>코인 5개</b>로 태초의 검·방패·신발을 살 수 있고, 장비는 <b>최대 3개</b>까지 장비창에 들어가요. 적 기사 체력이 <b>아군 기사 한 방에 죽을 만큼</b> 낮아지면 머리 위에 금빛 표시가 떠요 — 아군이 먹기 전에 막타를 치세요!</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
         <button class="big" id="botBtn">🤖 봇과 연습하기</button>
@@ -1042,7 +1074,7 @@
    라인에서 대치한다. 카메라는 내 캐릭터를 따라 움직인다. */
 var W = 920, H = 1800, WALL = 30; /* 타워 사거리는 260으로 짧다. 타워 뒤 모서리 쪽은 사거리 밖이라 숨을 수 있다 */
 var LANE_X = 205, LANE_W = 510; /* 다리 라인: x 205~715 (중앙에서 움직일 공간을 조금 넓혔다) */
-var PLAYER_R = 25, SPEED = 190, WIN_KILLS = 3, RESPAWN_TIME = 2.0; /* 기본 이동속도: 템포를 늦추려 221에서 190으로. 캐릭터별 speed 배율과 봇도 이 값을 공유한다 */
+var PLAYER_R = 25, SPEED = 190, WIN_KILLS = 3, RESPAWN_TIME = 5.0; /* 리스폰 5초: 죽은 동안 상점에서 아이템을 살 시간 */ /* 기본 이동속도: 템포를 늦추려 221에서 190으로. 캐릭터별 speed 배율과 봇도 이 값을 공유한다 */
 var KILL_HEAL_FRAC = 0.8, KILL_INVINCIBLE_TIME = 2.0; /* 처치 보상: 체력을 최대의 80%까지 회복(이상이면 그대로) + 2초 무적(prot) */
 /* 한 게임 안에서 먼저 3킬하면 최종 승리. 죽으면 리스폰해 같은 게임에서
    킬 스코어가 누적되고, 3킬을 먼저 달성하면 바로 승·패가 확정된다.
@@ -1410,11 +1442,12 @@ function otherLoadout(id){
 }
 function maxHpForChar(id){ return characterById(id).maxHp; }
 /* ---- 코인·아이템·상점 ----
-   기사(방패·석궁) 막타를 직접 친 캐릭터에게 코인 1개. 왼쪽 위
-   상점 버튼으로 상점을 열어 코인 5개로 장비 1개를 사고, 산 장비는
-   장비창 3칸에 산 순서대로 들어간다. 장비는 최대 3개까지만 장착할
-   수 있고(같은 장비를 겹쳐 사면 효과가 쌓인다), 3칸이 차면 더 살
-   수 없다. 물약은 장비칸을 차지하지 않는다.
+   기사(방패·석궁) 막타를 직접 친 캐릭터에게 코인 1개. 상점은
+   죽어서 리스폰(5초)을 기다리는 동안에만 열리고, 그때 코인 5개로
+   장비 1개를 사면 장비창 3칸에 산 순서대로 들어간다. 장비는 최대
+   3개까지만 장착할 수 있고(같은 장비를 겹쳐 사면 효과가 쌓인다),
+   3칸이 차면 더 살 수 없다. 살아 있을 때는 살 수 없다.
+   체력 회복 물약은 리스폰하면 풀피로 돌아와 쓸 곳이 없어 뺐다.
    한 판이 3킬까지 길어졌으니 한 개만 사도 체감되게 잡았다:
    검은 기본·스킬 직접 피해 +12%(기사·타워·소환수·지속 피해는 제외),
    방패는 최대 체력 +25(살 때 그만큼 회복)·방어력 +4%p(총 45% 상한),
@@ -1426,17 +1459,14 @@ var ITEMS = [
   { id:"sword",  name:"태초의 검",   short:"검",   icon:"sword",
     desc:"공격력 +12%", sub:"기본 공격과 스킬 피해가 강해져요" },
   { id:"shield", name:"태초의 방패", short:"방패", icon:"shield",
-    desc:"최대 체력 +25 · 방어력 +4%", sub:"살 때 체력도 그만큼 회복돼요" },
+    desc:"최대 체력 +25 · 방어력 +4%", sub:"리스폰하면 늘어난 체력까지 가득 차요" },
   { id:"boots",  name:"태초의 신발", short:"신발", icon:"boots",
     desc:"이동속도 +8% · 공격속도 +10%", sub:"더 빠르게 움직이고 때려요" }
 ];
 var SWORD_ATK_PER = 0.12;
 var SHIELD_HP_PER = 25, SHIELD_DEF_PER = 0.04, SHIELD_DEF_CAP = 0.45;
 var BOOTS_SPEED_PER = 0.08, BOOTS_ATK_SPEED_PER = 0.10;
-var POTION_COST = 1, POTION_HEAL = 20; /* 물약: 코인 1개, 사면 바로 체력 +20 (기본 공격 한 방쯤) */
-var POTION = { id:"potion", name:"체력 회복 물약", short:"물약", icon:"potion",
-               desc:"체력 +" + POTION_HEAL + " 회복",
-               sub:"장비칸을 차지하지 않고 사면 바로 마셔요" };
+var POTION_HEAL = 20; /* 옛 버전 상대의 물약 이벤트 표시용으로만 남긴다 */
 function equipTotal(p){
   return itemCount(p,0) + itemCount(p,1) + itemCount(p,2);
 }
@@ -2649,12 +2679,13 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
 }
 /* 아이템 구매 (호스트/봇 authoritative). 코인 5개로 1개, 같은 장비
    중복 구매 가능하지만 장비 총합이 3개(MAX_EQUIP)면 더 살 수 없다.
-   죽어 있어도 살 수 있고(방패 회복만 살아 있을 때), 판이 끝난 뒤에는
-   살 수 없다. 게스트는 {k:"buy"} 메시지로 호스트에게 요청한다 */
+   죽어서 리스폰을 기다리는 동안에만 살 수 있다(살아 있을 때, 판이
+   끝난 뒤에는 불가). 방패를 사면 늘어난 최대 체력까지 리스폰 때
+   가득 찬다. 게스트는 {k:"buy"} 메시지로 호스트에게 요청한다 */
 function buyItem(i, idx){
   var p = sim.players[i];
   if (!p || !ITEMS[idx]) return false;
-  if (sim.phase !== "playing" && sim.phase !== "countdown") return false;
+  if (sim.phase !== "playing" || p.alive) return false;
   if (equipTotal(p) >= MAX_EQUIP) return false; /* 장비창 3칸이 가득 참 */
   if ((p.coins | 0) < ITEM_COST) return false;
   p.coins -= ITEM_COST;
@@ -2662,26 +2693,8 @@ function buyItem(i, idx){
   if (!Array.isArray(p.itemOrder)) p.itemOrder = equipOrderFor(p);
   p.items[idx] = (p.items[idx] | 0) + 1;
   p.itemOrder.push(idx); /* 장비창 빈 칸에 산 순서대로 들어간다 */
-  if (idx === 1 && p.alive) /* 방패: 늘어난 최대 체력만큼 바로 회복 */
-    p.hp = Math.min(maxHpForPlayer(p), p.hp + SHIELD_HP_PER);
   pushEvent({t:"itemBuy", x:p.x, y:p.y, who:i, item:idx,
              count:p.items[idx], coins:p.coins});
-  return true;
-}
-/* 체력 회복 물약: 코인 1개, 사면 바로 체력 +20. 가득 찼거나 죽어
-   있으면 코인을 버리지 않게 살 수 없다 */
-function buyPotion(i){
-  var p = sim.players[i];
-  if (!p || !p.alive) return false;
-  if (sim.phase !== "playing" && sim.phase !== "countdown") return false;
-  if ((p.coins | 0) < POTION_COST) return false;
-  var missing = maxHpForPlayer(p) - p.hp;
-  if (missing < 1) return false;
-  p.coins -= POTION_COST;
-  var amt = Math.min(POTION_HEAL, missing);
-  p.hp += amt;
-  pushEvent({t:"potion", x:p.x, y:p.y, who:i,
-             amt:Math.round(amt), coins:p.coins});
   return true;
 }
 function foeMinionsOf(i){
@@ -4592,24 +4605,20 @@ function botInput(dt){
   inp.aimActive = true;
   inp.skillAimActive = false; inp.skillAim = inp.aim; inp.skillDist = tapSkillDist(me.char);
   inp.skillAuto = false;
-  /* 봇도 기사 막타 코인을 모아 산다. 코인이 차면 잠깐 뒤에 구매해
-     사람처럼 반응이 한 박자 늦고, 체력이 급하면 물약부터 마신다.
-     아이템은 체력이 절반 이하면 방패, 아니면 검 위주로 사되
-     세 번째 구매마다 신발을 섞는다 */
+  /* 봇도 죽어서 리스폰을 기다리는 동안에만 산다. 죽은 직후 잠깐
+     뒤에 구매해 사람처럼 반응이 한 박자 늦고, 검→방패→신발 순으로
+     번갈아 사서 장비창 3칸을 채운다 */
+  if (me.alive) bot.wasAlive = true;
+  else if (bot.wasAlive){
+    bot.wasAlive = false;
+    bot.buyTimer = 0.6 + Math.random()*0.8;
+  }
   bot.buyTimer = Math.max(0, (bot.buyTimer || 0) - dt);
-  if (sim.phase === "playing" && bot.buyTimer <= 0){
+  if (sim.phase === "playing" && !me.alive && bot.buyTimer <= 0){
     var botCoins = me.coins | 0;
-    var botHpFrac = me.hp / maxHpForPlayer(me);
-    var botBought = false;
-    if (me.alive && botCoins >= POTION_COST && botHpFrac < 0.32)
-      botBought = buyPotion(1); /* 급하면 아이템보다 물약 먼저 */
-    else if (botCoins >= ITEM_COST && equipTotal(me) < MAX_EQUIP){
-      var botTotal = itemCount(me,0) + itemCount(me,1) + itemCount(me,2);
-      var botPick = botHpFrac < 0.5 ? 1 : (botTotal % 3 === 2 ? 2 : 0);
-      botBought = buyItem(1, botPick);
-    } else if (me.alive && botCoins >= POTION_COST && botHpFrac < 0.45)
-      botBought = buyPotion(1);
-    if (botBought) bot.buyTimer = 0.7 + Math.random()*0.9;
+    if (botCoins >= ITEM_COST && equipTotal(me) < MAX_EQUIP &&
+        buyItem(1, equipTotal(me) % 3))
+      bot.buyTimer = 0.7 + Math.random()*0.9;
   }
   if (!me.alive || !foe.alive || sim.phase !== "playing"){
     inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
@@ -13018,18 +13027,29 @@ function render(dt){
 
 /* ---------------- HUD ---------------- */
 var statusOverride = "";
-/* 상점 + 장비창: 왼쪽 위 상점 버튼을 누르면 상점
-   창이 뜨고, 산 장비는 아래 장비창 3칸에 산 순서대로 들어간다.
+/* 상점 + 장비창: 상점은 죽어서 리스폰(5초)을 기다리는 동안에만
+   열린다. 죽으면 리스폰 카운트다운과 함께 자동으로 뜨고(죽는 연출을
+   잠깐 보여주려 0.8초 뒤에), 리스폰되면 자동으로 닫힌다. 죽은 동안
+   직접 닫으면 그 리스폰에는 다시 자동으로 열리지 않고, 왼쪽 위에
+   나타나는 상점 버튼으로 다시 열 수 있다. 살아 있을 때는 상점
+   버튼이 숨고 코인 수와 장비창 3칸만 작게 보인다.
    상점을 열어둔 동안에도 게임은 멈추지 않는다(시뮬레이션은 그대로
    돌고, 상점 창이 터치만 받아 조이스틱 입력과 섞이지 않는다).
    코인이 모자라거나 장비 3칸이 가득 차면 구매 버튼이 비활성화된다.
    상대 장비는 오른쪽 위 킬 점 아래 한 줄로만 보여준다. */
 var shopOpen = false;
+var shopWasDead = false; /* 직전 프레임에 리스폰 대기 중이었는지 */
+var shopAutoDone = false; /* 이번 죽음에서 자동 열림을 이미 했는지 */
+var shopDismissed = false; /* 이번 죽음에서 직접 닫았는지 */
+var SHOP_AUTO_DELAY = 0.8; /* 죽는 연출을 잠깐 본 뒤 상점이 뜬다 */
+function shopAvailable(){
+  return sim.phase === "playing" && !sim.players[myIndex].alive &&
+         $("stage").classList.contains("playing");
+}
 var SHOP_DEFS = [
   { idx:0, def:ITEMS[0], cost:ITEM_COST },
   { idx:1, def:ITEMS[1], cost:ITEM_COST },
-  { idx:2, def:ITEMS[2], cost:ITEM_COST },
-  { idx:3, def:POTION,   cost:POTION_COST }
+  { idx:2, def:ITEMS[2], cost:ITEM_COST }
 ];
 function itemIconSvg(def){
   return '<svg aria-hidden="true"><use href="#icon-' + def.icon + '"/></svg>';
@@ -13068,7 +13088,7 @@ var shopRowEls = [];
   });
 })();
 function openShop(){
-  if (shopOpen) return;
+  if (shopOpen || !shopAvailable()) return; /* 살아 있을 때는 열리지 않는다 */
   shopOpen = true;
   $("shopBackdrop").classList.add("show");
   $("shopBtn").setAttribute("aria-expanded", "true");
@@ -13078,8 +13098,12 @@ function openShop(){
 function closeShop(){
   if (!shopOpen) return;
   shopOpen = false;
+  /* 죽은 동안 직접 닫으면 이번 리스폰에는 다시 자동으로 열지 않는다
+     (리스폰·종료로 닫힐 때는 shopAvailable이 이미 거짓이라 해당 없음) */
+  if (shopAvailable()) shopDismissed = true;
   $("shopBackdrop").classList.remove("show");
   $("shopBtn").setAttribute("aria-expanded", "false");
+  itemBarCache = "";
 }
 $("shopBtn").addEventListener("click", function(){
   ensureAudio();
@@ -13127,30 +13151,64 @@ function fillEquipSlots(container, order){
   }
 }
 var itemBarCache = "";
+var shopCountdownTenth = -1;
+/* 리스폰 카운트다운 표시: 상점 안 남은 시간·막대와, 상점을 닫았을
+   때 화면 위 작은 알약. 매 프레임 불리므로 글자는 0.1초 단위로만 바꾼다 */
+function syncRespawnCountdown(me, deadWaiting){
+  $("itemBar").classList.toggle("dead-waiting", deadWaiting);
+  var left = deadWaiting ? Math.max(0, me.respawn || 0) : 0;
+  var tenth = Math.ceil(left*10)/10;
+  if (tenth !== shopCountdownTenth){
+    shopCountdownTenth = tenth;
+    var label = "리스폰까지 " + tenth.toFixed(1) + "초";
+    $("shopRespawnText").textContent = label;
+    $("respawnMsg").textContent = label;
+  }
+  if (deadWaiting){
+    $("shopRespawnFill").style.transform =
+      "scaleX(" + Math.round(clamp(left/RESPAWN_TIME, 0, 1)*1000)/1000 + ")";
+    $("shopRespawn").classList.toggle("urgent", left <= 1);
+  }
+  $("respawnMsg").style.display =
+    deadWaiting && !shopOpen ? "block" : "none";
+}
 function updateItemBar(){
   var me = sim.players[myIndex], foe = sim.players[1-myIndex];
-  if (sim.phase === "ended" && shopOpen) closeShop(); /* 결과 창을 가리지 않게 */
+  var deadWaiting = shopAvailable();
+  if (deadWaiting && !shopWasDead){
+    shopAutoDone = false; shopDismissed = false; /* 새로 죽었다 */
+  }
+  if (!deadWaiting && shopOpen) closeShop(); /* 리스폰·종료·일시정지 */
+  shopWasDead = deadWaiting;
+  if (deadWaiting && !shopOpen && !shopAutoDone && !shopDismissed &&
+      (me.respawn || 0) <= RESPAWN_TIME - SHOP_AUTO_DELAY){
+    shopAutoDone = true;
+    openShop(); /* 안에서 updateItemBar를 다시 불러 수치까지 갱신한다 */
+    return;
+  }
+  syncRespawnCountdown(me, deadWaiting);
   var coins = me.coins | 0;
   var counts = [itemCount(me,0), itemCount(me,1), itemCount(me,2)];
   var foeCounts = [itemCount(foe,0), itemCount(foe,1), itemCount(foe,2)];
   var order = equipOrderFor(me);
   var total = counts[0] + counts[1] + counts[2];
-  var canShop = sim.phase === "playing" || sim.phase === "countdown";
-  var hpFull = me.hp >= maxHpForPlayer(me) - 0.5;
-  var potionOk = canShop && me.alive && coins >= POTION_COST && !hpFull;
+  var canShop = deadWaiting;
   var equipOk = canShop && coins >= ITEM_COST && total < MAX_EQUIP;
   var key = coins + "|" + counts.join(",") + "|" + order.join(",") +
             "|" + foeCounts.join(",") + "|" + (canShop?1:0) +
-            "|" + (potionOk?1:0) + "|" + (me.alive?1:0) +
-            "|" + (hpFull?1:0);
+            "|" + (shopOpen?1:0);
   if (key === itemBarCache) return;
   itemBarCache = key;
   $("coinCount").textContent = String(coins);
   $("shopCoinCount").textContent = String(coins);
+  var coinBar = $("coinBar");
+  coinBar.classList.toggle("canBuy",
+    coins >= ITEM_COST && total < MAX_EQUIP);
+  coinBar.setAttribute("aria-label", "보유 코인 " + coins + "개");
   var shopBtn = $("shopBtn");
-  shopBtn.classList.toggle("canBuy", equipOk || potionOk);
+  shopBtn.classList.toggle("canBuy", equipOk);
   shopBtn.setAttribute("aria-label", "상점 " + (shopOpen ? "닫기" : "열기") +
-    ", 코인 " + coins + "개, 장비 " + total + "/" + MAX_EQUIP);
+    ", 장비 " + total + "/" + MAX_EQUIP);
   fillEquipSlots($("equipSlots"), order);
   fillEquipSlots($("shopEquipSlots"), order);
   if (total > prevEquipTotal){
@@ -13171,31 +13229,20 @@ function updateItemBar(){
   $("shopEquipCount").textContent = total + "/" + MAX_EQUIP +
     (total >= MAX_EQUIP ? " 가득 참" : "");
   shopRowEls.forEach(function(r){
-    var idx = r.entry.idx, ok, label;
-    if (idx === 3){ /* 물약: 장비칸을 차지하지 않는다 */
-      ok = potionOk;
-      label = ok ? "구매"
-        : !canShop ? "구매 불가"
-        : !me.alive ? "사망 중"
-        : hpFull ? "체력 가득"
-        : "코인 부족";
-      r.chip.className = "ownedChip";
-      r.chip.textContent = "";
-    } else {
-      ok = equipOk;
-      label = ok ? "구매"
-        : total >= MAX_EQUIP ? "장비 가득"
-        : !canShop ? "구매 불가"
-        : "코인 부족";
-      r.chip.className = "ownedChip" + (counts[idx] > 0 ? " show" : "");
-      r.chip.textContent = counts[idx] > 0 ? "보유 ×" + counts[idx] : "";
-    }
+    var idx = r.entry.idx;
+    var ok = equipOk;
+    var label = ok ? "구매"
+      : total >= MAX_EQUIP ? "장비 가득"
+      : !canShop ? "리스폰 대기 중만"
+      : "코인 부족";
+    r.chip.className = "ownedChip" + (counts[idx] > 0 ? " show" : "");
+    r.chip.textContent = counts[idx] > 0 ? "보유 ×" + counts[idx] : "";
     r.btn.disabled = !ok;
     r.label.textContent = label;
     r.row.classList.toggle("affordable", ok);
     r.btn.setAttribute("aria-label", r.entry.def.name + " 구매, 코인 " +
       r.entry.cost + "개, " + r.entry.def.desc +
-      (idx < 3 && counts[idx] > 0 ? ", 보유 " + counts[idx] + "개" : "") +
+      (counts[idx] > 0 ? ", 보유 " + counts[idx] + "개" : "") +
       (ok ? "" : ", " + label));
   });
   var foeTotal = foeCounts[0] + foeCounts[1] + foeCounts[2];
@@ -13210,15 +13257,15 @@ function updateItemBar(){
     }).filter(Boolean).join(", "));
   }
 }
-/* 구매 요청: 호스트·봇전은 바로 처리하고, 게스트는 호스트에게 보낸다.
-   장비 3개 상한은 buyItem(호스트)이 최종 판정한다 */
+/* 구매 요청: 죽어서 리스폰을 기다리는 동안에만. 호스트·봇전은 바로
+   처리하고, 게스트는 호스트에게 보낸다. 최종 판정은 buyItem(호스트) */
 function requestBuy(idx){
   ensureAudio();
+  if (!shopAvailable() || idx < 0 || idx > 2) return;
   if (mode === "guest"){
     if (conn && conn.open) conn.send({k:"buy", item:idx});
   } else if (mode === "host" || mode === "bot"){
-    if (idx === 3) buyPotion(myIndex);
-    else buyItem(myIndex, idx);
+    buyItem(myIndex, idx);
   }
   itemBarCache = ""; /* 코인·장비창을 다음 프레임에 바로 반영한다 */
 }
@@ -13238,10 +13285,9 @@ function updateHud(){
   updateSkillButton();
   updateSpellButton();
   updateVsIntro();
-  /* 플레이 중 글자 없음: 카운트다운 숫자·리스폰 문구는 표시하지 않는다
-     (VS 연출과 승패 배너만 남긴다) */
+  /* 플레이 중 글자는 최소로: 시작 카운트다운 숫자는 표시하지 않고,
+     리스폰 문구는 죽어 있는 동안에만 updateItemBar가 띄운다 */
   $("countdown").style.display = "none";
-  $("respawnMsg").style.display = "none";
 }
 
 var skillBtnCache = "";
@@ -13897,7 +13943,7 @@ function showVsIntro(){
   el.classList.remove("show", "leaving");
   void el.offsetWidth; /* 등장 애니메이션 다시 재생 */
   el.classList.add("show");
-  /* VS 연출 동안 상점 버튼·장비창 숨김 (전투 시작 때 hideVsIntro에서 해제) */
+  /* VS 연출 동안 코인·장비창 숨김 (전투 시작 때 hideVsIntro에서 해제) */
   $("stage").classList.add("vs-active");
   vsIntroActive = true;
   tone(196, 392, 0.28, "sawtooth", 0.045);
@@ -13908,7 +13954,7 @@ function showVsIntro(){
 function hideVsIntro(){
   var el = $("vsIntro");
   el.classList.remove("show", "leaving");
-  $("stage").classList.remove("vs-active"); /* 상점 버튼·장비창 다시 표시 */
+  $("stage").classList.remove("vs-active"); /* 코인·장비창 다시 표시 */
   vsIntroActive = false;
 }
 function updateVsIntro(){
@@ -14192,9 +14238,8 @@ function handleHostData(c, msg){
       if (msg.cx === 3){ inputs[1].mx = 0; inputs[1].my = 0; }
     }
   } else if (msg.k === "buy"){
-    /* 게스트 아이템·물약 구매 요청: 호스트가 코인을 검증해 처리한다 */
-    if (msg.item === 3) buyPotion(1);
-    else if (msg.item === 0 || msg.item === 1 || msg.item === 2)
+    /* 게스트 아이템 구매 요청: 호스트가 죽어 있는지·코인을 검증해 처리한다 */
+    if (msg.item === 0 || msg.item === 1 || msg.item === 2)
       buyItem(1, msg.item);
   } else if (msg.k === "skill"){
     if (sim.phase === "ended"){
