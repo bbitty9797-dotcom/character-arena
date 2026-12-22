@@ -543,9 +543,10 @@
     text-shadow:0 3px 16px rgba(200,170,110,.4); }
   /* ---------- 캐릭터·스킬 선택 ---------- */
   .charPicker{ display:flex; flex-direction:column; gap:8px; margin:12px 0 4px; }
-  /* 캐릭터 카드: 작은 초상·이름·칭호만, 두 줄 격자로 한눈에 고른다 */
-  /* 캐릭터 10명을 작은 카드 두 줄(5+5)로 한눈에 고른다 */
+  /* 캐릭터 카드: 작은 초상·이름·칭호만, 격자로 한눈에 고른다 */
+  /* 캐릭터 11명을 작은 카드 격자(5+5+1)로 고른다. 마지막 한 장은 가운데 둔다 */
   .charGrid{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .charGrid .charCard:last-child{ grid-column:3; }
   .charCard{ position:relative; min-height:0; min-width:0;
     display:flex; flex-direction:column; align-items:center; gap:0; text-align:center;
     padding:6px 2px 7px; border-radius:11px; color:#e2e8f0;
@@ -555,7 +556,7 @@
   .charCard:focus-visible{ outline:2px solid #c8aa6e; outline-offset:2px; }
   .charCard canvas{ width:36px; height:36px; }
   .charCard .cName{ font-size:12.5px; line-height:1.25; font-weight:800; color:#f8fafc; letter-spacing:-.01em; white-space:nowrap; }
-  .charCard .cTitle{ font-size:9.5px; line-height:1.3; font-weight:700; color:#c8aa6e; letter-spacing:-.02em; white-space:nowrap; }
+  .charCard .cTitle{ font-size:8.8px; line-height:1.3; font-weight:700; color:#c8aa6e; letter-spacing:-.04em; white-space:nowrap; }
   .charCard.selected{ border-color:#f5d78a;
     background:linear-gradient(180deg,#3d4f6e,#263650);
     box-shadow:inset 0 0 0 2.5px #e8c476, 0 0 18px rgba(232,196,118,.55); }
@@ -1120,21 +1121,24 @@ var SKILLS = {
   scrapCollect:{ name:"고철 수집·대폭발", short:"고철 수집·대폭발", icon:"🧲", cd:0 },
   encoreBasic:{ name:"저격총", short:"저격총", icon:"🎯", cd:0 },
   oneShot:{ name:"딱 한발", short:"딱 한발", icon:"💥", cd:13.8 },
-  eagleEye:{ name:"매의 눈", short:"전체 시야·거리 피해", icon:"👁", cd:0 }
+  killingIntent:{ name:"살의", short:"15% 미만 즉사", icon:"💀", cd:0 },
+  lejinBasic:{ name:"긴 창 찌르기", short:"창 찌르기", icon:"🔱", cd:0 },
+  bloodAwaken:{ name:"혈월 각성", short:"혈월 각성", icon:"🩸", cd:13 },
+  lifesteal:{ name:"피의 갈증", short:"50% 이하 흡혈", icon:"🦇", cd:0 }
 };
 /* 밸런스 (2026-12-22 템포 조정): 게임 템포를 확 늦췄다. 기본 이동속도
    221→190(캐릭터별 배율 유지), 기본 공격 간격·스킬 쿨타임 약 +15%,
    한 방 피해 약 +10%, 투사체 속도 약 -15%로 피할 시간을 벌었다.
    준비·후딜과 예고 시간도 약 +10% 늘려 멈춤 비율을 유지했다.
    중앙 라인 폭 510·타워 사거리 260(중심 거리 기준, 링과 동일)·
-   기본 공격 시 잠깐 멈춤을 기준으로 10명을 맞췄다.
+   기본 공격 시 잠깐 멈춤을 기준으로 11명을 맞췄다.
    근접은 붙으면 초당 피해가 높고 조준 방향 일자로 기사 대열을 함께 찌르는 대신
    접근해야 하고, 근접 기본 공격은 기사를 뚫어 뒤의 상대까지 함께 맞히며,
    원거리는 기사에게 막혀 웨이브 뒤를 못 때리는 대신
    거리에서 견제한다. 일반 원거리 사거리는 500 수준(재히 520·비치 500·
-   레이 480)으로 줄여 근접이 붙을 기회를 주고, 앵콜만 저격수라 1700이다.
+   레이 480)으로 줄여 근접이 붙을 기회를 주고, 앵콜만 미친 저격수라 1700이다.
    조준선·투사체 수명·스킬 설명 수치는 모두 아래 사거리 상수를 공유한다.
-   체력은 역할군 기준: 근거리 전사(미니·타이탄·칸·제티) 200 근처
+   체력은 역할군 기준: 근거리 전사(미니·타이탄·칸·제티·레진) 200 근처
    (타이탄 220으로 가장 높음), 암살자·기동형(폴·밀러) 150 근처,
    원거리(재히·레이·비치·앵콜) 100 근처(앵콜 90으로 가장 낮음).
    - 미니: 체력 200·방어 7%·속도 +7%, 검 23/0.83초. 기절타는 6.3초마다
@@ -1162,11 +1166,18 @@ var SKILLS = {
    - 제티: 체력 190·방어 9%, 고철 펀치 18/0.71초, 맞히면 고철 1개가
      떨어져 개당 6 회복. 자폭 33 피해(자신 10)·쿨타임 13.8초, 고철 8개를
      먹으면 대폭발 57 피해(자신 15, 죽지는 않는다).
-   - 앵콜: 체력 90·속도 -1%, 저격총 1초에 한 발, 거리 180 이하 20에서
-     900 이상 64까지 강해지고 기사에게 막히지만 타워는 관통한다. 딱 한발 75 피해·
-     쿨타임 13.8초로 기사를 관통하고, 매의 눈으로 맵 전체가 보인다.
+   - 앵콜: 체력 90·속도 -1%, 저격총 36 피해·1초에 한 발·사거리 1700으로
+     기사에게 막히지만 타워는 관통한다. 딱 한발 75 피해·쿨타임 13.8초로
+     기사를 관통한다. 패시브 살의: 상대 체력이 최대의 15% 미만일 때
+     앵콜의 공격(기본·딱 한발)이 맞으면 방어력·보호막을 무시하고 즉사한다.
+     맵 전체 시야와 거리 비례 피해는 없어져 카메라는 다른 캐릭터와 같다.
+   - 레진: 체력 185·방어 6%·속도 +2%, 긴 창 32/1.20초·사거리 215로 근접 중
+     가장 길지만 판정이 좁고(반폭 22) 간격이 길어 빗나가면 손해가 크다.
+     혈월 각성 3.5초 동안 공격 속도 +40%, 창끝 구간(140~215)에서 맞히면
+     추가 피해 +12, 쿨타임 13초. 체력 50% 이하에서는 기본 공격 피해의
+     30%를 흡혈해 회복하되 한 번 찌르기로 최대 12까지만 차오른다.
    방어력은 받는 직접 피해를 줄이는 실제 수치다(타이탄 20%·제티 9%·
-   칸 8%·미니 7%·밀러 4%·레이/비치 3%·재히/폴/앵콜 2%). 캐릭터 선택
+   칸 8%·미니 7%·레진 6%·밀러 4%·레이/비치 3%·재히/폴/앵콜 2%). 캐릭터 선택
    화면의 체력·공격력·공격 속도·방어력과 스킬 설명 수치는 아래 실제
    상수와 같은 값을 쓴다. 맵 정중앙 치료 키트는 체력 +32·20초 재생성. */
 var MINI_BASIC_DAMAGE = 23, MINI_BASIC_INTERVAL = 0.83;
@@ -1246,7 +1257,7 @@ var PAUL_BACKSTAB_MULT = 1.5;               /* 뒤에서 공격하면 피해 1.5
 var PAUL_BLINK_MAX = 3, PAUL_BLINK_RECHARGE = 3.0; /* 최대 3회 */
 var PAUL_BLINK_MIN_DIST = 39, PAUL_BLINK_MAX_DIST = 210, PAUL_BLINK_TAP_DIST = 158; /* 기존 거리의 70% */
 var PAUL_STEALTH_TIME = 0.85;
-/* 비치(풀·불 마법사): 시작은 불, 액티브로 불(0)↔풀(1) 두 원소만
+/* 비치(자연 마법사): 시작은 불, 액티브로 불(0)↔풀(1) 두 원소만
    번갈아 바뀐다. 기본 효과는 불 화상 총 5, 풀 속박 0.40초다 */
 var ELEMENTS = [
   { id:"fire",  name:"불", icon:"🔥", color:"#fb923c", dark:"#c2410c", light:"#fed7aa" },
@@ -1275,13 +1286,15 @@ var SCRAP_DROP_ON_HIT = 1;        /* 기본 공격 적중 시 바닥에 떨어�
 var SCRAP_MEGA_NEED = 8;         /* 누적 이만큼 먹으면 대폭발 */
 var SCRAP_MEGA_DAMAGE = 57, SCRAP_MEGA_RADIUS = 270, SCRAP_MEGA_SELF_DAMAGE = 15;
 var SCRAP_MAX_ON_FLOOR = 16;      /* 한 명 몫 바닥 고철 상한 (오래된 것부터 정리) */
-/* 앵콜: 1초에 한 발, 멀수록 강한 저격총 + 딱 한발 + 맵 전체 시야.
-   조준 스틱을 누르고 있는 동안 조준선으로 조준하고, 놓으면 발사한다.
+/* 앵콜(미친 저격수): 1초에 한 발, 거리와 무관하게 고정 피해 저격총 +
+   딱 한발 + 패시브 살의. 조준 스틱을 누르고 있는 동안 조준선으로
+   조준하고, 놓으면 발사한다. 맵 전체 시야는 없어 카메라·시야는
+   다른 캐릭터와 같고, 사거리만 길게 유지한다.
    스탯 표시(characterStats)와 스킬 설명(skillInfo)도 이 상수를 쓴다 */
 var SNIPER_INTERVAL = 1.0;                    /* 한 발 쏘고 1초 재장전 */
-var SNIPER_SPEED = 2000, SNIPER_R = 4, SNIPER_RANGE = 1700; /* 저격수 개성은 유지하되 조금 줄였다 */
-var SNIPER_MIN_DAMAGE = 20, SNIPER_MAX_DAMAGE = 64;
-var SNIPER_NEAR_DIST = 180, SNIPER_FAR_DIST = 900; /* 이 사이에서 피해가 늘어난다 */
+var SNIPER_SPEED = 2000, SNIPER_R = 4, SNIPER_RANGE = 1700;
+var SNIPER_DAMAGE = 36;                       /* 거리 비례 없이 고정 */
+var ENCORE_EXECUTE_FRAC = 0.15;               /* 살의: 상대 체력 15% 미만이면 즉사 */
 var SNIPER_RECOIL = 280;
 /* 딱 한발: 피해 75 고정, 기사 관통, 평타보다 빠르고 굵은 탄환에
    훨씬 강한 반동이 붙는다. 쿨타임 13.8초는 SKILLS.oneShot.cd가 정한다.
@@ -1290,6 +1303,19 @@ var SNIPER_RECOIL = 280;
 var ONE_SHOT_DAMAGE = 75;
 var ONE_SHOT_SPEED = 3200, ONE_SHOT_R = 7, ONE_SHOT_RANGE = 1700;
 var ONE_SHOT_RECOIL = 485;
+/* 레진(뱀파이어 창술사): 긴 창으로 느리지만 강하게 일자로 찌른다.
+   사거리는 근접 중 가장 길지만 판정이 좁아 조준이 빗나가면 헛치고,
+   간격이 길어 한 번 빗나가면 손해가 크다. 액티브 혈월 각성 중에는
+   공격 속도가 빨라지고 창끝 구간에서 맞히면 추가 피해가 붙어,
+   거리 유지가 곧 화력이 된다. 패시브 피의 갈증은 체력 절반
+   이하에서만 기본 공격으로 입힌 피해의 일부를 흡혈해 회복하되,
+   기사 무리를 한꺼번에 찔러도 과하게 회복하지 않게 한 번
+   찌르기당 회복량에 상한을 둔다. */
+var LEJIN_BASIC_DAMAGE = 32, LEJIN_BASIC_INTERVAL = 1.20;
+var LEJIN_BASIC_RANGE = 215, LEJIN_BASIC_LINE_HALF_W = 22;
+var LEJIN_TIP_FROM = 140, LEJIN_TIP_BONUS = 12; /* 창끝 구간: 중심 거리 140~215 */
+var LEJIN_BLOOD_TIME = 3.5, LEJIN_BLOOD_AS = 0.40; /* 혈월 각성: 공격 속도 +40% */
+var LEJIN_LEECH_FRAC = 0.30, LEJIN_LEECH_CAP = 12, LEJIN_LEECH_HP_FRAC = 0.5;
 /* 맵 정중앙 치료 키트: 닿으면 체력 32 회복, 20초 뒤 재생성.
    회복량은 기본 공격 한두 방을 되돌리는 수준이라 중앙 쟁탈 가치가 있고,
    재생이 길어 한 번 먹은 쪽이 계속 버티지는 못한다. */
@@ -1382,11 +1408,12 @@ var BASIC_MOTION = {
   grand:    { windup:0.22, recovery:0.26, slow:0.05 },
   scrapPunch:{ windup:0.10, recovery:0.17, slow:0.12 },
   sniper:   { windup:0,    recovery:0.40, slow:0.10 },
-  orbChargeRec:{ windup:0, recovery:0.31, slow:0.10 }
+  orbChargeRec:{ windup:0, recovery:0.31, slow:0.10 },
+  spear:    { windup:0.20, recovery:0.30, slow:0.06 } /* 레진: 길게 당겼다가 묵직하게 찌른다 */
 };
 var ATK_KINDS = ["sword","arrow","orb","orbBig","punch","slash","thrust",
                  "claw","dagger","elem","grand","scrapPunch","sniper",
-                 "orbChargeRec","thrustBig"];
+                 "orbChargeRec","thrustBig","spear"];
 var REGEN_DELAY = 5, REGEN_RATE = 6;
 /* 액티브 시전 모션: 짧은 준비 동작(windup) 뒤 발동하고 짧은 후딜(recovery)이
    남는다. 준비 중에는 이동이 둔해지고 기본 공격을 쓸 수 없지만, 전체가
@@ -1402,11 +1429,12 @@ var CAST = {
   paulBlink:   { windup:0.09, recovery:0.15, slow:0.7 },
   elementSwitch:{ windup:0.15, recovery:0.13, slow:0.75 },
   scrapBoom:   { windup:0.50, recovery:0.39, slow:0.35 },
-  oneShot:     { windup:0.12, recovery:0.22, slow:0.45 } /* 딱 한발: 준비 0.12초·후딜 0.22초로 빠르게 쏜다. 상대에게는 조준선 없이 시전 예고만 보인다 */
+  oneShot:     { windup:0.12, recovery:0.22, slow:0.45 }, /* 딱 한발: 준비 0.12초·후딜 0.22초로 빠르게 쏜다. 상대에게는 조준선 없이 시전 예고만 보인다 */
+  bloodAwaken: { windup:0.18, recovery:0.22, slow:0.55 } /* 혈월 각성: 짧게 기를 모으고 각성한다 */
 };
 var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon",
-                  "paulBlink","elementSwitch","scrapBoom","oneShot"];
-/* 캐릭터는 열 명. 각 캐릭터의 기본 공격·액티브 1개·패시브 1개가 고정이다. */
+                  "paulBlink","elementSwitch","scrapBoom","oneShot","bloodAwaken"];
+/* 캐릭터는 열한 명. 각 캐릭터의 기본 공격·액티브 1개·패시브 1개가 고정이다. */
 var CHARACTERS = [
   { id:"mini",  name:"미니", title:"기사단장",
     basic:"miniBasic", active:"bigswing", passive:"stunStrike",
@@ -1414,7 +1442,7 @@ var CHARACTERS = [
   { id:"jaehi", name:"재히", title:"엘프 궁수",
     basic:"jaehiBasic", active:"triple", passive:"poisonArrow",
     color:"#00d95f", dark:"#04502a", accent:"#d8ff7a", shape:"jaehi", speed:1.01, maxHp:100, defense:0.02, radius:25 },
-  { id:"ray", name:"레이", title:"악마 추종자",
+  { id:"ray", name:"레이", title:"흑마법사",
     basic:"rayBasic", active:"chargeOrb", passive:"empoweredOrb",
     color:"#8b2bff", dark:"#2a065e", accent:"#f0abfc", shape:"ray", speed:1, maxHp:105, defense:0.03, radius:25 },
   { id:"titan", name:"타이탄", title:"거인의 후예",
@@ -1423,21 +1451,24 @@ var CHARACTERS = [
   { id:"khan", name:"칸", title:"성기사",
     basic:"khanBasic", active:"divine", passive:"divineShield",
     color:"#f4f8ff", dark:"#54698c", accent:"#ffd60a", shape:"khan", speed:1.03, maxHp:195, defense:0.08, radius:25 },
-  { id:"miller", name:"밀러", title:"군체의 머리",
+  { id:"miller", name:"밀러", title:"군체의 왕",
     basic:"millerBasic", active:"bigBugSummon", passive:"swarm",
     color:"#00b84f", dark:"#022c16", accent:"#b6ff2e", shape:"miller", speed:1.06, maxHp:155, defense:0.04, radius:23 },
   { id:"paul", name:"폴", title:"그림자 암살자",
     basic:"paulBasic", active:"paulBlink", passive:"backstab",
     color:"#252d42", dark:"#02040a", accent:"#b18cff", shape:"paul", speed:1.13, maxHp:145, defense:0.02, radius:23 },
-  { id:"beach", name:"비치", title:"풀·불 마법사",
+  { id:"beach", name:"비치", title:"자연 마법사",
     basic:"beachBasic", active:"elementSwitch", passive:"grandMagic",
     color:"#22c55e", dark:"#14532d", accent:"#fb923c", shape:"beach", speed:1.02, maxHp:100, defense:0.03, radius:24 },
-  { id:"jetty", name:"제티", title:"우주 로봇",
+  { id:"jetty", name:"제티", title:"고철 로봇",
     basic:"jettyBasic", active:"scrapBoom", passive:"scrapCollect",
     color:"#b9c9da", dark:"#2b3d52", accent:"#ffb020", shape:"jetty", speed:1.02, maxHp:190, defense:0.09, radius:27 },
-  { id:"encore", name:"앵콜", title:"저격수",
-    basic:"encoreBasic", active:"oneShot", passive:"eagleEye",
-    color:"#3a2d6b", dark:"#0a0618", accent:"#ff2e63", shape:"encore", speed:0.99, maxHp:90, defense:0.02, radius:24 }
+  { id:"encore", name:"앵콜", title:"미친 저격수",
+    basic:"encoreBasic", active:"oneShot", passive:"killingIntent",
+    color:"#3a2d6b", dark:"#0a0618", accent:"#ff2e63", shape:"encore", speed:0.99, maxHp:90, defense:0.02, radius:24 },
+  { id:"lejin", name:"레진", title:"뱀파이어 창술사",
+    basic:"lejinBasic", active:"bloodAwaken", passive:"lifesteal",
+    color:"#3d4454", dark:"#0b0e14", accent:"#e11d48", shape:"lejin", speed:1.02, maxHp:185, defense:0.06, radius:25 }
 ];
 var CHARACTER_BY_ID = {};
 CHARACTERS.forEach(function(c, idx){ c.index = idx; CHARACTER_BY_ID[c.id] = c; });
@@ -1543,7 +1574,7 @@ function regenCapFor(p){ return maxHpForPlayer(p) / 2; }
 function playerRadius(p){ return characterById(p && p.char).radius || PLAYER_R; }
 function isMeleeChar(id){
   return id === "mini" || id === "titan" || id === "khan" || id === "miller" ||
-         id === "paul" || id === "jetty";
+         id === "paul" || id === "jetty" || id === "lejin";
 }
 /* 기본 공격 사거리(캐릭터 중심 기준)의 단일 기준. 조준선 길이·봇 발사
    판단·투사체 도달 거리가 모두 이 값을 공유해 서로 어긋나지 않는다.
@@ -1560,6 +1591,7 @@ function basicRangeFor(charId){
     case "beach": return BEACH_BOLT_RANGE;
     case "jetty": return JETTY_BASIC_RANGE;
     case "encore": return SNIPER_RANGE;
+    case "lejin": return LEJIN_BASIC_RANGE;
     default: return ARROW_RANGE;
   }
 }
@@ -1572,6 +1604,7 @@ function basicLineHalfWFor(charId, thrust){
     case "miller": return MILLER_BASIC_LINE_HALF_W;
     case "paul": return PAUL_BASIC_LINE_HALF_W;
     case "jetty": return JETTY_BASIC_LINE_HALF_W;
+    case "lejin": return LEJIN_BASIC_LINE_HALF_W;
     default: return 0;
   }
 }
@@ -1604,12 +1637,11 @@ function inGrassField(x, y, zone){
   return grassFieldActive(zone) &&
          len(x-zone.x, y-zone.y) <= (zone.r || GRASS_FIELD_RADIUS);
 }
-/* 앵콜 저격 피해: 가까운 거리에서는 약하고, 멀수록 강해진다 */
-function sniperDamage(dist){
-  var t = clamp((dist - SNIPER_NEAR_DIST) /
-                (SNIPER_FAR_DIST - SNIPER_NEAR_DIST), 0, 1);
-  return Math.round(SNIPER_MIN_DAMAGE +
-                    (SNIPER_MAX_DAMAGE - SNIPER_MIN_DAMAGE) * t);
+/* 앵콜 패시브 살의: 상대 체력이 최대 체력의 15% 미만이면 즉사 구간이다.
+   체력바 해골 표시·봇 판단·실제 즉사 판정이 모두 이 기준을 공유한다 */
+function encoreExecuteReady(target){
+  return !!target && target.alive && target.hp > 0 &&
+         target.hp < maxHpForPlayer(target) * ENCORE_EXECUTE_FRAC;
 }
 /* 캐릭터 선택 화면 기본 스탯: 실제 게임 상수와 같은 값을 보여준다.
    공격력은 기본 공격 한 방 피해, 공격 속도는 한 번 공격하는 간격이다 */
@@ -1628,8 +1660,9 @@ function characterStats(c){
     case "paul": atk = PAUL_BASIC_DAMAGE; interval = PAUL_BASIC_INTERVAL; break;
     case "beach": atk = BEACH_BASIC_DAMAGE; interval = BEACH_BASIC_INTERVAL; break;
     case "jetty": atk = JETTY_BASIC_DAMAGE; interval = JETTY_BASIC_INTERVAL; break;
-    case "encore": atk = SNIPER_MIN_DAMAGE + "~" + SNIPER_MAX_DAMAGE;
+    case "encore": atk = SNIPER_DAMAGE;
                    interval = SNIPER_INTERVAL; break;
+    case "lejin": atk = LEJIN_BASIC_DAMAGE; interval = LEJIN_BASIC_INTERVAL; break;
     default: atk = "-"; interval = "-";
   }
   return { hp:c.maxHp, atk:String(atk),
@@ -1644,7 +1677,7 @@ function skillDistRange(charId){
   if (charId === "miller") return [SUMMON_MIN_DIST, SUMMON_MAX_DIST, SUMMON_TAP_DIST];
   if (charId === "paul")
     return [PAUL_BLINK_MIN_DIST, PAUL_BLINK_MAX_DIST, PAUL_BLINK_TAP_DIST];
-  /* 레이 거대 마법구·비치 원소 전환·제티 자폭은 방향/거리 값을 쓰지 않는다 */
+  /* 레이 거대 마법구·비치 원소 전환·제티 자폭·레진 혈월 각성은 방향/거리 값을 쓰지 않는다 */
   return [80, 270, 155];
 }
 function tapSkillDist(charId){ return skillDistRange(charId)[2]; }
@@ -1881,7 +1914,7 @@ function makePlayer(i){
            spell:lo.s, spellCd:0, spellPrev:false,
            igniteT:0, igniteTickT:0, igniteBy:-1,
            skillCd:0, skillBufT:0, spellBufT:0, poisonT:0, poisonTickT:0, poisonBy:-1, attackCount:0, lastHurtAt:-99, regen:false, skillPrev:false, aimHoldPrev:false, aimHoldAngle:SPAWN_ANGLES[i],
-           divineShield:0, divineShieldT:0, divineShieldCdT:0, divineSpeedT:0, charging:false, chargeT:0, chargeAngle:0, chargeAuto:false, atkSlowT:0,
+           divineShield:0, divineShieldT:0, divineShieldCdT:0, divineSpeedT:0, bloodT:0, leechAcc:0, charging:false, chargeT:0, chargeAngle:0, chargeAuto:false, atkSlowT:0,
            castT:0, castDur:0, castFireT:0, castWindup:0, castKind:"", castAngle:0, castDist:0, castAuto:false, castFired:false,
            atkT:0, atkDur:0, atkFireT:0, atkWindup:0, atkKind:"", atkAngle:SPAWN_ANGLES[i],
            atkFired:false, atkAuto:false, atkMoveSlow:1,
@@ -1906,6 +1939,7 @@ function resetSkillState(p){
   p.poisonT = 0; p.poisonTickT = 0; p.poisonBy = -1;
   p.attackCount = 0; p.lastHurtAt = -99; p.regen = false;
   p.divineShield = 0; p.divineShieldT = 0; p.divineShieldCdT = 0; p.divineSpeedT = 0;
+  p.bloodT = 0; p.leechAcc = 0; /* 혈월 각성도 죽으면 풀린다 */
   p.charging = false; p.chargeT = 0; p.chargeAngle = 0; p.chargeAuto = false; p.atkSlowT = 0;
   p.castT = 0; p.castDur = 0; p.castFireT = 0; p.castWindup = 0;
   p.castKind = ""; p.castAngle = 0; p.castDist = 0;
@@ -2322,12 +2356,21 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     pushEvent({t:"block", x:hx, y:hy, who:targetIdx});
     return 0;
   }
+  /* 앵콜 패시브 살의: 상대 체력이 15% 미만일 때 앵콜 본인의 직접 공격
+     (저격총·딱 한발)이 맞으면 방어력·군체 대신받기·신성 보호막을
+     무시하고 즉사한다. 기사·타워·소환수 피해(opts.source)와 지속
+     피해 틱, 무적(prot)·점프 중 막힌 공격은 즉사를 일으키지 않는다 */
+  var executeHit = !dotTick && !(opts && opts.source) &&
+    attackerIdx !== targetIdx &&
+    attacker.passive === "killingIntent" && dmg > 0 &&
+    encoreExecuteReady(target);
+  if (executeHit) dmg = target.hp;
   /* 방어력: 캐릭터마다 받는 직접 피해가 줄어든다 (반올림, 최소 1).
      타이탄은 돌갑옷으로 20%라 가장 단단하고, 태초의 방패가 개당
      +4%p씩 더해진다 (총 45% 상한) */
   var armorReduced = 0;
   var defenseRate = defenseFor(target);
-  if (defenseRate > 0 && dmg > 1){
+  if (!executeHit && defenseRate > 0 && dmg > 1){
     var reduced = Math.max(1, Math.round(dmg * (1 - defenseRate)));
     armorReduced = dmg - reduced;
     dmg = reduced;
@@ -2335,7 +2378,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
   /* 밀러 패시브 군체: 반경 안 가장 가까운 곤충이 직접 피해의 32%를 대신 받는다.
      곤충 체력을 넘는 몫은 밀러에게 돌아가고, 독 지속 피해는 대신 받지 않는다. */
   var shieldBug = null, shieldAmt = 0;
-  if (!dotTick && target.char === "miller" && dmg > 1){
+  if (!dotTick && !executeHit && target.char === "miller" && dmg > 1){
     var share = Math.round(dmg * BUG_SHIELD_RATIO);
     if (share > 0){
       var bestD = BUG_SHIELD_RADIUS;
@@ -2356,7 +2399,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
      보호막이 깨져도 내부 쿨타임이 남아 있어 바로 다시 생기지 않는다. */
   var hadDivineShield = target.divineShield > 0 && target.divineShieldT > 0;
   var divineAbsorbed = 0, divineShieldBroken = false;
-  if (hadDivineShield && dmg > 0){
+  if (!executeHit && hadDivineShield && dmg > 0){
     divineAbsorbed = Math.min(dmg, target.divineShield);
     target.divineShield -= divineAbsorbed;
     dmg -= divineAbsorbed;
@@ -2367,6 +2410,10 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
   }
   var hpDmg = dmg;
   target.hp -= hpDmg;
+  /* 레진 흡혈 누적: 실제로 체력이 깎인 만큼만 센다 (보호막 흡수분 제외).
+     회복 자체는 spearThrust가 공격이 끝난 뒤 상한을 걸어 한 번에 준다 */
+  if (opts && opts.leech && hpDmg > 0 && attackerIdx !== targetIdx)
+    attacker.leechAcc = (attacker.leechAcc || 0) + hpDmg;
   target.flash = dotTick || hpDmg <= 0 ? 0.07 : 0.13; /* 짧고 강한 피격 섬광 */
   target.lastHurtAt = sim.time; target.regen = false;
   var hitFromX = (opts && opts.fromX !== undefined) ? opts.fromX : attacker.x;
@@ -2387,7 +2434,8 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
              shield:shieldAmt, divineAbsorbed:divineAbsorbed,
              divineShieldLeft:target.divineShield,
              divineShieldBroken:divineShieldBroken ? 1 : 0,
-             backstab:(opts && opts.backstab) ? 1 : 0});
+             backstab:(opts && opts.backstab) ? 1 : 0,
+             execute:executeHit ? 1 : 0});
   if (shieldBug && shieldAmt > 0)
     pushEvent({t:"shieldShare", x:target.x, y:target.y,
                bx:shieldBug.x, by:shieldBug.y, who:targetIdx, amt:shieldAmt});
@@ -2653,10 +2701,16 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
      반환값: 피해가 적용됐는지 */
   if (!minion || minion.hp <= 0 || sim.phase === "ended") return false;
   var byPlayer = !isUnitDamage(opts) && attackerIdx !== minion.owner;
+  var hpBefore = minion.hp;
   /* 태초의 검: 캐릭터가 직접 입히는 피해만 늘어난다 */
   if (byPlayer && itemCount(sim.players[attackerIdx], 0) > 0)
     dmg = Math.max(1, Math.round(dmg * atkMultFor(sim.players[attackerIdx])));
   minion.hp -= dmg; minion.flash = 0.14;
+  /* 레진 흡혈 누적: 기사·소환수에게 입힌 피해도 세되 과잉 피해는 빼고,
+     한 번 찌르기당 회복 상한은 spearThrust에서 건다 */
+  if (opts && opts.leech && byPlayer)
+    sim.players[attackerIdx].leechAcc =
+      (sim.players[attackerIdx].leechAcc || 0) + Math.min(dmg, hpBefore);
   pushEvent({t:"minionHit", x:hx, y:hy, who:minion.owner, by:attackerIdx, dmg:dmg,
              ang:Math.atan2(minion.y-sim.players[attackerIdx].y,
                             minion.x-sim.players[attackerIdx].x),
@@ -2801,7 +2855,7 @@ function knightBlockProj(i, x, y, angle, maxDist, pad){
   }
   return best;
 }
-function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW){
+function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW, opts){
   /* 근접 공격 공통 판정.
      기본 공격(lineHalfW 지정): 부채꼴이 아니라 조준 방향으로 일자로
      뻗는 캡슐 판정이다. 미니 기사를 뚫어 기사와 뒤의 상대를 함께
@@ -2810,11 +2864,15 @@ function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW){
      타워는 공격 대상이 아니라 모든 공격이 관통한다. */
   var p = sim.players[i], foe = sim.players[1-i];
   /* 궤적은 짧고 밝게: 오래 남는 반투명 밴드는 타격 순간을 뭉갠다 */
-  var life = kind === "thrust" ? 0.19 : 0.21;
+  var life = (kind === "thrust" || kind === "spear") ? 0.19 : 0.21;
+  /* 레진 혈월 각성: 창끝 구간(tipFrom 이상)에서 맞힌 대상에게만 추가 피해 */
+  var tipBonus = (opts && opts.tipBonus) || 0;
+  var tipFrom = (opts && opts.tipFrom) || 0;
   var stunReadySwing = (kind === "sword" || kind === "bigswing") && stunStrikeReady(p);
   var swingFx = { x:p.x, y:p.y, angle:p.angle, owner:i, big:!!big, kind:kind,
                   range:range, halfArc:halfArc || 0, line:lineHalfW || 0,
-                  life:life, maxLife:life, stunReady:stunReadySwing, hit:false };
+                  life:life, maxLife:life, stunReady:stunReadySwing, hit:false,
+                  blood:!!(opts && opts.blood) };
   visualSwings.push(swingFx);
   var ux = Math.cos(p.angle), uy = Math.sin(p.angle);
   function inShape(tx, ty, tr){
@@ -2851,28 +2909,39 @@ function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW){
     var facingDot = (Math.cos(tAngle)*dx2 + Math.sin(tAngle)*dy2)/d2;
     return facingDot < -0.35 ? Math.round(dmg*PAUL_BACKSTAB_MULT) : dmg;
   }
-  var foeDmg = backstabDmg(foe.x, foe.y, foe.angle);
+  function dmgFor(tx, ty, tAngle){
+    var d = backstabDmg(tx, ty, tAngle);
+    if (tipBonus && (tx-p.x)*ux + (ty-p.y)*uy >= tipFrom) d += tipBonus;
+    return d;
+  }
+  var foeDmg = dmgFor(foe.x, foe.y, foe.angle);
+  var foeTip = foeInArc && tipBonus > 0 && foeDmg > dmg;
   pushEvent({t:"swing", x:p.x, y:p.y, angle:p.angle, who:i, big:big?1:0, kind:kind,
              range:range, halfArc:halfArc || 0, line:lineHalfW || 0, hit:applied?1:0,
              stunReady:stunReadySwing?1:0,
-             backstab:(foeInArc && foeDmg > dmg) ? 1 : 0});
+             blood:(opts && opts.blood) ? 1 : 0, tip:foeTip ? 1 : 0,
+             backstab:(foeInArc && foeDmg > dmg && kind === "dagger") ? 1 : 0});
   var playerRes = foeInArc ? damagePlayer(1-i, i, foeDmg, foe.x, foe.y,
-                    {backstab:foeDmg > dmg, kind:kind,
+                    {backstab:kind === "dagger" && foeDmg > dmg, kind:kind,
+                     leech:!!(opts && opts.leech), tip:foeTip,
                      knock:kind === "punch" ? 1.3
                        : (kind === "thrust" ? 1.5
-                       : (kind === "dagger" ? 0.55 : 1))}) : 0;
+                       : (kind === "spear" ? 1.35
+                       : (kind === "dagger" ? 0.55 : 1)))}) : 0;
   var playerHit = playerRes > 0;
   if (sim.phase === "playing"){
     for (var mi=0; mi<minsInArc.length; mi++)
       damageMinion(minsInArc[mi], i,
-                   backstabDmg(minsInArc[mi].x, minsInArc[mi].y, minsInArc[mi].angle),
+                   dmgFor(minsInArc[mi].x, minsInArc[mi].y, minsInArc[mi].angle),
                    minsInArc[mi].x, minsInArc[mi].y,
-                   !playerHit && mi === 0);
+                   !playerHit && mi === 0,
+                   { leech:!!(opts && opts.leech) });
   }
   /* 적중 여부와 맞은 자리 (제티 고철 드롭 위치로 쓴다) */
   var hitX = playerHit ? foe.x : (minsInArc.length ? minsInArc[0].x : p.x);
   var hitY = playerHit ? foe.y : (minsInArc.length ? minsInArc[0].y : p.y);
-  return { hit:!!applied, playerHit:!!playerHit, playerRes:playerRes, x:hitX, y:hitY };
+  return { hit:!!applied, playerHit:!!playerHit, playerRes:playerRes,
+           tipHit:!!foeTip, x:hitX, y:hitY };
 }
 /* 제티 고철 드롭: 맞은 자리 근처 바닥에 떨어뜨린다. 제티 발밑에 바로
    떨어져 즉시 주워지지 않게 주인에게서 일정 거리 이상 떨어뜨린다. */
@@ -2934,6 +3003,35 @@ function swingSword(i, big){
               big ? BIG_SWING_DAMAGE : MINI_BASIC_DAMAGE,
               big ? "bigswing" : "sword", big,
               big ? 0 : MINI_BASIC_LINE_HALF_W);
+}
+/* 레진 기본 공격 긴 창 찌르기: 조준 방향 일자로 기사를 관통한다.
+   혈월 각성 중이면 창끝 구간 추가 피해가 붙고, 체력이 절반 이하일
+   때만 입힌 피해의 일부를 흡혈해 회복한다 (한 번에 최대 상한까지).
+   흡혈 여부는 찌르기 시작 시점 체력으로 정해, 회복으로 절반을
+   넘겨도 그 찌르기의 회복은 그대로 들어간다 */
+function spearThrust(i){
+  var p = sim.players[i];
+  var blood = (p.bloodT || 0) > 0;
+  var leechReady = p.hp <= maxHpForPlayer(p) * LEJIN_LEECH_HP_FRAC;
+  p.leechAcc = 0;
+  var res = meleeAttack(i, LEJIN_BASIC_RANGE, 0, LEJIN_BASIC_DAMAGE,
+                        "spear", false, LEJIN_BASIC_LINE_HALF_W,
+                        { blood:blood,
+                          tipBonus:blood ? LEJIN_TIP_BONUS : 0,
+                          tipFrom:LEJIN_TIP_FROM,
+                          leech:leechReady });
+  if (leechReady && p.alive && sim.phase === "playing" && p.leechAcc > 0){
+    var heal = Math.min(LEJIN_LEECH_CAP,
+                        Math.round(p.leechAcc * LEJIN_LEECH_FRAC),
+                        maxHpForPlayer(p) - p.hp);
+    if (heal > 0){
+      p.hp += heal;
+      pushEvent({t:"heal", x:p.x, y:p.y, who:i,
+                 amt:Math.round(heal), kind:"leech"});
+    }
+  }
+  p.leechAcc = 0;
+  return res;
 }
 /* 미니 패시브 기절타: 준비된 기본 공격이나 크게 휘두르기가 상대에게
    체력 피해를 입히면 0.75초 기절시키고 5.5초 쿨타임이 다시 돈다.
@@ -3023,7 +3121,7 @@ function shootElement(i, angle){
   pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:0, angle:angle,
              kind:"elem"+el.id, element:p.element});
 }
-/* 앵콜 저격총: 매우 빠른 탄환 한 발. 피해는 명중 지점까지의 거리로 정해지며,
+/* 앵콜 저격총: 매우 빠른 탄환 한 발. 피해는 거리와 무관하게 고정이고,
    발사 반동으로 몸이 뒤로 밀린다. 기사에게 막히지만 타워는 관통한다 */
 function shootSniper(i, angle){
   var p = sim.players[i];
@@ -3031,7 +3129,7 @@ function shootSniper(i, angle){
   sim.bullets.push({ x:sp.x, y:sp.y, vx:Math.cos(angle)*SNIPER_SPEED,
                      vy:Math.sin(angle)*SNIPER_SPEED, owner:i,
                      life:projLife(SNIPER_RANGE, sp.dist, SNIPER_SPEED), pierce:false, big:true,
-                     dmg:SNIPER_MIN_DAMAGE, kind:"sniper", r:SNIPER_R,
+                     dmg:SNIPER_DAMAGE, kind:"sniper", r:SNIPER_R,
                      ox:p.x, oy:p.y });
   p.vx -= Math.cos(angle)*SNIPER_RECOIL;
   p.vy -= Math.sin(angle)*SNIPER_RECOIL;
@@ -3451,6 +3549,12 @@ function executeSkill(i){
     /* 딱 한발: 준비 동작이 끝나는 순간, 놓기 직전(또는 톡 눌렀을 때
        자동 조준한) 방향 그대로 기사를 뚫는 강한 탄환 한 발을 쏜다 */
     shootOneShot(i, p.angle);
+  } else if (p.active === "bloodAwaken"){
+    /* 혈월 각성: 일정 시간 공격 속도가 빨라지고 창끝 추가 피해가 열린다.
+       이미 돌고 있는 기본 공격 간격도 같은 비율로 줄여 바로 체감되게 한다 */
+    p.bloodT = LEJIN_BLOOD_TIME;
+    if (p.fireCd > 0) p.fireCd /= (1 + LEJIN_BLOOD_AS);
+    pushEvent({t:"bloodAwaken", x:p.x, y:p.y, who:i, dur:LEJIN_BLOOD_TIME});
   } else if (p.active === "divine"){
     /* 칸 신벌: 조준 위치에 예고 X가 뜨고, 잠시 뒤 빛광선이 떨어진다 */
     var dpos = resolveTargetPos(p.x, p.y, p.angle, skillDist,
@@ -4056,6 +4160,9 @@ function basicAttackPlan(p){
       ? { kind:"grand", interval:BEACH_BASIC_INTERVAL }
       : { kind:"elem", interval:BEACH_BASIC_INTERVAL };
     case "encore": return { kind:"sniper", interval:SNIPER_INTERVAL };
+    case "lejin": return { kind:"spear",
+      interval:LEJIN_BASIC_INTERVAL /
+        ((p.bloodT || 0) > 0 ? 1 + LEJIN_BLOOD_AS : 1) };
     default: return { kind:"arrow", interval:ARROW_INTERVAL };
   }
 }
@@ -4120,6 +4227,8 @@ function executeBasic(i){
     p.attackCount += 1;
     if (kind === "grand") castGrandMagic(i, p.angle);
     else shootElement(i, p.angle);
+  } else if (kind === "spear"){
+    spearThrust(i);
   } else if (kind === "sniper"){
     shootSniper(i, p.atkAngle);
   } else {
@@ -4165,6 +4274,7 @@ function stepSim(dt){
       }
     }
     p.divineSpeedT = Math.max(0, (p.divineSpeedT || 0)-dt);
+    p.bloodT = Math.max(0, (p.bloodT || 0)-dt); /* 레진 혈월 각성 남은 시간 */
     /* 미니 기절타 쿨타임: 살아 있는 동안 5초가 지나면 다시 준비된다 */
     if (p.char === "mini" && p.alive && (p.stunStrikeT || 0) > 0){
       p.stunStrikeT = Math.max(0, p.stunStrikeT - dt);
@@ -4576,15 +4686,11 @@ function stepSim(dt){
           pushEvent({t:"stun", x:bl.x, y:bl.y, who:hitMin.owner,
                      by:bl.owner, dur:ORB_STUN_TIME, fresh:1, minion:1});
         }
-        if (bl.kind === "sniper")
-          bl.dmg = sniperDamage(len(bl.x-(bl.ox||bl.x), bl.y-(bl.oy||bl.y)));
         damageMinion(hitMin, bl.owner, bl.dmg || ARROW_DAMAGE, bl.x, bl.y, true,
                      {atkKind:bl.kind});
         if (sim.phase !== "playing") return;
       } else {
         /* 타워는 공격 대상이 아니라 모든 투사체가 그대로 관통한다 */
-        if (bl.kind === "sniper")
-          bl.dmg = sniperDamage(len(bl.x-(bl.ox||bl.x), bl.y-(bl.oy||bl.y)));
         var hitRes = damagePlayer(1-bl.owner, bl.owner,
                                   bl.dmgPlayer !== undefined ? bl.dmgPlayer
                                                              : (bl.dmg || ARROW_DAMAGE),
@@ -4741,6 +4847,20 @@ function botInput(dt){
                         : (dist > 158 ? 1 : (dist < 98 ? -0.7 : 0));
       strafeAmt = myShield ? 0.55 : 0.72;
     }
+  } else if (me.char === "lejin"){
+    /* 긴 창끝 구간(140~215)에 상대를 두고 찌른다. 혈월 각성 중에는
+       창끝 추가 피해를 노려 그 거리를 더 엄격히 유지하고, 체력이
+       절반 이하로 떨어지면 흡혈로 버티려고 물러나지 않는다 */
+    if ((me.bloodT || 0) > 0){
+      radial = dist > 198 ? 1 : (dist < 152 ? -0.85 : 0);
+      strafeAmt = 0.5;
+    } else if (me.hp <= maxHpForPlayer(me)*LEJIN_LEECH_HP_FRAC){
+      radial = dist > 192 ? 1 : (dist < 128 ? -0.55 : 0);
+      strafeAmt = 0.62;
+    } else {
+      radial = dist > 196 ? 1 : (dist < 142 ? -0.7 : 0);
+      strafeAmt = 0.66;
+    }
   } else if (me.char === "miller"){
     /* 대시 베기로 붙었다 빠지며 군체가 쌓이길 기다린다 */
     radial = dist > 122 ? 1 : (dist < 82 ? -0.6 : 0);
@@ -4757,8 +4877,13 @@ function botInput(dt){
     radial = dist > 420 ? 0.45 : (dist < 300 ? -0.45 : 0);
     strafeAmt = 0.35;
   } else if (me.char === "encore"){
-    /* 멀리서 쏠수록 강하므로 거리를 크게 벌리고, 가까워지면 물러난다 */
-    radial = dist < 520 ? -1 : (dist > 830 ? 1 : 0);
+    /* 피해는 거리와 무관하니 다른 원거리보다 조금 먼 거리를 유지하고,
+       상대가 살의 즉사 구간이면 마무리하려고 거리를 좁힌다 */
+    if (encoreExecuteReady(foe)){
+      radial = dist > 430 ? 1 : (dist < 300 ? -0.6 : 0);
+    } else {
+      radial = dist < 400 ? -1 : (dist > 640 ? 1 : 0);
+    }
     strafeAmt = 0.55;
   } else if (me.char === "beach"){
     /* 거리를 유지하며 원소 탄환으로 견제한다. 풀밭 은신 중에는 더 크게 돈다 */
@@ -4774,6 +4899,14 @@ function botInput(dt){
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
+  /* 상대 레진이 혈월 각성 중이고 내가 창끝 구간에 있으면, 근접 봇은
+     파고들어 창끝 추가 피해를 지우고 원거리 봇은 사거리 밖으로 빠진다 */
+  if (foe.char === "lejin" && (foe.bloodT || 0) > 0 && !kitTarget &&
+      !scrapTarget && !botWp && foeDist0 > LEJIN_TIP_FROM - 18 &&
+      foeDist0 < LEJIN_BASIC_RANGE + 48){
+    radial = isMeleeChar(me.char) ? 1 : -1;
+    strafeAmt *= 0.45;
+  }
   if (!isMeleeChar(me.char) && !hasLOS(me.x, me.y, foe.x, foe.y)){
     radial = 1; strafeAmt *= 0.4; /* 엄폐물 뒤에서는 시야가 트이는 쪽으로 돌아 나온다 */
   }
@@ -4882,8 +5015,10 @@ function botInput(dt){
     : me.char === "ray" ? (me.attackCount % 3 === 2 ? ORB_BIG_DAMAGE : ORB_DAMAGE)
     : me.char === "paul" ? PAUL_BASIC_DAMAGE
     : me.char === "jetty" ? JETTY_BASIC_DAMAGE
+    : me.char === "lejin" ? LEJIN_BASIC_DAMAGE +
+        ((me.bloodT || 0) > 0 && dist >= LEJIN_TIP_FROM ? LEJIN_TIP_BONUS : 0)
     : me.char === "beach" ? BEACH_BASIC_DAMAGE
-    : me.char === "encore" ? sniperDamage(dist)
+    : me.char === "encore" ? SNIPER_DAMAGE
     : ARROW_DAMAGE;
   for (var bgi=0; bgi<sim.minions.length; bgi++){
     var bg = sim.minions[bgi];
@@ -5037,9 +5172,10 @@ function botInput(dt){
       inp.aim = Math.atan2(aimTy+aimVy*leadHoldS-me.y,
                            aimTx+aimVx*leadHoldS-me.x) + bot.aimErr*0.55;
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
-    } else if (me.fireCd <= 0 && aimDist < 1250 &&
+    } else if (me.fireCd <= 0 && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
-        (aimDist >= 280 || foe.hp <= sniperDamage(aimDist))){
+        (aimDist >= 240 || foe.hp <= SNIPER_DAMAGE ||
+         (!targetMinion && encoreExecuteReady(foe)))){
       bot.sniperHoldT = 0.45 + Math.random()*0.5;
       var leadS = aimDist/SNIPER_SPEED*0.8;
       inp.aim = Math.atan2(aimTy+aimVy*leadS-me.y, aimTx+aimVx*leadS-me.x) +
@@ -5083,7 +5219,7 @@ function botInput(dt){
   if (foeShield && foe.divineShield > 8 &&
       (me.char === "mini" || me.char === "jaehi" || me.char === "ray" ||
        me.char === "titan" || me.char === "khan" || me.char === "jetty" ||
-       me.char === "encore")){
+       me.char === "encore" || me.char === "lejin")){
     /* 상대 칸의 신성 보호막이 넉넉하면 큰 스킬을 아끼고 기본 공격으로 먼저 깬다.
        큰 곤충 소환처럼 보호막과 무관한 스킬은 그대로 쓴다 */
     bot.skillTimer = Math.max(bot.skillTimer, 0.45);
@@ -5164,8 +5300,8 @@ function botInput(dt){
       /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
-    } else if (me.char === "encore" && realDist >= 240 && realDist < 1350 &&
-               (foe.hp <= ONE_SHOT_DAMAGE + 14 ||
+    } else if (me.char === "encore" && realDist >= 240 && realDist < 1100 &&
+               (foe.hp <= ONE_SHOT_DAMAGE + 14 || encoreExecuteReady(foe) ||
                 !hasLOS(me.x, me.y, foe.x, foe.y) ||
                 (foe.stunT || 0) > 0 || foe.rootT > 0 ||
                 Math.random() < 0.55)){
@@ -5175,6 +5311,14 @@ function botInput(dt){
       inp.aim = Math.atan2(foe.y+foe.vy*leadOS-me.y,
                            foe.x+foe.vx*leadOS-me.x) +
                 bot.aimErr*0.9 + (Math.random()-0.5)*0.035;
+      inp.skill = true;
+    } else if (me.char === "lejin" && realDist < LEJIN_BASIC_RANGE + 75 &&
+               (me.bloodT || 0) <= 0 &&
+               (foe.hp <= 62 || me.hp <= maxHpForPlayer(me)*0.62 ||
+                (foe.stunT || 0) > 0 || Math.random() < 0.5)){
+      /* 혈월 각성: 창이 닿는 거리에서 켜서 빠른 찌르기와 창끝 추가
+         피해를 함께 노린다. 체력이 절반 이하이면 흡혈 회복까지 겹친다 */
+      inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
     } else if (me.char === "jaehi" && realDist >= 220 && realDist < TRIPLE_RANGE - 10 &&
                (!hasLOS(me.x, me.y, foe.x, foe.y) || realDist > 320 || me.hp < 45)){
@@ -5751,6 +5895,9 @@ function playEventSound(ev){
       if (ev.kind === "thrustBig")
         tone(880, 1560, 0.2, "sine", 0.02*pv, 0.02); /* 빛이 모이는 울림 */ }
     else if (ev.kind === "dagger"){ whoosh(0.02*pv, 1600, 3000, 0.06); }
+    else if (ev.kind === "spear"){
+      whoosh(0.04*pv, 700, 2100, 0.2);
+      tone(520, 1040, 0.2, "sine", 0.016*pv, 0.02); /* 창끝이 빛나는 울림 */ }
     else if (ev.kind === "claw"){ whoosh(0.026*pv, 1100, 500, 0.12);
       tone(760, 420, 0.1, "sawtooth", 0.014*pv, 0, 2400); }
     else if (ev.kind === "scrapPunch"){ clang(0.03*pv, 1250);
@@ -5766,7 +5913,8 @@ function playEventSound(ev){
            ev.kind === "grand" ? 0.2 : 0.12, "triangle", 0.028*pv); }
     /* 묵직한 공격은 준비 시간만큼 음이 차올라 발동 박자를 예고한다 */
     if ((ev.kind === "punch" || ev.kind === "thrustBig" ||
-         ev.kind === "grand" || ev.kind === "orbBig") && ev.windup > 0.08)
+         ev.kind === "grand" || ev.kind === "orbBig" ||
+         ev.kind === "spear") && ev.windup > 0.08)
       tone(240, 620, ev.windup, "sine", 0.02*pv);
     return;
   }
@@ -5858,6 +6006,10 @@ function playEventSound(ev){
       whoosh(0.042*sv, 1500*sf, 420*sf, 0.13);
       tone(920*sf, 280*sf, 0.12, "sawtooth", 0.024*sv, 0, 2600);
     } else if (ev.kind === "thrust") whoosh(0.045*sv, 1250*sf, 3200*sf, 0.12);
+    else if (ev.kind === "spear"){
+      whoosh(0.055*sv, 900*sf, 2800*sf, 0.14);
+      if (ev.tip) tone(1560, 880, 0.14, "sine", 0.035*sv, 0.02); /* 창끝 명중 */
+    }
     else if (ev.kind === "slash") whoosh(0.045*sv, 950*sf, 2600*sf, 0.14);
     else whoosh((ev.big?0.065:0.048)*sv, (ev.big?620:900)*sf,
                 (ev.big?1900:2700)*sf, ev.big?0.24:0.15);
@@ -5888,9 +6040,19 @@ function playEventSound(ev){
     } else if (ev.src === "miller"){
       noiseBurst(0.12, hVol*0.8, 3000, 0, "bandpass", 1000);
       thump(hVol*0.6, 190, 0.12);
+    } else if (ev.src === "lejin"){
+      clang(hVol*0.85, ev.tip ? 2400 : 1900);
+      thump(hVol*0.75, 165, 0.16);
     } else if (ev.src === "encore"){
       noiseBurst(0.14, hVol*0.9, 3600, 0, "bandpass", 800);
       thump(hVol*1.05, 115, 0.26);
+      if (ev.execute){
+        /* 살의 즉사: 낮은 종소리처럼 울린다 */
+        tone(196, 49, 0.7, "sine", 0.11);
+        tone(392, 98, 0.55, "triangle", 0.07, 0.03);
+        noiseBurst(0.4, 0.08, 500, 0.02, "lowpass", 110);
+        if (navigator.vibrate) navigator.vibrate([70,40,110]);
+      }
     } else {
       thump(hVol, 180, 0.15);
     }
@@ -5905,6 +6067,8 @@ function playEventSound(ev){
     if (soundThrottled("heal", 200)) return;
     if (ev.kind === "bugDeath"){ tone(540, 880, 0.14, "sine", 0.035);
                                  tone(810, 1080, 0.12, "sine", 0.025, 0.06); }
+    else if (ev.kind === "leech"){ tone(392, 587, 0.13, "sine", 0.03);
+                                   tone(587, 784, 0.11, "triangle", 0.022, 0.05); }
     else tone(620, 840, 0.09, "sine", 0.025);
   } else if (ev.t === "castStart"){
     if (soundThrottled("castStart", 150)) return;
@@ -5917,6 +6081,7 @@ function playEventSound(ev){
       : ev.kind === "scrapBoom" ? 180
       : ev.kind === "bigBugSummon" ? 340
       : ev.kind === "oneShot" ? 300
+      : ev.kind === "bloodAwaken" ? 220
       : 460;
     tone(castPitch, castPitch*1.7, 0.18, "sine", mine?0.032:0.026);
     whoosh(mine?0.026:0.02, 700, 1700, 0.16);
@@ -6076,6 +6241,13 @@ function playEventSound(ev){
   } else if (ev.t === "beachStealth"){
     tone(760, 380, 0.2, "sine", mine?0.045:0.03);
     tone(1140, 570, 0.18, "triangle", mine?0.03:0.02, 0.05);
+  } else if (ev.t === "bloodAwaken"){
+    /* 혈월 각성: 낮게 깔리는 울림 위로 붉은 차임 */
+    tone(110, 55, 0.5, "sawtooth", mine?0.05:0.04, 0, 700);
+    tone(440, 880, 0.3, "triangle", mine?0.045:0.036, 0.04);
+    tone(880, 1318, 0.34, "sine", mine?0.04:0.032, 0.14);
+    noiseBurst(0.3, mine?0.03:0.024, 2400, 0.05, "bandpass", 900);
+    if (navigator.vibrate && mine) navigator.vibrate([40,30,60]);
   } else if (ev.t === "elementSwitch"){
     var swPitch = [520, 760][ev.element || 0]; /* 불·풀 */
     tone(swPitch, swPitch*1.6, 0.16, "sine", mine?0.045:0.032);
@@ -6256,6 +6428,16 @@ function handleEvent(ev){
                      ev.ang + Math.PI, 2.4, {maxDist:66});
       spawnRing(ev.x, ev.y, "rgba(167,139,250,.95)", 56, 0.4, 4.5);
       spawnFloater(ev.x, ev.y - 24, "후방 암습!", "#c4b5fd", 21);
+    }
+    if (ev.execute){
+      /* 살의 즉사: 붉은 섬광과 해골 표시가 크게 터진다 */
+      spawnParticles(ev.x, ev.y, "#e11d48", 26, 420, 0.6, 5, "spark",
+                     ev.ang + Math.PI, 2.6, {maxDist:84});
+      spawnParticles(ev.x, ev.y, "#881337", 16, 260, 0.7, 5.4, "dot",
+                     ev.ang + Math.PI, 2.4, {maxDist:66});
+      spawnRing(ev.x, ev.y, "rgba(225,29,72,.98)", 96, 0.55, 6.5);
+      spawnFloater(ev.x, ev.y - 28, "💀 살의 즉사!", "#fda4af", 26);
+      shake = Math.max(shake, involved ? 9 : 5);
     }
     if (ev.divineAbsorbed){
       /* 신성 보호막이 흡수한 몫은 금빛으로 따로 보여준다 */
@@ -6468,12 +6650,20 @@ function handleEvent(ev){
     spawnFloater(ev.x, ev.y - 12, "군체 돌진!", "#bef264", 21);
     if (ev.who !== myIndex) hitVignette = Math.max(hitVignette, 0.35);
   } else if (ev.t === "heal"){
-    spawnParticles(ev.x, ev.y - 6, "#4ade80", 6, 70, 0.6, 4, "plus");
-    spawnParticles(ev.x, ev.y, "#bbf7d0", 4, 90, 0.45, 3, "glow");
-    if (ev.kind === "bugDeath")
-      spawnRing(ev.x, ev.y, "rgba(74,222,128,.85)", 46, 0.42, 3.5);
+    if (ev.kind === "leech"){
+      /* 레진 흡혈: 붉은 입자가 몸으로 빨려 들어간다 */
+      spawnParticles(ev.x, ev.y - 6, "#f43f5e", 7, 80, 0.55, 4, "glow");
+      spawnParticles(ev.x, ev.y, "#881337", 5, 60, 0.5, 4.4, "dot");
+      spawnRing(ev.x, ev.y, "rgba(225,29,72,.85)", 44, 0.4, 3.5);
+    } else {
+      spawnParticles(ev.x, ev.y - 6, "#4ade80", 6, 70, 0.6, 4, "plus");
+      spawnParticles(ev.x, ev.y, "#bbf7d0", 4, 90, 0.45, 3, "glow");
+      if (ev.kind === "bugDeath")
+        spawnRing(ev.x, ev.y, "rgba(74,222,128,.85)", 46, 0.42, 3.5);
+    }
     if (ev.amt)
-      spawnFloater(ev.x, ev.y - 8, "+" + ev.amt, "#4ade80",
+      spawnFloater(ev.x, ev.y - 8, "+" + ev.amt,
+                   ev.kind === "leech" ? "#fb7185" : "#4ade80",
                    ev.who === myIndex ? 19 : 16);
   } else if (ev.t === "block"){
     spawnParticles(ev.x, ev.y, "#f8fafc", 6, 210, 0.3, 3, "spark");
@@ -6489,9 +6679,11 @@ function handleEvent(ev){
       : ev.kind === "grand" ? ELEMENTS[sim.players[ev.who].element || 0].color
       : ev.kind === "elem" ? ELEMENTS[sim.players[ev.who].element || 0].color
       : ev.kind === "arrow" ? "#93c5fd"
+      : ev.kind === "spear" ? "#f43f5e"
       : "#fef9c3";
     var heavyPrep = ev.kind === "punch" || ev.kind === "grand" ||
-                    ev.kind === "orbBig" || ev.kind === "thrustBig";
+                    ev.kind === "orbBig" || ev.kind === "thrustBig" ||
+                    ev.kind === "spear";
     var prepX = ev.x + Math.cos(ev.angle)*32,
         prepY = ev.y + Math.sin(ev.angle)*32;
     var prepT = Math.max(0.06, ev.windup || 0.12);
@@ -6871,6 +7063,17 @@ function handleEvent(ev){
       spawnFloater(ev.x, ev.y - 16,
         ev.reason === "root" ? "속박 중에는 점멸 불가!" : "점화 사거리 밖!",
         "#fca5a5", 19);
+  } else if (ev.t === "bloodAwaken"){
+    /* 혈월 각성: 붉은빛이 터지고 박쥐처럼 흩어진다 (양쪽 모두 알아본다) */
+    spawnParticles(ev.x, ev.y, "#e11d48", 22, 280, 0.65, 4.6, "glow");
+    spawnParticles(ev.x, ev.y, "#881337", 14, 200, 0.7, 5, "dot");
+    spawnParticles(ev.x, ev.y - 10, "#fda4af", 10, 150, 0.55, 3.8, "spark");
+    spawnRing(ev.x, ev.y, "rgba(225,29,72,.98)", 86, 0.55, 6);
+    spawnRing(ev.x, ev.y, "rgba(253,164,175,.9)", 58, 0.45, 4.5);
+    spawnFloater(ev.x, ev.y - 16, "🩸 혈월 각성!",
+                 ev.who === myIndex ? "#fda4af" : "#fca5a5", 23);
+    shake = Math.max(shake, ev.who === myIndex ? 3 : 5);
+    if (ev.who !== myIndex) hitVignette = Math.max(hitVignette, 0.3);
   } else if (ev.t === "elementSwitch"){
     var swEl = ELEMENTS[ev.element || 0];
     spawnParticles(ev.x, ev.y, swEl.color, 18, 240, 0.55, 4.4, "glow");
@@ -7025,7 +7228,7 @@ function drainLocalEvents(){
 /* ---------------- 게스트 표시 상태 (보간/예측) ---------------- */
 var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
               predX:SPAWNS[1].x, predY:SPAWNS[1].y, predVx:0, predVy:0, predInit:false };
-var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat"];
+var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
   guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; beams = []; tracers = [];
@@ -7076,7 +7279,8 @@ function snapshotData(){
               Math.round((p.igniteT || 0)*100)/100,
               Math.round((p.stunStrikeT || 0)*100)/100,
               p.coins|0, itemCount(p,0), itemCount(p,1), itemCount(p,2),
-              encodeEquipOrder(p)];
+              encodeEquipOrder(p),
+              Math.round((p.bloodT || 0)*100)/100];
     }),
     b: sim.bullets.map(function(b){ return [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.owner, b.pierce?1:0, b.big?1:0,
                                              b.kind === "orbCharge" ? 3 : (b.kind === "orbBig" ? 2 : (b.kind === "orb" ? 1
@@ -7117,7 +7321,8 @@ function snapshotData(){
     sw: visualSwings.map(function(sw){ return [r1(sw.x), r1(sw.y), r1(sw.angle*1000)/1000, sw.owner, r1(sw.life), sw.range, r1((sw.halfArc || 0)*100)/100, sw.big?1:0, sw.minion?1:0,
                                                 Math.max(0, SWING_KINDS.indexOf(sw.kind || "sword")),
                                                 sw.stunReady?1:0, sw.line || 0, sw.hit?1:0,
-                                                Math.round((sw.maxLife || 0.21)*100)/100]; }),
+                                                Math.round((sw.maxLife || 0.21)*100)/100,
+                                                sw.blood?1:0]; }),
     ev: sim.events
   };
 }
@@ -7166,6 +7371,7 @@ function applySnapshot(snap){
     p.coins = a[69] | 0; /* 코인·장비 동기화 (옛 스냅샷이면 0) */
     p.items = [a[70]|0, a[71]|0, a[72]|0];
     p.itemOrder = decodeEquipOrder(a[73], p.items); /* 장비창 순서 (옛 스냅샷이면 개수에서 유도) */
+    p.bloodT = a[74] || 0; /* 레진 혈월 각성 남은 시간 (옛 스냅샷이면 0) */
     p.burnT = a[44] || 0; p.rootT = a[45] || 0; p.castDist = a[46] || 0;
     p.divineShield = a[29] || 0;
     p.airT = a[17] || 0; p.airDur = a[18] || 0;
@@ -7216,7 +7422,7 @@ function applySnapshot(snap){
              maxLife:sw[13] || (kind === "thrust" ? 0.19 : (sw[8] ? 0.19 : 0.21)),
              range:sw[5] || MINI_BASIC_RANGE, halfArc:sw[6] || 0,
              big:!!sw[7], minion:!!sw[8], kind:kind, stunReady:!!sw[10],
-             line:sw[11] || 0, hit:!!sw[12] };
+             line:sw[11] || 0, hit:!!sw[12], blood:!!sw[14] };
   });
   guestMinions = (snap.m || []).map(function(m){
     var isBug = m[9] === 1;
@@ -7660,10 +7866,8 @@ window.addEventListener("pageshow", function(){ onPageReturn(); });
 
 var canvas = $("game"), ctx = canvas.getContext("2d");
 var view = { cw:300, ch:300, scale:0.5, baseScale:0.5, dpr:1, viewW:800, viewH:1000 };
-/* 앵콜 패시브 매의 눈: 앵콜을 플레이하면 맵 전체가 화면에 들어오게 축소한다 */
+/* 카메라는 모든 캐릭터가 같은 배율을 쓴다 (앵콜 맵 전체 시야는 삭제) */
 function targetViewScale(){
-  if (myCharacter === "encore")
-    return Math.min(view.cw/(W+30), view.ch/1450);
   return view.baseScale || view.scale;
 }
 function resize(){
@@ -7749,7 +7953,8 @@ function pressSkill(){
      비치·제티는 방향과 무관하게 발동하므로 몸을 돌리지 않는다.
      앵콜 딱 한발은 톡 누르면 상대 현재 위치로 자동 조준한다.
      드래그하면 원하는 위치로 이동하는 방식은 그대로다 */
-  if (myCharacter === "beach" || myCharacter === "jetty"){
+  if (myCharacter === "beach" || myCharacter === "jetty" ||
+      myCharacter === "lejin"){
     pressSkillManual(lastAim, tapSkillDist(myCharacter));
     return;
   }
@@ -7796,7 +8001,7 @@ function skillPreviewAim(positions){
   if (skillDrag && skillDrag.active)
     return { angle:skillDrag.angle, dist:skillDrag.dist, auto:false };
   if (myCharacter === "beach" || myCharacter === "jetty" ||
-      myCharacter === "ray")
+      myCharacter === "ray" || myCharacter === "lejin")
     return { angle:lastAim, dist:range[2], auto:false, tap:true };
   if (myCharacter === "encore" && foe && foe.stealthT > 0)
     return { angle:lastAim, dist:range[2], auto:true, tap:true }; /* 은신 상대는 자동 조준 안 됨 */
@@ -8485,7 +8690,7 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.beginPath(); g.moveTo(-6,-9); g.lineTo(-26,-16+cloakSway);
     g.lineTo(-20,-4); g.lineTo(-8,-2); g.closePath(); g.fill();
   } else if (c.shape === "beach"){
-    /* 풀·불 마법사 비치: 한쪽은 초록 잎머리, 다른 쪽은 주황 불꽃머리인
+    /* 자연 마법사 비치: 한쪽은 초록 잎머리, 다른 쪽은 주황 불꽃머리인
        양갈래, 반반 망토와 로브, 현재 원소(불/풀) 구슬.
        altState=현재 원소(0불 1풀), empoweredReady=다음 공격 대마법 */
     var beachEl = ELEMENTS[((altState|0) % 2 + 2) % 2];
@@ -8659,7 +8864,7 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
       g.setLineDash([]); g.lineDashOffset = 0;
     }
   } else if (c.shape === "jetty"){
-    /* 우주 로봇 제티: 깡통 몸통, 돔 머리, 안테나, 고철 주먹, 태엽 */
+    /* 고철 로봇 제티: 깡통 몸통, 돔 머리, 안테나, 고철 주먹, 태엽 */
     var JR = c.radius || 27;
     var jetBob = Math.sin(nowMs()/300)*1.4;
     /* 등 뒤 배기 파이프와 태엽 */
@@ -8771,8 +8976,182 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
       g.strokeStyle = "#92400e"; g.lineWidth = 2;
       g.beginPath(); g.moveTo(1,side*16); g.lineTo(7,side*16); g.stroke();
     });
+  } else if (c.shape === "lejin"){
+    /* 뱀파이어 창술사 레진: 검은 투구의 기사 + 긴 창.
+       altState(혈월 각성 중)면 창끝과 눈이 붉게 빛난다 */
+    var bloodOn = !!altState;
+    var bloodPulse = 0.5 + 0.5*Math.sin(nowMs()/120);
+    /* 박쥐 날개처럼 찢어진 검은 망토 + 안쪽 진홍 */
+    g.fillStyle = "#10131b";
+    g.beginPath(); g.moveTo(-8,-16); g.lineTo(-47,-29); g.lineTo(-34,-13);
+    g.lineTo(-49,-3); g.lineTo(-34,7); g.lineTo(-45,27); g.lineTo(-8,16);
+    g.closePath(); g.fill();
+    g.fillStyle = bloodOn ? "#991b2e" : "#6d1424";
+    g.beginPath(); g.moveTo(-12,-11); g.lineTo(-39,-21); g.lineTo(-28,-4);
+    g.lineTo(-40,2); g.lineTo(-28,10); g.lineTo(-37,21); g.lineTo(-12,11);
+    g.closePath(); g.fill();
+    g.strokeStyle = "rgba(225,29,72,.55)"; g.lineWidth = 1.8; g.lineJoin = "round";
+    g.beginPath(); g.moveTo(-39,-21); g.lineTo(-28,-4); g.lineTo(-40,2);
+    g.lineTo(-28,10); g.lineTo(-37,21); g.stroke();
+    /* 긴 창 (오른쪽): 검은 자루 + 잎사귀 창날 + 붉은 술.
+       몸통보다 훨씬 길게 뻗어 근접 최장 사거리가 한눈에 보인다 */
+    g.save(); g.translate(0,13); g.rotate(0.04);
+    if (bloodOn){
+      g.fillStyle = "rgba(225,29,72,"+(0.20+0.14*bloodPulse)+")";
+      g.beginPath(); g.ellipse(66,0,26+4*bloodPulse,10+2.5*bloodPulse,0,0,Math.PI*2);
+      g.fill();
+    }
+    /* 자루 */
+    var shaftGrad = g.createLinearGradient(0,-3,0,3);
+    shaftGrad.addColorStop(0,"#565e6e"); shaftGrad.addColorStop(0.5,"#232833");
+    shaftGrad.addColorStop(1,"#0d1017");
+    g.fillStyle = shaftGrad;
+    rr(g,-38,-2.6,100,5.2,2.6); g.fill();
+    g.strokeStyle = "rgba(2,6,16,.8)"; g.lineWidth = 1.2;
+    rr(g,-38,-2.6,100,5.2,2.6); g.stroke();
+    /* 자루 감은 붉은 끈 */
+    g.strokeStyle = bloodOn ? "#f43f5e" : "#be123c"; g.lineWidth = 2.2;
+    g.lineCap = "round";
+    [-26,-12,26,40].forEach(function(off){
+      g.beginPath(); g.moveTo(off,-3); g.lineTo(off+4,3); g.stroke();
+    });
+    /* 창끝 반대쪽 쇠뭉치 */
+    g.fillStyle = "#39414f";
+    g.beginPath(); g.moveTo(-38,-4); g.lineTo(-47,0); g.lineTo(-38,4);
+    g.closePath(); g.fill();
+    /* 붉은 술 */
+    g.strokeStyle = bloodOn ? "#fb7185" : "#e11d48"; g.lineWidth = 2.4;
+    [-5,0,5].forEach(function(off, ti){
+      var sway = Math.sin(nowMs()/180 + ti*1.7)*2.4;
+      g.beginPath(); g.moveTo(56,off*0.4);
+      g.quadraticCurveTo(50,off+6,44+sway,off+13); g.stroke();
+    });
+    /* 잎사귀 창날 */
+    var spearGrad = g.createLinearGradient(56,-7,82,7);
+    if (bloodOn){
+      spearGrad.addColorStop(0,"#fecdd3"); spearGrad.addColorStop(0.5,"#f43f5e");
+      spearGrad.addColorStop(1,"#881337");
+    } else {
+      spearGrad.addColorStop(0,"#f1f5f9"); spearGrad.addColorStop(0.55,"#aeb9c9");
+      spearGrad.addColorStop(1,"#5b6678");
+    }
+    g.fillStyle = spearGrad;
+    g.beginPath();
+    g.moveTo(56,0);
+    g.quadraticCurveTo(64,-8.5,82,0);
+    g.quadraticCurveTo(64,8.5,56,0);
+    g.closePath(); g.fill();
+    g.strokeStyle = bloodOn ? "rgba(136,19,55,.95)" : "rgba(51,65,85,.9)";
+    g.lineWidth = 1.5; g.stroke();
+    g.strokeStyle = bloodOn ? "rgba(255,255,255,.95)" : "rgba(100,116,139,.85)";
+    g.lineWidth = 1.8;
+    g.beginPath(); g.moveTo(58,0); g.lineTo(79,0); g.stroke();
+    /* 창날 밑동 붉은 보석 */
+    g.fillStyle = bloodOn ? "#fb7185" : "#e11d48";
+    g.beginPath(); g.moveTo(52,-4.4); g.lineTo(57,0); g.lineTo(52,4.4);
+    g.lineTo(47,0); g.closePath(); g.fill();
+    g.fillStyle = "rgba(255,255,255,.9)";
+    g.beginPath(); g.arc(51,-1.4,1.3,0,Math.PI*2); g.fill();
+    g.restore();
+    /* 몸통: 검은 갑옷 */
+    var lejinGrad = g.createRadialGradient(7,-8,4,0,0,PLAYER_R);
+    lejinGrad.addColorStop(0,"#5b6579"); lejinGrad.addColorStop(0.55,"#2b313f");
+    lejinGrad.addColorStop(1,"#0d1017");
+    g.fillStyle = lejinGrad;
+    g.beginPath(); g.arc(0,0,PLAYER_R,0,Math.PI*2); g.fill();
+    g.strokeStyle = teamColor; g.lineWidth = 4.5;
+    g.beginPath(); g.arc(0,0,PLAYER_R-2.2,0,Math.PI*2); g.stroke();
+    /* 가슴판 이음선과 진홍 테두리 */
+    g.strokeStyle = "rgba(148,163,184,.5)"; g.lineWidth = 1.8;
+    g.beginPath(); g.arc(-2,0,PLAYER_R-7,Math.PI*0.58,Math.PI*1.42); g.stroke();
+    g.strokeStyle = bloodOn ? "rgba(244,63,94,.95)" : "rgba(190,18,60,.8)";
+    g.lineWidth = 2.4; g.lineCap = "round";
+    g.beginPath(); g.moveTo(-16,-11); g.quadraticCurveTo(-8,0,-16,11); g.stroke();
+    /* 가슴 붉은 보석 */
+    if (bloodOn){
+      g.fillStyle = "rgba(225,29,72,"+(0.35+0.25*bloodPulse)+")";
+      g.beginPath(); g.arc(-11,0,9+2*bloodPulse,0,Math.PI*2); g.fill();
+    }
+    g.fillStyle = bloodOn ? "#fb7185" : "#e11d48";
+    g.beginPath(); g.moveTo(-11,-6); g.lineTo(-5.5,0); g.lineTo(-11,6);
+    g.lineTo(-16.5,0); g.closePath(); g.fill();
+    g.fillStyle = "rgba(255,255,255,.92)";
+    g.beginPath(); g.arc(-12.4,-1.8,1.7,0,Math.PI*2); g.fill();
+    /* 뾰족한 어깨 갑옷 */
+    [-1,1].forEach(function(side){
+      g.fillStyle = "#39414f";
+      g.beginPath(); g.arc(-4,side*18,10,0,Math.PI*2); g.fill();
+      g.strokeStyle = "#141922"; g.lineWidth = 2;
+      g.beginPath(); g.arc(-4,side*18,10,0,Math.PI*2); g.stroke();
+      g.fillStyle = "#232833";
+      g.beginPath();
+      g.moveTo(-12,side*22); g.lineTo(-22,side*31); g.lineTo(-6,side*27);
+      g.closePath(); g.fill();
+      g.strokeStyle = bloodOn ? "rgba(244,63,94,.9)" : "rgba(190,18,60,.75)";
+      g.lineWidth = 2;
+      g.beginPath(); g.arc(-4,side*18,7.4,-1.1,1.1); g.stroke();
+    });
+    /* 창을 잡은 건틀릿 */
+    g.fillStyle = "#1c212c";
+    g.beginPath(); g.arc(19,14.5,6.4,0,Math.PI*2); g.fill();
+    g.strokeStyle = "#4b5568"; g.lineWidth = 1.8;
+    g.beginPath(); g.arc(19,14.5,6.4,0,Math.PI*2); g.stroke();
+    g.strokeStyle = "rgba(148,163,184,.8)"; g.lineWidth = 1.6;
+    [-3,0,3].forEach(function(off){
+      g.beginPath(); g.moveTo(16+off,10.5); g.lineTo(17+off,18); g.stroke();
+    });
+    /* 검은 투구: 진홍 볏이 뒤로 흐르고, 박쥐 날개 장식이 양옆에 붙는다 */
+    var plumeSway2 = Math.sin(nowMs()/260)*2.4;
+    g.fillStyle = bloodOn ? "#e11d48" : "#9f1239";
+    g.beginPath();
+    g.moveTo(-6,-4.5);
+    g.quadraticCurveTo(-24,-9+plumeSway2,-36,-1+plumeSway2);
+    g.quadraticCurveTo(-24,4+plumeSway2,-6,4.5);
+    g.closePath(); g.fill();
+    g.fillStyle = bloodOn ? "#fb7185" : "#be123c";
+    g.beginPath();
+    g.moveTo(-5,-2.4);
+    g.quadraticCurveTo(-18,-4.5+plumeSway2,-27,plumeSway2);
+    g.quadraticCurveTo(-17,2.6+plumeSway2,-5,2.8);
+    g.closePath(); g.fill();
+    g.fillStyle = "#171c26";
+    [-1,1].forEach(function(side){
+      g.beginPath();
+      g.moveTo(-2,side*10); g.lineTo(-16,side*23); g.lineTo(-14,side*14);
+      g.lineTo(-20,side*16); g.lineTo(-9,side*12); g.closePath(); g.fill();
+      g.strokeStyle = "rgba(190,18,60,.7)"; g.lineWidth = 1.4; g.stroke();
+    });
+    var helmGrad = g.createRadialGradient(8,-6,3,3,0,15);
+    helmGrad.addColorStop(0,"#6b768c"); helmGrad.addColorStop(0.55,"#2e3544");
+    helmGrad.addColorStop(1,"#11151e");
+    g.fillStyle = helmGrad;
+    g.beginPath(); g.arc(3,0,12.2,0,Math.PI*2); g.fill();
+    g.strokeStyle = "#05070c"; g.lineWidth = 2.2;
+    g.beginPath(); g.arc(3,0,12.2,0,Math.PI*2); g.stroke();
+    /* 투구 세로 능선 */
+    g.strokeStyle = "rgba(190,18,60,.9)"; g.lineWidth = 2.4; g.lineCap = "round";
+    g.beginPath(); g.moveTo(-8,0); g.lineTo(12,0); g.stroke();
+    /* 얼굴 가리개 틈과 빛나는 붉은 눈 */
+    g.fillStyle = "#05070c";
+    rr(g,7,-8.5,7.5,17,3.6); g.fill();
+    if (bloodOn){
+      g.fillStyle = "rgba(225,29,72,"+(0.4+0.3*bloodPulse)+")";
+      g.beginPath(); g.arc(11,-4.2,5.4,0,Math.PI*2); g.fill();
+      g.beginPath(); g.arc(11,4.2,5.4,0,Math.PI*2); g.fill();
+    }
+    g.fillStyle = bloodOn ? "#fda4af" : "#f43f5e";
+    g.beginPath(); g.arc(11,-4.2,2.5,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(11,4.2,2.5,0,Math.PI*2); g.fill();
+    g.fillStyle = "#fff1f2";
+    g.beginPath(); g.arc(11.8,-4.9,1,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(11.8,3.5,1,0,Math.PI*2); g.fill();
+    /* 숨구멍 */
+    g.fillStyle = "rgba(148,163,184,.75)";
+    [-5.5,-2.8,2.8,5.5].forEach(function(off){
+      g.beginPath(); g.arc(13.6,off,1.05,0,Math.PI*2); g.fill();
+    });
   } else if (c.shape === "encore"){
-    /* 저격수 앵콜: 미치광이 가면, 찢어진 웃음, 긴 저격총 */
+    /* 미친 저격수 앵콜: 미치광이 가면, 찢어진 웃음, 긴 저격총 */
     var ER = c.radius || 24;
     /* 너덜너덜한 검은 코트 자락 */
     g.fillStyle = "#171126";
@@ -9081,6 +9460,18 @@ function drawCharacterFinish(g, c, empoweredReady, altState){
   } else if (c.shape === "jetty"){
     g.strokeStyle = "rgba(34,211,238,.85)"; g.lineWidth = 2.4;
     g.beginPath(); g.arc(0, 0, R-7.5, Math.PI*0.78, Math.PI*1.22); g.stroke();
+  } else if (c.shape === "lejin"){
+    /* 등 뒤 작은 박쥐 문장 */
+    g.strokeStyle = altState ? "rgba(251,113,133,.95)" : "rgba(225,29,72,.8)";
+    g.lineWidth = 2.1;
+    g.beginPath();
+    g.moveTo(-19,0);
+    g.quadraticCurveTo(-15,-6,-11,-3);
+    g.quadraticCurveTo(-8,-7,-5,-3);
+    g.quadraticCurveTo(-2,-6,1,-2);
+    g.stroke();
+    g.fillStyle = altState ? "#fb7185" : "#e11d48";
+    g.beginPath(); g.arc(-9,1.5,2.2,0,Math.PI*2); g.fill();
   } else if (c.shape === "encore"){
     g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 2;
     g.beginPath(); g.ellipse(4, 0, 14.8, 13.4, 0, Math.PI*1.12, Math.PI*1.62);
@@ -9691,7 +10082,7 @@ function drawCharacterPortrait(canvasEl, c){
   g.clearRect(0,0,size,size);
   g.save();
   g.translate(size/2, size/2);
-  var k = size/142;
+  var k = size/(c.shape === "lejin" ? 192 : 142); /* 레진 긴 창이 잘리지 않게 */
   g.scale(k,k);
   drawCharacterShape(g, c, -Math.PI/2, "#c8aa6e");
   g.restore();
@@ -9862,6 +10253,8 @@ function drawPlayer(i, pos, isMe){
       aLeanFwd = p.atkKind === "thrustBig" ? 24 : 17;
       aRotBack = -0.16; aRotFwd = 0.2; }
     else if (p.atkKind === "scrapPunch"){ aLeanBack = 8; aLeanFwd = 14; }
+    else if (p.atkKind === "spear"){
+      aLeanBack = 14; aLeanFwd = 22; aRotBack = -0.14; aRotFwd = 0.18; }
     else if (p.atkKind === "grand" || p.atkKind === "orbBig"){
       aLeanBack = 12; aLeanFwd = 11; aRotBack = -0.3; aRotFwd = 0.3; }
     else if (p.atkKind === "sniper" || p.atkKind === "orbChargeRec"){
@@ -9876,10 +10269,13 @@ function drawPlayer(i, pos, isMe){
       mSqY *= 1 + 0.05*aEaseW; mSqX *= 1 - 0.04*aEaseW;
       mLift += 2.5*aEaseW;
       if (p.atkKind === "punch" || p.atkKind === "grand" ||
-          p.atkKind === "orbBig" || p.atkKind === "thrustBig"){
+          p.atkKind === "orbBig" || p.atkKind === "thrustBig" ||
+          p.atkKind === "spear"){
         atkRingProg = aW;
         atkRingColor = p.atkKind === "punch" ? "#d6d3d1"
           : p.atkKind === "orbBig" ? "#e879f9"
+          : p.atkKind === "spear"
+            ? ((p.bloodT || 0) > 0 ? "#fb7185" : "#e11d48")
           : p.atkKind === "grand" ? elementOf(p).color : "#fde68a";
       }
     } else {
@@ -9964,6 +10360,12 @@ function drawPlayer(i, pos, isMe){
       rot = inWindup ? -0.12*easeW : -0.22*(1-easeR);
       sqX = inWindup ? 1-0.05*easeW : 1+0.07*(1-easeR);
       sqY = inWindup ? 1+0.04*easeW : 1-0.05*(1-easeR);
+    } else if (p.castKind === "bloodAwaken"){
+      /* 혈월 각성: 뒤로 젖혀 기를 모았다가 앞으로 쏟아지며 커진다 */
+      lean = inWindup ? -10*easeW : 13*(1-easeR);
+      rot = inWindup ? -0.2*easeW : 0.24*(1-easeR);
+      sqX = sqY = 1 + 0.09*Math.sin((inWindup?easeW:1-easeR)*Math.PI);
+      lift = inWindup ? 5*easeW : 7*(1-easeR);
     } else if (p.castKind === "bigBugSummon"){
       lean = inWindup ? -10*easeW : 12*(1-easeR);
       rot = inWindup ? -0.28*easeW : 0.3*(1-easeR);
@@ -9999,7 +10401,8 @@ function drawPlayer(i, pos, isMe){
                      (p.char === "ray" && p.attackCount % 3 === 2) ||
                      grandReady(p) || stunStrikeReady(p),
                      p.char === "khan" ? khanThrustReady(p)
-                     : (p.char === "beach" ? p.element : false));
+                     : (p.char === "beach" ? p.element
+                     : (p.char === "lejin" ? (p.bloodT || 0) > 0 : false)));
   /* 입체감: 위쪽 하이라이트 + 아래쪽 그늘 + 림라이트.
      빛 방향은 화면 기준으로 고정해 게스트 회전에서도 같다.
      그라데이션은 가장자리에서 사라져 실루엣 밖으로 새지 않는다 */
@@ -10163,6 +10566,43 @@ function drawPlayer(i, pos, isMe){
     ctx.arc(0,0,shR+10,-Math.PI/2,-Math.PI/2 + Math.PI*2*shTimeFrac);
     ctx.stroke();
   }
+  if (p.char === "lejin" && (p.bloodT || 0) > 0){
+    /* 혈월 각성: 붉은 오라와 남은 시간 호가 양쪽 화면에 보인다.
+       상대는 이걸 보고 창끝 구간을 피할 수 있다 */
+    var bloodPulse2 = 0.5 + 0.5*Math.sin(nowMs()/110);
+    var bloodFrac = clamp(p.bloodT/LEJIN_BLOOD_TIME, 0, 1);
+    var bloodR = pr + 11 + 2.5*bloodPulse2;
+    ctx.globalAlpha = (0.13 + 0.09*bloodPulse2) * stealthAlpha;
+    ctx.fillStyle = "#e11d48";
+    ctx.beginPath(); ctx.arc(0,0,bloodR,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha = stealthAlpha;
+    ctx.strokeStyle = "rgba(225,29,72,"+(0.65+0.35*bloodPulse2)+")";
+    ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(0,0,bloodR,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0,0,bloodR+7,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0,0,bloodR+7,-Math.PI/2,-Math.PI/2 + Math.PI*2*bloodFrac);
+    ctx.stroke();
+    if (Math.random() < 0.7)
+      spawnParticles(pos.x + (Math.random()-0.5)*44, pos.y - upSign*16,
+                     Math.random() < 0.5 ? "#f43f5e" : "#881337",
+                     1, 46, 0.55, 3.8, "glow");
+  } else if (p.char === "lejin" && p.alive &&
+             p.hp <= maxHpForPlayer(p)*LEJIN_LEECH_HP_FRAC){
+    /* 흡혈 활성: 체력 절반 이하에서 옅은 붉은 맥동으로 알려준다 */
+    var leechPulse = 0.5 + 0.5*Math.sin(nowMs()/240);
+    ctx.globalAlpha = (0.05 + 0.05*leechPulse) * stealthAlpha;
+    ctx.fillStyle = "#e11d48";
+    ctx.beginPath(); ctx.arc(0,0,pr+5,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha = stealthAlpha;
+    ctx.strokeStyle = "rgba(225,29,72,"+(0.28+0.3*leechPulse)+")";
+    ctx.lineWidth = 2.6; ctx.lineCap = "round";
+    ctx.setLineDash([6,9]); ctx.lineDashOffset = -nowMs()/16;
+    ctx.beginPath(); ctx.arc(0,0,pr+8,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
   if (p.charging){
     /* 거대 마법구 홀드 충전: 누르는 동안 점점 커지는 보라 구체와 궤적 예고선.
        양쪽 화면 모두 보여서 상대도 피할 수 있다 */
@@ -10290,16 +10730,28 @@ function drawPlayer(i, pos, isMe){
   /* 이름 + 체력바 (게스트 회전 관점에서도 글자가 뒤집히지 않게 역회전) */
   ctx.save(); ctx.translate(pos.x, pos.y + upSign*airH);
   if (mode === "guest") ctx.rotate(Math.PI);
-  /* 앵콜 전체 시야에서는 이름·체력바를 키워 읽을 수 있게 한다 */
-  if (myCharacter === "encore" && mode !== "lobby") ctx.scale(1.5, 1.5);
+  /* 앵콜 살의 즉사 구간 표시: 상대 앵콜에게 맞으면 죽는 체력이면
+     해골과 붉은 링으로 양쪽 모두 알아볼 수 있게 한다 */
+  var executeThreat = mode !== "lobby" &&
+    (isMe ? sim.players[1-myIndex].char : sim.players[myIndex].char) === "encore" &&
+    encoreExecuteReady(p);
+  if (executeThreat){
+    var exPulse = 0.5 + 0.5*Math.sin(nowMs()/130);
+    ctx.strokeStyle = "rgba(225,29,72,"+(0.55+0.45*exPulse)+")";
+    ctx.lineWidth = 3.4; ctx.lineCap = "round";
+    ctx.setLineDash([8,7]); ctx.lineDashOffset = -nowMs()/12;
+    ctx.beginPath(); ctx.arc(0, 0, pr+13+2*exPulse, 0, Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
   var hasShield = p.divineShield > 0 && p.divineShieldT > 0;
   var bw = pr > 27 ? 100 : 90, barH = 14, barY = -pr-26;
   var maxHp = maxHpForPlayer(p); /* 태초의 방패 포함 */
   var hpFrac = clamp(p.hp/maxHp, 0, 1);
   /* 이름·숫자 없음. 비치 원소와 은신은 아이콘으로만 표시한다 */
-  if (p.char === "beach" || p.stealthT > 0){
+  if (p.char === "beach" || p.stealthT > 0 || executeThreat){
     ctx.font = "900 15px system-ui, sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(p.char === "beach" ? elementOf(p).icon : "🌑",
+    ctx.fillText(executeThreat ? "💀"
+                 : (p.char === "beach" ? elementOf(p).icon : "🌑"),
                  bw/2 + 15, barY + 12);
   }
   /* 체력바: 내 체력 초록, 상대 체력 빨강, 보호막은 흰·금색으로 겹침.
@@ -11086,6 +11538,35 @@ function drawSkillPreview(positions){
     ctx.fillStyle = nextEl.light;
     ctx.fillText(switchLabel, 0, 0);
     ctx.restore();
+  } else if (me.char === "lejin"){
+    /* 혈월 각성: 몸 둘레 붉은 링과 창끝 구간 미리보기 */
+    ctx.fillStyle = "rgba(225,29,72,.14)";
+    ctx.beginPath(); ctx.arc(mp.x, mp.y, playerRadius(me)+20, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(225,29,72,"+(0.75+0.25*pulse)+")";
+    ctx.lineWidth = 4.5;
+    ctx.setLineDash([12,9]); ctx.lineDashOffset = -nowMs()/12;
+    ctx.beginPath(); ctx.arc(mp.x, mp.y, playerRadius(me)+20, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    var pvTipX = mp.x + Math.cos(aim.angle)*LEJIN_TIP_FROM;
+    var pvTipY = mp.y + Math.sin(aim.angle)*LEJIN_TIP_FROM;
+    var pvEndX = mp.x + Math.cos(aim.angle)*LEJIN_BASIC_RANGE;
+    var pvEndY = mp.y + Math.sin(aim.angle)*LEJIN_BASIC_RANGE;
+    ctx.strokeStyle = "rgba(225,29,72,.30)";
+    ctx.lineWidth = LEJIN_BASIC_LINE_HALF_W*2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(pvTipX, pvTipY); ctx.lineTo(pvEndX, pvEndY);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(mp.x, mp.y + upSign*(playerRadius(me)+58));
+    if (mode === "guest") ctx.rotate(Math.PI);
+    ctx.font = "900 24px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,20,40,.85)";
+    ctx.lineJoin = "round";
+    ctx.strokeText("🩸 혈월 각성", 0, 0);
+    ctx.fillStyle = "#fda4af";
+    ctx.fillText("🩸 혈월 각성", 0, 0);
+    ctx.restore();
   } else if (me.char === "jetty"){
     /* 고철 자폭: 폭발 범위와 고철이 흩어질 자리 미리보기 */
     ctx.fillStyle = "rgba(251,146,60,.16)";
@@ -11319,6 +11800,16 @@ function drawCastTelegraphs(positions){
         ctx.lineTo(osTEx, osTEy); ctx.stroke();
       }
       ringAt(cpos.x, cpos.y, playerRadius(cp)+18);
+    } else if (cp.castKind === "bloodAwaken"){
+      /* 혈월 각성 예고: 붉은 링이 차오른다 (양쪽 화면 모두) */
+      ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 5;
+      ctx.globalAlpha = 0.45 + 0.55*prog;
+      ctx.setLineDash([10,8]); ctx.lineDashOffset = -nowMs()/10;
+      ctx.beginPath();
+      ctx.arc(cpos.x, cpos.y, playerRadius(cp)+18, 0, Math.PI*2);
+      ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      ctx.globalAlpha = 1;
     } else if (cp.castKind === "elementSwitch"){
       var nextEl2 = ELEMENTS[(cp.element+1)%2];
       ctx.strokeStyle = nextEl2.color; ctx.lineWidth = 5;
@@ -11561,7 +12052,7 @@ function render(dt){
     positions = sim.players.map(function(p){ return {x:p.x,y:p.y}; });
     bullets = sim.bullets;
   }
-  /* 앵콜이면 맵 전체가 보이도록 부드럽게 축소하고 카메라를 맵 가운데 둔다 */
+  /* 화면 배율이 바뀌면 부드럽게 따라간다 */
   var tScale = targetViewScale();
   if (Math.abs(tScale - view.scale) > 0.0005){
     var scaleK = 1 - Math.exp(-Math.min(dt, 0.05)*5.5);
@@ -12018,13 +12509,16 @@ function render(dt){
                  : me.char === "miller" ? "rgba(163,230,53,.95)"
                  : me.char === "paul" ? "rgba(196,181,253,.95)"
                  : me.char === "jetty" ? "rgba(251,191,36,.95)"
+                 : me.char === "lejin" ? ((me.bloodT || 0) > 0
+                     ? "rgba(251,113,133,.98)" : "rgba(225,29,72,.95)")
                  : me.char === "beach" ? elementOf(me).color
                  : me.char === "encore" ? (me.fireCd <= 0
                      ? "rgba(244,63,94,.98)" : "rgba(253,164,175,.55)")
                  : (me.char === "ray" ? "rgba(216,180,254,.95)"
                  : "rgba(147,197,253,.9)"); /* 영혼 화살: 반투명한 푸른빛 */
     var empoweredAim = (me.char === "ray" && me.attackCount % 3 === 2) ||
-                       grandReady(me) || khanThrust || stunStrikeReady(me);
+                       grandReady(me) || khanThrust || stunStrikeReady(me) ||
+                       (me.char === "lejin" && (me.bloodT || 0) > 0);
     var foeAim = sim.players[1-myIndex], foeAimPos = positions[1-myIndex];
     var aimMinions = mode === "guest" ? guestMinions : sim.minions;
     var endDist;
@@ -12062,6 +12556,27 @@ function render(dt){
       ctx.lineWidth = meleeLineHalfW*2;
     } else ctx.lineWidth = empoweredAim ? 13 : 10;
     ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(ex2, ey2); ctx.stroke();
+    if (me.char === "lejin" && meleeLineHalfW){
+      /* 창끝 구간 표시: 평소에는 경계선만 옅게, 혈월 각성 중에는
+         추가 피해 구간 전체를 붉게 칠해 거리 감각을 잡을 수 있게 한다 */
+      var tipStart = Math.min(endDist, LEJIN_TIP_FROM);
+      var tipX = mp.x + Math.cos(lastAim)*tipStart;
+      var tipY = mp.y + Math.sin(lastAim)*tipStart;
+      if ((me.bloodT || 0) > 0 && endDist > tipStart){
+        ctx.strokeStyle = "rgba(225,29,72,.34)";
+        ctx.lineWidth = meleeLineHalfW*2;
+        ctx.beginPath(); ctx.moveTo(tipX, tipY); ctx.lineTo(ex2, ey2);
+        ctx.stroke();
+      }
+      var perpX = -Math.sin(lastAim), perpY = Math.cos(lastAim);
+      ctx.strokeStyle = (me.bloodT || 0) > 0
+        ? "rgba(251,113,133,.95)" : "rgba(225,29,72,.55)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(tipX + perpX*meleeLineHalfW, tipY + perpY*meleeLineHalfW);
+      ctx.lineTo(tipX - perpX*meleeLineHalfW, tipY - perpY*meleeLineHalfW);
+      ctx.stroke();
+    }
     ctx.strokeStyle = aimColor; ctx.lineWidth = empoweredAim ? 4.2 : 3.4;
     ctx.setLineDash([10,8]); ctx.lineDashOffset = -nowMs()/18;
     ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(ex2, ey2); ctx.stroke();
@@ -12111,7 +12626,8 @@ function render(dt){
     var swLine = sw.line || 0; /* 근접 기본 공격: 일자 판정 반폭 */
     var swKind = sw.kind || (sw.minion ? "bigBug" : (sw.big ? "bigswing" : "sword"));
     /* 종류별 색: 주먹=돌, 베기=은빛, 찌르기=금빛, 앞다리·큰 곤충=초록 */
-    var swRgb = swKind === "punch" ? "214,211,209"
+    var swRgb = swKind === "spear" ? (sw.blood ? "244,63,94" : "203,213,225")
+      : swKind === "punch" ? "214,211,209"
       : swKind === "dagger" ? "167,139,250"
       : swKind === "scrapPunch" ? "251,191,36"
       : swKind === "slash" ? "226,232,240"
@@ -13371,10 +13887,18 @@ function updateSkillButton(){
   } else if (me.char === "jetty"){
     ariaState = "고철 " + (me.scrapCount || 0) + "/" + SCRAP_MEGA_NEED;
     if (me.skillCd > 0) cdLeft = me.skillCd;
+  } else if (me.char === "lejin" && (me.bloodT || 0) > 0){
+    /* 혈월 각성 중: 붉은 테두리와 함께 남은 각성 시간을 덮개로 보여준다 */
+    cls = "aiming";
+    elColor = "#e11d48";
+    cdCover = (1 - clamp(me.bloodT/LEJIN_BLOOD_TIME, 0, 1)) * 100;
+    ariaState = "혈월 각성 중 " + me.bloodT.toFixed(1) +
+      "초 · 공격 속도 증가, 창끝 추가 피해";
+    if (me.skillCd > 0) cdLeft = me.skillCd;
   } else if (me.skillCd > 0){
     cdLeft = me.skillCd;
   }
-  if (cdLeft > 0){
+  if (cdLeft > 0 && !(me.char === "lejin" && (me.bloodT || 0) > 0)){
     cls = "cooldown";
     cdCover = cdTotal > 0 ? cdLeft/cdTotal*100 : 0;
     cdText = cdLeft >= 2 ? String(Math.ceil(cdLeft)) : cdLeft.toFixed(1);
@@ -13382,6 +13906,9 @@ function updateSkillButton(){
         ? ariaState + " · " : "") + "쿨타임 " + cdText + "초";
   }
   if (me.divineSpeedT > 0) ariaState += " · 속도 증가 중";
+  if (me.char === "lejin" &&
+      me.hp <= maxHpForPlayer(me)*LEJIN_LEECH_HP_FRAC && me.alive)
+    ariaState += " · 흡혈 활성";
   if (me.char === "ray" && me.charging){
     cls = "aiming";
     cdCover = (1 - orbChargeFrac(me)) * 100; /* 충전될수록 밝게 차오른다 */
@@ -13650,16 +14177,31 @@ function skillInfo(key){
         " | 쿨타임 " + SKILLS.scrapBoom.cd + "초 | 고철 " + SCRAP_COUNT +
         "개 | 자해 " + SCRAP_BOOM_SELF_DAMAGE };
     case "encoreBasic": return {
-      desc:"조준을 유지하다 손을 놓으면 저격탄을 쏘아 거리에 따라 " + SNIPER_MIN_DAMAGE + "~" + SNIPER_MAX_DAMAGE + "의 피해를 입혀요.",
-      stats:"공격력 " + SNIPER_MIN_DAMAGE + "~" + SNIPER_MAX_DAMAGE +
+      desc:"조준을 유지하다 손을 놓으면 저격탄을 쏘아 거리와 무관하게 " + SNIPER_DAMAGE + "의 피해를 입혀요.",
+      stats:"공격력 " + SNIPER_DAMAGE +
         " | 사정거리 " + SNIPER_RANGE + " | 재장전 " + SNIPER_INTERVAL + "초" };
     case "oneShot": return {
       desc:"드래그해 조준한 방향으로, 짧게 톡 누르면 상대 쪽으로 미니 기사를 관통하는 강한 탄환 한 발을 쏘아 " + ONE_SHOT_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ONE_SHOT_DAMAGE + " | 사정거리 " + ONE_SHOT_RANGE +
         " | 쿨타임 " + SKILLS.oneShot.cd + "초 | 관통 ○" };
-    case "eagleEye": return {
-      desc:"맵 전체가 한눈에 들어오고, 저격총은 멀리 있는 적을 맞힐수록 더 큰 피해를 입혀요.",
-      stats:"시야 맵 전체 | 피해 " + SNIPER_MIN_DAMAGE + "~" + SNIPER_MAX_DAMAGE + "(거리 비례)" };
+    case "killingIntent": return {
+      desc:"상대 체력이 최대 체력의 " + Math.round(ENCORE_EXECUTE_FRAC*100) + "% 미만일 때 앵콜의 공격이 맞으면 방어력과 보호막을 무시하고 즉사해요. 즉사 구간인 상대 머리 위에는 해골 표시가 떠요.",
+      stats:"즉사 체력 " + Math.round(ENCORE_EXECUTE_FRAC*100) +
+        "% 미만 | 기본 공격·딱 한발 모두 적용" };
+    case "lejinBasic": return {
+      desc:"긴 창을 조준 방향으로 일자로 찔러 미니 기사를 관통해 " + LEJIN_BASIC_DAMAGE + "의 피해를 입혀요. 근접 공격 중 사거리가 가장 길지만 느리고 판정이 좁아요.",
+      stats:"공격력 " + LEJIN_BASIC_DAMAGE + " | 사정거리 " + LEJIN_BASIC_RANGE +
+        " | 공격 간격 " + LEJIN_BASIC_INTERVAL + "초 | 관통 ○" };
+    case "bloodAwaken": return {
+      desc:"" + LEJIN_BLOOD_TIME + "초 동안 공격 속도가 " + Math.round(LEJIN_BLOOD_AS*100) + "% 빨라지고, 창끝 구간(거리 " + LEJIN_TIP_FROM + "~" + LEJIN_BASIC_RANGE + ")에서 맞히면 " + LEJIN_TIP_BONUS + "의 추가 피해를 입혀요.",
+      stats:"지속시간 " + LEJIN_BLOOD_TIME + "초 | 공격 속도 +" +
+        Math.round(LEJIN_BLOOD_AS*100) + "% | 창끝 추가 피해 +" +
+        LEJIN_TIP_BONUS + " | 쿨타임 " + SKILLS.bloodAwaken.cd + "초" };
+    case "lifesteal": return {
+      desc:"체력이 " + Math.round(LEJIN_LEECH_HP_FRAC*100) + "% 이하일 때 기본 공격으로 입힌 피해의 " + Math.round(LEJIN_LEECH_FRAC*100) + "%를 흡혈해 체력을 회복해요. 한 번 찌르기로 최대 " + LEJIN_LEECH_CAP + "까지 회복해요.",
+      stats:"흡혈 " + Math.round(LEJIN_LEECH_FRAC*100) + "% | 최대 회복 " +
+        LEJIN_LEECH_CAP + "/회 | 체력 " +
+        Math.round(LEJIN_LEECH_HP_FRAC*100) + "% 이하에서 발동" };
     case "scrapCollect": return {
       desc:"바닥의 고철을 먹을 때마다 체력을 " + SCRAP_HEAL + " 회복하고, 고철을 " + SCRAP_MEGA_NEED + "개 먹으면 크게 폭발해 주변 적에게 " + SCRAP_MEGA_DAMAGE + "의 피해를 입혀요.",
       stats:"회복 " + SCRAP_HEAL + "/개 | 대폭발 피해 " + SCRAP_MEGA_DAMAGE +
@@ -13972,7 +14514,7 @@ function drawVsPortrait(canvasEl, c, angle, teamColor){
   g.clearRect(0,0,size,size);
   g.save();
   g.translate(size/2, size/2);
-  var k = size/150;
+  var k = size/(c.shape === "lejin" ? 202 : 150); /* 레진 긴 창이 잘리지 않게 */
   g.scale(k,k);
   drawCharacterShape(g, c, angle, teamColor);
   g.restore();
