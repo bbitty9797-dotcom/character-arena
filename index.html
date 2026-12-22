@@ -1093,48 +1093,48 @@ var KILL_HEAL_FRAC = 0.8, KILL_INVINCIBLE_TIME = 2.0; /* 처치 보상: 체력�
    먼저 달성하면 바로 승·패가 확정된다. 기사 막타 코인과 아이템도
    죽어도 유지돼 한 판 안에서 쌓인다. */
 var SKILLS = {
-  miniBasic:{ name:"검 휘두르기", short:"검", icon:"⚔", cd:0 },
-  bigswing:{ name:"크게 휘두르기", short:"큰 휘두르기", icon:"🌀", cd:10.4 },
-  stunStrike:{ name:"기절타", short:"기절타", icon:"💫", cd:6.3 },
+  miniBasic:{ name:"일격", short:"일격", icon:"⚔", cd:0 },
+  bigswing:{ name:"휩쓸기", short:"휩쓸기", icon:"🌀", cd:10.4 },
+  stunStrike:{ name:"강타", short:"강타", icon:"💫", cd:6.3 },
   jaehiBasic:{ name:"영혼 화살", short:"영혼 화살", icon:"👻", cd:0 },
-  triple:{ name:"삼연 관통 화살", short:"삼연사", icon:"🎯", cd:11.5 },
-  rayBasic:{ name:"마법구", short:"마법구", icon:"🔮", cd:0 },
-  chargeOrb:{ name:"거대 마법구", short:"거대 마법구", icon:"☄", cd:12.7 },
-  empoweredOrb:{ name:"3번째 마법구 강화", short:"마법구 강화", icon:"✨", cd:0 },
+  triple:{ name:"난사", short:"난사", icon:"🎯", cd:11.5 },
+  rayBasic:{ name:"흑마법", short:"흑마법", icon:"🔮", cd:0 },
+  chargeOrb:{ name:"흑마법 폭발", short:"흑마법 폭발", icon:"☄", cd:12.7 },
+  empoweredOrb:{ name:"흑마법 강화", short:"흑마법 강화", icon:"✨", cd:0 },
   poisonArrow:{ name:"독화살", short:"독화살", icon:"🧪", cd:0 },
-  titanBasic:{ name:"주먹 내지르기", short:"주먹", icon:"👊", cd:0 },
-  slam:{ name:"점프 내려찍기", short:"내려찍기", icon:"💥", cd:12.7 },
-  stoneArmor:{ name:"돌갑옷", short:"돌갑옷", icon:"🪨", cd:0 },
-  khanBasic:{ name:"베기와 찌르기", short:"4베기·강한 찌르기", icon:"🗡", cd:0 },
+  titanBasic:{ name:"거인의 주먹", short:"거인의 주먹", icon:"👊", cd:0 },
+  slam:{ name:"내려 찍기", short:"내려 찍기", icon:"💥", cd:12.7 },
+  stoneArmor:{ name:"단단묵직", short:"단단묵직", icon:"🪨", cd:0 },
+  khanBasic:{ name:"찌르기 / 심판", short:"찌르기 / 심판", icon:"🗡", cd:0 },
   divine:{ name:"신벌", short:"신벌", icon:"⚜", cd:13.2 },
-  divineShield:{ name:"신성 보호막", short:"신성 보호막", icon:"🛡", cd:0 },
-  millerBasic:{ name:"앞다리 베기", short:"앞다리", icon:"🪲", cd:0 },
-  bigBugSummon:{ name:"큰 군체 곤충 소환", short:"큰 곤충 소환", icon:"🪳", cd:16.1 },
-  swarm:{ name:"군체 번식", short:"군체", icon:"🐜", cd:0 },
-  paulBasic:{ name:"쌍단검", short:"단검", icon:"🗡", cd:0 },
-  paulBlink:{ name:"그림자 도약", short:"순간이동", icon:"🌑", cd:3.0 },
-  backstab:{ name:"후방 암습", short:"후방 암습", icon:"⚡", cd:0 },
-  beachBasic:{ name:"풀·불 탄환", short:"풀·불 탄환", icon:"🌿", cd:0 },
+  divineShield:{ name:"은총", short:"은총", icon:"🛡", cd:0 },
+  millerBasic:{ name:"깨물기", short:"깨물기", icon:"🪲", cd:0 },
+  bigBugSummon:{ name:"군체 괴물 소환", short:"군체 괴물 소환", icon:"🪳", cd:16.1 },
+  swarm:{ name:"군체 개미 소환", short:"군체 개미 소환", icon:"🐜", cd:0 },
+  paulBasic:{ name:"그림자 단검", short:"그림자 단검", icon:"🗡", cd:0 },
+  paulBlink:{ name:"그림자 순간이동", short:"그림자 순간이동", icon:"🌑", cd:3.0 },
+  backstab:{ name:"습격", short:"습격", icon:"⚡", cd:0 },
+  beachBasic:{ name:"불 / 풀 마법", short:"불 / 풀 마법", icon:"🌿", cd:0 },
   elementSwitch:{ name:"원소 전환", short:"원소 전환", icon:"🔄", cd:0.7 },
-  grandMagic:{ name:"풀·불 대마법", short:"대마법", icon:"✨", cd:0 },
+  grandMagic:{ name:"대마법", short:"대마법", icon:"✨", cd:0 },
   jettyBasic:{ name:"고철 펀치", short:"고철 펀치", icon:"🔩", cd:0 },
   scrapBoom:{ name:"고철 자폭", short:"고철 자폭", icon:"💣", cd:13.8 },
-  scrapCollect:{ name:"고철 수집·대폭발", short:"고철 수집·대폭발", icon:"🧲", cd:0 },
-  encoreBasic:{ name:"저격총", short:"저격총", icon:"🎯", cd:0 },
-  oneShot:{ name:"딱 한발", short:"딱 한발", icon:"💥", cd:13.8 },
-  killingIntent:{ name:"살의", short:"15% 미만 즉사", icon:"💀", cd:0 },
-  lejinBasic:{ name:"긴 창 찌르기", short:"창 찌르기", icon:"🔱", cd:0 },
-  bloodAwaken:{ name:"혈월 각성", short:"혈월 각성", icon:"🩸", cd:13 },
-  lifesteal:{ name:"피의 갈증", short:"50% 이하 흡혈", icon:"🦇", cd:0 },
-  taikanBasic:{ name:"도끼 베기", short:"도끼 베기", icon:"🪓", cd:0 },
-  axeStrike:{ name:"도끼 타격", short:"도끼 타격 2회", icon:"🪓", cd:11 },
-  blueBeast:{ name:"푸른 맹수", short:"3초마다 물어뜯기", icon:"🐺", cd:0 },
-  zenonBasic:{ name:"방패 밀치기", short:"방패·대검", icon:"🛡", cd:0 },
-  guardStance:{ name:"방어 자세", short:"잠시 무적", icon:"🛡", cd:14 },
-  abandonDefense:{ name:"방어 포기", short:"보호막 100·검 변신", icon:"⚔", cd:0 },
-  atakanBasic:{ name:"공허 브레스", short:"연속 브레스", icon:"🐲", cd:0 },
-  voidChain:{ name:"공허의 사슬", short:"맞히면 2초 뒤 속박", icon:"⛓", cd:12 },
-  voidClone:{ name:"공허 환영", short:"50% 이하 은신·분신", icon:"👥", cd:0 }
+  scrapCollect:{ name:"고철 대폭발", short:"고철 대폭발", icon:"🧲", cd:0 },
+  encoreBasic:{ name:"저격 탄환", short:"저격 탄환", icon:"🎯", cd:0 },
+  oneShot:{ name:"즉시 사격", short:"즉시 사격", icon:"💥", cd:13.8 },
+  killingIntent:{ name:"살의", short:"살의", icon:"💀", cd:0 },
+  lejinBasic:{ name:"피의 창술", short:"피의 창술", icon:"🔱", cd:0 },
+  bloodAwaken:{ name:"피의 진노", short:"피의 진노", icon:"🩸", cd:13 },
+  lifesteal:{ name:"흡혈", short:"흡혈", icon:"🦇", cd:0 },
+  taikanBasic:{ name:"도끼 찍기", short:"도끼 찍기", icon:"🪓", cd:0 },
+  axeStrike:{ name:"회전 베기 / 돌진 참격", short:"회전 베기 / 돌진 참격", icon:"🪓", cd:11 },
+  blueBeast:{ name:"푸른 늑대", short:"푸른 늑대", icon:"🐺", cd:0 },
+  zenonBasic:{ name:"방패 타격", short:"방패 타격", icon:"🛡", cd:0 },
+  guardStance:{ name:"방어 태세", short:"방어 태세", icon:"🛡", cd:14 },
+  abandonDefense:{ name:"해방", short:"해방", icon:"⚔", cd:0 },
+  atakanBasic:{ name:"공허의 숨결", short:"공허의 숨결", icon:"🐲", cd:0 },
+  voidChain:{ name:"공허의 속박", short:"공허의 속박", icon:"⛓", cd:12 },
+  voidClone:{ name:"공허의 환술", short:"공허의 환술", icon:"👥", cd:0 }
 };
 /* 밸런스 (2026-12-22 템포 조정): 게임 템포를 확 늦췄다. 기본 이동속도
    221→190(캐릭터별 배율 유지), 기본 공격 간격·스킬 쿨타임 약 +15%,
@@ -1151,16 +1151,16 @@ var SKILLS = {
    체력은 역할군 기준: 근거리 전사(미니·타이탄·칸·제티·레진) 200 근처
    (타이탄 220으로 가장 높음), 암살자·기동형(폴·밀러) 150 근처,
    원거리(재히·레이·비치·앵콜) 100 근처(앵콜 90으로 가장 낮음).
-   - 미니: 체력 200·방어 7%·속도 +7%, 검 23/0.83초. 기절타는 6.3초마다
+   - 미니: 체력 200·방어 7%·속도 +7%, 검 23/0.83초. 강타는 6.3초마다
      준비돼 명중 시 0.75초 기절(빗나가면 유지, 타이탄은 면역이지만 소모).
-     크게 휘두르기 39 피해·사거리 230·쿨타임 10.4초, 기사 뒤까지 닿는다.
+     휩쓸기 39 피해·사거리 230·쿨타임 10.4초, 기사 뒤까지 닿는다.
    - 재히: 체력 100, 영혼 화살 18/0.62초·사거리 520 + 독 총 6(3초).
-     삼연 관통 화살은 발당 20·사거리 700·쿨타임 11.5초로 기사를 뚫는다.
-   - 레이: 체력 105, 마법구 17/0.83초·사거리 480, 3번째 30 피해+0.65초
-     기절. 거대 마법구는 충전식 19~51 피해·사거리 720·쿨타임 12.7초,
+     난사는 발당 20·사거리 700·쿨타임 11.5초로 기사를 뚫는다.
+   - 레이: 체력 105, 흑마법 17/0.83초·사거리 480, 3번째 30 피해+0.65초
+     기절. 흑마법 폭발은 충전식 19~51 피해·사거리 720·쿨타임 12.7초,
      관통 후 폭발하며 충전 중에는 둔해지고 자동 조준이 없다.
    - 타이탄: 체력 220·방어 20%·상태이상 면역·속도 -10%, 주먹 29/1.06초·
-     사거리 144. 내려찍기 37 피해·쿨타임 12.7초가 접근·마무리 수단이다.
+     사거리 144. 내려 찍기 37 피해·쿨타임 12.7초가 접근·마무리 수단이다.
    - 칸: 체력 195·방어 8%·속도 +3%, 약베기 12/0.52초×4 뒤 5번째 찌르기
      48/1.04초·사거리 295. 신벌 40 피해·쿨타임 13.2초(예고 후 X자),
      보호막 15(3초·내부 쿨타임 9초)가 사라지면 속도 1.45배·1.4초.
@@ -1169,39 +1169,39 @@ var SKILLS = {
      폭발 13+회복 5. 큰 곤충 소환은 체력 88·피해 15·쿨타임 16.1초이며,
      큰 곤충과 돌진하는 작은 곤충은 각자 가장 가까운 적을 노린다.
    - 폴: 체력 145·속도 +13%로 가장 빠르지만 단검 사거리 98, 18/0.33초,
-     뒤에서 27(1.5배). 그림자 도약 최대 3회·충전 3.0초+은신 0.85초.
-   - 비치: 체력 100, 풀·불 탄환 17/0.76초·사거리 500. 불 화상 총 5·
+     뒤에서 27(1.5배). 그림자 순간이동 최대 3회·충전 3.0초+은신 0.85초.
+   - 비치: 체력 100, 불 / 풀 마법 17/0.76초·사거리 500. 불 화상 총 5·
      풀 속박 0.40초, 5번째마다 대마법(운석 36+화상·풀밭 초기 12+지속
      피해와 은신). 원소 전환(불↔풀) 쿨타임 0.7초.
    - 제티: 체력 190·방어 9%, 고철 펀치 18/0.71초, 맞히면 고철 1개가
      떨어져 개당 6 회복. 자폭 33 피해(자신 10)·쿨타임 13.8초, 고철 8개를
      먹으면 대폭발 57 피해(자신 15, 죽지는 않는다).
-   - 앵콜: 체력 90·속도 -1%, 저격총 36 피해·1초에 한 발·사거리 1700으로
-     기사·적 타워에 막힌다. 딱 한발 75 피해·쿨타임 13.8초로
+   - 앵콜: 체력 90·속도 -1%, 저격 탄환 36 피해·1초에 한 발·사거리 1700으로
+     기사·적 타워에 막힌다. 즉시 사격 75 피해·쿨타임 13.8초로
      기사를 관통한다. 패시브 살의: 상대 체력이 최대의 15% 미만일 때
-     앵콜의 공격(기본·딱 한발)이 맞으면 방어력·보호막을 무시하고 즉사한다.
+     앵콜의 공격(기본·즉시 사격)이 맞으면 방어력·보호막을 무시하고 즉사한다.
      맵 전체 시야와 거리 비례 피해는 없어져 카메라는 다른 캐릭터와 같다.
    - 레진: 체력 185·방어 6%·속도 +2%, 긴 창 32/1.20초·사거리 215로 근접 중
      가장 길지만 판정이 좁고(반폭 22) 간격이 길어 빗나가면 손해가 크다.
-     혈월 각성 3.5초 동안 공격 속도 +40%, 창끝 구간(140~215)에서 맞히면
+     피의 진노 3.5초 동안 공격 속도 +40%, 창끝 구간(140~215)에서 맞히면
      추가 피해 +12, 쿨타임 13초. 체력 50% 이하에서는 기본 공격 피해의
      30%를 흡혈해 회복하되 한 번 찌르기로 최대 12까지만 차오른다.
    - 타이칸: 체력 175·방어 5%·속도 +8%, 도끼 16/0.55초·사거리 118로
-     짧지만 빠르다. 도끼 타격 쿨타임 11초: 1타 원형 150 범위 24 피해,
+     짧지만 빠르다. 회전 베기 / 돌진 참격 쿨타임 11초: 1타 원형 150 범위 24 피해,
      가장자리(95~150) 36 피해+흡혈 40%(최대 14), 3.5초 안에 2타 돌진
      베기 30 피해. 패시브는 3초마다 155 안 가장 가까운 적을 12 피해로
      물어뜯는다(없으면 준비 상태 유지).
-   - 제논: 체력 190·방어 10%·속도 -4%, 방패 밀치기 14/0.90초·사거리
-     128·기절 0.35초·넉백 아주 약함. 방어 자세 1.6초 무적·쿨타임 14초
+   - 제논: 체력 190·방어 10%·속도 -4%, 방패 타격 14/0.90초·사거리
+     128·기절 0.35초·넉백 아주 약함. 방어 태세 1.6초 무적·쿨타임 14초
      (무적 중 기본 공격 불가, 이동 둔화). 보호막 100이 깨지면 5초간
      대검 형태(32/0.85초·사거리 178·속도 +22%)가 되고, 돌아온 뒤에는
      6초간 맞지 않으면 보호막이 초당 12씩 다시 찬다.
    - 아타칸: 체력 115·방어 3%·속도 -2%, 브레스는 누르고 있으면
      계속 발사(5 피해·0.17초 간격·사거리 440, 게이지 2.5초 연속
      발사 후 소진, 놓으면 0.35초 뒤부터 초당 0.55씩 재충전,
-     기사·분신·적 타워에 막힘). 공허의 사슬 쿨타임 12초: 맞히면
+     기사·분신·적 타워에 막힘). 공허의 속박 쿨타임 12초: 맞히면
      14 피해+연결, 2초 뒤 18 피해+1.4초 속박, 연결 거리 550 밖으로
-     벗어나면 끊긴다. 패시브 공허 환영: 체력 50% 이하로 처음
+     벗어나면 끊긴다. 패시브 공허의 환술: 체력 50% 이하로 처음
      떨어지면 1.6초 은신·속도 +30%와 함께 6초간 남는 분신을
      소환한다(한 목숨에 한 번).
    - 타워: 체력 520, 부수면 즉시 승리(먼저 3킬도 유지). 아군
@@ -1215,13 +1215,13 @@ var SKILLS = {
 var MINI_BASIC_DAMAGE = 23, MINI_BASIC_INTERVAL = 0.83;
 var MINI_BASIC_RANGE = 150, MINI_BASIC_LINE_HALF_W = 32; /* 기본 공격은 부채꼴이 아니라 조준 방향 일자 판정(반폭, 조준이 살짝 빗나가도 맞는 너비) */
 var BIG_SWING_DAMAGE = 39, BIG_SWING_RANGE = 230, BIG_SWING_HALF_ARC = 1.35;
-var MINI_STUN_CD = 6.3, MINI_STUN_TIME = 0.75; /* 기절타: 6.3초마다 준비, 명중 시 0.75초 기절 */
+var MINI_STUN_CD = 6.3, MINI_STUN_TIME = 0.75; /* 강타: 6.3초마다 준비, 명중 시 0.75초 기절 */
 var ARROW_DAMAGE = 18, ARROW_INTERVAL = 0.62, ARROW_SPEED = 730, ARROW_R = 5, ARROW_RANGE = 520; /* 일반 원거리 중 가장 길다 */
 var TRIPLE_DAMAGE = 20, TRIPLE_SPEED = 835, TRIPLE_SPREAD = 0.16, TRIPLE_RANGE = 700;
 var POISON_TIME = 3, POISON_TICK_INTERVAL = 0.5, POISON_TICK_DAMAGE = 1; /* 초당 2, 총 6 */
 var ORB_DAMAGE = 17, ORB_INTERVAL = 0.83, ORB_SPEED = 610, ORB_R = 9, ORB_RANGE = 480; /* 일반 원거리 중 가장 짧은 대신 크고 기절이 있다 */
 var ORB_BIG_DAMAGE = 30, ORB_BIG_SPEED = 680, ORB_BIG_R = 16;
-var ORB_STUN_TIME = 0.65; /* 레이 3번째 강화 마법구 명중 시 기절 시간 */
+var ORB_STUN_TIME = 0.65; /* 레이 3번째 흑마법 강화 명중 시 기절 시간 */
 /* 레이 액티브 홀드 충전: 누르는 동안 커지고 놓으면 발사. 충전 비율에 따라
    피해·크기·폭발 범위가 커지고 탄속은 조금 느려진다 */
 var ORB_CHARGE_MAX_TIME = 1.3;
@@ -1282,7 +1282,7 @@ var BUG_SHIELD_RATIO = 0.32, BUG_SHIELD_RADIUS = 260; /* 가까운 곤충이 직
 var BUG_DEATH_HEAL = 5;                               /* 곤충이 죽으면 밀러 체력 회복 */
 var BUG_CHARGE_TIME = 1.8, BUG_CHARGE_SPEED = 490;    /* 큰 곤충 소환 시 군체 전원 돌진 */
 var BUG_AGGRO_OWNER_DIST = 540, BUG_AGGRO_SELF_DIST = 380; /* 평소에는 밀러 곁을 지킨다 */
-/* 폴: 매우 짧은 사거리의 아주 빠른 쌍단검 + 충전식 순간이동·은신 + 후방 1.5배 */
+/* 폴: 매우 짧은 사거리의 아주 빠른 그림자 단검 + 충전식 순간이동·은신 + 후방 1.5배 */
 var PAUL_BASIC_DAMAGE = 18, PAUL_BASIC_INTERVAL = 0.33; /* 공격력 1.5배(12→18)·공격 속도 약 1.2배(0.40→0.33초) */
 var PAUL_BASIC_RANGE = 98, PAUL_BASIC_LINE_HALF_W = 28;
 var PAUL_BACKSTAB_MULT = 1.5;               /* 뒤에서 공격하면 피해 1.5배 */
@@ -1309,7 +1309,7 @@ var GRASS_FIELD_RADIUS = 190, GRASS_FIELD_DELAY = 0.5;
 var GRASS_FIELD_DURATION = 4.0, GRASS_FIELD_INITIAL_DAMAGE = 12;
 var GRASS_FIELD_TICK_INTERVAL = 0.5, GRASS_FIELD_TICK_DAMAGE = 3;
 var GRASS_FIELD_REVEAL_TIME = 0.9;
-/* 제티: 고철 펀치 + 고철 자폭(고철 6개) + 고철 수집 회복 */
+/* 제티: 고철 펀치 + 고철 자폭(고철 6개) + 고철 대폭발(수집 회복) */
 var JETTY_BASIC_DAMAGE = 18, JETTY_BASIC_INTERVAL = 0.71;
 var JETTY_BASIC_RANGE = 136, JETTY_BASIC_LINE_HALF_W = 36;
 var SCRAP_BOOM_DAMAGE = 33, SCRAP_BOOM_RADIUS = 152, SCRAP_BOOM_SELF_DAMAGE = 10;
@@ -1318,8 +1318,8 @@ var SCRAP_DROP_ON_HIT = 1;        /* 기본 공격 적중 시 바닥에 떨어�
 var SCRAP_MEGA_NEED = 8;         /* 누적 이만큼 먹으면 대폭발 */
 var SCRAP_MEGA_DAMAGE = 57, SCRAP_MEGA_RADIUS = 270, SCRAP_MEGA_SELF_DAMAGE = 15;
 var SCRAP_MAX_ON_FLOOR = 16;      /* 한 명 몫 바닥 고철 상한 (오래된 것부터 정리) */
-/* 앵콜(미친 저격수): 1초에 한 발, 거리와 무관하게 고정 피해 저격총 +
-   딱 한발 + 패시브 살의. 조준 스틱을 누르고 있는 동안 조준선으로
+/* 앵콜(미친 저격수): 1초에 한 발, 거리와 무관하게 고정 피해 저격 탄환 +
+   즉시 사격 + 패시브 살의. 조준 스틱을 누르고 있는 동안 조준선으로
    조준하고, 놓으면 발사한다. 맵 전체 시야는 없어 카메라·시야는
    다른 캐릭터와 같고, 사거리만 길게 유지한다.
    스탯 표시(characterStats)와 스킬 설명(skillInfo)도 이 상수를 쓴다 */
@@ -1328,7 +1328,7 @@ var SNIPER_SPEED = 2000, SNIPER_R = 4, SNIPER_RANGE = 1700;
 var SNIPER_DAMAGE = 36;                       /* 거리 비례 없이 고정 */
 var ENCORE_EXECUTE_FRAC = 0.15;               /* 살의: 상대 체력 15% 미만이면 즉사 */
 var SNIPER_RECOIL = 280;
-/* 딱 한발: 피해 75 고정, 기사 관통, 평타보다 빠르고 굵은 탄환에
+/* 즉시 사격: 피해 75 고정, 기사 관통, 평타보다 빠르고 굵은 탄환에
    훨씬 강한 반동이 붙는다. 쿨타임 13.8초는 SKILLS.oneShot.cd가 정한다.
    너무 느려서 탄속 2340→3200으로 올리고, 시전 준비·후딜은 CAST.oneShot에서
    0.22/0.42초→0.12/0.22초로 줄였다 */
@@ -1337,16 +1337,16 @@ var ONE_SHOT_SPEED = 3200, ONE_SHOT_R = 7, ONE_SHOT_RANGE = 1700;
 var ONE_SHOT_RECOIL = 485;
 /* 레진(뱀파이어 창술사): 긴 창으로 느리지만 강하게 일자로 찌른다.
    사거리는 근접 중 가장 길지만 판정이 좁아 조준이 빗나가면 헛치고,
-   간격이 길어 한 번 빗나가면 손해가 크다. 액티브 혈월 각성 중에는
+   간격이 길어 한 번 빗나가면 손해가 크다. 액티브 피의 진노 중에는
    공격 속도가 빨라지고 창끝 구간에서 맞히면 추가 피해가 붙어,
-   거리 유지가 곧 화력이 된다. 패시브 피의 갈증은 체력 절반
+   거리 유지가 곧 화력이 된다. 패시브 흡혈은 체력 절반
    이하에서만 기본 공격으로 입힌 피해의 일부를 흡혈해 회복하되,
    기사 무리를 한꺼번에 찔러도 과하게 회복하지 않게 한 번
    찌르기당 회복량에 상한을 둔다. */
 var LEJIN_BASIC_DAMAGE = 32, LEJIN_BASIC_INTERVAL = 1.20;
 var LEJIN_BASIC_RANGE = 215, LEJIN_BASIC_LINE_HALF_W = 22;
 var LEJIN_TIP_FROM = 140, LEJIN_TIP_BONUS = 12; /* 창끝 구간: 중심 거리 140~215 */
-var LEJIN_BLOOD_TIME = 3.5, LEJIN_BLOOD_AS = 0.40; /* 혈월 각성: 공격 속도 +40% */
+var LEJIN_BLOOD_TIME = 3.5, LEJIN_BLOOD_AS = 0.40; /* 피의 진노: 공격 속도 +40% */
 var LEJIN_LEECH_FRAC = 0.30, LEJIN_LEECH_CAP = 12, LEJIN_LEECH_HP_FRAC = 0.5;
 /* 타이칸(푸른 학살자): 짧고 빠른 도끼 + 2단 액티브 + 주기적 물어뜯기.
    1타는 원형 범위라 붙은 적을 떼어내고, 가장자리에서 맞힐수록 강하고
@@ -1377,7 +1377,7 @@ var ZENON_GUARD_TIME = 1.6;
 /* 아타칸(공허의 주인): 브레스는 소화기처럼 누르고 있으면 계속
    발사되고 게이지가 줄어든다. 손을 떼면 잠깐 뒤 게이지가 다시 차며,
    다 떨어지면 손을 떼기 전에는 다시 쏠 수 없다. 원거리라 기사와
-   적 타워에 막힌다. 액티브 공허의 사슬은 맞히면 연결돼 2초 뒤
+   적 타워에 막힌다. 액티브 공허의 속박은 맞히면 연결돼 2초 뒤
    속박하고, 연결 거리 밖으로 벗어나면 끊긴다. 패시브는 체력이
    절반 이하로 처음 떨어질 때 은신하며 똑같이 생긴 분신을 남긴다. */
 var BREATH_DAMAGE = 5, BREATH_INTERVAL = 0.17;
@@ -1490,7 +1490,7 @@ var BASIC_MOTION = {
   orbChargeRec:{ windup:0, recovery:0.31, slow:0.10 },
   spear:    { windup:0.20, recovery:0.30, slow:0.06 }, /* 레진: 길게 당겼다가 묵직하게 찌른다 */
   axe:      { windup:0.07, recovery:0.14, slow:0.14 }, /* 타이칸: 짧고 빠른 도끼 */
-  shieldBash:{ windup:0.16, recovery:0.24, slow:0.08 }, /* 제논 방패 밀치기 */
+  shieldBash:{ windup:0.16, recovery:0.24, slow:0.08 }, /* 제논 방패 타격 */
   greatsword:{ windup:0.18, recovery:0.26, slow:0.07 }, /* 제논 대검 */
   breathRec:{ windup:0,    recovery:0.30, slow:0.10 } /* 아타칸 브레스 발사 후딜 */
 };
@@ -1513,11 +1513,11 @@ var CAST = {
   paulBlink:   { windup:0.09, recovery:0.15, slow:0.7 },
   elementSwitch:{ windup:0.15, recovery:0.13, slow:0.75 },
   scrapBoom:   { windup:0.50, recovery:0.39, slow:0.35 },
-  oneShot:     { windup:0.12, recovery:0.22, slow:0.45 }, /* 딱 한발: 준비 0.12초·후딜 0.22초로 빠르게 쏜다. 상대에게는 조준선 없이 시전 예고만 보인다 */
-  bloodAwaken: { windup:0.18, recovery:0.22, slow:0.55 }, /* 혈월 각성: 짧게 기를 모으고 각성한다 */
-  axeStrike:  { windup:0.20, recovery:0.26, slow:0.55 }, /* 도끼 타격 1타·2타 공통 */
-  guardStance:{ windup:0.14, recovery:0.20, slow:0.5 },  /* 방어 자세 */
-  voidChain:  { windup:0.22, recovery:0.26, slow:0.5 }   /* 공허의 사슬 */
+  oneShot:     { windup:0.12, recovery:0.22, slow:0.45 }, /* 즉시 사격: 준비 0.12초·후딜 0.22초로 빠르게 쏜다. 상대에게는 조준선 없이 시전 예고만 보인다 */
+  bloodAwaken: { windup:0.18, recovery:0.22, slow:0.55 }, /* 피의 진노: 짧게 기를 모으고 각성한다 */
+  axeStrike:  { windup:0.20, recovery:0.26, slow:0.55 }, /* 회전 베기 / 돌진 참격 1타·2타 공통 */
+  guardStance:{ windup:0.14, recovery:0.20, slow:0.5 },  /* 방어 태세 */
+  voidChain:  { windup:0.22, recovery:0.26, slow:0.5 }   /* 공허의 속박 */
 };
 var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon",
                   "paulBlink","elementSwitch","scrapBoom","oneShot","bloodAwaken",
@@ -1719,7 +1719,7 @@ function khanThrustReady(p){
   return p && p.char === "khan" && khanComboStage(p) === KHAN_COMBO - 1;
 }
 function grandLeft(p){ return GRAND_EVERY - ((p && p.attackCount) % GRAND_EVERY || 0); }
-/* 미니 기절타 준비 여부: 쿨타임이 0이면 준비된 상태로, 명중할 때까지 유지된다 */
+/* 미니 강타 준비 여부: 쿨타임이 0이면 준비된 상태로, 명중할 때까지 유지된다 */
 function stunStrikeReady(p){
   return !!p && p.char === "mini" && p.passive === "stunStrike" &&
          (p.stunStrikeT || 0) <= 0;
@@ -1793,7 +1793,7 @@ function skillDistRange(charId){
     return [PAUL_BLINK_MIN_DIST, PAUL_BLINK_MAX_DIST, PAUL_BLINK_TAP_DIST];
   if (charId === "atakan")
     return [80, VOID_CHAIN_RANGE, 320]; /* 사슬은 방향 스킬이라 거리는 표시용 */
-  /* 레이 거대 마법구·비치 원소 전환·제티 자폭·레진 혈월 각성은 방향/거리 값을 쓰지 않는다 */
+  /* 레이 흑마법 폭발·비치 원소 전환·제티 자폭·레진 피의 진노은 방향/거리 값을 쓰지 않는다 */
   return [80, 270, 155];
 }
 function tapSkillDist(charId){ return skillDistRange(charId)[2]; }
@@ -2063,8 +2063,8 @@ function resetSkillState(p){
   p.poisonT = 0; p.poisonTickT = 0; p.poisonBy = -1;
   p.attackCount = 0; p.lastHurtAt = -99; p.regen = false;
   p.divineShield = 0; p.divineShieldT = 0; p.divineShieldCdT = 0; p.divineSpeedT = 0;
-  p.bloodT = 0; p.leechAcc = 0; /* 혈월 각성도 죽으면 풀린다 */
-  p.axeStage = 0; p.axeWindowT = 0; p.beastT = 1.2; /* 도끼 타격·맹수 초기화 */
+  p.bloodT = 0; p.leechAcc = 0; /* 피의 진노도 죽으면 풀린다 */
+  p.axeStage = 0; p.axeWindowT = 0; p.beastT = 1.2; /* 회전 베기 / 돌진 참격·맹수 초기화 */
   p.zenonShield = p.char === "zenon" ? ZENON_SHIELD_MAX : 0;
   p.swordT = 0; p.guardT = 0; p.shieldRegenT = 0; /* 제논은 보호막 가득히 리스폰 */
   p.breathFiring = false; p.breathGauge = 1; p.breathAngle = p.angle;
@@ -2087,7 +2087,7 @@ function resetSkillState(p){
   /* 스펠 쿨타임(spellCd)은 죽어도 초기화하지 않는다.
      코인(coins)과 아이템(items)도 죽어도 그대로 유지된다 */
   p.rootT = 0;
-  p.stunT = 0; p.stunStrikeT = 0; p.lastImmuneAt = -99; /* 기절타는 준비된 채로 리스폰 */
+  p.stunT = 0; p.stunStrikeT = 0; p.lastImmuneAt = -99; /* 강타는 준비된 채로 리스폰 */
   p.dashT = 0; p.dashVx = 0; p.dashVy = 0; p.bugT = BUG_INTERVAL;
   p.airT = 0; p.airDur = 0; p.airKind = ""; p.airAngle = 0;
 }
@@ -2217,13 +2217,13 @@ function movePlayer(p, input, dt){
   var spd = SPEED * (characterById(p.char).speed || 1) * moveSpeedMultFor(p); /* 태초의 신발 */
   if (p.divineSpeedT > 0) spd *= DIVINE_SPEED_MULT; /* 칸 보호막 소멸 후 속도 증가 */
   if (zenonSwordForm(p)) spd *= ZENON_SWORD_SPEED_MULT; /* 제논 대검 형태: 날렵해진다 */
-  if ((p.guardT || 0) > 0) spd *= 0.55; /* 방어 자세 중에는 느리게 움직인다 */
+  if ((p.guardT || 0) > 0) spd *= 0.55; /* 방어 태세 중에는 느리게 움직인다 */
   if (p.breathFiring) spd *= BREATH_MOVE_SLOW; /* 브레스 발사 중 둔화 */
   if ((p.chainT || 0) > 0) spd *= VOID_CHAIN_SLOW; /* 사슬 연결 중 둔화 */
-  if ((p.voidStealthT || 0) > 0) spd *= VOID_CLONE_SPEED_MULT; /* 환영 은신 중 가속 */
+  if ((p.voidStealthT || 0) > 0) spd *= VOID_CLONE_SPEED_MULT; /* 환술 은신 중 가속 */
   if (p.castT > 0) spd *= (CAST[p.castKind] || {slow:0.6}).slow; /* 시전 중 둔화 */
   if (p.atkT > 0) spd *= (p.atkMoveSlow || 0.10); /* 기본 공격 준비·후딜: 거의 멈춘다 */
-  if (p.charging) spd *= 0.45;                   /* 거대 마법구 충전 중 둔화 */
+  if (p.charging) spd *= 0.45;                   /* 흑마법 폭발 충전 중 둔화 */
   if (p.char === "encore" && input.fire) spd *= 0.64; /* 조준 자세에서는 느리게 움직인다 */
   if (p.atkSlowT > 0) spd *= 0.52;                /* 묵직한 공격의 후딜 */
   if (p.rootT > 0 || (p.stunT || 0) > 0){ mx = 0; my = 0; } /* 속박·기절: 이동 불가 */
@@ -2240,7 +2240,7 @@ function movePlayer(p, input, dt){
   var k = 1 - Math.exp(-dt*brake);
   p.vx += (tx-p.vx)*k; p.vy += (ty-p.vy)*k;
   p.x += p.vx*dt; p.y += p.vy*dt;
-  if (p.dashT > 0 && p.rootT <= 0 && (p.stunT || 0) <= 0){ /* 밀러 앞다리 베기 대시 */
+  if (p.dashT > 0 && p.rootT <= 0 && (p.stunT || 0) <= 0){ /* 밀러 깨물기 대시 */
     p.x += (p.dashVx || 0)*dt; p.y += (p.dashVy || 0)*dt;
     p.dashT = Math.max(0, p.dashT - dt);
   }
@@ -2482,7 +2482,7 @@ function riverCrossingWaypoint(x, y, tx, ty){ return null; }
 var inputs = [ {mx:0,my:0,aim:0,aimActive:false,fire:false,skill:false,spell:false},
                {mx:0,my:0,aim:Math.PI/2,aimActive:false,fire:false,skill:false,spell:false} ];
 
-/* 칸 신성 보호막이 사라지는 순간(깨짐·시간 종료) 이동속도 1.45배를 준다 */
+/* 칸 은총이 사라지는 순간(깨짐·시간 종료) 이동속도 1.45배를 준다 */
 function grantDivineSpeed(idx, broken){
   var p = sim.players[idx];
   if (!p || !p.alive || sim.phase !== "playing") return;
@@ -2490,7 +2490,7 @@ function grantDivineSpeed(idx, broken){
   pushEvent({t:"divineSpeed", x:p.x, y:p.y, who:idx,
              dur:DIVINE_SPEED_TIME, broken:broken ? 1 : 0});
 }
-/* 타이탄 패시브 돌갑옷: 기절·독·화상·속박·넉백 같은 상태이상을 전부
+/* 타이탄 패시브 단단묵직: 기절·독·화상·속박·넉백 같은 상태이상을 전부
    무시한다. 직접 피해는 피해 감소만 적용된 채 그대로 들어간다. */
 function statusImmune(p){ return !!p && p.passive === "stoneArmor"; }
 /* 상태이상이 면역으로 막히면 알려준다 (연속으로 맞을 때 도배되지 않게 간격 제한) */
@@ -2580,7 +2580,7 @@ function popCloneInRadius(attackerIdx, x, y, r){
     return popClone(clone, attackerIdx, clone.x, clone.y);
   return false;
 }
-/* 아타칸 패시브 공허 환영: 체력이 절반 이하로 처음 떨어지면
+/* 아타칸 패시브 공허의 환술: 체력이 절반 이하로 처음 떨어지면
    잠시 은신하고, 있던 자리에 본체와 똑같이 보이는 분신을 남긴다 */
 function maybeTriggerVoidClone(i){
   var p = sim.players[i];
@@ -2601,7 +2601,7 @@ function maybeTriggerVoidClone(i){
   pushEvent({t:"cloneSpawn", x:p.x, y:p.y, who:i});
   return true;
 }
-/* 공격 행동은 환영 은신을 푼다 (분신은 그대로 남는다) */
+/* 공격 행동은 환술 은신을 푼다 (분신은 그대로 남는다) */
 function breakVoidStealth(p){
   if (p && (p.voidStealthT || 0) > 0){
     p.voidStealthT = 0;
@@ -2619,7 +2619,7 @@ function breakChain(targetIdx, reason){
 }
 function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
   /* 반환값: 0=막힘/무효, 1=체력 피해 적용, 2=체력 피해 적용 + 판 종료,
-     3=신성 보호막이 전부 흡수(체력 피해 없음: 독·기절타·밀쳐내기 없음) */
+     3=은총이 전부 흡수(체력 피해 없음: 독·강타·밀쳐내기 없음) */
   var target = sim.players[targetIdx];
   var attacker = sim.players[attackerIdx];
   if (!target.alive || sim.phase === "ended") return 0;
@@ -2636,13 +2636,13 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
   /* 점프 중에는 직접 공격에 맞지 않는다 (독 지속 피해는 계속 들어간다) */
   if (target.airT > 0 && !dotTick) return 0;
   if (target.prot > 0 || (target.guardT || 0) > 0){
-    /* 리스폰·처치 보상 무적과 제논 방어 자세 무적은 모든 피해를 막는다 */
+    /* 리스폰·처치 보상 무적과 제논 방어 태세 무적은 모든 피해를 막는다 */
     pushEvent({t:"block", x:hx, y:hy, who:targetIdx,
                guard:(target.guardT || 0) > 0 ? 1 : 0});
     return 0;
   }
   /* 앵콜 패시브 살의: 상대 체력이 15% 미만일 때 앵콜 본인의 직접 공격
-     (저격총·딱 한발)이 맞으면 방어력·군체 대신받기·신성 보호막을
+     (저격 탄환·즉시 사격)이 맞으면 방어력·군체 대신받기·은총을
      무시하고 즉사한다. 기사·타워·소환수 피해(opts.source)와 지속
      피해 틱, 무적(prot)·점프 중 막힌 공격은 즉사를 일으키지 않는다 */
   var executeHit = !dotTick && !(opts && opts.source) &&
@@ -2651,7 +2651,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     encoreExecuteReady(target);
   if (executeHit) dmg = target.hp;
   /* 방어력: 캐릭터마다 받는 직접 피해가 줄어든다 (반올림, 최소 1).
-     타이탄은 돌갑옷으로 20%라 가장 단단하고, 태초의 방패가 개당
+     타이탄은 단단묵직으로 20%라 가장 단단하고, 태초의 방패가 개당
      +4%p씩 더해진다 (총 45% 상한) */
   var armorReduced = 0;
   var defenseRate = defenseFor(target);
@@ -2679,7 +2679,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
       }
     }
   }
-  /* 칸 패시브 신성 보호막: 이미 떠 있는 보호막이 이후 피해를 대신 흡수한다.
+  /* 칸 패시브 은총: 이미 떠 있는 보호막이 이후 피해를 대신 흡수한다.
      독 지속 피해도 흡수되지만, 보호막을 새로 발동시키지는 않는다.
      보호막이 깨져도 내부 쿨타임이 남아 있어 바로 다시 생기지 않는다. */
   var hadDivineShield = target.divineShield > 0 && target.divineShieldT > 0;
@@ -2693,7 +2693,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
       divineShieldBroken = true;
     }
   }
-  /* 제논 패시브 방어 포기: 보호막이 피해를 대신 흡수하고, 깨지는
+  /* 제논 패시브 해방: 보호막이 피해를 대신 흡수하고, 깨지는
      순간 갑주를 뭉쳐 대검 형태로 변신한다. 초과 피해는 체력으로
      그대로 들어간다. 앵콜 살의 즉사는 보호막을 무시한다. */
   var zenonAbsorbed = 0, zenonShieldBroken = false;
@@ -2742,7 +2742,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     pushEvent({t:"shieldShare", x:target.x, y:target.y,
                bx:shieldBug.x, by:shieldBug.y, who:targetIdx, amt:shieldAmt});
   /* 타격감: 직접 피해를 입으면 공격 반대 방향으로 짧게 밀려난다.
-     독 틱과 자체 넉백이 있는 내려찍기는 제외하고, 타이탄은 넉백도 무시한다. */
+     독 틱과 자체 넉백이 있는 내려 찍기는 제외하고, 타이탄은 넉백도 무시한다. */
   var knockScale = (opts && opts.knock !== undefined) ? opts.knock : 1;
   if (!dotTick && knockScale > 0 && target.hp > 0 && hpDmg > 0 &&
       !statusImmune(target)){
@@ -2759,7 +2759,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
       collideWalls(target, playerRadius(target));
     }
   }
-  /* 칸 패시브 신성 보호막 발동: 직접 피해를 실제로 입으면 그 피해는
+  /* 칸 패시브 은총 발동: 직접 피해를 실제로 입으면 그 피해는
      그대로 받은 뒤, 3초간 15 피해를 흡수하는 보호막이 생긴다.
      내부 쿨타임은 발동 시점부터 9초라 보호막이 깨지거나 끝나도
      한동안 다시 생기지 않는다. */
@@ -2772,7 +2772,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     pushEvent({t:"divineShield", x:target.x, y:target.y, who:targetIdx,
                amt:DIVINE_SHIELD_AMOUNT, dur:DIVINE_SHIELD_TIME});
   }
-  /* 칸 패시브: 신성 보호막이 피해로 깨져 사라지면 이동속도가 빨라진다.
+  /* 칸 패시브: 은총이 피해로 깨져 사라지면 이동속도가 빨라진다.
      깨뜨린 피해로 쓰러지면 발동하지 않는다 */
   if (divineShieldBroken && target.hp > 0 && target.alive)
     grantDivineSpeed(targetIdx, true);
@@ -2869,7 +2869,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
 function applyPoison(targetIdx, attackerIdx, hx, hy){
   var target = sim.players[targetIdx];
   if (!target.alive || sim.phase !== "playing") return;
-  if ((target.guardT || 0) > 0) return; /* 방어 자세 무적 */
+  if ((target.guardT || 0) > 0) return; /* 방어 태세 무적 */
   if (statusImmune(target)){ pushImmuneEvent(targetIdx, attackerIdx, hx, hy, "poison"); return; }
   var fresh = target.poisonT <= 0;
   target.poisonT = POISON_TIME;
@@ -2902,14 +2902,14 @@ function applyElementEffect(targetIdx, attackerIdx, element, hx, hy, grand){
   pushEvent({t:"elementHit", x:hx, y:hy, who:targetIdx, by:attackerIdx,
              element:element, grand:grand?1:0, fresh:fresh?1:0});
 }
-/* 기절 공통 처리 (레이 강화 마법구 0.7초·미니 기절타 0.8초). 기절 중에는
+/* 기절 공통 처리 (레이 흑마법 강화 0.7초·미니 강타 0.8초). 기절 중에는
    이동·기본 공격·액티브를 쓸 수 없고, 시전 중이었다면 시전이 끊긴다.
-   타이탄은 돌갑옷으로 면역이라 기절하지 않는다. */
+   타이탄은 단단묵직으로 면역이라 기절하지 않는다. */
 function applyStun(targetIdx, attackerIdx, hx, hy, dur){
   var target = sim.players[targetIdx];
   var stunDur = dur || ORB_STUN_TIME;
   if (!target.alive || sim.phase !== "playing") return;
-  if ((target.guardT || 0) > 0) return; /* 방어 자세 중에는 기절도 막힌다 */
+  if ((target.guardT || 0) > 0) return; /* 방어 태세 중에는 기절도 막힌다 */
   if (statusImmune(target)){ pushImmuneEvent(targetIdx, attackerIdx, hx, hy, "stun"); return; }
   var fresh = (target.stunT || 0) <= 0;
   target.stunT = Math.max(target.stunT || 0, stunDur);
@@ -3209,13 +3209,13 @@ function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW, opts){
   /* 근접 공격 공통 판정.
      기본 공격(lineHalfW 지정): 부채꼴이 아니라 조준 방향으로 일자로
      뻗는 캡슐 판정이다. 미니 기사를 뚫어 기사와 뒤의 상대를 함께
-     맞히고, 크게 휘두르기(bigswing)도 부채꼴 안의 적을 함께 맞힌다.
+     맞히고, 휩쓸기(bigswing)도 부채꼴 안의 적을 함께 맞힌다.
      성벽·엄폐물이 대상 앞을 가로막으면 그 대상은 맞지 않는다.
      적 타워와 상대 분신도 같은 판정으로 맞는다. */
   var p = sim.players[i], foe = sim.players[1-i];
   /* 궤적은 짧고 밝게: 오래 남는 반투명 밴드는 타격 순간을 뭉갠다 */
   var life = (kind === "thrust" || kind === "spear") ? 0.19 : 0.21;
-  /* 레진 혈월 각성: 창끝 구간(tipFrom 이상)에서 맞힌 대상에게만 추가 피해 */
+  /* 레진 피의 진노: 창끝 구간(tipFrom 이상)에서 맞힌 대상에게만 추가 피해 */
   var tipBonus = (opts && opts.tipBonus) || 0;
   var tipFrom = (opts && opts.tipFrom) || 0;
   /* 타이칸 1타: 가장자리 구간(edgeFrom 이상)에서 맞히면 피해가 커지고
@@ -3265,7 +3265,7 @@ function meleeAttack(i, range, halfArc, dmg, kind, big, lineHalfW, opts){
   var applied = (foeInArc && foe.prot <= 0) || minsInArc.length > 0 ||
                 towerInArc || cloneInArc;
   swingFx.hit = applied; /* 명중 궤적은 밝게, 빗나간 궤적은 옅게 그린다 */
-  /* 폴 패시브 후방 암습: 상대가 바라보는 반대쪽(뒤)에서 맞히면 피해 1.5배 */
+  /* 폴 패시브 습격: 상대가 바라보는 반대쪽(뒤)에서 맞히면 피해 1.5배 */
   function backstabDmg(tx, ty, tAngle){
     if (kind !== "dagger") return dmg;
     var dx2 = p.x-tx, dy2 = p.y-ty, d2 = len(dx2,dy2) || 1;
@@ -3385,15 +3385,15 @@ function explodeMegaScrap(i){
   return false;
 }
 function swingSword(i, big){
-  /* 미니 기본 공격(검 휘두르기)과 액티브(크게 휘두르기) */
+  /* 미니 기본 공격(일격)과 액티브(휩쓸기) */
   return meleeAttack(i, big ? BIG_SWING_RANGE : MINI_BASIC_RANGE,
               big ? BIG_SWING_HALF_ARC : 0,
               big ? BIG_SWING_DAMAGE : MINI_BASIC_DAMAGE,
               big ? "bigswing" : "sword", big,
               big ? 0 : MINI_BASIC_LINE_HALF_W);
 }
-/* 레진 기본 공격 긴 창 찌르기: 조준 방향 일자로 기사를 관통한다.
-   혈월 각성 중이면 창끝 구간 추가 피해가 붙고, 체력이 절반 이하일
+/* 레진 기본 공격 피의 창술: 조준 방향 일자로 기사를 관통한다.
+   피의 진노 중이면 창끝 구간 추가 피해가 붙고, 체력이 절반 이하일
    때만 입힌 피해의 일부를 흡혈해 회복한다 (한 번에 최대 상한까지).
    흡혈 여부는 찌르기 시작 시점 체력으로 정해, 회복으로 절반을
    넘겨도 그 찌르기의 회복은 그대로 들어간다 */
@@ -3456,7 +3456,7 @@ function axeDash(i){
                      "axeDash", true, AXE_DASH_LINE_HALF_W,
                      { knockScale:1.15 });
 }
-/* 타이칸 패시브 푸른 맹수: 준비되면 범위 안 가장 가까운 적
+/* 타이칸 패시브 푸른 늑대: 준비되면 범위 안 가장 가까운 적
    (상대 캐릭터·기사·소환수 중 가장 가까운 쪽)을 물어뜯는다. */
 function beastBite(i){
   var p = sim.players[i], foe = sim.players[1-i];
@@ -3508,7 +3508,7 @@ function beastBite(i){
     damageMinion(best, i, TAIKAN_BEAST_DAMAGE, best.x, best.y, false);
   return true;
 }
-/* 아타칸 기본 공격 공허 브레스: 누르고 있는 동안 작은 공허탄이
+/* 아타칸 기본 공격 공허의 숨결: 누르고 있는 동안 작은 공허탄이
    계속 나간다. 원거리라 기사·분신·적 타워에 막힌다. */
 function shootBreath(i, angle){
   var p = sim.players[i];
@@ -3522,7 +3522,7 @@ function shootBreath(i, angle){
   pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:0,
              angle:angle, kind:"breath", dmg:BREATH_DAMAGE});
 }
-/* 아타칸 액티브 공허의 사슬: 사슬 투사체를 날린다. 상대에게 맞으면
+/* 아타칸 액티브 공허의 속박: 사슬 투사체를 날린다. 상대에게 맞으면
    연결되고, 2초를 버티면 속박+추가 피해. 기사·분신·타워에 막힌다. */
 function shootVoidChain(i, angle){
   var p = sim.players[i];
@@ -3536,7 +3536,7 @@ function shootVoidChain(i, angle){
   pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:1,
              angle:angle, kind:"voidChain", dmg:VOID_CHAIN_DAMAGE});
 }
-/* 미니 패시브 기절타: 준비된 기본 공격이나 크게 휘두르기가 상대에게
+/* 미니 패시브 강타: 준비된 기본 공격이나 휩쓸기가 상대에게
    체력 피해를 입히면 0.75초 기절시키고 5.5초 쿨타임이 다시 돈다.
    빗나가거나 소환수만 맞히거나 보호막에 전부 흡수되면(playerRes 3)
    소모되지 않는다. 타이탄은 면역이라 기절하지 않지만 명중한 이상
@@ -3624,7 +3624,7 @@ function shootElement(i, angle){
   pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:0, angle:angle,
              kind:"elem"+el.id, element:p.element});
 }
-/* 앵콜 저격총: 매우 빠른 탄환 한 발. 피해는 거리와 무관하게 고정이고,
+/* 앵콜 저격 탄환: 매우 빠른 탄환 한 발. 피해는 거리와 무관하게 고정이고,
    발사 반동으로 몸이 뒤로 밀린다. 기사·적 타워에 막힌다 */
 function shootSniper(i, angle){
   var p = sim.players[i];
@@ -3638,7 +3638,7 @@ function shootSniper(i, angle){
   p.vy -= Math.sin(angle)*SNIPER_RECOIL;
   pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:1, angle:angle, kind:"sniper"});
 }
-/* 딱 한발: 평타와 같은 저격 자세로 쏘는 강한 탄환 한 발.
+/* 즉시 사격: 평타와 같은 저격 자세로 쏘는 강한 탄환 한 발.
    pierce라 기사를 뚫고 지나가지만 성벽·엄폐물에서는 멈추고,
    피해는 거리와 무관하게 75 고정이며 반동이 평타보다 훨씬 세다 */
 function shootOneShot(i, angle){
@@ -3654,7 +3654,7 @@ function shootOneShot(i, angle){
   pushEvent({t:"shot", x:sp.x, y:sp.y, who:i, big:1, angle:angle, kind:"oneShot",
              dmg:ONE_SHOT_DAMAGE});
 }
-/* 비치 패시브 풀·불 대마법 (5번째 공격): 불=운석(큰 피해+긴 화상),
+/* 비치 패시브 대마법 (5번째 공격): 불=운석(큰 피해+긴 화상),
    풀=넓은 풀밭(은신+지속 피해) */
 function castGrandMagic(i, angle){
   var p = sim.players[i], foe = sim.players[1-i], el = elementOf(p);
@@ -3778,7 +3778,7 @@ function stepGrassFields(dt){
   }
   return sim.phase !== "playing";
 }
-/* 거대 마법구 폭발: 직접 맞은 대상은 이미 38 피해를 받았고,
+/* 흑마법 폭발 폭발: 직접 맞은 대상은 이미 38 피해를 받았고,
    폭발 범위 안의 상대와 상대 소환수는 절반 피해를 추가로 받는다.
    반환값: 판이 끝났는지 */
 function explodeChargedOrb(bl, directPlayer, directMinion){
@@ -3855,7 +3855,7 @@ function landAir(i){
   p.x = p.airToX; p.y = p.airToY; p.airT = 0; p.airKind = "";
   collideWalls(p, playerRadius(p));
   if (kind === "slam"){
-    /* 타이탄 내려찍기: 착지 범위 안의 상대와 소환수에게 피해 + 밀쳐내기 */
+    /* 타이탄 내려 찍기: 착지 범위 안의 상대와 소환수에게 피해 + 밀쳐내기 */
     pushEvent({t:"slam", x:p.x, y:p.y, who:i});
     var foe = sim.players[1-i];
     if (foe.alive && len(foe.x-p.x, foe.y-p.y) <= SLAM_RADIUS + playerRadius(foe)){
@@ -3890,7 +3890,7 @@ function autoSkillAim(i, fallbackAngle){
   var range = skillDistRange(p.char);
   var fallback = isFinite(fallbackAngle) ? fallbackAngle : p.angle;
   if (!foe || !foe.alive) return { angle:fallback, dist:range[2] };
-  /* 딱 한발 자동 조준은 은신한 상대를 찾아내지 못한다 (조준 방향으로 쏜다) */
+  /* 즉시 사격 자동 조준은 은신한 상대를 찾아내지 못한다 (조준 방향으로 쏜다) */
   if (p.active === "oneShot" && foe.stealthT > 0)
     return { angle:fallback, dist:range[2] };
   var dx = foe.x-p.x, dy = foe.y-p.y, d = len(dx,dy);
@@ -3916,10 +3916,10 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
     p.breathFiring = false;
     p.breathRegenDelayT = BREATH_RECHARGE_DELAY;
   }
-  breakVoidStealth(p); /* 액티브 사용은 환영 은신을 푼다 */
-  /* 폴 그림자 도약은 쿨타임 대신 충전 횟수를 쓴다 */
+  breakVoidStealth(p); /* 액티브 사용은 환술 은신을 푼다 */
+  /* 폴 그림자 순간이동은 쿨타임 대신 충전 횟수를 쓴다 */
   if (p.active === "paulBlink" && p.skillCharges <= 0) return false;
-  /* 레이 거대 마법구는 자동 조준하지 않는다: 드래그 방향,
+  /* 레이 흑마법 폭발은 자동 조준하지 않는다: 드래그 방향,
      드래그하지 않았으면 현재 조준 방향으로만 쏜다 */
   if (autoAim && p.active !== "chargeOrb"){
     var auto = autoSkillAim(i, aimAngle);
@@ -3943,7 +3943,7 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
     if (p.skillChargeT <= 0) p.skillChargeT = PAUL_BLINK_RECHARGE;
     p.skillCd = 0;
   } else if (p.active === "axeStrike" && (p.axeStage || 0) === 0){
-    /* 도끼 타격 1타: 쿨타임은 2타를 쓰거나 재사용 창이 끝날 때 시작 */
+    /* 회전 베기 / 돌진 참격 1타: 쿨타임은 2타를 쓰거나 재사용 창이 끝날 때 시작 */
     p.skillCd = 0;
   } else p.skillCd = SKILLS[p.active].cd;
   p.castKind = p.active;
@@ -3974,7 +3974,7 @@ function executeSkill(i){
     shootChargedOrb(i, p.castAngle, orbChargeFrac(p));
     p.charging = false; p.chargeT = 0;
   } else if (p.active === "bigBugSummon"){
-    /* 상대 위치(사거리 안으로 자른 지점)에 큰 군체 곤충 소환 (한 번에 한 마리).
+    /* 상대 위치(사거리 안으로 자른 지점)에 군체 괴물 소환 (한 번에 한 마리).
        큰 곤충과 작은 군체 곤충 전부는 각자 가장 가까운 적에게 돌진한다 */
     var pos = resolveSummonPos(p.x, p.y, p.angle, skillDist);
     sim.minions = sim.minions.filter(function(m){
@@ -4016,7 +4016,7 @@ function executeSkill(i){
   } else if (p.active === "slam"){
     startAir(i, "slam", p.angle, skillDist, SLAM_TIME);
   } else if (p.active === "paulBlink"){
-    /* 그림자 도약: 원하는 위치로 순간이동하고 잠깐 은신한다.
+    /* 그림자 순간이동: 원하는 위치로 순간이동하고 잠깐 은신한다.
        탭이면 조준 방향으로, 드래그면 그 위치로 이동한다 (입력 쪽에서 결정) */
     var fromX = p.x, fromY = p.y;
     var bpos = resolveTargetPos(p.x, p.y, p.angle, skillDist,
@@ -4077,11 +4077,11 @@ function executeSkill(i){
       pushEvent({t:"selfBoom", x:p.x, y:p.y, who:i, dmg:selfDmg});
     }
   } else if (p.active === "oneShot"){
-    /* 딱 한발: 준비 동작이 끝나는 순간, 놓기 직전(또는 톡 눌렀을 때
+    /* 즉시 사격: 준비 동작이 끝나는 순간, 놓기 직전(또는 톡 눌렀을 때
        자동 조준한) 방향 그대로 기사를 뚫는 강한 탄환 한 발을 쏜다 */
     shootOneShot(i, p.angle);
   } else if (p.active === "bloodAwaken"){
-    /* 혈월 각성: 일정 시간 공격 속도가 빨라지고 창끝 추가 피해가 열린다.
+    /* 피의 진노: 일정 시간 공격 속도가 빨라지고 창끝 추가 피해가 열린다.
        이미 돌고 있는 기본 공격 간격도 같은 비율로 줄여 바로 체감되게 한다 */
     p.bloodT = LEJIN_BLOOD_TIME;
     if (p.fireCd > 0) p.fireCd /= (1 + LEJIN_BLOOD_AS);
@@ -4103,7 +4103,7 @@ function executeSkill(i){
       axeDash(i);
     }
   } else if (p.active === "guardStance"){
-    /* 방어 자세: 잠시 무적. 무적 중에는 기본 공격을 쓸 수 없고
+    /* 방어 태세: 잠시 무적. 무적 중에는 기본 공격을 쓸 수 없고
        이동이 느려진다 (movePlayer·기본 공격 입력에서 막는다) */
     p.guardT = ZENON_GUARD_TIME;
     pushEvent({t:"guardStance", x:p.x, y:p.y, who:i,
@@ -4853,7 +4853,7 @@ function executeBasic(i){
     var bashRes = meleeAttack(i, ZENON_BASH_RANGE, 0,
                 ZENON_BASH_DAMAGE, "shieldBash", false,
                 ZENON_BASH_LINE_HALF_W, { knockScale:0.22 });
-    /* 방패 밀치기: 체력 피해가 들어간 상대만 짧게 기절한다
+    /* 방패 타격: 체력 피해가 들어간 상대만 짧게 기절한다
        (보호막에 전부 흡수되면 기절 없음, 타이탄은 면역) */
     if (bashRes && bashRes.playerRes === 1 && sim.phase === "playing"){
       var bashFoe = sim.players[1-i];
@@ -4872,7 +4872,7 @@ function executeBasic(i){
   }
 }
 
-/* 공허의 사슬 연결 진행: 2초를 버티면 속박+추가 피해.
+/* 공허의 속박 연결 진행: 2초를 버티면 속박+추가 피해.
    연결 거리 밖으로 벗어나거나 한쪽이 죽으면 끊긴다. */
 function stepVoidChain(dt){
   for (var ti=0; ti<2; ti++){
@@ -4991,8 +4991,8 @@ function stepSim(dt){
       }
     }
     p.divineSpeedT = Math.max(0, (p.divineSpeedT || 0)-dt);
-    p.bloodT = Math.max(0, (p.bloodT || 0)-dt); /* 레진 혈월 각성 남은 시간 */
-    /* 타이칸 도끼 타격 재사용 창: 끝나면 2타 없이 쿨타임이 시작된다 */
+    p.bloodT = Math.max(0, (p.bloodT || 0)-dt); /* 레진 피의 진노 남은 시간 */
+    /* 타이칸 회전 베기 / 돌진 참격 재사용 창: 끝나면 2타 없이 쿨타임이 시작된다 */
     if (p.char === "taikan" && (p.axeStage || 0) === 1 && p.alive){
       p.axeWindowT = Math.max(0, (p.axeWindowT || 0) - dt);
       if (p.axeWindowT <= 0){
@@ -5001,7 +5001,7 @@ function stepSim(dt){
         pushEvent({t:"axeExpire", x:p.x, y:p.y, who:i});
       }
     }
-    /* 제논: 대검 형태·방어 자세 타이머와 보호막 재생.
+    /* 제논: 대검 형태·방어 태세 타이머와 보호막 재생.
        대검이 끝나 방어 형태로 돌아오면 보호막은 바로 차지 않고,
        잠시 맞지 않은 뒤부터 천천히 다시 찬다. */
     if (p.char === "zenon"){
@@ -5022,10 +5022,10 @@ function stepSim(dt){
           (p.zenonShield || 0) + ZENON_SHIELD_REGEN_RATE*dt);
       }
     }
-    /* 아타칸 환영 은신 타이머 */
+    /* 아타칸 환술 은신 타이머 */
     if ((p.voidStealthT || 0) > 0)
       p.voidStealthT = Math.max(0, p.voidStealthT - dt);
-    /* 미니 기절타 쿨타임: 살아 있는 동안 5초가 지나면 다시 준비된다 */
+    /* 미니 강타 쿨타임: 살아 있는 동안 5초가 지나면 다시 준비된다 */
     if (p.char === "mini" && p.alive && (p.stunStrikeT || 0) > 0){
       p.stunStrikeT = Math.max(0, p.stunStrikeT - dt);
       if (p.stunStrikeT <= 0)
@@ -5055,7 +5055,7 @@ function stepSim(dt){
       /* 시전 진행: 준비 중 자동 조준은 상대를 따라가고, 준비가 끝나면 발동,
          후딜이 끝나면 시전 상태가 풀린다 */
       var castFoe = sim.players[1-i];
-      /* 딱 한발은 자동 조준이어도 누른 순간 상대 위치로 방향이 고정돼,
+      /* 즉시 사격은 자동 조준이어도 누른 순간 상대 위치로 방향이 고정돼,
          준비 동작 동안 움직이면 빗나간다 */
       if (!p.castFired && p.castAuto && castFoe.alive &&
           p.castKind !== "oneShot"){
@@ -5108,7 +5108,7 @@ function stepSim(dt){
     p.rootT = Math.max(0, p.rootT-dt);
     p.stunT = Math.max(0, (p.stunT || 0)-dt);
     if (statusImmune(p)){
-      /* 돌갑옷: 상태이상은 애초에 걸리지 않지만, 혹시 남아 있어도 지운다 */
+      /* 단단묵직: 상태이상은 애초에 걸리지 않지만, 혹시 남아 있어도 지운다 */
       p.stunT = 0; p.rootT = 0;
       p.poisonT = 0; p.poisonTickT = 0; p.poisonBy = -1;
       p.burnT = 0; p.burnTickT = 0; p.burnBy = -1;
@@ -5162,7 +5162,7 @@ function stepSim(dt){
       }
       continue;
     }
-    /* 밀러 패시브 군체 번식: 시작·리스폰 때 4마리, 이후 5초마다 보충해 최대 4마리.
+    /* 밀러 패시브 군체 개미 소환: 시작·리스폰 때 4마리, 이후 5초마다 보충해 최대 4마리.
        4마리가 차 있으면 타이머가 멈춰서, 처치하면 다시 쌓이는 데 시간이 걸린다. */
     if (p.char === "miller"){
       var bugCount = sim.minions.filter(function(m){
@@ -5178,7 +5178,7 @@ function stepSim(dt){
         }
       }
     }
-    /* 타이칸 패시브 푸른 맹수: 3초마다 근처 적을 물어뜯는다.
+    /* 타이칸 패시브 푸른 늑대: 3초마다 근처 적을 물어뜯는다.
        근처에 적이 없으면 준비 상태로 기다린다. */
     if (p.char === "taikan" && p.airT <= 0 && (p.stunT || 0) <= 0){
       p.beastT = Math.max(0, (p.beastT || 0) - dt);
@@ -5195,7 +5195,7 @@ function stepSim(dt){
       p.skillPrev = !!inputs[i].skill;
       p.spellPrev = !!inputs[i].spell;
       p.aimHoldPrev = !!inputs[i].fire;
-      if (p.airT <= 0 && landAir(i)) return; /* 내려찍기로 판이 끝난 경우 */
+      if (p.airT <= 0 && landAir(i)) return; /* 내려 찍기로 판이 끝난 경우 */
       continue;
     }
     /* 조준 중 마지막으로 잡힌 방향을 붙잡아 둔다. 손을 떼는 프레임에
@@ -5218,7 +5218,7 @@ function stepSim(dt){
         p.skillBufT = 0;
     }
     p.skillPrev = skillPressed;
-    if (sim.phase !== "playing") return; /* 크게 휘두르기로 판이 끝난 경우 */
+    if (sim.phase !== "playing") return; /* 휩쓸기로 판이 끝난 경우 */
     var spellPressed = !!inputs[i].spell;
     if (spellPressed && !p.spellPrev) p.spellBufT = 0.18;
     else p.spellBufT = Math.max(0, (p.spellBufT || 0) - dt);
@@ -5231,7 +5231,7 @@ function stepSim(dt){
     /* 아타칸 브레스: 소화기처럼 누르고 있으면 계속 발사되고 게이지가
        줄어든다. 손을 떼면 잠깐 뒤 게이지가 다시 차고, 다 떨어지면
        손을 떼기 전에는 다시 쏠 수 없다. 발사 중에는 느려지고
-       환영 은신이 풀린다. */
+       환술 은신이 풀린다. */
     if (p.char === "atakan"){
       if (inputs[i].aimActive && isFinite(inputs[i].aim))
         p.breathAngle = inputs[i].aim;
@@ -5284,7 +5284,7 @@ function stepSim(dt){
         }
       }
     }
-    /* 앵콜 저격총: 조준 스틱을 누르고 있는 동안 조준하고, 놓는 순간 발사한다.
+    /* 앵콜 저격 탄환: 조준 스틱을 누르고 있는 동안 조준하고, 놓는 순간 발사한다.
        재장전이 끝나기 전에 놓으면 발사되지 않으니 다시 눌러야 한다.
        폴은 사거리 안 자동공격이 없어 조준 발사만으로 찌른다. */
     var wantFire = (p.char === "encore" || p.char === "atakan")
@@ -5517,7 +5517,7 @@ function stepSim(dt){
         }
       } else if (!bl.pierce && minionHits.length && firstMinT <= playerT){
         var hitMin = minionHits[0].m;
-        /* 비치 풀·불 탄환은 소환수에게도 화상·속박을 건다 */
+        /* 비치 불 / 풀 마법은 소환수에게도 화상·속박을 건다 */
         if (bl.element !== undefined && hitMin.hp > (bl.dmg || 0)){
           if (bl.element === 0){
             if (!((hitMin.burnT || 0) > 0))
@@ -5526,7 +5526,7 @@ function stepSim(dt){
             hitMin.burnBy = bl.owner;
           } else hitMin.rootT = GRASS_ROOT_TIME;
         }
-        /* 레이 강화 마법구는 소환수도 기절시킨다 (죽는 경우 제외) */
+        /* 레이 흑마법 강화는 소환수도 기절시킨다 (죽는 경우 제외) */
         if (bl.kind === "orbBig" && hitMin.hp > (bl.dmg || 0)){
           hitMin.stunT = ORB_STUN_TIME;
           pushEvent({t:"stun", x:bl.x, y:bl.y, who:hitMin.owner,
@@ -5558,7 +5558,7 @@ function stepSim(dt){
                              false);
         if (hitRes === 1 && bl.kind === "orbBig")
           applyStun(1-bl.owner, bl.owner, bl.x, bl.y);
-        /* 공허의 사슬: 맞으면 연결되고 2초 뒤 속박한다.
+        /* 공허의 속박: 맞으면 연결되고 2초 뒤 속박한다.
            무적·방어로 막힌 타격(hitRes 0)에는 연결되지 않는다 */
         if (hitRes === 1 && bl.kind === "voidChain" &&
             target.alive && sim.phase === "playing"){
@@ -5714,7 +5714,7 @@ function botInput(dt){
   var foeShield = foe.divineShield > 0 && foe.divineShieldT > 0;
   var radial, strafeAmt;
   if (me.char === "mini"){
-    /* 붙어서 검을 휘두른다. 기절타가 준비되면 더 바짝 파고들고,
+    /* 붙어서 검을 휘두른다. 강타가 준비되면 더 바짝 파고들고,
        상대가 기절하면 쉬지 않고 몰아친다 */
     if (stunStrikeReady(me) || (foe.stunT || 0) > 0){
       radial = dist > 112 ? 1 : (dist < 72 ? -0.35 : 0);
@@ -5729,7 +5729,7 @@ function botInput(dt){
     strafeAmt = dist > 220 ? 0.3 : 0.55;
   } else if (me.char === "khan"){
     /* 찌르기 사거리를 살려 조금 떨어져 싸운다.
-       신성 보호막이 떠 있는 동안은 흡수량을 믿고 더 바짝 붙어 압박하고,
+       은총이 떠 있는 동안은 흡수량을 믿고 더 바짝 붙어 압박하고,
        보호막이 사라져 속도가 빨라지면 곧장 파고들어 찌르기를 노린다 */
     if (me.divineSpeedT > 0){
       radial = dist > 105 ? 1 : (dist < 64 ? -0.3 : 0);
@@ -5744,7 +5744,7 @@ function botInput(dt){
       strafeAmt = myShield ? 0.55 : 0.72;
     }
   } else if (me.char === "lejin"){
-    /* 긴 창끝 구간(140~215)에 상대를 두고 찌른다. 혈월 각성 중에는
+    /* 긴 창끝 구간(140~215)에 상대를 두고 찌른다. 피의 진노 중에는
        창끝 추가 피해를 노려 그 거리를 더 엄격히 유지하고, 체력이
        절반 이하로 떨어지면 흡혈로 버티려고 물러나지 않는다 */
     if ((me.bloodT || 0) > 0){
@@ -5830,7 +5830,7 @@ function botInput(dt){
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
-  /* 상대 레진이 혈월 각성 중이고 내가 창끝 구간에 있으면, 근접 봇은
+  /* 상대 레진이 피의 진노 중이고 내가 창끝 구간에 있으면, 근접 봇은
      파고들어 창끝 추가 피해를 지우고 원거리 봇은 사거리 밖으로 빠진다 */
   if (foe.char === "lejin" && (foe.bloodT || 0) > 0 && !kitTarget &&
       !scrapTarget && !botWp && foeDist0 > LEJIN_TIP_FROM - 18 &&
@@ -5871,7 +5871,7 @@ function botInput(dt){
       mx = -uy*bot.strafeDir*0.38; my = ux*bot.strafeDir*0.38;
     }
   }
-  /* 상대 제논이 대검 형태면 거리를 벌리고, 방어 자세 중에는 때리지 않는다 */
+  /* 상대 제논이 대검 형태면 거리를 벌리고, 방어 태세 중에는 때리지 않는다 */
   if (foe.char === "zenon" && zenonSwordForm(foe) && dist < 260 &&
       foe.hp > 30){
     mx = -ux*0.9 - uy*bot.strafeDir*0.5;
@@ -5883,7 +5883,7 @@ function botInput(dt){
       probeY<WALL+PLAYER_R+6 || probeY>H-WALL-PLAYER_R-6){
     var px = -my*bot.strafeDir, py = mx*bot.strafeDir; mx = px; my = py;
   }
-  /* 신벌 예고 X와 타이탄 내려찍기 착지 범위에서는 벗어나려 한다 */
+  /* 신벌 예고 X와 타이탄 내려 찍기 착지 범위에서는 벗어나려 한다 */
   for (var sti=0; sti<sim.strikes.length; sti++){
     var st = sim.strikes[sti];
     if (st.owner === 0 && ((st.kind || "divine") === "divine"
@@ -5924,12 +5924,12 @@ function botInput(dt){
     mx = -ux*0.8 - uy*bot.strafeDir*0.6;
     my = -uy*0.8 + ux*bot.strafeDir*0.6;
   }
-  /* 상대 레이가 거대 마법구를 충전하면 궤적에서 옆으로 비킨다 */
+  /* 상대 레이가 흑마법 폭발을 충전하면 궤적에서 옆으로 비킨다 */
   if (foe.char === "ray" && foe.charging){
     mx = -uy*bot.strafeDir - ux*0.2;
     my =  ux*bot.strafeDir - uy*0.2;
   }
-  /* 상대 앵콜이 딱 한발을 준비하면 시전 예고를 보고 옆으로 비킨다.
+  /* 상대 앵콜이 즉시 사격을 준비하면 시전 예고를 보고 옆으로 비킨다.
      기사 뒤에 숨어도 관통하므로 이동으로 피해야 한다 */
   if (foe.castKind === "oneShot" && foe.castT > 0 && !foe.castFired){
     var osPerpX = -Math.sin(foe.castAngle), osPerpY = Math.cos(foe.castAngle);
@@ -5969,8 +5969,8 @@ function botInput(dt){
       mx = bdx/bd; my = bdy/bd;
     }
   }
-  /* 상대 미니의 기절타가 준비되면 검 사거리 밖으로 거리를 벌린다.
-     크게 휘두르기가 준비됐으면 그 긴 사거리까지 의식한다.
+  /* 상대 미니의 강타가 준비되면 검 사거리 밖으로 거리를 벌린다.
+     휩쓸기가 준비됐으면 그 긴 사거리까지 의식한다.
      타이탄은 기절 면역이라 피하지 않고, 한 방에 처치할 수 있으면 그대로 간다 */
   if (foe.char === "mini" && stunStrikeReady(foe) && me.char !== "titan" &&
       (!isMeleeChar(me.char) || me.hp < maxHpForPlayer(me)*0.45) &&
@@ -6028,7 +6028,7 @@ function botInput(dt){
     botAlliedCats.forEach(function(c){ if (c.y > frontY) frontY = c.y; });
     if (me.y > frontY + 60){ mx *= 0.3; my = -1; }
   }
-  /* 공허의 사슬에 걸리면 연결 거리 밖으로 벗어나 끊으려 한다 */
+  /* 공허의 속박에 걸리면 연결 거리 밖으로 벗어나 끊으려 한다 */
   if ((me.chainT || 0) > 0 && foe.alive){
     var chDx = me.x-foe.x, chDy = me.y-foe.y, chD = len(chDx,chDy) || 1;
     mx = chDx/chD - (chDy/chD)*bot.strafeDir*0.35;
@@ -6139,7 +6139,7 @@ function botInput(dt){
       inp.fire = true;
     }
   } else if (me.char === "encore"){
-    /* 저격총: 조준을 잠깐 유지했다가 놓아서 쏜다. 장전됐을 때만,
+    /* 저격 탄환: 조준을 잠깐 유지했다가 놓아서 쏜다. 장전됐을 때만,
        거리가 충분하거나 마무리할 수 있을 때 시작한다 */
     if ((bot.sniperHoldT || 0) > 0){
       bot.sniperHoldT -= dt;
@@ -6198,12 +6198,12 @@ function botInput(dt){
   if ((foe.stunT || 0) > 0)
     bot.skillTimer = Math.min(bot.skillTimer, 0); /* 기절한 상대에게 스킬을 아끼지 않는다 */
   if (me.char === "mini" && stunStrikeReady(me) && realDist < BIG_SWING_RANGE + 6)
-    bot.skillTimer = Math.min(bot.skillTimer, 0); /* 기절타가 준비되면 크게 휘둘러 기절까지 건다 */
+    bot.skillTimer = Math.min(bot.skillTimer, 0); /* 강타가 준비되면 크게 휘둘러 기절까지 건다 */
   if (foeShield && foe.divineShield > 8 &&
       (me.char === "mini" || me.char === "jaehi" || me.char === "ray" ||
        me.char === "titan" || me.char === "khan" || me.char === "jetty" ||
        me.char === "encore" || me.char === "lejin")){
-    /* 상대 칸의 신성 보호막이 넉넉하면 큰 스킬을 아끼고 기본 공격으로 먼저 깬다.
+    /* 상대 칸의 은총이 넉넉하면 큰 스킬을 아끼고 기본 공격으로 먼저 깬다.
        큰 곤충 소환처럼 보호막과 무관한 스킬은 그대로 쓴다 */
     bot.skillTimer = Math.max(bot.skillTimer, 0.45);
   }
@@ -6257,7 +6257,7 @@ function botInput(dt){
       inp.skillDist = clamp(realDist*0.55, 120, SUMMON_MAX_DIST);
       inp.skill = true;
     } else if (me.char === "paul" && realDist >= 105 && realDist < 285){
-      /* 상대 뒤로 순간이동해 후방 암습을 노린다. 체력이 낮으면 반대로 빠진다.
+      /* 상대 뒤로 순간이동해 습격을 노린다. 체력이 낮으면 반대로 빠진다.
          순간이동 최대 거리가 210이라 그 기준으로 판단한다 */
       if (me.hp < 30 && realDist < 170){
         inp.aim = Math.atan2(me.y-foe.y, me.x-foe.x);
@@ -6288,7 +6288,7 @@ function botInput(dt){
                 !hasLOS(me.x, me.y, foe.x, foe.y) ||
                 (foe.stunT || 0) > 0 || foe.rootT > 0 ||
                 Math.random() < 0.55)){
-      /* 딱 한발: 벽 뒤 상대도 맞힐 수 있어 시야가 막혀도 쏜다.
+      /* 즉시 사격: 벽 뒤 상대도 맞힐 수 있어 시야가 막혀도 쏜다.
          상대 이동을 살짝 예측하되 조준 오차를 남겨 피할 수 있게 한다 */
       var leadOS = CAST.oneShot.windup + realDist/ONE_SHOT_SPEED*0.8;
       inp.aim = Math.atan2(foe.y+foe.vy*leadOS-me.y,
@@ -6299,7 +6299,7 @@ function botInput(dt){
                (me.bloodT || 0) <= 0 &&
                (foe.hp <= 62 || me.hp <= maxHpForPlayer(me)*0.62 ||
                 (foe.stunT || 0) > 0 || Math.random() < 0.5)){
-      /* 혈월 각성: 창이 닿는 거리에서 켜서 빠른 찌르기와 창끝 추가
+      /* 피의 진노: 창이 닿는 거리에서 켜서 빠른 찌르기와 창끝 추가
          피해를 함께 노린다. 체력이 절반 이하이면 흡혈 회복까지 겹친다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
@@ -6319,14 +6319,14 @@ function botInput(dt){
                 (foe.castT > 0 && !foe.castFired) ||
                 foe.hp <= ZENON_BASH_DAMAGE + 8 ||
                 Math.random() < 0.3)){
-      /* 방어 자세: 체력이 낮거나 상대 큰 스킬이 올 때 켠다 */
+      /* 방어 태세: 체력이 낮거나 상대 큰 스킬이 올 때 켠다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
     } else if (me.char === "atakan" && realDist >= 150 &&
                realDist < VOID_CHAIN_RANGE - 35 &&
                hasLOS(me.x, me.y, foe.x, foe.y) &&
                (foe.rootT || 0) <= 0){
-      /* 공허의 사슬: 맞히면 2초 뒤 속박. 비행 시간을 감안해 앞을 노린다 */
+      /* 공허의 속박: 맞히면 2초 뒤 속박. 비행 시간을 감안해 앞을 노린다 */
       var leadCh = CAST.voidChain.windup + realDist/VOID_CHAIN_SPEED*0.7;
       inp.aim = Math.atan2(foe.y+foe.vy*leadCh-me.y,
                            foe.x+foe.vx*leadCh-me.x) + bot.aimErr*0.6;
@@ -6950,7 +6950,7 @@ function playEventSound(ev){
   }
   if (ev.t === "shot"){
     if (ev.kind === "oneShot"){
-      /* 딱 한발: 평타보다 훨씬 크고 묵직한 총성 + 긴 울림 */
+      /* 즉시 사격: 평타보다 훨씬 크고 묵직한 총성 + 긴 울림 */
       noiseBurst(0.30, mine?0.22:0.18, 6200);
       noiseBurst(0.65, mine?0.13:0.105, 620, 0.02);
       noiseBurst(0.9, mine?0.07:0.055, 240, 0.05, "lowpass", 90);
@@ -6962,7 +6962,7 @@ function playEventSound(ev){
       return;
     }
     if (ev.kind === "sniper"){
-      /* 저격총: 날카로운 파열음 + 낮은 울림 */
+      /* 저격 탄환: 날카로운 파열음 + 낮은 울림 */
       noiseBurst(0.22, mine?0.16:0.13, 5200);
       noiseBurst(0.42, mine?0.09:0.07, 700, 0.015);
       tone(150, 42, 0.34, "triangle", mine?0.1:0.08);
@@ -7010,7 +7010,7 @@ function playEventSound(ev){
       tone(700, 300, 0.1, "sine", mine?0.02:0.03);
       noiseBurst(0.08, 0.02, 1800, 0, "bandpass", 900);
     }
-    else if (ev.big){ /* 삼연 화살: 활시위 튕김 + 바람 */
+    else if (ev.big){ /* 난사: 활시위 튕김 + 바람 */
       tone(210, 95, 0.14, "triangle", mine?0.05:0.032);
       whoosh(mine?0.04:0.026, 1500, 3400, 0.13);
       tone(1240, 760, 0.1, "sine", mine?0.02:0.012, 0.03);
@@ -7268,7 +7268,7 @@ function playEventSound(ev){
     tone(760, 380, 0.2, "sine", mine?0.045:0.03);
     tone(1140, 570, 0.18, "triangle", mine?0.03:0.02, 0.05);
   } else if (ev.t === "bloodAwaken"){
-    /* 혈월 각성: 낮게 깔리는 울림 위로 붉은 차임 */
+    /* 피의 진노: 낮게 깔리는 울림 위로 붉은 차임 */
     tone(110, 55, 0.5, "sawtooth", mine?0.05:0.04, 0, 700);
     tone(440, 880, 0.3, "triangle", mine?0.045:0.036, 0.04);
     tone(880, 1318, 0.34, "sine", mine?0.04:0.032, 0.14);
@@ -7491,7 +7491,7 @@ function handleEvent(ev){
       spawnRing(ev.x, ev.y, "rgba(254,240,138,.8)",
                 [24,32,42,54][tier], 0.26, 3);
     if (ev.armor){
-      /* 돌갑옷에 막혀 피해가 줄어든 표시: 돌조각이 튄다 */
+      /* 단단묵직에 막혀 피해가 줄어든 표시: 돌조각이 튄다 */
       spawnParticles(ev.x, ev.y, "#a8a29e", 8, 240, 0.4, 4, "spark",
                      ev.ang + Math.PI, 2.4, {maxDist:58});
       spawnParticles(ev.x, ev.y, "#78716c", 5, 170, 0.45, 4.6, "dot",
@@ -7502,7 +7502,7 @@ function handleEvent(ev){
       spawnParticles(ev.x, ev.y, "#a78bfa", 14, 320, 0.45, 4.2, "spark",
                      ev.ang + Math.PI, 2.4, {maxDist:66});
       spawnRing(ev.x, ev.y, "rgba(167,139,250,.95)", 56, 0.4, 4.5);
-      spawnFloater(ev.x, ev.y - 24, "후방 암습!", "#c4b5fd", 21);
+      spawnFloater(ev.x, ev.y - 24, "습격!", "#c4b5fd", 21);
     }
     if (ev.execute){
       /* 살의 즉사: 붉은 섬광과 해골 표시가 크게 터진다 */
@@ -7515,7 +7515,7 @@ function handleEvent(ev){
       shake = Math.max(shake, involved ? 9 : 5);
     }
     if (ev.divineAbsorbed){
-      /* 신성 보호막이 흡수한 몫은 금빛으로 따로 보여준다 */
+      /* 은총이 흡수한 몫은 금빛으로 따로 보여준다 */
       spawnParticles(ev.x, ev.y, "#facc15", 10, 230, 0.42, 4, "glow",
                      ev.ang + Math.PI, 2.6, {maxDist:56});
       spawnParticles(ev.x, ev.y, "#ffffff", 7, 170, 0.36, 3.6, "spark",
@@ -7664,12 +7664,12 @@ function handleEvent(ev){
     var back = (ev.angle !== undefined ? ev.angle + Math.PI : null);
     if (ev.kind === "sniper" || ev.kind === "oneShot"){
       /* 총구 화염·연기와 맵을 가로지르는 궤적선, 강한 화면 흔들림.
-         딱 한발도 성벽은 뚫지 못해 궤적이 벽에서 멈추고,
+         즉시 사격도 성벽은 뚫지 못해 궤적이 벽에서 멈추고,
          기사만 관통한다. 궤적은 더 굵고 오래 남는다 */
       var oneShotEv = ev.kind === "oneShot";
       var sAng = ev.angle || 0;
       /* 궤적은 미리 끝까지 긋지 않는다. 실제 탄환 위치까지만 늘어나고
-         기사·캐릭터·성벽에 막힌 지점에서 끊긴다 (관통하는 딱 한발만 기사 뒤까지) */
+         기사·캐릭터·성벽에 막힌 지점에서 끊긴다 (관통하는 즉시 사격만 기사 뒤까지) */
       tracers.push({ x:ev.x, y:ev.y, angle:sAng, len:0, kind:ev.kind,
                      active:true, seen:false, age:0,
                      life:oneShotEv ? 0.42 : 0.24,
@@ -7691,7 +7691,7 @@ function handleEvent(ev){
                 oneShotEv ? 88 : 58, 0.42, oneShotEv ? 7 : 5);
       if (oneShotEv){
         spawnRing(ev.x, ev.y, "rgba(244,63,94,.95)", 58, 0.5, 6);
-        spawnFloater(ev.x, ev.y - 20, "💥 딱 한발!",
+        spawnFloater(ev.x, ev.y - 20, "💥 즉시 사격!",
                      ev.who === myIndex ? "#fde68a" : "#fca5a5", 27, 2);
         hitStopT = Math.max(hitStopT, 0.045);
       }
@@ -7717,7 +7717,7 @@ function handleEvent(ev){
                      ev.big?10:5, ev.big?170:110, 0.26, ev.big?4.2:3.4, "glow", back, 1.1);
       if (ev.big) spawnRing(ev.x, ev.y, "rgba(232,121,249,.85)", 48, 0.32, 3.5);
     } else {
-      /* 영혼 화살(기본)은 반투명한 푸른빛, 삼연 관통 화살은 초록빛 */
+      /* 영혼 화살(기본)은 반투명한 푸른빛, 난사는 초록빛 */
       if (!ev.big) spawnImpactFlash(ev.x, ev.y, "#93c5fd", 20, ev.angle, 0.38);
       spawnParticles(ev.x, ev.y, ev.big ? "#4ade80" : "#93c5fd",
                      ev.big?7:5, ev.big?150:110, 0.3, 3.4, "glow", back, 1.1);
@@ -7822,7 +7822,7 @@ function handleEvent(ev){
     spawnParticles(ev.x, ev.y, fizCol, 6, 70, 0.32, 3, "glow",
                    ev.angle || 0, 1.4);
   } else if (ev.t === "swing"){
-    /* 기본 공격은 일자 궤적을 따라, 크게 휘두르기는 부채꼴 가장자리를 따라 입자를 흩뿌린다 */
+    /* 기본 공격은 일자 궤적을 따라, 휩쓸기는 부채꼴 가장자리를 따라 입자를 흩뿌린다 */
     var swRange = ev.range || MINI_BASIC_RANGE;
     var swHalf = ev.halfArc || BIG_SWING_HALF_ARC;
     var swColor = ev.kind === "punch" ? "#d6d3d1"
@@ -7875,11 +7875,11 @@ function handleEvent(ev){
     if (ev.hit && ev.who !== myIndex){ hitVignette = Math.max(hitVignette, ev.big?0.8:0.55);
       shake = Math.max(shake, ev.big?9:5); }
   } else if (ev.t === "stunReady"){
-    /* 기절타 준비 완료: 금빛 별이 터지고 머리 위에 알린다 */
+    /* 강타 준비 완료: 금빛 별이 터지고 머리 위에 알린다 */
     spawnParticles(ev.x, ev.y - 18, "#fde047", 14, 190, 0.5, 4.2, "glow");
     spawnParticles(ev.x, ev.y, "#fef9c3", 8, 130, 0.42, 3.6, "spark");
     spawnRing(ev.x, ev.y, "rgba(250,204,21,.92)", 58, 0.42, 4.5);
-    spawnFloater(ev.x, ev.y - 14, "💫 기절타 준비!", "#fde68a", 21);
+    spawnFloater(ev.x, ev.y - 14, "💫 강타 준비!", "#fde68a", 21);
   } else if (ev.t === "stun"){
     /* 기절: 노란 별빛이 터지고 보라 링이 퍼진다. 머리 위 별은 drawPlayer가 그린다 */
     spawnParticles(ev.x, ev.y, "#fde047", 16, 260, 0.55, 4.4, "glow");
@@ -7888,7 +7888,7 @@ function handleEvent(ev){
     if (ev.fresh) spawnFloater(ev.x, ev.y - 8, "💫 기절!", "#fde68a", 23);
     if (ev.who === myIndex && !ev.minion) hitVignette = Math.max(hitVignette, 0.4);
   } else if (ev.t === "immune"){
-    /* 돌갑옷 면역: 바위 조각이 튀며 상태이상을 튕겨낸다 */
+    /* 단단묵직 면역: 바위 조각이 튀며 상태이상을 튕겨낸다 */
     spawnParticles(ev.x, ev.y, "#d6d3d1", 12, 280, 0.45, 4.2, "spark");
     spawnParticles(ev.x, ev.y, "#fbbf24", 7, 190, 0.4, 3.6, "glow");
     spawnRing(ev.x, ev.y, "rgba(214,211,209,.9)", 52, 0.4, 4);
@@ -7929,7 +7929,7 @@ function handleEvent(ev){
   } else if (ev.t === "orbCharge"){
     spawnParticles(ev.x, ev.y, "#c084fc", 14, 170, 0.55, 4.2, "glow");
     spawnRing(ev.x, ev.y, "rgba(192,132,252,.9)", 66, 0.5, 4.5);
-    spawnFloater(ev.x, ev.y - 14, "거대 마법구 충전!", "#e9d5ff", 21);
+    spawnFloater(ev.x, ev.y - 14, "흑마법 폭발 충전!", "#e9d5ff", 21);
   } else if (ev.t === "orbExplode"){
     var orbR = ev.radius || ORB_CHARGE_EXPLODE_RADIUS;
     spawnImpactFlash(ev.x, ev.y, "#f0abfc", Math.min(92, orbR), Math.random()*Math.PI, 1.15);
@@ -7947,7 +7947,7 @@ function handleEvent(ev){
     spawnParticles(ev.x, ev.y, "#bef264", 12, 160, 0.6, 4.2, "glow");
     spawnRing(ev.x, ev.y, "rgba(163,230,53,.95)", 104, 0.55, 6);
     spawnRing(ev.x, ev.y, "rgba(254,240,138,.85)", 66, 0.46, 4.5);
-    spawnFloater(ev.x, ev.y - 16, "큰 군체 곤충 소환!", "#bef264", 22);
+    spawnFloater(ev.x, ev.y - 16, "군체 괴물 소환!", "#bef264", 22);
     shake = Math.max(shake, ev.who === myIndex ? 3.5 : 5);
   } else if (ev.t === "bugSpawn"){
     spawnParticles(ev.x, ev.y, "#65a30d", 9, 150, 0.45, 3.6, "spark");
@@ -8088,13 +8088,13 @@ function handleEvent(ev){
   } else if (ev.t === "go"){
     showStartBanner();
   } else if (ev.t === "divineShield"){
-    /* 신성 보호막 발동: 금·흰빛이 한 번 크게 터져 양쪽 모두 알아본다 */
+    /* 은총 발동: 금·흰빛이 한 번 크게 터져 양쪽 모두 알아본다 */
     spawnParticles(ev.x, ev.y, "#ffffff", 16, 210, 0.65, 4.2, "glow");
     spawnParticles(ev.x, ev.y, "#facc15", 14, 180, 0.7, 4, "spark");
     spawnParticles(ev.x, ev.y, "#fef9c3", 9, 120, 0.75, 3.6, "leaf");
     spawnRing(ev.x, ev.y, "rgba(250,204,21,.98)", 78, 0.52, 6);
     spawnRing(ev.x, ev.y, "rgba(255,255,255,.92)", 54, 0.44, 4);
-    spawnFloater(ev.x, ev.y - 12, "🛡 신성 보호막 " + (ev.amt || DIVINE_SHIELD_AMOUNT),
+    spawnFloater(ev.x, ev.y - 12, "🛡 은총 " + (ev.amt || DIVINE_SHIELD_AMOUNT),
                  "#fde68a", 21);
   } else if (ev.t === "divineSpeed"){
     /* 보호막이 사라진 순간 금빛이 터지고 속도 증가를 알린다 */
@@ -8127,7 +8127,7 @@ function handleEvent(ev){
   } else if (ev.t === "blinkCharge"){
     if (ev.who === myIndex){
       spawnParticles(ev.x, ev.y, "#a78bfa", 6, 110, 0.4, 3.4, "glow");
-      spawnFloater(ev.x, ev.y - 12, "도약 충전 " + ev.charges + "/" + PAUL_BLINK_MAX,
+      spawnFloater(ev.x, ev.y - 12, "순간이동 충전 " + ev.charges + "/" + PAUL_BLINK_MAX,
                    "#c4b5fd", 17);
     }
   } else if (ev.t === "flash"){
@@ -8170,13 +8170,13 @@ function handleEvent(ev){
         ev.reason === "root" ? "속박 중에는 점멸 불가!" : "점화 사거리 밖!",
         "#fca5a5", 19);
   } else if (ev.t === "bloodAwaken"){
-    /* 혈월 각성: 붉은빛이 터지고 박쥐처럼 흩어진다 (양쪽 모두 알아본다) */
+    /* 피의 진노: 붉은빛이 터지고 박쥐처럼 흩어진다 (양쪽 모두 알아본다) */
     spawnParticles(ev.x, ev.y, "#e11d48", 22, 280, 0.65, 4.6, "glow");
     spawnParticles(ev.x, ev.y, "#881337", 14, 200, 0.7, 5, "dot");
     spawnParticles(ev.x, ev.y - 10, "#fda4af", 10, 150, 0.55, 3.8, "spark");
     spawnRing(ev.x, ev.y, "rgba(225,29,72,.98)", 86, 0.55, 6);
     spawnRing(ev.x, ev.y, "rgba(253,164,175,.9)", 58, 0.45, 4.5);
-    spawnFloater(ev.x, ev.y - 16, "🩸 혈월 각성!",
+    spawnFloater(ev.x, ev.y - 16, "🩸 피의 진노!",
                  ev.who === myIndex ? "#fda4af" : "#fca5a5", 23);
     shake = Math.max(shake, ev.who === myIndex ? 3 : 5);
     if (ev.who !== myIndex) hitVignette = Math.max(hitVignette, 0.3);
@@ -8384,7 +8384,7 @@ function handleEvent(ev){
     spawnParticles(ev.x, ev.y, "#94a3b8", 7, 130, 0.4, 3.6, "dot",
                    ev.angle, 0.7);
     if (ev.who === myIndex)
-      spawnFloater(ev.x, ev.y - 20, "브레스 게이지 부족!", "#fca5a5", 19);
+      spawnFloater(ev.x, ev.y - 20, "숨결 게이지 부족!", "#fca5a5", 19);
   } else if (ev.t === "towerHit"){
     spawnParticles(ev.x, ev.y, "#e8c476", 7, 260, 0.35, 3.6, "spark");
     spawnParticles(ev.x, ev.y, "#cbd5e1", 5, 190, 0.4, 3.4, "dot");
@@ -8607,11 +8607,11 @@ function applySnapshot(snap){
     p.atkMoveSlow = a[64] === undefined ? 1 : a[64];
     p.spellCd = a[65] || 0;
     p.igniteT = a[67] || 0;
-    p.stunStrikeT = a[68] || 0; /* 미니 기절타 쿨타임 동기화 */
+    p.stunStrikeT = a[68] || 0; /* 미니 강타 쿨타임 동기화 */
     p.coins = a[69] | 0; /* 코인·장비 동기화 (옛 스냅샷이면 0) */
     p.items = [a[70]|0, a[71]|0, a[72]|0];
     p.itemOrder = decodeEquipOrder(a[73], p.items); /* 장비창 순서 (옛 스냅샷이면 개수에서 유도) */
-    p.bloodT = a[74] || 0; /* 레진 혈월 각성 남은 시간 (옛 스냅샷이면 0) */
+    p.bloodT = a[74] || 0; /* 레진 피의 진노 남은 시간 (옛 스냅샷이면 0) */
     p.axeStage = a[75] | 0; p.axeWindowT = a[76] || 0;
     p.beastT = a[77] || 0;
     p.zenonShield = a[78] || 0; p.swordT = a[79] || 0;
@@ -9224,7 +9224,7 @@ function pressSkill(){
   if (!canUseSkillInput()) return;
   /* 폴은 톡 누르면 상대 바로 뒤로 순간이동하고(상대가 없으면 조준 방향),
      비치·제티는 방향과 무관하게 발동하므로 몸을 돌리지 않는다.
-     앵콜 딱 한발은 톡 누르면 상대 현재 위치로 자동 조준한다.
+     앵콜 즉시 사격은 톡 누르면 상대 현재 위치로 자동 조준한다.
      드래그하면 원하는 위치로 이동하는 방식은 그대로다 */
   if (myCharacter === "beach" || myCharacter === "jetty" ||
       myCharacter === "lejin"){
@@ -9439,7 +9439,7 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.fillStyle = "#92400e";
     g.beginPath(); g.arc(0,0,2.4,0,Math.PI*2); g.fill();
     g.restore();
-    /* 검 (오른쪽, 앞으로 향함). 기절타가 준비되면 검날이 금빛으로 빛난다 */
+    /* 검 (오른쪽, 앞으로 향함). 강타가 준비되면 검날이 금빛으로 빛난다 */
     g.save(); g.translate(6,24); g.rotate(0.18);
     if (empoweredReady){
       var swordPulse = 0.5 + 0.5*Math.sin(nowMs()/110);
@@ -9901,7 +9901,7 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
       g.stroke();
     });
   } else if (c.shape === "paul"){
-    /* 그림자 암살자 폴: 검은 망토와 후드, 보라빛 눈, 쌍단검 */
+    /* 그림자 암살자 폴: 검은 망토와 후드, 보라빛 눈, 그림자 단검 */
     var cloakSway = Math.sin(nowMs()/240)*3;
     /* 검은 망토 (뒤로 길게 펄럭인다) */
     g.fillStyle = "#05070c";
@@ -9915,7 +9915,7 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.strokeStyle = "rgba(167,139,250,.75)"; g.lineWidth = 2.2; g.lineCap = "round";
     g.beginPath(); g.moveTo(-40,-20+cloakSway*0.6); g.lineTo(-30,0);
     g.lineTo(-40,20-cloakSway*0.6); g.stroke();
-    /* 쌍단검 (양쪽 앞, 짧고 날카롭다) */
+    /* 그림자 단검 (양쪽 앞, 짧고 날카롭다) */
     [-1,1].forEach(function(side){
       g.save(); g.translate(14, side*22); g.rotate(side*0.34);
       var dagGrad = g.createLinearGradient(0,-4,0,4);
@@ -10262,7 +10262,7 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     });
   } else if (c.shape === "lejin"){
     /* 뱀파이어 창술사 레진: 검은 투구의 기사 + 긴 창.
-       altState(혈월 각성 중)면 창끝과 눈이 붉게 빛난다 */
+       altState(피의 진노 중)면 창끝과 눈이 붉게 빛난다 */
     var bloodOn = !!altState;
     var bloodPulse = 0.5 + 0.5*Math.sin(nowMs()/120);
     /* 박쥐 날개처럼 찢어진 검은 망토 + 안쪽 진홍 */
@@ -11875,7 +11875,7 @@ function drawCharacterPortrait(canvasEl, c){
 
 /* ---------------- 렌더링 ---------------- */
 
-/* 타이칸 푸른 맹수: 실제 늑대가 옆을 따라다니며, 패시브가 터지면
+/* 타이칸 푸른 늑대: 실제 늑대가 옆을 따라다니며, 패시브가 터지면
    목표까지 달려들어 물어뜯고 돌아온다. 판정은 beastBite가 맡고
    이 함수는 각 화면에서 부드럽게 따라가는 표시만 담당한다. */
 function drawTaikanWolf(i, pos){
@@ -12086,7 +12086,7 @@ function drawTaikanWolf(i, pos){
     ctx.fill();
   }
 }
-/* 공허의 사슬 연결선: 고리가 이어지고, 속박까지 남은 진행도가 보인다 */
+/* 공허의 속박 연결선: 고리가 이어지고, 속박까지 남은 진행도가 보인다 */
 function drawVoidChains(positions){
   if (mode === "lobby") return;
   for (var ti=0; ti<2; ti++){
@@ -12147,7 +12147,7 @@ function drawVoidChains(positions){
 }
 function drawPlayer(i, pos, isMe, clone){
   var p = sim.players[i];
-  /* 환영 은신 중인 본체는 상대 화면에 전혀 보이지 않는다 */
+  /* 환술 은신 중인 본체는 상대 화면에 전혀 보이지 않는다 */
   if (!clone && p && (p.voidStealthT || 0) > 0 && !isMe &&
       mode !== "lobby") return;
   var pr = playerRadius(p);
@@ -12240,7 +12240,7 @@ function drawPlayer(i, pos, isMe, clone){
       ctx.stroke();
     }
   }
-  /* 착지 지점 표시 (내려찍기 범위까지) */
+  /* 착지 지점 표시 (내려 찍기 범위까지) */
   if (p.airT > 0){
     var landPulse = 0.5 + 0.5*Math.sin(nowMs()/90);
     var lx = p.airToX-pos.x, ly = p.airToY-pos.y;
@@ -12359,7 +12359,7 @@ function drawPlayer(i, pos, isMe, clone){
     }
   }
   if (p.charging){
-    /* 거대 마법구 충전: 구체를 끌어모으며 뒤로 젖혀지고, 가득 차면 떤다 */
+    /* 흑마법 폭발 충전: 구체를 끌어모으며 뒤로 젖혀지고, 가득 차면 떤다 */
     var chFrac = orbChargeFrac(p);
     mTx += Math.cos(angle)*-10*chFrac;
     mTy += Math.sin(angle)*-10*chFrac;
@@ -12431,13 +12431,13 @@ function drawPlayer(i, pos, isMe, clone){
       sqX = sqY = inWindup ? 1+0.17*easeW : 1-0.1*(1-easeR);
       lift = inWindup ? 3*easeW : 0;
     } else if (p.castKind === "oneShot"){
-      /* 딱 한발: 조준하며 뒤로 버티다가 발사 순간 크게 젖혀진다 */
+      /* 즉시 사격: 조준하며 뒤로 버티다가 발사 순간 크게 젖혀진다 */
       lean = inWindup ? -9*easeW : -20*(1-easeR);
       rot = inWindup ? -0.12*easeW : -0.22*(1-easeR);
       sqX = inWindup ? 1-0.05*easeW : 1+0.07*(1-easeR);
       sqY = inWindup ? 1+0.04*easeW : 1-0.05*(1-easeR);
     } else if (p.castKind === "bloodAwaken"){
-      /* 혈월 각성: 뒤로 젖혀 기를 모았다가 앞으로 쏟아지며 커진다 */
+      /* 피의 진노: 뒤로 젖혀 기를 모았다가 앞으로 쏟아지며 커진다 */
       lean = inWindup ? -10*easeW : 13*(1-easeR);
       rot = inWindup ? -0.2*easeW : 0.24*(1-easeR);
       sqX = sqY = 1 + 0.09*Math.sin((inWindup?easeW:1-easeR)*Math.PI);
@@ -12611,7 +12611,7 @@ function drawPlayer(i, pos, isMe, clone){
     ctx.globalAlpha = 1;
   }
   if (p.char === "titan"){
-    /* 돌갑옷: 몸 둘레를 도는 바위 조각 */
+    /* 단단묵직: 몸 둘레를 도는 바위 조각 */
     ctx.fillStyle = "rgba(168,162,158,.9)";
     for (var ai2=0; ai2<7; ai2++){
       var aa2 = ai2*Math.PI*2/7 + nowMs()/2400;
@@ -12624,7 +12624,7 @@ function drawPlayer(i, pos, isMe, clone){
     }
   }
   if (p.divineShield > 0 && p.divineShieldT > 0){
-    /* 신성 보호막: 금·흰빛 거품. 남은 양이 줄수록 옅고 얇아지고,
+    /* 은총: 금·흰빛 거품. 남은 양이 줄수록 옅고 얇아지고,
        바깥 흰 호는 남은 시간(3초), 금색 호는 남은 보호막 양을 보여준다 */
     var shPulse = 0.5 + 0.5*Math.sin(nowMs()/130);
     var shFrac = clamp(p.divineShield/DIVINE_SHIELD_AMOUNT, 0, 1);
@@ -12658,7 +12658,7 @@ function drawPlayer(i, pos, isMe, clone){
     ctx.stroke();
   }
   if (p.char === "lejin" && (p.bloodT || 0) > 0){
-    /* 혈월 각성: 붉은 오라와 남은 시간 호가 양쪽 화면에 보인다.
+    /* 피의 진노: 붉은 오라와 남은 시간 호가 양쪽 화면에 보인다.
        상대는 이걸 보고 창끝 구간을 피할 수 있다 */
     var bloodPulse2 = 0.5 + 0.5*Math.sin(nowMs()/110);
     var bloodFrac = clamp(p.bloodT/LEJIN_BLOOD_TIME, 0, 1);
@@ -12695,7 +12695,7 @@ function drawPlayer(i, pos, isMe, clone){
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
   }
   if (p.charging){
-    /* 거대 마법구 홀드 충전: 누르는 동안 점점 커지는 보라 구체와 궤적 예고선.
+    /* 흑마법 폭발 홀드 충전: 누르는 동안 점점 커지는 보라 구체와 궤적 예고선.
        양쪽 화면 모두 보여서 상대도 피할 수 있다 */
     var chProg = orbChargeFrac(p);
     var chPulse = 0.5 + 0.5*Math.sin(nowMs()/60);
@@ -12781,7 +12781,7 @@ function drawPlayer(i, pos, isMe, clone){
                      {maxDist:120});
   }
   if (clone){
-    /* 분신도 가끔 브레스를 뿜는 척해 본체와 헷갈리게 한다 (피해 없음) */
+    /* 분신도 가끔 공허의 숨결을 뿜는 척해 본체와 헷갈리게 한다 (피해 없음) */
     var cloneFoe = sim.players[1-i];
     var cloneCycle = ((nowMs()/1000) + (clone.seed || 0)) % 2.3;
     if (cloneFoe.alive && cloneCycle < 0.55 &&
@@ -12794,7 +12794,7 @@ function drawPlayer(i, pos, isMe, clone){
                      {maxDist:105});
   }
   if ((p.guardT || 0) > 0){
-    /* 방어 자세 무적: 금빛 방패 링과 남은 시간 호 */
+    /* 방어 태세 무적: 금빛 방패 링과 남은 시간 호 */
     var guardPulse = 0.5 + 0.5*Math.sin(nowMs()/85);
     ctx.save();
     ctx.globalAlpha = 0.26 + 0.16*guardPulse;
@@ -12823,7 +12823,7 @@ function drawPlayer(i, pos, isMe, clone){
     ctx.stroke();
   }
   if (p.char === "taikan" && (p.axeStage || 0) === 1){
-    /* 도끼 타격 2타 재사용 창 남은 시간 호 */
+    /* 회전 베기 / 돌진 참격 2타 재사용 창 남은 시간 호 */
     ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.arc(0,0,pr+9,0,Math.PI*2); ctx.stroke();
     ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
@@ -12961,7 +12961,7 @@ function drawPlayer(i, pos, isMe, clone){
     roundRect(-w2/2, stackY-9, w2, 18, 9); ctx.stroke();
   }
   if (mode !== "lobby" && p.char === "mini"){
-    /* 기절타 준비: 금빛 별 아이콘, 쿨타임 중에는 차오르는 호 */
+    /* 강타 준비: 금빛 별 아이콘, 쿨타임 중에는 차오르는 호 */
     stackBacking(1, 0);
     var stunReadyNow = stunStrikeReady(p);
     var stunPulse2 = 0.5 + 0.5*Math.sin(nowMs()/100);
@@ -12983,7 +12983,7 @@ function drawPlayer(i, pos, isMe, clone){
     }
   }
   if (mode !== "lobby" && p.char === "paul"){
-    /* 그림자 도약 충전: 보라 다이아몬드 3개 */
+    /* 그림자 순간이동 충전: 보라 다이아몬드 3개 */
     stackBacking(PAUL_BLINK_MAX, 15);
     for (var pci=0; pci<PAUL_BLINK_MAX; pci++){
       var pcx = (pci-(PAUL_BLINK_MAX-1)/2)*15;
@@ -12995,7 +12995,7 @@ function drawPlayer(i, pos, isMe, clone){
     }
   }
   if (mode !== "lobby" && p.char === "ray"){
-    /* 레이 강화: 점 3개, 다음이 강화 마법구면 마지막 점이 크게 맥동 */
+    /* 레이 강화: 점 3개, 다음이 흑마법 강화면 마지막 점이 크게 맥동 */
     stackBacking(3, 15);
     var rayStage = ((p.attackCount || 0) % 3 + 3) % 3;
     for (var ryi=0; ryi<3; ryi++){
@@ -13103,7 +13103,7 @@ function drawPlayer(i, pos, isMe, clone){
     ctx.fillText(zenonSwordForm(p) ? "⚔" : "🛡", -44, stackY + 4);
   }
   if (mode !== "lobby" && p.char === "taikan"){
-    /* 맹수 준비(늑대)와 도끼 타격 단계 점 2개 */
+    /* 맹수 준비(늑대)와 회전 베기 / 돌진 참격 단계 점 2개 */
     stackBacking(3, 16);
     var beastReady2 = (p.beastT || 0) <= 0;
     ctx.font = "900 13px system-ui, sans-serif"; ctx.textAlign = "center";
@@ -13120,7 +13120,7 @@ function drawPlayer(i, pos, isMe, clone){
     }
   }
   if (mode !== "lobby" && p.char === "atakan"){
-    /* 브레스 게이지 막대: 발사하면 줄고, 놓으면 다시 찬다 */
+    /* 숨결 게이지 막대: 발사하면 줄고, 놓으면 다시 찬다 */
     var breathFrac2 = clamp(p.breathGauge === undefined ? 1 : p.breathGauge,
                             0, 1);
     ctx.fillStyle = "rgba(5,8,15,.78)";
@@ -13664,7 +13664,7 @@ function drawSkillPreview(positions){
     }
   }
   if (me.char === "mini"){
-    /* 크게 휘두르기 부채꼴 (성벽 뒤로는 그려지지 않는다) */
+    /* 휩쓸기 부채꼴 (성벽 뒤로는 그려지지 않는다) */
     ctx.save(); clipObstacleShadow(mp.x, mp.y);
     ctx.fillStyle = "rgba("+col+",.20)";
     ctx.beginPath(); ctx.moveTo(mp.x, mp.y);
@@ -13680,7 +13680,7 @@ function drawSkillPreview(positions){
               mp.y+Math.sin(aim.angle)*BIG_SWING_RANGE);
     ctx.restore();
   } else if (me.char === "jaehi"){
-    /* 삼연 관통 화살 3줄 */
+    /* 난사 3줄 */
     for (var ti=-1; ti<=1; ti++){
       var ta = aim.angle + ti*TRIPLE_SPREAD;
       var tLen = previewBlock(ta, TRIPLE_RANGE, 7, true);
@@ -13699,7 +13699,7 @@ function drawSkillPreview(positions){
       ctx.closePath(); ctx.fill();
     }
   } else if (me.char === "ray"){
-    /* 거대 마법구 홀드 충전: 충전될수록 구체·궤적·폭발 범위가 커진다 */
+    /* 흑마법 폭발 홀드 충전: 충전될수록 구체·궤적·폭발 범위가 커진다 */
     var rayStats = orbChargeStats(orbChargeFrac(me));
     var rayLen = previewBlock(aim.angle, ORB_CHARGE_RANGE, rayStats.r, true);
     var rayTx = mp.x+Math.cos(aim.angle)*rayLen;
@@ -13754,7 +13754,7 @@ function drawSkillPreview(positions){
     }
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
   } else if (me.char === "paul"){
-    /* 그림자 도약: 도착 위치와 은신 범위 미리보기 */
+    /* 그림자 순간이동: 도착 위치와 은신 범위 미리보기 */
     var bp = targetPos(playerRadius(me), false);
     guideLine(bp.x, bp.y);
     ctx.fillStyle = "rgba(31,36,48,.55)";
@@ -13790,7 +13790,7 @@ function drawSkillPreview(positions){
     ctx.fillText(switchLabel, 0, 0);
     ctx.restore();
   } else if (me.char === "lejin"){
-    /* 혈월 각성: 몸 둘레 붉은 링과 창끝 구간 미리보기 */
+    /* 피의 진노: 몸 둘레 붉은 링과 창끝 구간 미리보기 */
     ctx.fillStyle = "rgba(225,29,72,.14)";
     ctx.beginPath(); ctx.arc(mp.x, mp.y, playerRadius(me)+20, 0, Math.PI*2);
     ctx.fill();
@@ -13814,13 +13814,13 @@ function drawSkillPreview(positions){
     ctx.font = "900 24px system-ui, sans-serif"; ctx.textAlign = "center";
     ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,20,40,.85)";
     ctx.lineJoin = "round";
-    ctx.strokeText("🩸 혈월 각성", 0, 0);
+    ctx.strokeText("🩸 피의 진노", 0, 0);
     ctx.fillStyle = "#fda4af";
-    ctx.fillText("🩸 혈월 각성", 0, 0);
+    ctx.fillText("🩸 피의 진노", 0, 0);
     ctx.restore();
   } else if (me.char === "taikan"){
     if ((me.axeStage || 0) === 1){
-      /* 도끼 타격 2타: 돌진 일자 밴드 */
+      /* 회전 베기 / 돌진 참격 2타: 돌진 일자 밴드 */
       var axEx = mp.x+Math.cos(aim.angle)*AXE_DASH_RANGE;
       var axEy = mp.y+Math.sin(aim.angle)*AXE_DASH_RANGE;
       ctx.strokeStyle = "rgba(56,189,248,.26)";
@@ -13830,7 +13830,7 @@ function drawSkillPreview(positions){
       guideLine(axEx, axEy);
       targetRing(axEx, axEy, 24, 0.14);
     } else {
-      /* 도끼 타격 1타: 원형 범위와 가장자리 띠 */
+      /* 회전 베기 / 돌진 참격 1타: 원형 범위와 가장자리 띠 */
       ctx.fillStyle = "rgba(56,189,248,.12)";
       ctx.beginPath(); ctx.arc(mp.x, mp.y, AXE_SPIN_RADIUS, 0, Math.PI*2);
       ctx.fill();
@@ -13851,7 +13851,7 @@ function drawSkillPreview(positions){
       ctx.stroke();
     }
   } else if (me.char === "zenon"){
-    /* 방어 자세: 금빛 무적 링 */
+    /* 방어 태세: 금빛 무적 링 */
     ctx.fillStyle = "rgba(250,204,21,.14)";
     ctx.beginPath(); ctx.arc(mp.x, mp.y, playerRadius(me)+20, 0, Math.PI*2);
     ctx.fill();
@@ -13867,12 +13867,12 @@ function drawSkillPreview(positions){
     ctx.font = "900 24px system-ui, sans-serif"; ctx.textAlign = "center";
     ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,20,40,.85)";
     ctx.lineJoin = "round";
-    ctx.strokeText("🛡 방어 자세", 0, 0);
+    ctx.strokeText("🛡 방어 태세", 0, 0);
     ctx.fillStyle = "#fde68a";
-    ctx.fillText("🛡 방어 자세", 0, 0);
+    ctx.fillText("🛡 방어 태세", 0, 0);
     ctx.restore();
   } else if (me.char === "atakan"){
-    /* 공허의 사슬: 기사·분신·적 타워에 막히는 방향 미리보기 */
+    /* 공허의 속박: 기사·분신·적 타워에 막히는 방향 미리보기 */
     var vcPvLen = previewBlock(aim.angle, VOID_CHAIN_RANGE, VOID_CHAIN_R,
                                false);
     var vcPvEx = mp.x + Math.cos(aim.angle)*vcPvLen;
@@ -13914,7 +13914,7 @@ function drawSkillPreview(positions){
     }
   }
   if (me.char === "encore"){
-    /* 딱 한발: 기사는 관통하되 성벽·캐릭터에서 조준선이 끊긴다.
+    /* 즉시 사격: 기사는 관통하되 성벽·캐릭터에서 조준선이 끊긴다.
        드래그하면 그 방향, 그냥 누르고 있으면 상대 쪽 자동 조준 방향이다 */
     var osLen = previewBlock(aim.angle, ONE_SHOT_RANGE, ONE_SHOT_R, true);
     var osEx = mp.x + Math.cos(aim.angle)*osLen;
@@ -14102,7 +14102,7 @@ function drawCastTelegraphs(positions){
         ringAt(bp2.x, bp2.y, playerRadius(cp)+14);
       }
     } else if (cp.castKind === "oneShot"){
-      /* 딱 한발 준비: 조준선은 시전자 본인 화면에만 보인다.
+      /* 즉시 사격 준비: 조준선은 시전자 본인 화면에만 보인다.
          상대 화면에는 아래 시전 예고 링만 남아 방향 없이 발동만 알린다 */
       if (ci === myIndex){
         var foeOs = sim.players[1-ci], foeOsPos = positions[1-ci];
@@ -14129,7 +14129,7 @@ function drawCastTelegraphs(positions){
       }
       ringAt(cpos.x, cpos.y, playerRadius(cp)+18);
     } else if (cp.castKind === "bloodAwaken"){
-      /* 혈월 각성 예고: 붉은 링이 차오른다 (양쪽 화면 모두) */
+      /* 피의 진노 예고: 붉은 링이 차오른다 (양쪽 화면 모두) */
       ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 5;
       ctx.globalAlpha = 0.45 + 0.55*prog;
       ctx.setLineDash([10,8]); ctx.lineDashOffset = -nowMs()/10;
@@ -14859,7 +14859,7 @@ function render(dt){
     var trEy = trc.y + Math.sin(trc.angle)*trc.len;
     ctx.save(); ctx.lineCap = "round";
     ctx.globalCompositeOperation = "lighter";
-    var trW = trc.width || 1; /* 딱 한발 궤적은 평타보다 굵다 */
+    var trW = trc.width || 1; /* 즉시 사격 궤적은 평타보다 굵다 */
     var trGrad = ctx.createLinearGradient(trc.x, trc.y, trEx, trEy);
     trGrad.addColorStop(0, "rgba(244,63,94,0)");
     trGrad.addColorStop(0.55, "rgba(244,63,94,"+(0.24*trA)+")");
@@ -14955,7 +14955,7 @@ function render(dt){
     } else ctx.lineWidth = empoweredAim ? 13 : 10;
     ctx.beginPath(); ctx.moveTo(mp.x, mp.y); ctx.lineTo(ex2, ey2); ctx.stroke();
     if (me.char === "lejin" && meleeLineHalfW){
-      /* 창끝 구간 표시: 평소에는 경계선만 옅게, 혈월 각성 중에는
+      /* 창끝 구간 표시: 평소에는 경계선만 옅게, 피의 진노 중에는
          추가 피해 구간 전체를 붉게 칠해 거리 감각을 잡을 수 있게 한다 */
       var tipStart = Math.min(endDist, LEJIN_TIP_FROM);
       var tipX = mp.x + Math.cos(lastAim)*tipStart;
@@ -15139,7 +15139,7 @@ function render(dt){
     var sweepA = swLine ? sw.angle
       : sw.angle - swHalf + swHalf*2*(progress*progress*(3-2*progress));
     if (swKind === "dagger"){
-      /* 쌍단검: 평행한 두 줄이 조준 방향으로 곧게 찔러 나간다 */
+      /* 그림자 단검: 평행한 두 줄이 조준 방향으로 곧게 찔러 나간다 */
       [-10,10].forEach(function(off){
         var ox = -swUy*off, oy = swUx*off;
         ctx.strokeStyle = "rgba(167,139,250,"+(0.75*swA)+")"; ctx.lineWidth = 9;
@@ -15287,7 +15287,7 @@ function render(dt){
       ctx.lineTo(tipBx + swUy*8, tipBy - swUx*8);
       ctx.closePath(); ctx.fill();
     } else {
-      /* 크게 휘두르기: 지나간 궤적 잔상 + 밝은 날 */
+      /* 휩쓸기: 지나간 궤적 잔상 + 밝은 날 */
       for (var gh=2; gh>=1; gh--){
         var gp = progress - gh*0.16;
         if (gp <= 0) continue;
@@ -15331,7 +15331,7 @@ function render(dt){
     var bl = bullets[b];
     var blAng = Math.atan2(bl.vy, bl.vx);
     if (bl.kind === "breath"){
-      /* 공허 브레스: 보라 불덩이가 긴 꼬리를 끌며 날아간다 */
+      /* 공허의 숨결: 보라 불덩이가 긴 꼬리를 끌며 날아간다 */
       var breathR2 = bl.r || BREATH_R;
       if (Math.random() < 0.85)
         spawnParticles(bl.x - Math.cos(blAng)*breathR2,
@@ -15370,7 +15370,7 @@ function render(dt){
       continue;
     }
     if (bl.kind === "voidChain"){
-      /* 공허의 사슬: 고리가 이어진 사슬 머리가 날아간다 */
+      /* 공허의 속박: 고리가 이어진 사슬 머리가 날아간다 */
       if (Math.random() < 0.8)
         spawnParticles(bl.x - Math.cos(blAng)*12,
                        bl.y - Math.sin(blAng)*12,
@@ -15488,7 +15488,7 @@ function render(dt){
       continue;
     }
     if (bl.kind === "sniper" || bl.kind === "oneShot"){
-      /* 저격 탄환: 길게 남는 궤적과 밝은 탄두. 딱 한발은 훨씬 굵고 길다 */
+      /* 저격 탄환: 길게 남는 궤적과 밝은 탄두. 즉시 사격은 훨씬 굵고 길다 */
       var osBl = bl.kind === "oneShot";
       if (Math.random() < 0.97)
         spawnParticles(bl.x - Math.cos(blAng)*(osBl ? 80 : 46),
@@ -15592,7 +15592,7 @@ function render(dt){
       ctx.stroke();
     }
     ctx.restore();
-    /* 화살 잔상: 영혼 화살은 푸른 영혼빛, 삼연 화살은 독의 초록빛 */
+    /* 화살 잔상: 영혼 화살은 푸른 영혼빛, 난사는 독의 초록빛 */
     if (Math.random() < 0.96){
       spawnParticles(bl.x - Math.cos(blAng)*shaft*0.75,
                      bl.y - Math.sin(blAng)*shaft*0.75,
@@ -15710,7 +15710,7 @@ function render(dt){
       }
       if (sim.players[di].alive && sim.players[di].divineShield > 0 &&
           sim.players[di].divineShieldT > 0 && Math.random() < 0.65){
-        /* 신성 보호막 금빛 반짝임 */
+        /* 은총 금빛 반짝임 */
         spawnParticles(positions[di].x + (Math.random()-0.5)*34,
                        positions[di].y + 16, Math.random() < 0.5 ? "#facc15" : "#ffffff",
                        1, 40, 0.45, 3.6, "glow");
@@ -16385,24 +16385,24 @@ function updateSkillButton(){
     ariaState = "고철 " + (me.scrapCount || 0) + "/" + SCRAP_MEGA_NEED;
     if (me.skillCd > 0) cdLeft = me.skillCd;
   } else if (me.char === "taikan" && (me.axeStage || 0) === 1){
-    /* 도끼 타격 2타 대기: 재사용 창이 줄어드는 덮개 */
+    /* 회전 베기 / 돌진 참격 2타 대기: 재사용 창이 줄어드는 덮개 */
     cls = "aiming";
     elColor = "#38bdf8";
     cdCover = (1 - clamp((me.axeWindowT || 0)/AXE_RECAST_WINDOW, 0, 1)) * 100;
-    ariaState = "도끼 타격 2타 가능 · " +
+    ariaState = "회전 베기 / 돌진 참격 2타 가능 · " +
       (me.axeWindowT || 0).toFixed(1) + "초 안에 다시 사용";
   } else if (me.char === "zenon" && (me.guardT || 0) > 0){
     cls = "aiming";
     elColor = "#facc15";
     cdCover = (1 - clamp(me.guardT/ZENON_GUARD_TIME, 0, 1)) * 100;
-    ariaState = "방어 자세 무적 중 " + me.guardT.toFixed(1) + "초";
+    ariaState = "방어 태세 무적 중 " + me.guardT.toFixed(1) + "초";
     if (me.skillCd > 0) cdLeft = me.skillCd;
   } else if (me.char === "lejin" && (me.bloodT || 0) > 0){
-    /* 혈월 각성 중: 붉은 테두리와 함께 남은 각성 시간을 덮개로 보여준다 */
+    /* 피의 진노 중: 붉은 테두리와 함께 남은 각성 시간을 덮개로 보여준다 */
     cls = "aiming";
     elColor = "#e11d48";
     cdCover = (1 - clamp(me.bloodT/LEJIN_BLOOD_TIME, 0, 1)) * 100;
-    ariaState = "혈월 각성 중 " + me.bloodT.toFixed(1) +
+    ariaState = "피의 진노 중 " + me.bloodT.toFixed(1) +
       "초 · 공격 속도 증가, 창끝 추가 피해";
     if (me.skillCd > 0) cdLeft = me.skillCd;
   } else if (me.skillCd > 0){
@@ -16420,15 +16420,15 @@ function updateSkillButton(){
   if (me.char === "zenon" && zenonSwordForm(me))
     ariaState += " · 대검 형태 " + me.swordT.toFixed(1) + "초";
   if (me.char === "taikan" && (me.beastT || 0) <= 0)
-    ariaState += " · 푸른 맹수 준비";
+    ariaState += " · 푸른 늑대 준비";
   if (me.char === "atakan")
-    ariaState += " · 브레스 게이지 " +
+    ariaState += " · 숨결 게이지 " +
       Math.round((me.breathGauge === undefined ? 1 : me.breathGauge)*100) +
       "%" + (me.breathFiring ? " 발사 중" : "");
   if ((me.chainT || 0) > 0)
     ariaState += " · 사슬 연결 " + me.chainT.toFixed(1) + "초 뒤 속박";
   if (me.char === "atakan" && (me.voidStealthT || 0) > 0)
-    ariaState += " · 환영 은신 중";
+    ariaState += " · 환술 은신 중";
   if (me.char === "lejin" &&
       me.hp <= maxHpForPlayer(me)*LEJIN_LEECH_HP_FRAC && me.alive)
     ariaState += " · 흡혈 활성";
@@ -16592,11 +16592,11 @@ function skillInfo(key){
       stats:"공격력 " + MINI_BASIC_DAMAGE + " | 사정거리 " + MINI_BASIC_RANGE +
         " | 공격 간격 " + MINI_BASIC_INTERVAL + "초 | 관통 ○" };
     case "bigswing": return {
-      desc:"검을 크게 휘둘러 미니 기사를 관통해 앞쪽 적에게 " + BIG_SWING_DAMAGE + "의 피해를 입히고, 기절타가 준비됐을 때 맞히면 적을 " + MINI_STUN_TIME + "초 동안 기절시켜요.",
+      desc:"검을 크게 휘둘러 미니 기사를 관통해 앞쪽 적에게 " + BIG_SWING_DAMAGE + "의 피해를 입히고, 강타가 준비됐을 때 맞히면 적을 " + MINI_STUN_TIME + "초 동안 기절시켜요.",
       stats:"공격력 " + BIG_SWING_DAMAGE + " | 사정거리 " + BIG_SWING_RANGE +
-        " | 쿨타임 " + SKILLS.bigswing.cd + "초 | 관통 ○ | 기절 " + MINI_STUN_TIME + "초(기절타 준비 시)" };
+        " | 쿨타임 " + SKILLS.bigswing.cd + "초 | 관통 ○ | 기절 " + MINI_STUN_TIME + "초(강타 준비 시)" };
     case "stunStrike": return {
-      desc:"기절타가 준비된 상태에서 검 공격이 맞으면 적을 " + MINI_STUN_TIME + "초 동안 기절시키고, 빗나가면 준비 상태가 그대로 남아요.",
+      desc:"강타가 준비된 상태에서 검 공격이 맞으면 적을 " + MINI_STUN_TIME + "초 동안 기절시키고, 빗나가면 준비 상태가 그대로 남아요.",
       stats:"기절 " + MINI_STUN_TIME + "초 | 준비 주기 " + MINI_STUN_CD + "초" };
     case "jaehiBasic": return {
       desc:"푸른빛 영혼 화살을 쏘아 " + ARROW_DAMAGE + "의 피해를 입혀요.",
@@ -16612,17 +16612,17 @@ function skillInfo(key){
       stats:"독 피해 총 " + (POISON_TICK_DAMAGE*(POISON_TIME/POISON_TICK_INTERVAL)) +
         " | 지속시간 " + POISON_TIME + "초" };
     case "rayBasic": return {
-      desc:"마법구를 날려 " + ORB_DAMAGE + "의 피해를 입혀요.",
+      desc:"흑마법을 날려 " + ORB_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ORB_DAMAGE + " | 사정거리 " + ORB_RANGE +
         " | 공격 간격 " + ORB_INTERVAL + "초" };
     case "chargeOrb": return {
-      desc:"버튼을 누르고 있는 동안 마법구가 점점 커지고, 손을 놓으면 드래그한 방향으로 미니 기사를 관통해 날아가 폭발하며 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요.",
+      desc:"버튼을 누르고 있는 동안 흑마법이 점점 커지고, 손을 놓으면 드래그한 방향으로 미니 기사를 관통해 날아가 폭발하며 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE +
         " | 사정거리 " + ORB_CHARGE_RANGE + " | 쿨타임 " + SKILLS.chargeOrb.cd +
         "초 | 관통 ○ | 폭발 범위 " + ORB_CHARGE_MIN_EXPLODE + "~" + ORB_CHARGE_MAX_EXPLODE +
         " | 최대 충전 " + ORB_CHARGE_MAX_TIME + "초" };
     case "empoweredOrb": return {
-      desc:"3번째로 쏘는 마법구는 더 크고 강해져 " + ORB_BIG_DAMAGE + "의 피해를 입히고, 맞은 적을 " + ORB_STUN_TIME + "초 동안 기절시켜요.",
+      desc:"3번째로 쏘는 흑마법은 더 크고 강해져 " + ORB_BIG_DAMAGE + "의 피해를 입히고, 맞은 적을 " + ORB_STUN_TIME + "초 동안 기절시켜요.",
       stats:"공격력 " + ORB_BIG_DAMAGE + " | 사정거리 " + ORB_RANGE +
         " | 기절 " + ORB_STUN_TIME + "초 | 3번째 공격마다" };
     case "titanBasic": return {
@@ -16634,7 +16634,7 @@ function skillInfo(key){
       stats:"공격력 " + SLAM_DAMAGE + " | 이동 거리 " + SLAM_MIN_DIST + "~" + SLAM_MAX_DIST +
         " | 착지 범위 " + SLAM_RADIUS + " | 쿨타임 " + SKILLS.slam.cd + "초" };
     case "stoneArmor": return {
-      desc:"돌갑옷이 받는 피해를 " + Math.round(characterById("titan").defense*100) + "% 줄여 주고, 기절·독·속박 같은 상태이상을 모두 무시해요.",
+      desc:"단단묵직이 받는 피해를 " + Math.round(characterById("titan").defense*100) + "% 줄여 주고, 기절·독·속박 같은 상태이상을 모두 무시해요.",
       stats:"피해 감소 " + Math.round(characterById("titan").defense*100) + "% | 상태이상 면역" };
     case "khanBasic": return {
       desc:"조준 방향으로 빠르게 4번 찔러 한 번에 " + KHAN_SLASH_DAMAGE + "의 피해를 입힌 뒤, 5번째에는 빛이 길게 뻗어 " + KHAN_THRUST_DAMAGE + "의 피해를 입혀요.",
@@ -16710,7 +16710,7 @@ function skillInfo(key){
     case "killingIntent": return {
       desc:"상대 체력이 최대 체력의 " + Math.round(ENCORE_EXECUTE_FRAC*100) + "% 미만일 때 앵콜의 공격이 맞으면 방어력과 보호막을 무시하고 즉사해요. 즉사 구간인 상대 머리 위에는 해골 표시가 떠요.",
       stats:"즉사 체력 " + Math.round(ENCORE_EXECUTE_FRAC*100) +
-        "% 미만 | 기본 공격·딱 한발 모두 적용" };
+        "% 미만 | 기본 공격·즉시 사격 모두 적용" };
     case "taikanBasic": return {
       desc:"사거리는 짧지만 빠르게 도끼를 베어 " + TAIKAN_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + TAIKAN_BASIC_DAMAGE + " | 사정거리 " + TAIKAN_BASIC_RANGE +
@@ -16738,18 +16738,18 @@ function skillInfo(key){
         "초 | 보호막 재생 " + ZENON_SHIELD_REGEN_RATE + "/초(" +
         ZENON_SHIELD_REGEN_DELAY + "초 뒤부터)" };
     case "atakanBasic": return {
-      desc:"조준을 누르고 있으면 소화기처럼 공허 브레스를 계속 발사하고 게이지가 줄어요. 손을 떼면 게이지가 다시 차고, 다 떨어지면 손을 떼기 전에는 쏠 수 없어요. 원거리 공격이라 기사·분신·적 타워에 막혀요.",
+      desc:"조준을 누르고 있으면 소화기처럼 공허의 숨결을 계속 발사하고 게이지가 줄어요. 손을 떼면 게이지가 다시 차고, 다 떨어지면 손을 떼기 전에는 쏠 수 없어요. 원거리 공격이라 기사·분신·적 타워에 막혀요.",
       stats:"공격력 " + BREATH_DAMAGE + " | 발사 간격 " + BREATH_INTERVAL +
         "초 | 사정거리 " + BREATH_RANGE + " | 게이지 " +
         BREATH_GAUGE_DRAIN_TIME + "초 연속 발사" };
     case "voidChain": return {
-      desc:"상대에게 공허의 사슬을 날려요. 맞으면 사슬이 연결되고 " + VOID_CHAIN_TETHER_TIME + "초 뒤 추가 피해와 함께 속박해요. 연결 거리 밖으로 벗어나면 사슬이 끊겨요. 기사·분신·적 타워에 막혀요.",
+      desc:"상대에게 공허의 속박을 날려요. 맞으면 사슬이 연결되고 " + VOID_CHAIN_TETHER_TIME + "초 뒤 추가 피해와 함께 속박해요. 연결 거리 밖으로 벗어나면 사슬이 끊겨요. 기사·분신·적 타워에 막혀요.",
       stats:"공격력 " + VOID_CHAIN_DAMAGE + "·속박 " + VOID_CHAIN_ROOT_DAMAGE +
         " | 사정거리 " + VOID_CHAIN_RANGE + " | 연결 " +
         VOID_CHAIN_TETHER_TIME + "초 뒤 속박 " + VOID_CHAIN_ROOT_TIME +
         "초 | 쿨타임 " + SKILLS.voidChain.cd + "초" };
     case "voidClone": return {
-      desc:"체력이 " + Math.round(VOID_CLONE_HP_FRAC*100) + "% 이하로 처음 떨어지면 잠시 은신하며 빨라지고, 있던 자리에 본체와 똑같이 보이는 분신을 남겨요. 분신은 스스로 움직이고 브레스를 뿜는 척하지만 피해는 주지 않으며, 공격 한 번에 터져요. 한 목숨에 한 번만 발동해요.",
+      desc:"체력이 " + Math.round(VOID_CLONE_HP_FRAC*100) + "% 이하로 처음 떨어지면 잠시 은신하며 빨라지고, 있던 자리에 본체와 똑같이 보이는 분신을 남겨요. 분신은 스스로 움직이고 공허의 숨결을 뿜는 척하지만 피해는 주지 않으며, 공격 한 번에 터져요. 한 목숨에 한 번만 발동해요.",
       stats:"은신 " + VOID_CLONE_STEALTH_TIME + "초 | 분신 지속 " +
         VOID_CLONE_DURATION + "초 | 발동 체력 " +
         Math.round(VOID_CLONE_HP_FRAC*100) + "% 이하" };
