@@ -799,7 +799,7 @@
         </div>
         <div class="note" id="roomInviteNote" hidden></div>
         <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
-        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>은 건너는 동안 느려지니 <b>다리 3곳</b>으로 건너거나 강을 건너는 상대를 노리세요 · <b>집</b> 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>나무·벽·부쉬</b>가 투사체를 막아줘요 · 중앙 다리 위 <b>✚ 회복 오브</b>는 체력 +52 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
+        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b> 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>나무·벽·부쉬</b>가 투사체를 막아줘요 · 중앙 다리 위 <b>✚ 회복 오브</b>는 체력 +52 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
         <p style="margin:10px 0 0"><b>3판 2선승제</b>예요 · 한 판에서 한 명이 죽으면 그 판이 끝나고 <b>둘 다 시작 위치·풀피·스킬 초기화</b>로 다시 시작해요 · 구역·폭발 통·회복 오브도 판마다 새로 시작해요 · 먼저 <b>2판</b>을 이기면 최종 승리해요.</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
@@ -861,9 +861,9 @@
    1vs1 캐릭터 아레나 — WebRTC 1대1 (PeerJS 방 코드), 호스트 authoritative
    ============================================================ */
 /* 원형 아레나: 지름 1600의 넓은 원 안에서 둘이 반대편(위·아래)에서
-   시작한다. 가운데를 가로지르는 강이 양 진영을 나누고, 다리 세 곳
-   (중앙·좌·우)으로 건너면 느려지지 않지만 건너는 위치가 읽힌다.
-   강을 그냥 건너면 이동이 느려져 건너는 쪽이 불리하다. 네 귀퉁이의
+   시작한다. 가운데를 가로지르는 강이 양 진영을 나누고, 강물에는
+   들어갈 수 없어 다리 세 곳(중앙·좌·우)으로만 건널 수 있다.
+   건너는 위치가 읽히므로 다리 입구에서 각 싸움이 벌어진다. 네 귀퉁이의
    집은 벽이 투사체를 막고 안에 들어가면 상대에게 보이지 않는
    엄폐·은신 공간이다(공격하면 드러난다). 대칭으로 배치된 벽·나무·
    기둥이 투사체를 막아 원거리가 일방적으로 때리지 못하고, 근접은
@@ -875,9 +875,11 @@
    따라 움직인다. */
 var W = 1760, H = 1760, WALL = 30;
 var ARENA_CX = W/2, ARENA_CY = H/2, ARENA_R = 800;
-/* 강: 중앙 가로 띠(|dy|<=78). 다리 위에서는 느려지지 않는다 */
-var RIVER_HALF = 78, RIVER_SLOW = 0.55;
-var BRIDGES = [ {dx:0, half:88}, {dx:-430, half:76}, {dx:430, half:76} ];
+/* 강: 중앙 가로 띠(|dy|<=78). 강물에는 들어갈 수 없고 다리 위로만
+   건널 수 있다 (collideRiver가 둑·다리 옆면을 벽처럼 막는다).
+   중앙 다리는 기사 웨이브 대열(열 간격 104)이 안에 들어오도록 넓혔다 */
+var RIVER_HALF = 78;
+var BRIDGES = [ {dx:0, half:132}, {dx:-430, half:76}, {dx:430, half:76} ];
 var LANE_X = 205, LANE_W = 510; /* 옛 라인 좌표 (미사용 장식 함수 호환용) */
 var PLAYER_R = 25, SPEED = 228; /* 기본 이동속도: 아레나답게 시원하게 190에서 228로. 캐릭터별 speed 배율과 봇도 이 값을 공유한다 */
 /* 3판 2선승제: 한 판에서 한 명이 죽으면 그 판이 끝나고, 둘 다 시작
@@ -944,8 +946,10 @@ var SKILLS = {
    근접은 붙으면 초당 피해가 높고 조준 방향 일자로 기사 대열을 함께 찌르는 대신
    접근해야 하고, 근접 기본 공격은 기사를 뚫어 뒤의 상대까지 함께 맞히며,
    원거리는 기사에게 막혀 웨이브 뒤를 못 때리는 대신
-   거리에서 견제한다. 일반 원거리 사거리는 500 수준(재히 490·비치 500·
-   레이 480)으로 줄여 근접이 붙을 기회를 주고, 앵콜만 미친 저격수라 1700이다.
+   거리에서 견제한다. 일반 원거리 사거리는 580 수준(재히 580·비치 590·
+   레이 570·아타칸 525)으로 늘리고 투사체 속도·굵기도 확 올려
+   원거리가 거리에서 확실히 때릴 수 있게 했고, 앵콜만 미친 저격수라 1700이다.
+   강에는 들어갈 수 없어 근접은 다리 3곳으로만 건너올 수 있다.
    조준선·투사체 수명·스킬 설명 수치는 모두 아래 사거리 상수를 공유한다.
    체력은 역할군 기준: 근거리 전사(미니·타이탄·칸·제티·레진) 200 근처
    (타이탄 220으로 가장 높음), 암살자·기동형(폴·밀러) 150 근처,
@@ -953,10 +957,10 @@ var SKILLS = {
    - 미니: 체력 212·방어 7%·속도 +7%, 검 26/0.83초. 강타는 5.6초마다
      준비돼 명중 시 0.75초 기절(빗나가면 유지, 타이탄은 면역이지만 소모).
      휩쓸기 46 피해·사거리 230·쿨타임 9.5초, 기사 뒤까지 닿는다.
-   - 재히: 체력 100, 영혼 화살 14/0.66초·사거리 490 + 독 총 6(3초).
-     난사는 발당 15·사거리 700·쿨타임 10.5초로 기사를 뚫는다.
-   - 레이: 체력 105, 흑마법 15/0.83초·사거리 480, 3번째 26 피해+0.65초
-     기절. 흑마법 폭발은 충전식 17~46 피해·사거리 720·쿨타임 11.6초,
+   - 재히: 체력 100, 영혼 화살 14/0.66초·사거리 580 + 독 총 6(3초).
+     난사는 발당 15·사거리 810·쿨타임 10.5초로 기사를 뚫는다.
+   - 레이: 체력 105, 흑마법 15/0.83초·사거리 570, 3번째 26 피해+0.65초
+     기절. 흑마법 폭발은 충전식 17~46 피해·사거리 830·쿨타임 11.6초,
      관통 후 폭발하며 충전 중에는 둔해지고 자동 조준이 없다.
    - 타이탄: 체력 220·방어 20%·상태이상 면역·속도 -10%, 주먹 29/1.06초·
      사거리 144. 내려 찍기 37 피해·쿨타임 11.6초가 접근·마무리 수단이다.
@@ -969,7 +973,7 @@ var SKILLS = {
      큰 곤충과 돌진하는 작은 곤충은 각자 가장 가까운 적을 노린다.
    - 폴: 체력 182·방어 6%·속도 +16%로 가장 빠르지만 단검 사거리 98, 21/0.33초,
      뒤에서 36(1.7배). 그림자 순간이동 최대 3회·충전 2.7초+은신 0.85초.
-   - 비치: 체력 100, 불 / 풀 마법 17/0.76초·사거리 500. 불 화상 총 5·
+   - 비치: 체력 100, 불 / 풀 마법 17/0.76초·사거리 590. 불 화상 총 5·
      풀 속박 0.40초, 5번째마다 대마법(운석 36+화상·풀밭 초기 12+지속
      피해와 은신). 원소 전환(불↔풀) 쿨타임 0.6초.
    - 제티: 체력 190·방어 9%, 고철 펀치 18/0.71초, 맞히면 고철 1개가
@@ -998,7 +1002,7 @@ var SKILLS = {
      178·속도 +30%, 최대 체력 145)가 되며, 끝나면 최대 체력이
      원래대로 돌아온다. 보호막은 5초간 맞지 않으면 초당 16씩 다시 찬다.
    - 아타칸: 체력 136·방어 3%·속도 -2%, 브레스는 누르고 있으면
-     계속 발사(6 피해·0.145초 간격·사거리 440, 게이지 2.5초 연속
+     계속 발사(6 피해·0.145초 간격·사거리 525, 게이지 2.5초 연속
      발사 후 소진, 놓으면 0.35초 뒤부터 초당 0.55씩 재충전,
      기사·분신·적 타워에 막힘). 공허의 속박 쿨타임 11.0초: 맞히면
      16 피해+연결, 2초 뒤 21 피해+1.4초 속박, 연결 거리 550 밖으로
@@ -1017,20 +1021,20 @@ var MINI_BASIC_DAMAGE = 34, MINI_BASIC_INTERVAL = 0.78;
 var MINI_BASIC_RANGE = 150, MINI_BASIC_LINE_HALF_W = 32; /* 기본 공격은 부채꼴이 아니라 조준 방향 일자 판정(반폭, 조준이 살짝 빗나가도 맞는 너비) */
 var BIG_SWING_DAMAGE = 58, BIG_SWING_RANGE = 230, BIG_SWING_HALF_ARC = 1.35;
 var MINI_STUN_CD = 5.6, MINI_STUN_TIME = 0.75; /* 강타: 5.6초마다 준비, 명중 시 0.75초 기절 */
-var ARROW_DAMAGE = 18, ARROW_INTERVAL = 0.62, ARROW_SPEED = 800, ARROW_R = 5, ARROW_RANGE = 490; /* 일반 원거리 중 가장 길다 */
-var TRIPLE_DAMAGE = 19, TRIPLE_SPEED = 910, TRIPLE_SPREAD = 0.16, TRIPLE_RANGE = 700;
+var ARROW_DAMAGE = 18, ARROW_INTERVAL = 0.62, ARROW_SPEED = 1150, ARROW_R = 8, ARROW_RANGE = 580; /* 일반 원거리 중 가장 길다 */
+var TRIPLE_DAMAGE = 19, TRIPLE_SPEED = 1280, TRIPLE_SPREAD = 0.16, TRIPLE_RANGE = 810;
 var POISON_TIME = 3, POISON_TICK_INTERVAL = 0.5, POISON_TICK_DAMAGE = 1.5; /* 초당 2, 총 6 */
 var POISON_SLOW_MULT = 0.85; /* 독에 걸린 동안 이동 속도 15% 감소 (약한 슬로우) */
-var ORB_DAMAGE = 19, ORB_INTERVAL = 0.78, ORB_SPEED = 670, ORB_R = 9, ORB_RANGE = 480; /* 일반 원거리 중 가장 짧은 대신 크고 기절이 있다 */
-var ORB_BIG_DAMAGE = 34, ORB_BIG_SPEED = 740, ORB_BIG_R = 16;
+var ORB_DAMAGE = 19, ORB_INTERVAL = 0.78, ORB_SPEED = 1000, ORB_R = 13, ORB_RANGE = 570; /* 일반 원거리 중 가장 짧은 대신 크고 기절이 있다 */
+var ORB_BIG_DAMAGE = 34, ORB_BIG_SPEED = 1080, ORB_BIG_R = 20;
 var ORB_STUN_TIME = 0.8; /* 레이 3번째 흑마법 강화 명중 시 기절 시간 */
 /* 레이 액티브 홀드 충전: 누르는 동안 커지고 놓으면 발사. 충전 비율에 따라
    피해·크기·폭발 범위가 커지고 탄속은 조금 느려진다 */
 var ORB_CHARGE_MAX_TIME = 1.3;
 var ORB_CHARGE_MIN_DAMAGE = 22, ORB_CHARGE_MAX_DAMAGE = 60;
-var ORB_CHARGE_MIN_R = 13, ORB_CHARGE_MAX_R = 30;
-var ORB_CHARGE_MIN_SPEED = 780, ORB_CHARGE_MAX_SPEED = 650;
-var ORB_CHARGE_RANGE = 720;
+var ORB_CHARGE_MIN_R = 16, ORB_CHARGE_MAX_R = 35;
+var ORB_CHARGE_MIN_SPEED = 1120, ORB_CHARGE_MAX_SPEED = 960;
+var ORB_CHARGE_RANGE = 830;
 var ORB_CHARGE_MIN_EXPLODE = 72, ORB_CHARGE_MAX_EXPLODE = 118;
 var ORB_CHARGE_R = ORB_CHARGE_MAX_R;              /* 표시 기본값 */
 var ORB_CHARGE_EXPLODE_RADIUS = ORB_CHARGE_MAX_EXPLODE;
@@ -1098,7 +1102,7 @@ var ELEMENTS = [
   { id:"grass", name:"풀", icon:"🌿", color:"#4ade80", dark:"#15803d", light:"#bbf7d0" }
 ];
 var BEACH_BASIC_DAMAGE = 22, BEACH_BASIC_INTERVAL = 0.72;
-var BEACH_BOLT_SPEED = 740, BEACH_BOLT_R = 10, BEACH_BOLT_RANGE = 500; /* 재히와 레이 사이 */
+var BEACH_BOLT_SPEED = 1090, BEACH_BOLT_R = 14, BEACH_BOLT_RANGE = 590; /* 재히와 레이 사이 */
 var FIRE_BURN_TIME = 2.5, FIRE_BURN_TICK_INTERVAL = 0.5, FIRE_BURN_TICK_DAMAGE = 1.5;
 var GRASS_ROOT_TIME = 0.40;
 var GRAND_EVERY = 5;                        /* 5번째 공격마다 대마법 */
@@ -1129,7 +1133,7 @@ var SCRAP_MAX_ON_FLOOR = 16;      /* 한 명 몫 바닥 고철 상한 (오래된
    스탯 표시(characterStats)와 스킬 설명(skillInfo)도 이 상수를 쓴다 */
 var SNIPER_INTERVAL = 1.0;                    /* 한 발 쏘고 1초 재장전 */
 var ENCORE_MIN_AIM_TIME = 0.22;               /* 조준 스틱을 이만큼은 누르고 있어야 놓을 때 발사된다 (톡 눌러 바로 나가지 않게) */
-var SNIPER_SPEED = 1700, SNIPER_R = 4, SNIPER_RANGE = 1700;
+var SNIPER_SPEED = 2350, SNIPER_R = 6, SNIPER_RANGE = 1700;
 var SNIPER_DAMAGE = 29;                       /* 거리 비례 없이 고정 */
 var ENCORE_EXECUTE_FRAC = 0.15;               /* 살의: 상대 체력 15% 미만이면 즉사 */
 var SNIPER_RECOIL = 190;
@@ -1138,7 +1142,7 @@ var SNIPER_RECOIL = 190;
    너무 느려서 탄속 2340→3200으로 올리고, 시전 준비·후딜은 CAST.oneShot에서
    0.22/0.42초→0.12/0.22초로 줄였다 */
 var ONE_SHOT_DAMAGE = 62;
-var ONE_SHOT_SPEED = 3200, ONE_SHOT_R = 7, ONE_SHOT_RANGE = 1700;
+var ONE_SHOT_SPEED = 3200, ONE_SHOT_R = 9, ONE_SHOT_RANGE = 1700;
 var ONE_SHOT_RECOIL = 485;
 /* 레진(뱀파이어 창술사): 긴 창으로 느리지만 강하게 일자로 찌른다.
    사거리는 근접 중 가장 길지만 판정이 좁아 조준이 빗나가면 헛치고,
@@ -1192,16 +1196,16 @@ var ZENON_GUARD_TIME = 1.6;
    속박하고, 연결 거리 밖으로 벗어나면 끊긴다. 패시브는 체력이
    절반 이하로 처음 떨어질 때 은신하며 똑같이 생긴 분신을 남긴다. */
 var BREATH_DAMAGE = 8, BREATH_INTERVAL = 0.145;
-var BREATH_RANGE = 440, BREATH_R = 9, BREATH_SPEED = 690;
+var BREATH_RANGE = 525, BREATH_R = 12, BREATH_SPEED = 990;
 var BREATH_GAUGE_DRAIN_TIME = 2.5;      /* 가득 찬 게이지로 2.5초 연속 발사 */
 var BREATH_RECHARGE_DELAY = 0.35;       /* 손을 뗀 뒤 다시 차기까지 */
 var BREATH_RECHARGE_RATE = 0.55;        /* 초당 게이지 회복량 */
 var BREATH_MIN_GAUGE = 0.035;           /* 이보다 적으면 새로 발사 시작 불가 */
 var BREATH_SPREAD = 0.035, BREATH_MOVE_SLOW = 0.58;
 var BREATH_KNOCK = 0.55; /* 브레스 명중 시 약한 넉백 (연속으로 밀어낸다) */
-var VOID_CHAIN_RANGE = 520, VOID_CHAIN_SPEED = 830, VOID_CHAIN_R = 10;
+var VOID_CHAIN_RANGE = 605, VOID_CHAIN_SPEED = 1180, VOID_CHAIN_R = 13;
 var VOID_CHAIN_DAMAGE = 21, VOID_CHAIN_TETHER_TIME = 2.0;
-var VOID_CHAIN_BREAK_RANGE = 550, VOID_CHAIN_SLOW = 0.80;
+var VOID_CHAIN_BREAK_RANGE = 640, VOID_CHAIN_SLOW = 0.80;
 var VOID_CHAIN_ROOT_TIME = 1.4, VOID_CHAIN_ROOT_DAMAGE = 27;
 var VOID_CLONE_HP_FRAC = 0.5, VOID_CLONE_STEALTH_TIME = 1.6;
 var VOID_CLONE_DURATION = 6, VOID_CLONE_SPEED_MULT = 1.30;
@@ -1276,8 +1280,8 @@ var TOWER_SHOT_SPEED = 545;
 var TOWER_POS = [ {x:W/2, y:H-300}, {x:W/2, y:300} ];
 /* 소환사 스펠: 캐릭터와 별개로 점멸·점화 중 하나를 골라 쓴다.
    점멸은 짧게 터치하면 지금 보는 방향으로, 꾹 누른 채 드래그하면
-   미리보기로 고른 방향으로 짧게 순간이동해 강도 건널 수
-   있지만 쿨타임이 40초로 길다. 점화는 사거리 안 상대에게 불을 붙여
+   미리보기로 고른 방향으로 짧게 순간이동한다. 강 위에는 착지할 수
+   없고 쿨타임이 40초로 길다. 점화는 사거리 안 상대에게 불을 붙여
    4초간 0.5초마다 3(총 24) 지속 피해를 주는 마무리용으로 쿨타임 35초다.
    쿨타임이 길어 한 판에 몇 번 못 쓰지만, 판이 바뀌면 초기화된다.
    타이탄은 상태이상 면역이라 점화가 걸리지 않는다(쿨타임도 소모 안 함). */
@@ -1538,7 +1542,8 @@ function houseAt(x, y){
 /* 은신 지대: 부쉬와 집이 같은 규칙을 쓴다. 같은 지대에 상대가
    함께 있으면 서로 보이므로 숨지 않는다 */
 function hideZoneAt(x, y){ return bushAt(x, y) || houseAt(x, y); }
-/* 강 판정: 중앙 가로 띠 안이면서 다리 위가 아니면 강물 속이다 */
+/* 강 판정: 중앙 가로 띠 안이면서 다리 위가 아니면 강물 속이다.
+   강물에는 들어갈 수 없으므로 이 판정은 봇 판단·착지 보정용으로 쓴다 */
 function onBridge(x){
   for (var i=0;i<BRIDGES.length;i++)
     if (Math.abs(x - (ARENA_CX + BRIDGES[i].dx)) <= BRIDGES[i].half)
@@ -1548,6 +1553,17 @@ function onBridge(x){
 function inRiver(x, y){
   return Math.abs(y - ARENA_CY) <= RIVER_HALF &&
          len(x-ARENA_CX, y-ARENA_CY) <= ARENA_R && !onBridge(x);
+}
+/* 반지름 radius인 몸이 강물에 닿는 위치인지 (착지·소환 보정용).
+   둑에서는 몸이 살짝 물에 닿지 않을 만큼만 떨어지면 된다 */
+function pointInRiver(x, y, radius){
+  var bank = RIVER_HALF + (radius || PLAYER_R) * 0.55;
+  if (Math.abs(y - ARENA_CY) >= bank) return false;
+  if (len(x-ARENA_CX, y-ARENA_CY) > ARENA_R) return false;
+  for (var i=0;i<BRIDGES.length;i++)
+    if (Math.abs(x - (ARENA_CX + BRIDGES[i].dx)) <= BRIDGES[i].half - 2)
+      return false;
+  return true;
 }
 function nearestBridgeDx(x){
   var best = BRIDGES[0].dx, bestD = 1e18;
@@ -1697,24 +1713,25 @@ var OBSTACLES = (function(){
   function add(dx, dy, w, h, kind){
     obs.push({ x:ARENA_CX+dx, y:ARENA_CY+dy, w:w, h:h, kind:kind });
   }
-  /* 중앙 가로벽 (위·아래, 좌·우): 중앙 다리 출구를 감싼다 */
-  [-360, 150].forEach(function(dx){
-    add(dx, -255, 210, 40, "wall");
-    add(dx,  215, 210, 40, "wall");
+  /* 중앙 가로벽 (위·아래, 좌·우): 중앙 다리 출구를 감싼다.
+     원거리가 각을 잡기 쉽게 길이를 살짝 줄였다 (210→178) */
+  [-344, 166].forEach(function(dx){
+    add(dx, -255, 178, 40, "wall");
+    add(dx,  215, 178, 40, "wall");
   });
-  /* 스폰 쪽 세로벽 */
-  [-210, 170].forEach(function(dx){
-    add(dx, -590, 40, 160, "wall");
-    add(dx,  430, 40, 160, "wall");
+  /* 스폰 쪽 세로벽 (160→132로 살짝 짧게) */
+  [-208, 172].forEach(function(dx){
+    add(dx, -576, 36, 132, "wall");
+    add(dx,  444, 36, 132, "wall");
   });
-  /* 나무 (중심 좌표 → 64x64 충돌 상자) */
+  /* 나무 (중심 좌표 → 56x56 충돌 상자) */
   [[620,-200],[-620,200],[-620,-200],[620,200],
    [-300,-620],[300,620],[300,-620],[-300,620]].forEach(function(c){
-    add(c[0]-32, c[1]-32, 64, 64, "tree");
+    add(c[0]-28, c[1]-28, 56, 56, "tree");
   });
-  /* 기둥: 중앙 길 위·아래와 강변 */
+  /* 기둥: 중앙 길 위·아래와 강변 (44→38로 살짝 작게) */
   [[0,-330],[0,330],[-660,-140],[660,140],[660,-140],[-660,140]].forEach(function(c){
-    add(c[0]-22, c[1]-22, 44, 44, "pillar");
+    add(c[0]-19, c[1]-19, 38, 38, "pillar");
   });
   /* 집 벽: 강 쪽 벽과 중앙 쪽 벽에 문(틈)을 하나씩 낸다 */
   HOUSES.forEach(function(house, hi){
@@ -1746,15 +1763,16 @@ var OBSTACLES = (function(){
 })();
 /* 부쉬(수풀 은신 지대): 안에 들어가면 상대에게 보이지 않고,
    공격하면 잠시 드러난다. 같은 부쉬에 상대가 함께 있으면 서로 보인다.
-   강변 매복 부쉬 4곳 + 강 가장자리 부쉬 2곳, 전부 대칭이다. */
+   강변 매복 부쉬 4곳 + 둑 가장자리 부쉬 2곳, 전부 대칭이다.
+   (강에는 들어갈 수 없으므로 부쉬는 전부 둑 위에 있다) */
 var BUSH_REVEAL_TIME = 1.1; /* 공격 후 부쉬·집에서 드러나 있는 시간 */
 var BUSH_ZONES = [
   {x:ARENA_CX-235,y:ARENA_CY-140,rx:80,ry:52},
   {x:ARENA_CX+235,y:ARENA_CY+140,rx:80,ry:52},
   {x:ARENA_CX+235,y:ARENA_CY-140,rx:80,ry:52},
   {x:ARENA_CX-235,y:ARENA_CY+140,rx:80,ry:52},
-  {x:ARENA_CX-660,y:ARENA_CY,rx:72,ry:56},
-  {x:ARENA_CX+660,y:ARENA_CY,rx:72,ry:56}
+  {x:ARENA_CX-560,y:ARENA_CY-150,rx:72,ry:52},
+  {x:ARENA_CX+560,y:ARENA_CY+150,rx:72,ry:52}
 ];
 var TORCHES = []; /* 횃불 장식 제거 (가시성·렉) */
 /* 이동 충돌 대상: 엄폐물 (원 경계는 collideWalls가 따로 막는다) */
@@ -2067,6 +2085,35 @@ function clampToArena(p, radius){
     else { p.x = ARENA_CX + dx/d*maxD; p.y = ARENA_CY + dy/d*maxD; }
   }
 }
+/* 강 충돌: 강물에는 들어갈 수 없고 다리 위로만 건넌다.
+   강 띠 안에 들어오면 가장 가까운 출구(둑 위·아래 또는 다리 옆면)로
+   밀어내 벽처럼 막고, 강 쪽 속도 성분을 지워 둑을 따라 미끄러지게 한다.
+   캐릭터·소환수·기사·분신이 모두 collideWalls를 거치므로 함께 적용된다 */
+function collideRiver(p, radius){
+  var R = radius || PLAYER_R;
+  var dy = p.y - ARENA_CY;
+  var bank = RIVER_HALF + R * 0.55;
+  if (Math.abs(dy) >= bank) return;
+  if (len(p.x-ARENA_CX, dy) > ARENA_R) return;
+  var bestEdge = 1e18, bestBx = 0, bestHalf = 0;
+  for (var i=0;i<BRIDGES.length;i++){
+    var bx = ARENA_CX + BRIDGES[i].dx, half = BRIDGES[i].half - 2;
+    var edge = Math.abs(p.x - bx) - half;
+    if (edge <= 0) return; /* 다리 위: 그대로 건넌다 */
+    if (edge < bestEdge){ bestEdge = edge; bestBx = bx; bestHalf = half; }
+  }
+  var bankDist = bank - Math.abs(dy);
+  if (bestEdge < bankDist){
+    /* 다리 옆면으로 밀어 다리 위로 올린다 */
+    var dirX = p.x >= bestBx ? 1 : -1;
+    p.x = bestBx + dirX * bestHalf;
+    if (p.vx !== undefined && p.vx * dirX > 0) p.vx = 0;
+  } else {
+    var dirY = dy >= 0 ? 1 : -1;
+    p.y = ARENA_CY + dirY * bank;
+    if (p.vy !== undefined && p.vy * dirY < 0) p.vy = 0;
+  }
+}
 function collideWalls(p, radius){
   var R = radius || PLAYER_R;
   clampToArena(p, R);
@@ -2086,6 +2133,7 @@ function collideWalls(p, radius){
       }
     }
   }
+  collideRiver(p, R); /* 강물 진입 차단 (다리로만 건넌다) */
   /* 폭발 통도 몸으로 통과할 수 없다 (터진 통은 통과 가능) */
   if (sim && sim.barrels){
     for (var bi=0; bi<sim.barrels.length; bi++){
@@ -2123,7 +2171,6 @@ function movePlayer(p, input, dt){
   if (p.atkSlowT > 0) spd *= 0.52;                /* 묵직한 공격의 후딜 */
   if ((p.slowT || 0) > 0) spd *= ZENON_BASH_SLOW_MULT; /* 제논 방패 타격 둔화 */
   if ((p.poisonT || 0) > 0) spd *= POISON_SLOW_MULT; /* 재히 독 약한 슬로우 */
-  if (p.airT <= 0 && inRiver(p.x, p.y)) spd *= RIVER_SLOW; /* 강물 속에서는 느려진다 (다리 위는 제외) */
   if (p.rootT > 0 || (p.stunT || 0) > 0){ mx = 0; my = 0; } /* 속박·기절: 이동 불가 */
   var tx = mx*spd, ty = my*spd;
   /* 공격 중에는 제동을 강하게 걸어 미끄러지지 않고 잠깐 멈추는 모션이
@@ -2376,9 +2423,9 @@ function pointInVoid(x, y, pad){
 function pointInTower(x, y, pad){
   return false; /* 타워 제거 */
 }
-/* 소환수 강 건너기: 목표가 강 반대편이면 가까운 다리 중심으로
-   먼저 향하게 해 강물에서 느려지는 구간을 줄인다. 이미 다리
-   위에 정렬했거나 강 한가운데까지 왔으면 직행한다 */
+/* 소환수 강 건너기: 강에는 들어갈 수 없으므로 목표가 강 반대편이면
+   가까운 다리 중심으로 먼저 향하게 한다. 이미 다리 위에 정렬했으면
+   직행한다 */
 function riverCrossingWaypoint(x, y, tx, ty){
   var side = y - ARENA_CY, tSide = ty - ARENA_CY;
   if (Math.abs(tSide) <= RIVER_HALF || side * tSide >= 0) return null;
@@ -3896,7 +3943,8 @@ function resolveTargetPos(x, y, angle, dist, minDist, maxDist, radius, allowObst
   function okPt(pt){
     return allowObstacle ||
       (!pointInObstacle(pt.x, pt.y, radius-4) &&
-       !pointInVoid(pt.x, pt.y, radius-4));
+       !pointInVoid(pt.x, pt.y, radius-4) &&
+       !pointInRiver(pt.x, pt.y, radius));
   }
   var t = clampPt(x + Math.cos(angle)*dist, y + Math.sin(angle)*dist);
   if (okPt(t)) return t;
@@ -4452,7 +4500,7 @@ function stepCaterpillars(dt){
       if (w.aggro && foePlayer.alive && foePlayer.airT <= 0 &&
           len(foePlayer.x-w.anchorX, foePlayer.y-w.anchorY) <= 580){
         /* 어그로: 대열째로 공격자 쪽으로 (앞줄이 닿을 거리까지만) */
-        var tx = clamp(foePlayer.x, W/2-40, W/2+40);
+        var tx = clamp(foePlayer.x, W/2-24, W/2+24); /* 대열이 중앙 다리 안에 머물게 */
         var ty = foePlayer.y - w.dir*118;
         var dx = tx-w.anchorX, dy = ty-w.anchorY, d = len(dx,dy);
         if (d > 16){ vx = dx/d*FORM_SPEED; vy = dy/d*FORM_SPEED; }
@@ -4469,7 +4517,7 @@ function stepCaterpillars(dt){
     }
     /* 웨이브는 아군 타워 앞쪽에서 출발하므로 타워를 돌아갈 일이 없다 */
     var prevAX = w.anchorX, prevAY = w.anchorY;
-    w.anchorX = clamp(w.anchorX + vx*dt, W/2-64, W/2+64);
+    w.anchorX = clamp(w.anchorX + vx*dt, W/2-24, W/2+24); /* 강을 건널 때 대열이 다리 밖으로 나가지 않게 */
     w.anchorY = clamp(w.anchorY + vy*dt, 330, H-330);
     /* 적 타워 앞에서는 앞줄이 타워 몸통에 닿지 않는 거리에서 멈춰
        서서 타워를 때린다 */
@@ -4770,9 +4818,8 @@ function stepMinions(dt){
         var sm = len(sx2,sy2) || 1; ux = sx2/sm; uy = sy2/sm;
       }
       var k = 1 - Math.exp(-dt*(isBug ? 10 : 8));
-      var riverMult = inRiver(m.x, m.y) ? RIVER_SLOW : 1; /* 소환수도 강에서 느려진다 */
-      m.vx += (ux*speed*riverMult - m.vx)*k;
-      m.vy += (uy*speed*riverMult - m.vy)*k;
+      m.vx += (ux*speed - m.vx)*k;
+      m.vy += (uy*speed - m.vy)*k;
     } else {
       var k2 = 1 - Math.exp(-dt*10);
       m.vx += (0-m.vx)*k2; m.vy += (0-m.vy)*k2;
@@ -5910,7 +5957,7 @@ function botInput(dt){
     }
   } else if (me.char === "atakan"){
     /* 브레스 사거리 안에서 거리를 유지하며 계속 쏜다 */
-    radial = dist > 400 ? 1 : (dist < 260 ? -1 : 0);
+    radial = dist > 445 ? 1 : (dist < 280 ? -1 : 0); /* 아타칸 사거리 525 안 */
     strafeAmt = me.breathFiring ? 0.4 : 0.85;
   } else if (me.char === "ray" && me.charging){
     /* 충전 중에는 거리만 유지하며 천천히 돈다 */
@@ -5927,15 +5974,15 @@ function botInput(dt){
     strafeAmt = 0.55;
   } else if (me.char === "beach"){
     /* 거리를 유지하며 원소 탄환으로 견제한다. 풀밭 은신 중에는 더 크게 돈다 */
-    radial = dist > 425 ? 1 : (dist < 270 ? -1 : 0); /* 비치 사거리 500 안 */
+    radial = dist > 505 ? 1 : (dist < 290 ? -1 : 0); /* 비치 사거리 590 안 */
     strafeAmt = me.stealthT > 0 ? 1.15 : 0.85;
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 405 ? 1 : (dist < 280 ? -1 : 0); /* 레이 사거리 480 안 */
+    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 445 ? 1 : (dist < 260 ? -1 : 0); /* 재히 사거리 520 안 */
+    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -5945,7 +5992,7 @@ function botInput(dt){
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
          : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 430));
+         : clamp(basicRangeFor(me.char) - 55, 300, 505));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -6156,8 +6203,8 @@ function botInput(dt){
     mx = chDx/chD - (chDy/chD)*bot.strafeDir*0.35;
     my = chDy/chD + (chDx/chD)*bot.strafeDir*0.35;
   }
-  /* 강 건너기: 근접 봇이거나 회복 오브를 노릴 때는 가까운 다리로
-     돌아가 건너고, 강물에 빠졌으면 다리 쪽으로 붙어 빨리 나온다 */
+  /* 강 건너기: 강에는 들어갈 수 없으므로 근접 봇이거나 회복 오브를
+     노릴 때는 가까운 다리로 돌아가 건넌다 */
   var botRiverSide = me.y - ARENA_CY, botTargetSide = ty - ARENA_CY;
   if ((isMeleeChar(me.char) || kitTarget) &&
       Math.abs(botTargetSide) > RIVER_HALF &&
@@ -14034,11 +14081,11 @@ function drawSkillPreview(positions){
     }
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 405 ? 1 : (dist < 280 ? -1 : 0); /* 레이 사거리 480 안 */
+    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 445 ? 1 : (dist < 260 ? -1 : 0); /* 재히 사거리 520 안 */
+    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -14048,7 +14095,7 @@ function drawSkillPreview(positions){
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
          : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 430));
+         : clamp(basicRangeFor(me.char) - 55, 300, 505));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -14259,8 +14306,8 @@ function drawSkillPreview(positions){
     mx = chDx/chD - (chDy/chD)*bot.strafeDir*0.35;
     my = chDy/chD + (chDx/chD)*bot.strafeDir*0.35;
   }
-  /* 강 건너기: 근접 봇이거나 회복 오브를 노릴 때는 가까운 다리로
-     돌아가 건너고, 강물에 빠졌으면 다리 쪽으로 붙어 빨리 나온다 */
+  /* 강 건너기: 강에는 들어갈 수 없으므로 근접 봇이거나 회복 오브를
+     노릴 때는 가까운 다리로 돌아가 건넌다 */
   var botRiverSide = me.y - ARENA_CY, botTargetSide = ty - ARENA_CY;
   if ((isMeleeChar(me.char) || kitTarget) &&
       Math.abs(botTargetSide) > RIVER_HALF &&
@@ -22204,7 +22251,7 @@ function drawSkillPreview(positions){
     }
   } else if (me.char === "atakan"){
     /* 브레스 사거리 안에서 거리를 유지하며 계속 쏜다 */
-    radial = dist > 400 ? 1 : (dist < 260 ? -1 : 0);
+    radial = dist > 445 ? 1 : (dist < 280 ? -1 : 0); /* 아타칸 사거리 525 안 */
     strafeAmt = me.breathFiring ? 0.4 : 0.85;
   } else if (me.char === "ray" && me.charging){
     /* 충전 중에는 거리만 유지하며 천천히 돈다 */
@@ -22221,15 +22268,15 @@ function drawSkillPreview(positions){
     strafeAmt = 0.55;
   } else if (me.char === "beach"){
     /* 거리를 유지하며 원소 탄환으로 견제한다. 풀밭 은신 중에는 더 크게 돈다 */
-    radial = dist > 425 ? 1 : (dist < 270 ? -1 : 0); /* 비치 사거리 500 안 */
+    radial = dist > 505 ? 1 : (dist < 290 ? -1 : 0); /* 비치 사거리 590 안 */
     strafeAmt = me.stealthT > 0 ? 1.15 : 0.85;
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 405 ? 1 : (dist < 280 ? -1 : 0); /* 레이 사거리 480 안 */
+    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 445 ? 1 : (dist < 260 ? -1 : 0); /* 재히 사거리 520 안 */
+    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -22239,7 +22286,7 @@ function drawSkillPreview(positions){
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
          : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 430));
+         : clamp(basicRangeFor(me.char) - 55, 300, 505));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -22450,8 +22497,8 @@ function drawSkillPreview(positions){
     mx = chDx/chD - (chDy/chD)*bot.strafeDir*0.35;
     my = chDy/chD + (chDx/chD)*bot.strafeDir*0.35;
   }
-  /* 강 건너기: 근접 봇이거나 회복 오브를 노릴 때는 가까운 다리로
-     돌아가 건너고, 강물에 빠졌으면 다리 쪽으로 붙어 빨리 나온다 */
+  /* 강 건너기: 강에는 들어갈 수 없으므로 근접 봇이거나 회복 오브를
+     노릴 때는 가까운 다리로 돌아가 건넌다 */
   var botRiverSide = me.y - ARENA_CY, botTargetSide = ty - ARENA_CY;
   if ((isMeleeChar(me.char) || kitTarget) &&
       Math.abs(botTargetSide) > RIVER_HALF &&
@@ -30328,11 +30375,11 @@ function drawSkillPreview(positions){
     }
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 405 ? 1 : (dist < 280 ? -1 : 0); /* 레이 사거리 480 안 */
+    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 445 ? 1 : (dist < 260 ? -1 : 0); /* 재히 사거리 520 안 */
+    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -30342,7 +30389,7 @@ function drawSkillPreview(positions){
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
          : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 430));
+         : clamp(basicRangeFor(me.char) - 55, 300, 505));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -30553,8 +30600,8 @@ function drawSkillPreview(positions){
     mx = chDx/chD - (chDy/chD)*bot.strafeDir*0.35;
     my = chDy/chD + (chDx/chD)*bot.strafeDir*0.35;
   }
-  /* 강 건너기: 근접 봇이거나 회복 오브를 노릴 때는 가까운 다리로
-     돌아가 건너고, 강물에 빠졌으면 다리 쪽으로 붙어 빨리 나온다 */
+  /* 강 건너기: 강에는 들어갈 수 없으므로 근접 봇이거나 회복 오브를
+     노릴 때는 가까운 다리로 돌아가 건넌다 */
   var botRiverSide = me.y - ARENA_CY, botTargetSide = ty - ARENA_CY;
   if ((isMeleeChar(me.char) || kitTarget) &&
       Math.abs(botTargetSide) > RIVER_HALF &&
@@ -38481,15 +38528,15 @@ function drawSkillPreview(positions){
     targetRing(bp.x, bp.y, playerRadius(me)+16, 0.10);
   } else if (me.char === "beach"){
     /* 거리를 유지하며 원소 탄환으로 견제한다. 풀밭 은신 중에는 더 크게 돈다 */
-    radial = dist > 425 ? 1 : (dist < 270 ? -1 : 0); /* 비치 사거리 500 안 */
+    radial = dist > 505 ? 1 : (dist < 290 ? -1 : 0); /* 비치 사거리 590 안 */
     strafeAmt = me.stealthT > 0 ? 1.15 : 0.85;
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 405 ? 1 : (dist < 280 ? -1 : 0); /* 레이 사거리 480 안 */
+    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 445 ? 1 : (dist < 260 ? -1 : 0); /* 재히 사거리 520 안 */
+    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -38499,7 +38546,7 @@ function drawSkillPreview(positions){
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
          : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 430));
+         : clamp(basicRangeFor(me.char) - 55, 300, 505));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -38710,8 +38757,8 @@ function drawSkillPreview(positions){
     mx = chDx/chD - (chDy/chD)*bot.strafeDir*0.35;
     my = chDy/chD + (chDx/chD)*bot.strafeDir*0.35;
   }
-  /* 강 건너기: 근접 봇이거나 회복 오브를 노릴 때는 가까운 다리로
-     돌아가 건너고, 강물에 빠졌으면 다리 쪽으로 붙어 빨리 나온다 */
+  /* 강 건너기: 강에는 들어갈 수 없으므로 근접 봇이거나 회복 오브를
+     노릴 때는 가까운 다리로 돌아가 건넌다 */
   var botRiverSide = me.y - ARENA_CY, botTargetSide = ty - ARENA_CY;
   if ((isMeleeChar(me.char) || kitTarget) &&
       Math.abs(botTargetSide) > RIVER_HALF &&
@@ -46588,11 +46635,11 @@ function drawSkillPreview(positions){
     }
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 405 ? 1 : (dist < 280 ? -1 : 0); /* 레이 사거리 480 안 */
+    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 445 ? 1 : (dist < 260 ? -1 : 0); /* 재히 사거리 520 안 */
+    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -46602,7 +46649,7 @@ function drawSkillPreview(positions){
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
          : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 430));
+         : clamp(basicRangeFor(me.char) - 55, 300, 505));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -46813,8 +46860,8 @@ function drawSkillPreview(positions){
     mx = chDx/chD - (chDy/chD)*bot.strafeDir*0.35;
     my = chDy/chD + (chDx/chD)*bot.strafeDir*0.35;
   }
-  /* 강 건너기: 근접 봇이거나 회복 오브를 노릴 때는 가까운 다리로
-     돌아가 건너고, 강물에 빠졌으면 다리 쪽으로 붙어 빨리 나온다 */
+  /* 강 건너기: 강에는 들어갈 수 없으므로 근접 봇이거나 회복 오브를
+     노릴 때는 가까운 다리로 돌아가 건넌다 */
   var botRiverSide = me.y - ARENA_CY, botTargetSide = ty - ARENA_CY;
   if ((isMeleeChar(me.char) || kitTarget) &&
       Math.abs(botTargetSide) > RIVER_HALF &&
@@ -54758,7 +54805,7 @@ function drawSkillPreview(positions){
     }
   } else if (me.char === "atakan"){
     /* 브레스 사거리 안에서 거리를 유지하며 계속 쏜다 */
-    radial = dist > 400 ? 1 : (dist < 260 ? -1 : 0);
+    radial = dist > 445 ? 1 : (dist < 280 ? -1 : 0); /* 아타칸 사거리 525 안 */
     strafeAmt = me.breathFiring ? 0.4 : 0.85;
   } else if (me.char === "ray" && me.charging){
     /* 충전 중에는 거리만 유지하며 천천히 돈다 */
@@ -54775,15 +54822,15 @@ function drawSkillPreview(positions){
     strafeAmt = 0.55;
   } else if (me.char === "beach"){
     /* 거리를 유지하며 원소 탄환으로 견제한다. 풀밭 은신 중에는 더 크게 돈다 */
-    radial = dist > 425 ? 1 : (dist < 270 ? -1 : 0); /* 비치 사거리 500 안 */
+    radial = dist > 505 ? 1 : (dist < 290 ? -1 : 0); /* 비치 사거리 590 안 */
     strafeAmt = me.stealthT > 0 ? 1.15 : 0.85;
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 405 ? 1 : (dist < 280 ? -1 : 0); /* 레이 사거리 480 안 */
+    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 445 ? 1 : (dist < 260 ? -1 : 0); /* 재히 사거리 520 안 */
+    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -54793,7 +54840,7 @@ function drawSkillPreview(positions){
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
          : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 430));
+         : clamp(basicRangeFor(me.char) - 55, 300, 505));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -55004,8 +55051,8 @@ function drawSkillPreview(positions){
     mx = chDx/chD - (chDy/chD)*bot.strafeDir*0.35;
     my = chDy/chD + (chDx/chD)*bot.strafeDir*0.35;
   }
-  /* 강 건너기: 근접 봇이거나 회복 오브를 노릴 때는 가까운 다리로
-     돌아가 건너고, 강물에 빠졌으면 다리 쪽으로 붙어 빨리 나온다 */
+  /* 강 건너기: 강에는 들어갈 수 없으므로 근접 봇이거나 회복 오브를
+     노릴 때는 가까운 다리로 돌아가 건넌다 */
   var botRiverSide = me.y - ARENA_CY, botTargetSide = ty - ARENA_CY;
   if ((isMeleeChar(me.char) || kitTarget) &&
       Math.abs(botTargetSide) > RIVER_HALF &&
@@ -62882,11 +62929,11 @@ function drawSkillPreview(positions){
     }
   } else if (me.char === "ray"){
     /* 거리를 유지하며 마법구로 견제한다 */
-    radial = dist > 405 ? 1 : (dist < 280 ? -1 : 0); /* 레이 사거리 480 안 */
+    radial = dist > 490 ? 1 : (dist < 300 ? -1 : 0); /* 레이 사거리 570 안 */
     strafeAmt = 0.8;
   } else {
     /* 거리를 유지하며 활로 견제한다 */
-    radial = dist > 445 ? 1 : (dist < 260 ? -1 : 0); /* 재히 사거리 520 안 */
+    radial = dist > 500 ? 1 : (dist < 280 ? -1 : 0); /* 재히 사거리 580 안 */
     strafeAmt = 0.85;
   }
   if (dist > 430) strafeAmt *= 0.3; /* 멀리서는 곧장 다가온다 */
@@ -62896,7 +62943,7 @@ function drawSkillPreview(positions){
       ? basicRangeFor(me.char) + TOWER_R - 14
       : (me.char === "encore" ? 560
          : me.char === "atakan" ? 370
-         : clamp(basicRangeFor(me.char) - 55, 300, 430));
+         : clamp(basicRangeFor(me.char) - 55, 300, 505));
     radial = dist > towerWant + 25 ? 1 : (dist < towerWant - 45 ? -0.7 : 0);
     strafeAmt = 0.35;
   }
@@ -63107,8 +63154,8 @@ function drawSkillPreview(positions){
     mx = chDx/chD - (chDy/chD)*bot.strafeDir*0.35;
     my = chDy/chD + (chDx/chD)*bot.strafeDir*0.35;
   }
-  /* 강 건너기: 근접 봇이거나 회복 오브를 노릴 때는 가까운 다리로
-     돌아가 건너고, 강물에 빠졌으면 다리 쪽으로 붙어 빨리 나온다 */
+  /* 강 건너기: 강에는 들어갈 수 없으므로 근접 봇이거나 회복 오브를
+     노릴 때는 가까운 다리로 돌아가 건넌다 */
   var botRiverSide = me.y - ARENA_CY, botTargetSide = ty - ARENA_CY;
   if ((isMeleeChar(me.char) || kitTarget) &&
       Math.abs(botTargetSide) > RIVER_HALF &&
@@ -71650,7 +71697,7 @@ function drawTreeCanopy(ob, idx){
   ctx.save();
   ctx.translate(cx, cy);
   var sway = Math.sin(nowMs()/900 + idx*1.9)*2;
-  var blobs = [[0,-8,44],[-30,8,32],[30,8,32],[-16,-26,30],[17,-27,29],[0,18,34]];
+  var blobs = [[0,-7,39],[-26,7,28],[26,7,28],[-14,-23,26],[15,-24,25],[0,16,30]];
   for (var i=0;i<blobs.length;i++){
     var b = blobs[i];
     ctx.fillStyle = i%2 ? "rgba(22,101,52,.94)" : "rgba(27,120,60,.94)";
@@ -71662,11 +71709,11 @@ function drawTreeCanopy(ob, idx){
     ctx.fill();
   }
   ctx.strokeStyle = "rgba(187,247,208,.5)"; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(sway, -4, 52, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(sway, -4, 46, 0, Math.PI*2); ctx.stroke();
   ctx.restore();
 }
-/* 강 바닥(정적): 모래 둑 + 물 띠 + 다리 세 곳. 다리 위에서는
-   느려지지 않으므로 다리 덱을 또렷하게 그려 건널 위치를 알린다 */
+/* 강 바닥(정적): 모래 둑 + 물 띠 + 다리 세 곳. 강에는 들어갈 수
+   없으므로 다리 덱을 또렷하게 그려 건널 위치를 알린다 */
 function drawRiverBase(){
   var y0 = ARENA_CY - RIVER_HALF, y1 = ARENA_CY + RIVER_HALF;
   ctx.save();
@@ -72788,14 +72835,14 @@ function render(dt){
                        "#c084fc", 1, 50, 0.34, 3.8, "glow");
       ctx.save(); ctx.translate(bl.x, bl.y); ctx.rotate(blAng);
       ctx.lineCap = "round";
-      ctx.strokeStyle = "rgba(88,28,135,.8)"; ctx.lineWidth = 6;
+      ctx.strokeStyle = "rgba(88,28,135,.8)"; ctx.lineWidth = 8.5;
       ctx.beginPath(); ctx.moveTo(-64, 0); ctx.lineTo(4, 0); ctx.stroke();
       for (var cli2=0; cli2<4; cli2++){
         ctx.save();
         ctx.translate(-10 - cli2*16, 0);
         ctx.rotate(cli2%2 ? 0.55 : -0.55);
-        ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 3.2;
-        ctx.beginPath(); ctx.ellipse(0, 0, 9, 5, 0, 0, Math.PI*2);
+        ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 4.2;
+        ctx.beginPath(); ctx.ellipse(0, 0, 11.5, 6.5, 0, 0, Math.PI*2);
         ctx.stroke();
         ctx.restore();
       }
@@ -72854,9 +72901,9 @@ function render(dt){
                        blEl.color, 1, 28, 0.34, 3.6, "glow");
       ctx.save(); ctx.translate(bl.x, bl.y); ctx.rotate(blAng);
       ctx.lineCap = "round"; ctx.strokeStyle = blEl.color;
-      ctx.globalAlpha = 0.16; ctx.lineWidth = 13;
+      ctx.globalAlpha = 0.16; ctx.lineWidth = 19;
       ctx.beginPath(); ctx.moveTo(-46, 0); ctx.lineTo(-6, 0); ctx.stroke();
-      ctx.globalAlpha = 0.32; ctx.lineWidth = 6;
+      ctx.globalAlpha = 0.32; ctx.lineWidth = 9;
       ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(-5, 0); ctx.stroke();
       ctx.globalAlpha = 1;
       ctx.restore();
@@ -72896,10 +72943,10 @@ function render(dt){
       ctx.save(); ctx.translate(bl.x, bl.y); ctx.rotate(blAng);
       ctx.lineCap = "round";
       ctx.strokeStyle = "rgba(244,63,94,.38)";
-      ctx.lineWidth = osBl ? 21 : 10;
+      ctx.lineWidth = osBl ? 25 : 14;
       ctx.beginPath(); ctx.moveTo(osBl ? -120 : -80,0); ctx.lineTo(4,0); ctx.stroke();
       ctx.strokeStyle = "rgba(253,224,71,.92)";
-      ctx.lineWidth = osBl ? 8.5 : 4;
+      ctx.lineWidth = osBl ? 10 : 5.6;
       ctx.beginPath(); ctx.moveTo(osBl ? -95 : -62,0); ctx.lineTo(5,0); ctx.stroke();
       ctx.strokeStyle = "rgba(255,255,255,.98)";
       ctx.lineWidth = osBl ? 4 : 2;
@@ -72979,11 +73026,11 @@ function render(dt){
     trailGrad.addColorStop(0, bl.big ? "rgba(74,222,128,0)" : "rgba(96,165,250,0)");
     trailGrad.addColorStop(1, bl.big ? "rgba(74,222,128,.55)" : "rgba(147,197,253,.5)");
     ctx.strokeStyle = trailGrad;
-    ctx.lineWidth = bl.big ? 7 : 8; ctx.lineCap = "round";
+    ctx.lineWidth = bl.big ? 11 : 12; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(-shaft*1.7, 0); ctx.lineTo(-shaft*0.6, 0);
     ctx.stroke();
     if (soul){
-      ctx.strokeStyle = "rgba(191,219,254,.75)"; ctx.lineWidth = 3.2;
+      ctx.strokeStyle = "rgba(191,219,254,.75)"; ctx.lineWidth = 4.8;
       ctx.beginPath(); ctx.moveTo(-shaft*1.45, 0); ctx.lineTo(-shaft*0.4, 0);
       ctx.stroke();
       ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1.6;
@@ -73007,10 +73054,10 @@ function render(dt){
       ctx.beginPath(); ctx.moveTo(-shaft,0); ctx.lineTo(4,0); ctx.stroke();
     }
     ctx.strokeStyle = bl.big ? "#fef08a" : "rgba(219,234,254,.92)";
-    ctx.lineWidth = bl.big ? 4 : 3.4; ctx.lineCap = "round";
+    ctx.lineWidth = bl.big ? 5.6 : 5; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(-shaft,0); ctx.lineTo(0,0); ctx.stroke();
     ctx.fillStyle = soul ? "rgba(186,230,253,.95)" : "#d9f99d"; /* 영혼 화살촉 / 독 화살촉 */
-    ctx.beginPath(); ctx.moveTo(-3,-4.5); ctx.lineTo(ARROW_R,0); ctx.lineTo(-3,4.5);
+    ctx.beginPath(); ctx.moveTo(-4,-7); ctx.lineTo(ARROW_R+3,0); ctx.lineTo(-4,7);
     ctx.closePath(); ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,.95)"; /* 화살촉 끝 빛점 */
     ctx.beginPath(); ctx.arc(ARROW_R-2, 0, 2.2, 0, Math.PI*2); ctx.fill();
@@ -73195,7 +73242,7 @@ function render(dt){
         drawBushCanopy(BUSH_ZONES[bci], bci);
     for (var tci=0;tci<OBSTACLES.length;tci++){
       var tob = OBSTACLES[tci];
-      if (tob.kind === "tree" && inView(tob.x+32, tob.y+32, 110))
+      if (tob.kind === "tree" && inView(tob.x+28, tob.y+28, 110))
         drawTreeCanopy(tob, tci);
     }
     /* 집 지붕: 내가 안에 있으면 옅게, 상대만 안에 있으면 짙게 덮는다 */
@@ -73207,7 +73254,7 @@ function render(dt){
       drawHouseRoof(house, house === myHouse ? 0.36
                         : (house === foeHouse ? 0.88 : 0.74));
     }
-    /* 강물 속 이동 물보라: 느려지는 중임을 눈으로 알린다 */
+    /* 강물 속 이동 물보라 (강 진입이 막혀 있어 평소에는 뜨지 않는다) */
     for (var rsi=0; rsi<2; rsi++){
       var rsp = sim.players[rsi], rsPos = positions[rsi];
       if (!rsp.alive || rsp.airT > 0 || !inRiver(rsPos.x, rsPos.y))
