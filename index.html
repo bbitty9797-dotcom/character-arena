@@ -824,6 +824,14 @@
   #spellBtn.cooldown .spellIcon{ opacity:.5; }
   #spellBtn.blocked{ border-color:#e2e8f0; }
   #spellBtn.blocked .spellIcon{ opacity:.85; filter:grayscale(.3); }
+  /* 릴리 방울방울 점 5개(강 강화)는 작게 한 줄로, 폴·준봉 점과 같은 모양 */
+  #skill2Dots.many{ gap:4px; }
+  #skill2Dots.many i{ width:7px; height:7px; border-width:1.2px; }
+  /* 릴리 강 강화·물방울 활성: 조준 주황이 아니라 물빛 테두리로만 표시 */
+  #skillBtn.element,#skill2Btn.element{ border-color:#7dd3fc;
+    box-shadow:inset 0 10px 16px rgba(255,255,255,.38),
+      inset 0 -10px 16px rgba(0,0,0,.16),
+      0 5px 0 rgba(0,0,0,.35), 0 0 18px rgba(56,189,248,.8); }
 </style>
 </head>
 <body>
@@ -963,7 +971,7 @@
           <span class="skillIcon" id="skill2BtnIcon" aria-hidden="true">💢</span>
           <span class="skillCdFill" id="skill2CdFill" aria-hidden="true"></span>
           <span id="skill2Count" aria-hidden="true" hidden></span>
-          <span id="skill2Dots" aria-hidden="true" hidden><i></i><i></i><i></i></span>
+          <span id="skill2Dots" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></span>
         </button>
         <button id="spellBtn" aria-label="소환사 스펠 사용">
           <span class="spellIcon" id="spellBtnIcon" aria-hidden="true">⚡</span>
@@ -78506,8 +78514,8 @@ var SKILL_ICON_ART = {
   ignite:'<path d="M24 3c4 10 14 15 14 27a14 14 0 0 1-28 0c0-8 5-13 8-19 1 5 4 8 7 9-1-7-1-12-1-17z" fill="#f97316" stroke="#7c2d12" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 22c3 5 7 8 7 13a7 7 0 0 1-14 0c0-5 4-8 7-13z" fill="#fde047"/>',
   cancel:'<circle cx="24" cy="24" r="19" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/><path d="M16 16l16 16M32 16L16 32" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
   lilyBasic:'<path d="M24 4c7 11 13 17 13 26a13 13 0 0 1-26 0C11 21 17 15 24 4z" fill="#38bdf8" stroke="#075985" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 30a7 7 0 0 0 6 7" fill="none" stroke="#e0f2fe" stroke-width="3.6" stroke-linecap="round"/><circle cx="20" cy="24" r="3" fill="#e0f2fe"/>',
-  wave:'<path d="M4 34c7-14 16-22 28-24-4 5-5 10-3 15 5-3 11-3 15 1-8 10-20 15-32 13z" fill="#0284c7" stroke="#082f49" stroke-width="2.8" stroke-linejoin="round"/><path d="M6 40c8-5 14-5 21 0 6 4 11 4 17 0" fill="none" stroke="#7dd3fc" stroke-width="4.4" stroke-linecap="round"/><path d="M14 28c5-7 11-11 18-13" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/>',
-  bubbleOrbit:'<circle cx="24" cy="24" r="9" fill="#38bdf8" stroke="#075985" stroke-width="2.8"/><circle cx="21" cy="21" r="2.6" fill="#e0f2fe"/><circle cx="10" cy="12" r="6" fill="rgba(186,230,253,.85)" stroke="#0284c7" stroke-width="2.4"/><circle cx="39" cy="15" r="5" fill="rgba(186,230,253,.85)" stroke="#0284c7" stroke-width="2.4"/><circle cx="37" cy="38" r="6.5" fill="rgba(186,230,253,.85)" stroke="#0284c7" stroke-width="2.4"/><circle cx="12" cy="38" r="4.4" fill="rgba(186,230,253,.85)" stroke="#0284c7" stroke-width="2.2"/>',
+  wave:'<path d="M5 40C7 26 16 13 30 9c8-2.5 14 1 14 7 0 5-5 8-8.5 5.5C32.5 19.5 33 15.5 36 14.5 29 16 23.5 21 20.5 28c5.5-2.5 12.5-1.5 17.5 2.5 3 2.5 5 5.5 5.5 9.5z" fill="#0284c7" stroke="#082f49" stroke-width="2.8" stroke-linejoin="round"/><path d="M13 33c3-9 9-16 17-19" fill="none" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/><circle cx="15" cy="19" r="3.2" fill="#f0f9ff"/><circle cx="23" cy="12.5" r="2.6" fill="#f0f9ff"/><path d="M6 44c6-4 12-4 18 0s12 4 18 0" fill="none" stroke="#e0f2fe" stroke-width="3.6" stroke-linecap="round"/>',
+  bubbleOrbit:'<circle cx="24" cy="24" r="16.5" fill="none" stroke="#bae6fd" stroke-width="2.6" stroke-dasharray="4 5" stroke-linecap="round"/><path d="M24 15c3.5 5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2.5-6 6-11z" fill="#38bdf8" stroke="#075985" stroke-width="2.6" stroke-linejoin="round"/><circle cx="21.5" cy="27" r="1.8" fill="#f0f9ff"/><g fill="rgba(186,230,253,.95)" stroke="#0284c7" stroke-width="2.4"><circle cx="24" cy="7.5" r="6"/><circle cx="9.7" cy="32.3" r="6"/><circle cx="38.3" cy="32.3" r="6"/></g><g fill="#ffffff"><circle cx="22" cy="5.5" r="1.7"/><circle cx="7.7" cy="30.3" r="1.7"/><circle cx="36.3" cy="30.3" r="1.7"/></g>',
   waterSpirit:'<path d="M24 3c5 9 11 14 11 22a11 11 0 0 1-22 0c0-8 6-13 11-22z" fill="#7dd3fc" stroke="#075985" stroke-width="2.8" stroke-linejoin="round"/><circle cx="20" cy="24" r="2.2" fill="#082f49"/><circle cx="28" cy="24" r="2.2" fill="#082f49"/><path d="M20 30c2.5 2 5.5 2 8 0M6 42c6-4 12-4 18 0 6 4 12 4 18 0" fill="none" stroke="#0284c7" stroke-width="3.6" stroke-linecap="round"/>',
   junbongBasic:'<path d="M8 40L38 10" stroke="#92400e" stroke-width="7" stroke-linecap="round"/><path d="M8 40L38 10" stroke="#d97706" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="8" r="5" fill="#facc15" stroke="#854d0e" stroke-width="2.4"/><path d="M12 14c4 3 6 7 6 12M36 34c-4-3-6-7-6-12" fill="none" stroke="#fde68a" stroke-width="3.6" stroke-linecap="round"/>',
   staffFlurry:'<path d="M6 42L30 18M14 44L38 20M4 32L26 10M18 42L42 16" stroke="#92400e" stroke-width="5" stroke-linecap="round"/><path d="M30 6l3 7 7-3-5 7 7 3-8 3 2 8-7-5-6 6 1-9-8-2 7-5-4-8 7 4z" fill="#facc15" stroke="#854d0e" stroke-width="2.2" stroke-linejoin="round"/>',
@@ -78731,40 +78739,48 @@ function updateSkill2Button(){
     ariaState += " · 설치한 덫 " + trapN + "/" + TRAP_MAX;
     badge2Text = trapN + "/" + TRAP_MAX;
   }
+  var lilyOn = false;
   if (me.char === "lily"){
+    /* 물방울 개수는 숫자 배지 없이 폴처럼 점으로만 보여준다 */
     trapN = me.bubbleCount || 0;
-    badge2Text = "🫧" + trapN;
+    lilyOn = trapN > 0 || lilyInRiver(me);
     ariaState += " · 물방울 " + trapN + "개" +
       (lilyInRiver(me) ? " · 강 강화 중" : "");
-    if (trapN > 0 && cdLeft <= 0) cls = "aiming";
   }
   if (me.char === "junbong")
     ariaState += " · 봉 난타 충전 " + (me.staffCharges || 0) + "/" + STAFF_FLURRY_MAX;
-  var dots2 = isHolyMove ? charges : -1;
+  var dots2 = isHolyMove ? charges : -1, dots2Total = HOLY_MOVE_MAX;
+  if (me.char === "lily"){
+    dots2 = trapN;
+    dots2Total = lilyInRiver(me) ? BUBBLE_RIVER_COUNT
+      : Math.max(BUBBLE_COUNT, trapN);
+  }
   if ((me.blindT || 0) > 0) ariaState += " · 실명 중";
   if (skill2Drag){
     if (skill2Drag.cancel){ icon = "cancel"; cls = "cancel"; ariaState = "놓으면 취소"; }
     else { cls = "aiming"; ariaState = skill2Drag.active ? "놓으면 발동" : "자동 조준"; }
   }
   var aria = def.name + " · " + ariaState;
-  var key = me.char + "|" + icon + "|" + cls + "|" + trapN + "|" + badge2Text + "|" + dots2 + "|" + aria;
+  var key = me.char + "|" + icon + "|" + cls + "|" + trapN + "|" + badge2Text + "|" + dots2 + "/" + dots2Total + "|" + (lilyOn?1:0) + "|" + aria;
   if (key !== skill2BtnCache){
     skill2BtnCache = key;
     $("skill2BtnIcon").innerHTML = skillIconSvg(icon);
-    btn.className = cls + (dots2 >= 0 ? " hasDots" : "");
+    btn.className = cls + (dots2 >= 0 ? " hasDots" : "") +
+      (lilyOn ? " element" : "");
     var dots2El = $("skill2Dots");
     dots2El.hidden = dots2 < 0;
+    dots2El.className = dots2Total > 3 ? "many" : "";
     if (dots2 >= 0){
       var dot2Els = dots2El.children;
       for (var d2i=0; d2i<dot2Els.length; d2i++){
-        dot2Els[d2i].style.display = d2i < HOLY_MOVE_MAX ? "" : "none";
+        dot2Els[d2i].style.display = d2i < dots2Total ? "" : "none";
         dot2Els[d2i].className = d2i < dots2 ? "on" : "";
       }
     }
     btn.setAttribute("aria-label", aria);
     var countEl = $("skill2Count");
-    countEl.hidden = trapN < 0;
-    if (trapN >= 0) countEl.textContent = badge2Text;
+    countEl.hidden = trapN < 0 || !badge2Text;
+    if (trapN >= 0 && badge2Text) countEl.textContent = badge2Text;
   }
   setCdFill("skill2", clamp(cdLeft > 0 ? cdLeft/(isHolyMove ? HOLY_MOVE_RECHARGE : def.cd) : 0, 0, 1));
 }
