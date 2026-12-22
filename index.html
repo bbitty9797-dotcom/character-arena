@@ -1018,7 +1018,7 @@
         </div>
         <div class="note" id="roomInviteNote" hidden></div>
         <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
-        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b> 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>나무·벽·부쉬</b>가 투사체를 막아줘요 · 중앙 다리 위 큰 <b>✚ 체력 키트</b>는 체력 +38, 양옆 작은 다리 위 작은 키트는 +26, 집 안 작은 키트는 +18 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
+        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b> 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>성벽·폐허·나무·바위·상자·울타리·부쉬</b>가 투사체를 막아줘요 · 중앙에는 <b>👑 왕관 보물</b>이 나타나고, 양옆 다리 위 <b>✚ 체력 키트</b>는 +26, 집 안 작은 키트는 +18 회복해요 · <b>미니 기사</b>를 잡으면 체력·공격력·이동 속도·공격 속도·방어력이 한 단계씩 쌓여요(최대 5단계, 머리 위 점으로 표시) · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
         <p style="margin:10px 0 0"><b>3판 2선승제</b>예요 · 한 판에서 한 명이 죽으면 그 판이 끝나고 <b>둘 다 시작 위치·풀피·스킬 초기화</b>로 다시 시작해요 · 구역·폭발 통·회복 오브도 판마다 새로 시작해요 · 먼저 <b>2판</b>을 이기면 최종 승리해요.</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
@@ -1079,26 +1079,29 @@
 /* ============================================================
    1vs1 캐릭터 아레나 — WebRTC 1대1 (PeerJS 방 코드), 호스트 authoritative
    ============================================================ */
-/* 원형 아레나: 지름 1720의 넓은 원 안에서 둘이 반대편(위·아래)에서
-   시작한다. 가운데를 가로지르는 강이 양 진영을 나누고, 강물에는
-   들어갈 수 없어 다리 세 곳(중앙·좌·우)으로만 건널 수 있다.
-   건너는 위치가 읽히므로 다리 입구에서 각 싸움이 벌어진다. 네 귀퉁이의
-   집은 벽이 투사체를 막고 안에 들어가면 상대에게 보이지 않는
-   엄폐·은신 공간이다(공격하면 드러난다). 대칭으로 배치된 벽·나무·
-   기둥이 투사체를 막아 원거리가 일방적으로 때리지 못하고, 근접은
-   엄폐물을 타고 접근할 수 있다. 부쉬는 은신 매복 지대, 중앙 다리
-   위에는 회복 오브, 다리 출구와 스폰 길에는 폭발 통이 있다. 시간이
-   지나면 안전 구역이 단계적으로 좁아져 도망만 치는 플레이를 막고
-   마지막엔 좁은 원 안에서 결판을 낸다. 모든 배치는 좌우·상하·180도
-   회전 대칭이라 어느 쪽도 유리하지 않다. 카메라는 내 캐릭터를
-   따라 움직인다. */
-var W = 1880, H = 1880, WALL = 30;
-var ARENA_CX = W/2, ARENA_CY = H/2, ARENA_R = 860; /* 가장자리를 살짝 넓혀 집 뒤·귀퉁이로 돌아갈 공간을 늘렸다 */
-/* 강: 중앙 가로 띠(|dy|<=78). 강물에는 들어갈 수 없고 다리 위로만
+/* 원형 아레나: 지름 2580(예전 1720의 1.5배)의 넓은 원 안에서 둘이
+   반대편(위·아래)에서 시작한다. 가운데를 가로지르는 강이 양 진영을
+   나누고, 강물에는 들어갈 수 없어 다리 세 곳(중앙·좌·우)으로만
+   건널 수 있다. 건너는 위치가 읽히므로 다리 입구에서 각 싸움이
+   벌어진다. 네 귀퉁이의 집은 벽이 투사체를 막고 안에 들어가면
+   상대에게 보이지 않는 엄폐·은신 공간이다(공격하면 드러난다).
+   성벽·폐허 벽·나무·기둥·바위·상자·울타리가 대칭으로 배치돼
+   투사체를 막아 원거리가 일방적으로 때리지 못하고, 근접은 엄폐물을
+   타고 접근할 수 있다. 부쉬는 은신 매복 지대, 중앙 다리 위에는
+   왕관 보물, 양옆 다리와 집 안에는 회복 키트, 다리 출구와 스폰
+   길에는 폭발 통이 있다. 중립 몬스터(미니 기사)는 중앙과 네
+   강변에 한 마리씩 있어, 잡으면 능력치가 쌓인다. 시간이 지나면
+   안전 구역이 단계적으로 좁아져 도망만 치는 플레이를 막고 마지막엔
+   좁은 원 안에서 결판을 낸다. 모든 배치는 좌우·상하·180도 회전
+   대칭이라 어느 쪽도 유리하지 않다. 카메라는 내 캐릭터를 따라
+   움직인다(시야 배율은 예전 그대로). */
+var W = 2820, H = 2820, WALL = 30;
+var ARENA_CX = W/2, ARENA_CY = H/2, ARENA_R = 1290; /* 예전 860의 1.5배 */
+/* 강: 중앙 가로 띠(|dy|<=96). 강물에는 들어갈 수 없고 다리 위로만
    건널 수 있다 (collideRiver가 둑·다리 옆면을 벽처럼 막는다).
-   중앙 다리는 기사 웨이브 대열(열 간격 104)이 안에 들어오도록 넓혔다 */
-var RIVER_HALF = 78;
-var BRIDGES = [ {dx:0, half:132}, {dx:-430, half:76}, {dx:430, half:76} ];
+   중앙 다리는 넓게, 양옆 다리는 조금 좁게 둬 건너는 각이 갈린다 */
+var RIVER_HALF = 96;
+var BRIDGES = [ {dx:0, half:140}, {dx:-645, half:84}, {dx:645, half:84} ];
 var LANE_X = 205, LANE_W = 510; /* 옛 라인 좌표 (미사용 장식 함수 호환용) */
 var PLAYER_R = 25, SPEED = 228; /* 기본 이동속도: 아레나답게 시원하게 190에서 228로. 캐릭터별 speed 배율과 봇도 이 값을 공유한다 */
 /* 3판 2선승제: 한 판에서 한 명이 죽으면 그 판이 끝나고, 둘 다 시작
@@ -1146,7 +1149,7 @@ var SKILLS = {
   lifesteal:{ name:"흡혈", short:"흡혈", icon:"🦇", cd:0 },
   taikanBasic:{ name:"도끼 찍기", short:"도끼 찍기", icon:"🪓", cd:0 },
   axeStrike:{ name:"회전 베기 / 돌진 참격", short:"회전 베기 / 돌진 참격", icon:"🪓", cd:11.0 },
-  blueBeast:{ name:"푸른 늑대", short:"푸른 늑대", icon:"🐺", cd:0 },
+  blueBeast:{ name:"푸른 갈퀴", short:"푸른 갈퀴", icon:"🐺", cd:0 },
   zenonBasic:{ name:"방패 타격 / 대검", short:"방패 타격 / 대검", icon:"🛡", cd:0 },
   guardStance:{ name:"방어 태세 / 패링", short:"방어 태세 / 패링", icon:"🛡", cd:11.0 },
   abandonDefense:{ name:"해방", short:"해방", icon:"⚔", cd:0 },
@@ -1271,19 +1274,19 @@ var MINI_BASIC_DAMAGE = 34, MINI_BASIC_INTERVAL = 0.78;
 var MINI_BASIC_RANGE = 150, MINI_BASIC_LINE_HALF_W = 32; /* 기본 공격은 부채꼴이 아니라 조준 방향 일자 판정(반폭, 조준이 살짝 빗나가도 맞는 너비) */
 var BIG_SWING_DAMAGE = 54, BIG_SWING_RANGE = 230, BIG_SWING_HALF_ARC = 1.35;
 var MINI_STUN_CD = 5.6, MINI_STUN_TIME = 0.75; /* 강타: 5.6초마다 준비, 명중 시 0.75초 기절 */
-var ARROW_DAMAGE = 18, ARROW_INTERVAL = 0.62, ARROW_SPEED = 1150, ARROW_R = 8, ARROW_RANGE = 620; /* 일반 원거리 중 가장 길다 */
-var TRIPLE_DAMAGE = 17, TRIPLE_SPEED = 1280, TRIPLE_SPREAD = 0.16, TRIPLE_RANGE = 850;
+var ARROW_DAMAGE = 18, ARROW_INTERVAL = 0.62, ARROW_SPEED = 1290, ARROW_R = 8, ARROW_RANGE = 620; /* 일반 원거리 중 가장 길다 */
+var TRIPLE_DAMAGE = 17, TRIPLE_SPEED = 1430, TRIPLE_SPREAD = 0.16, TRIPLE_RANGE = 850;
 var POISON_TIME = 3, POISON_TICK_INTERVAL = 0.5, POISON_TICK_DAMAGE = 1.5; /* 초당 2, 총 6 */
 var POISON_SLOW_MULT = 0.85; /* 독에 걸린 동안 이동 속도 15% 감소 (약한 슬로우) */
-var ORB_DAMAGE = 19, ORB_INTERVAL = 0.78, ORB_SPEED = 1000, ORB_R = 13, ORB_RANGE = 610; /* 재히보다 살짝 짧은 대신 크고 기절이 있다 */
-var ORB_BIG_DAMAGE = 34, ORB_BIG_SPEED = 1080, ORB_BIG_R = 20;
+var ORB_DAMAGE = 19, ORB_INTERVAL = 0.78, ORB_SPEED = 1180, ORB_R = 13, ORB_RANGE = 610; /* 재히보다 살짝 짧은 대신 크고 기절이 있다 */
+var ORB_BIG_DAMAGE = 34, ORB_BIG_SPEED = 1270, ORB_BIG_R = 20;
 var ORB_STUN_TIME = 0.8; /* 레이 3번째 흑마법 강화 명중 시 기절 시간 */
 /* 레이 액티브 홀드 충전: 누르는 동안 커지고 놓으면 발사. 충전 비율에 따라
    피해·크기·폭발 범위가 커지고 탄속은 조금 느려진다 */
 var ORB_CHARGE_MAX_TIME = 1.3;
 var ORB_CHARGE_MIN_DAMAGE = 20, ORB_CHARGE_MAX_DAMAGE = 55;
 var ORB_CHARGE_MIN_R = 16, ORB_CHARGE_MAX_R = 35;
-var ORB_CHARGE_MIN_SPEED = 1120, ORB_CHARGE_MAX_SPEED = 960;
+var ORB_CHARGE_MIN_SPEED = 1320, ORB_CHARGE_MAX_SPEED = 1130;
 var ORB_CHARGE_RANGE = 870;
 var ORB_CHARGE_MIN_EXPLODE = 72, ORB_CHARGE_MAX_EXPLODE = 118;
 var ORB_CHARGE_R = ORB_CHARGE_MAX_R;              /* 표시 기본값 */
@@ -1328,7 +1331,7 @@ var DIVINE_SHIELD_AMOUNT = 20, DIVINE_SHIELD_TIME = 3, DIVINE_SHIELD_INTERNAL_CD
 var DIVINE_SPEED_MULT = 1.45, DIVINE_SPEED_TIME = 1.4; /* 보호막이 사라지면 속도 1.45배 */
 /* 밀러 */
 var MILLER_BASIC_DAMAGE = 25, MILLER_BASIC_INTERVAL = 0.78;
-var MILLER_BASIC_RANGE = 420, MILLER_BASIC_SPEED = 880, MILLER_BASIC_R = 11;
+var MILLER_BASIC_RANGE = 420, MILLER_BASIC_SPEED = 990, MILLER_BASIC_R = 11;
 var BUG_INTERVAL = 4.5, BUG_MAX = 2;
 var BUG_HP = 45, BUG_DAMAGE = 7, BUG_R = 13;
 var BUG_SPEED = 305, BUG_ATTACK_RANGE = 48, BUG_ATTACK_CD = 1.3;
@@ -1341,7 +1344,7 @@ var BUG_AGGRO_OWNER_DIST = 540, BUG_AGGRO_SELF_DIST = 380; /* 평소에는 밀�
    체력이 낮고 한 발 피해도 낮지만, 사거리 안에서 계속 견제한다 */
 var SPIT_BUG_HP = 62, SPIT_BUG_DAMAGE = 11, SPIT_BUG_R = 18;
 var SPIT_BUG_SPEED = 235, SPIT_BUG_RANGE = 370, SPIT_BUG_CD = 1.35;
-var SPIT_BUG_DURATION = 10, BUG_SPIT_SPEED = 760, BUG_SPIT_R = 9;
+var SPIT_BUG_DURATION = 10, BUG_SPIT_SPEED = 850, BUG_SPIT_R = 9;
 /* 폴: 매우 짧은 사거리의 아주 빠른 그림자 단검 + 충전식 순간이동·은신 + 후방 1.7배 */
 var PAUL_BASIC_DAMAGE = 24, PAUL_BASIC_INTERVAL = 0.34; /* 공격력 1.5배(12→18)·공격 속도 약 1.2배(0.40→0.33초) */
 var PAUL_BASIC_RANGE = 98, PAUL_BASIC_LINE_HALF_W = 28;
@@ -1356,7 +1359,7 @@ var ELEMENTS = [
   { id:"grass", name:"풀", icon:"🌿", color:"#4ade80", dark:"#15803d", light:"#bbf7d0" }
 ];
 var BEACH_BASIC_DAMAGE = 22, BEACH_BASIC_INTERVAL = 0.72;
-var BEACH_BOLT_SPEED = 1090, BEACH_BOLT_R = 14, BEACH_BOLT_RANGE = 590; /* 재히와 레이 사이 */
+var BEACH_BOLT_SPEED = 1220, BEACH_BOLT_R = 14, BEACH_BOLT_RANGE = 590; /* 재히와 레이 사이 */
 var FIRE_BURN_TIME = 2.5, FIRE_BURN_TICK_INTERVAL = 0.5, FIRE_BURN_TICK_DAMAGE = 1.5;
 var GRASS_ROOT_TIME = 0.40;
 var GRAND_EVERY = 5;                        /* 5번째 공격마다 대마법 */
@@ -1387,7 +1390,7 @@ var SCRAP_MAX_ON_FLOOR = 16;      /* 한 명 몫 바닥 고철 상한 (오래된
    스탯 표시(characterStats)와 스킬 설명(skillInfo)도 이 상수를 쓴다 */
 var SNIPER_INTERVAL = 1.8;                    /* 한 발 쏘고 1.8초 재장전 */
 var ENCORE_MIN_AIM_TIME = 0.22;               /* 조준 스틱을 이만큼은 누르고 있어야 놓을 때 발사된다 (톡 눌러 바로 나가지 않게) */
-var SNIPER_SPEED = 2350, SNIPER_R = 6, SNIPER_RANGE = 1700;
+var SNIPER_SPEED = 2600, SNIPER_R = 6, SNIPER_RANGE = 1700;
 var SNIPER_DAMAGE_FRAC = 1/4;                 /* 상대 최대 체력의 1/4: 누구든 4발이면 죽는다 */
 var SNIPER_MINION_DAMAGE = 50;                /* 소환수·몬스터에게 주는 피해 */
 var ENCORE_VIEW_SCALE = 0.68; /* 매의 눈: 카메라 배율을 낮춰 시야를 대폭 넓힌다 */
@@ -1397,7 +1400,7 @@ var SNIPER_RECOIL = 190;
    너무 느려서 탄속 2340→3200으로 올리고, 시전 준비·후딜은 CAST.oneShot에서
    0.22/0.42초→0.12/0.22초로 줄였다 */
 var ONE_SHOT_DAMAGE = 56;
-var ONE_SHOT_SPEED = 3200, ONE_SHOT_R = 9, ONE_SHOT_RANGE = 1700;
+var ONE_SHOT_SPEED = 3500, ONE_SHOT_R = 9, ONE_SHOT_RANGE = 1700;
 var ONE_SHOT_RECOIL = 485;
 /* 레진(뱀파이어 창술사): 긴 창으로 느리지만 강하게 일자로 찌른다.
    사거리는 근접 중 가장 길지만 판정이 좁아 조준이 빗나가면 헛치고,
@@ -1413,7 +1416,7 @@ var LEJIN_TIP_FROM = 140, LEJIN_TIP_BONUS = 12; /* 창끝 구간: 중심 거리 
 var LEJIN_TIP_BONUS_BASE = 7; /* 평소에도 창끝으로 맞히면 붙는 추가 피해 */
 var LEJIN_BLOOD_TIME = 3.5, LEJIN_BLOOD_AS = 0.40; /* 피의 진노: 공격 속도 +40% */
 var LEJIN_LEECH_FRAC = 0.30, LEJIN_LEECH_CAP = 16, LEJIN_LEECH_HP_FRAC = 0.5;
-/* 타이론(푸른 학살자): 짧고 빠른 도끼 + 2단 액티브 + 주기적 물어뜯기.
+/* 타이론(푸른 학살자): 짧고 빠른 도끼 + 2단 액티브 + 빈사 변신.
    1타는 원형 범위라 붙은 적을 떼어내고, 가장자리에서 맞힐수록 강하고
    흡혈까지 붙어 거리 조절이 실력이 된다. 2타는 돌진 베기로 마무리한다.
    쿨타임은 2타를 쓰거나 3.5초 창이 끝나면 시작된다. */
@@ -1425,8 +1428,14 @@ var AXE_SPIN_LEECH_FRAC = 0.40, AXE_SPIN_LEECH_CAP = 22;
 var AXE_RECAST_WINDOW = 3.5;
 var AXE_DASH_DAMAGE = 50, AXE_DASH_RANGE = 165, AXE_DASH_LINE_HALF_W = 40;
 var AXE_DASH_SPEED = 640, AXE_DASH_TIME = 0.18;
-var TAIKAN_BEAST_CD = 3, TAIKAN_BEAST_DAMAGE = 22, TAIKAN_BEAST_RANGE = 155;
-var TAIKAN_WOLF_AGGRO_TIME = 4; /* 상대 캐릭터에게 맞으면 이 시간 동안 늑대는 그 캐릭터만 노린다 */
+/* 패시브 푸른 갈퀴: 체력이 10% 이하로 떨어지면 푸른 늑대 수인으로
+   변신한다. 한 번 변신하면 그 판 동안 유지되고(흡혈로 체력이 차도
+   돌아오지 않는다), 액티브 스킬 2개가 봉인되는 대신 기본 공격이
+   빠른 할퀴기로 바뀌어 입힌 피해의 50%를 흡혈한다 */
+var TAIKAN_CLAW_HP_FRAC = 0.10;
+var TAIKAN_CLAW_DAMAGE = 19, TAIKAN_CLAW_INTERVAL = 0.30;
+var TAIKAN_CLAW_RANGE = 122, TAIKAN_CLAW_LINE_HALF_W = 38;
+var TAIKAN_CLAW_LEECH_FRAC = 0.50;
 /* 제논(철의 기사): 기본 보호막을 두른 방어 형태와, 보호막이
    깨지는 순간 갑주를 뭉쳐 만든 대검으로 해방돼 싸우는 5초의
    공격 형태를 오간다. 방어 형태 기본 공격은 약한 대신 둔화가
@@ -1449,7 +1458,7 @@ var ZENON_GUARD_TIME = 1.4;
    속박하고, 연결 거리 밖으로 벗어나면 끊긴다. 패시브는 체력이
    절반 이하로 처음 떨어질 때 은신하며 똑같이 생긴 분신을 남긴다. */
 var BREATH_DAMAGE = 7, BREATH_INTERVAL = 0.14;
-var BREATH_RANGE = 565, BREATH_R = 12, BREATH_SPEED = 990;
+var BREATH_RANGE = 565, BREATH_R = 12, BREATH_SPEED = 1110;
 var BREATH_GAUGE_DRAIN_TIME = 2.7;      /* 가득 찬 게이지로 2.7초 연속 발사 */
 var BREATH_RECHARGE_DELAY = 0.35;       /* 손을 뗀 뒤 다시 차기까지 */
 var BREATH_RECHARGE_RATE = 0.60;        /* 초당 게이지 회복량 */
@@ -1457,7 +1466,7 @@ var BREATH_MIN_GAUGE = 0.035;           /* 이보다 적으면 새로 발사 시
 var BREATH_SPREAD = 0.035, BREATH_MOVE_SLOW = 0.58;
 var BREATH_KNOCK = 0.55; /* 브레스 명중 시 약한 넉백 (연속으로 밀어낸다) */
 var BREATH_SLOW_TIME = 0.6, BREATH_SLOW_MULT = 0.75; /* 브레스 명중 시 0.6초 동안 이동 속도 25% 감소 (맞는 동안 갱신) */
-var VOID_CHAIN_RANGE = 645, VOID_CHAIN_SPEED = 1180, VOID_CHAIN_R = 13;
+var VOID_CHAIN_RANGE = 645, VOID_CHAIN_SPEED = 1320, VOID_CHAIN_R = 13;
 var VOID_CHAIN_DAMAGE = 21, VOID_CHAIN_TETHER_TIME = 2.0;
 var VOID_CHAIN_BREAK_RANGE = 680, VOID_CHAIN_SLOW = 0.80;
 var VOID_CHAIN_ROOT_TIME = 1.4, VOID_CHAIN_ROOT_DAMAGE = 26;
@@ -1517,13 +1526,13 @@ var VOID_WAVE_DAMAGE = 26, VOID_WAVE_RADIUS = 190, VOID_WAVE_PUSH_TO = 310, VOID
    파도는 넓고 짧은 캡슐 판정으로 맞은 상대를 파도 끝까지 밀어내고,
    미는 도중 벽·엄폐물·아레나 경계에 부딪히면 추가 피해를 준다. */
 var LILY_BASIC_DAMAGE = 27, LILY_BASIC_INTERVAL = 0.68;
-var LILY_BASIC_RANGE = 600, LILY_BASIC_SPEED = 1120, LILY_BASIC_R = 13;
+var LILY_BASIC_RANGE = 600, LILY_BASIC_SPEED = 1250, LILY_BASIC_R = 13;
 var WAVE_RANGE = 240, WAVE_HALF_W = 105, WAVE_DAMAGE = 38, WAVE_WALL_DAMAGE = 42;
 var WAVE_RIVER_RANGE = 300, WAVE_RIVER_HALF_W = 135;
 var WAVE_RIVER_DAMAGE = 42, WAVE_RIVER_WALL_DAMAGE = 46;
 var WAVE_PUSH_TIME = 0.5, LILY_RIVER_SPEED_MULT = 1.08;
 var BUBBLE_COUNT = 3, BUBBLE_RIVER_COUNT = 5, BUBBLE_DURATION = 12;
-var BUBBLE_DAMAGE = 13, BUBBLE_SPEED = 990, BUBBLE_R = 10;
+var BUBBLE_DAMAGE = 13, BUBBLE_SPEED = 1110, BUBBLE_R = 10;
 /* 준봉(은둔 고수): 긴 봉으로 거리를 두고 때리는 근접. 봉 난타는
    아타칸 기본 공격처럼 누르고 있는 동안 0.11초 간격으로 타격하며
    한 타마다 충전 1개를 쓰고(최대 10개), 누른 채 드래그하거나 조준
@@ -1545,34 +1554,45 @@ var JUNBONG_EVASION_CHANCE = 0.20;
    기본 공격 두 방쯤을 되돌리는 수준이라 쟁탈 가치가 있다. */
 /* 왕관 보물: 판 시작 20초 뒤 중앙에 나타나고, 먹으면 6초 동안
    공격력·공격 속도·이동 속도가 오른다. 먹은 뒤 30초 뒤 다시 나타난다 */
-var CROWN_FIRST_SPAWN = 20, CROWN_RESPAWN = 30, CROWN_PICKUP_DIST = 58;
+var CROWN_FIRST_SPAWN = 24, CROWN_RESPAWN = 32, CROWN_PICKUP_DIST = 58;
 var CROWN_BUFF_TIME = 6, CROWN_ATK_MULT = 1.25, CROWN_AS_MULT = 1.25;
 var CROWN_SPEED_MULT = 1.20;
 var CROWN_X = ARENA_CX, CROWN_Y = ARENA_CY;
-/* 중립 몬스터: 맵 3곳(서북·동남·중앙)에 거리 벌려 스폰돼 집 주변을
-   돌아다니고, 가까이 오면 쫓아와 문다. 양쪽 모두 때릴 수 있고,
-   죽으면 25초 뒤 자기 집 자리에서 다시 나타난다. 처치 보상은 없다 */
-var MONSTER_HP = 120, MONSTER_DAMAGE = 11, MONSTER_R = 25;
+/* 중립 몬스터(미니 기사): 맵 5곳(중앙 + 네 강변)에 거리 벌려
+   스폰돼 집 주변을 돌아다니고, 가까이 오면 쫓아와 문다. 양쪽 모두
+   때릴 수 있고, 죽으면 32초 뒤 자기 집 자리에서 다시 나타난다.
+   잡은 쪽은 그 판 동안 능력치가 한 단계 쌓인다(최대 5단계):
+   최대 체력 +12(그만큼 회복), 공격력 +4%, 이동 속도 +2.5%,
+   공격 속도 +3%, 피해 감소 +1%p. 최대 단계에서 또 잡으면
+   체력만 18 회복한다. 판이 바뀌면 쌓인 단계는 초기화된다 */
+var MONSTER_BUFF_MAX_STACKS = 5;
+var MONSTER_BUFF_HP = 12, MONSTER_BUFF_ATK = 0.04;
+var MONSTER_BUFF_SPEED = 0.025, MONSTER_BUFF_AS = 0.03;
+var MONSTER_BUFF_DEF = 0.01, MONSTER_BUFF_CAP_HEAL = 18;
+var MONSTER_HP = 135, MONSTER_DAMAGE = 11, MONSTER_R = 25;
 var MONSTER_WANDER_SPEED = 64, MONSTER_CHASE_SPEED = 122;
-var MONSTER_AGGRO_RANGE = 235, MONSTER_LEASH_RANGE = 370;
+var MONSTER_AGGRO_RANGE = 235, MONSTER_LEASH_RANGE = 390;
 var MONSTER_ATTACK_RANGE = 64, MONSTER_ATTACK_CD = 1.15;
-var MONSTER_RESPAWN = 25, MONSTER_WANDER_RADIUS = 180;
-var MONSTER_HOMES = [ {x:ARENA_CX-520, y:ARENA_CY-240},
-                      {x:ARENA_CX+520, y:ARENA_CY+240},
-                      {x:ARENA_CX, y:ARENA_CY} ];
+var MONSTER_RESPAWN = 32, MONSTER_WANDER_RADIUS = 190;
+var MONSTER_HOMES = [ {x:ARENA_CX, y:ARENA_CY},
+                      {x:ARENA_CX-780, y:ARENA_CY-360},
+                      {x:ARENA_CX+780, y:ARENA_CY+360},
+                      {x:ARENA_CX+780, y:ARENA_CY-360},
+                      {x:ARENA_CX-780, y:ARENA_CY+360} ];
 /* 양옆 작은 다리 위 작은 회복 키트: 중앙 큰 키트(52)보다 적게
    회복하고 조금 빨리 다시 생긴다. 다리 위라 건너는 길목에서
    챙길 수 있지만 그만큼 노출된다. */
 var SIDE_KIT_HEAL = 26, SIDE_KIT_RESPAWN = 14, SIDE_KIT_PICKUP_DIST = 48;
-var SIDE_KIT_POS = [ {x:ARENA_CX-430, y:ARENA_CY},
-                     {x:ARENA_CX+430, y:ARENA_CY} ];
+var SIDE_KIT_POS = [ {x:ARENA_CX-645, y:ARENA_CY},
+                     {x:ARENA_CX+645, y:ARENA_CY} ];
 /* 집 안 작은 회복 키트: 집마다 가운데에 하나씩, 중앙 키트보다 적게 회복한다 */
 var HOUSE_KIT_HEAL = 18, HOUSE_KIT_RESPAWN = 16, HOUSE_KIT_PICKUP_DIST = 48;
-/* 좁아지는 구역: 판 시작부터의 시간 기준 단계 축소. 처음 40초는
-   아레나 전체가 안전하고, 이후 595 → 405 → 275까지 좁아진다.
-   판이 바뀌면 처음부터 다시 시작한다. 구역 밖에서는
-   0.5초마다 피해를 입고, 그 피해로 죽으면 상대가 그 판을 이긴다. */
-var ZONE_PHASES = [ [40, ARENA_R], [85, 595], [125, 405], [160, 275] ];
+/* 좁아지는 구역: 판 시작부터의 시간 기준 단계 축소. 맵이 1.5배로
+   커진 만큼 반경도 1.5배(893 → 608 → 413)로, 시간도 조금 늘렸다.
+   처음 50초는 아레나 전체가 안전하다. 판이 바뀌면 처음부터 다시
+   시작한다. 구역 밖에서는 0.5초마다 피해를 입고, 그 피해로 죽으면
+   상대가 그 판을 이긴다. */
+var ZONE_PHASES = [ [50, ARENA_R], [105, 893], [150, 608], [190, 413] ];
 var ZONE_TICK_TIME = 0.5, ZONE_TICK_DAMAGE = 3, ZONE_TICK_DAMAGE_LATE = 5;
 /* 폭발 통: 좌우 다리 출구와 스폰 길에 대칭으로 놓인다. 건드리거나
    맞히면 터지지만 피해는 없고, 범위 안 양쪽 모두를 거리 비례로
@@ -1581,8 +1601,8 @@ var ZONE_TICK_TIME = 0.5, ZONE_TICK_DAMAGE = 3, ZONE_TICK_DAMAGE_LATE = 5;
 var BARREL_R = 26, BARREL_RADIUS = 148;
 var BARREL_KNOCK = 1250, BARREL_MINION_KNOCK = 700; /* 큰 넉백 속도 */
 var BARREL_RESPAWN = 25;
-var BARREL_POS = [ [430,155],[-430,-155],[-430,155],[430,-155],
-                   [0,612],[0,-612] ].map(function(d){
+var BARREL_POS = [ [645,215],[-645,-215],[-645,215],[645,-215],
+                   [0,918],[0,-918],[900,-215],[-900,215] ].map(function(d){
   return { x:ARENA_CX+d[0], y:ARENA_CY+d[1] };
 });
 function zoneRadiusAt(t){
@@ -1631,7 +1651,7 @@ var TOWER_R = 46, TOWER_RANGE = 260, TOWER_CD = 1.2;
 var TOWER_MAX_HP = 520, TOWER_BACKDOOR_MULT = 0.18;
 var TOWER_DMG_PLAYER = 25, TOWER_DMG_MINION = 50;
 var TOWER_SHOT_SPEED = 545;
-var TOWER_POS = [ {x:W/2, y:H-300}, {x:W/2, y:300} ];
+var TOWER_POS = [ {x:ARENA_CX, y:ARENA_CY+960}, {x:ARENA_CX, y:ARENA_CY-960} ];
 /* 소환사 스펠: 캐릭터와 별개로 점멸·점화 중 하나를 골라 쓴다.
    점멸은 짧게 터치하면 지금 보는 방향으로, 꾹 누른 채 드래그하면
    미리보기로 고른 방향으로 짧게 순간이동한다. 강 위에는 착지할 수
@@ -1689,6 +1709,7 @@ var BASIC_MOTION = {
   orbChargeRec:{ windup:0, recovery:0.31, slow:0.10 },
   spear:    { windup:0.20, recovery:0.30, slow:0.06 }, /* 레진: 길게 당겼다가 묵직하게 찌른다 */
   axe:      { windup:0.07, recovery:0.14, slow:0.14 }, /* 타이론: 짧고 빠른 도끼 */
+  claw:     { windup:0.05, recovery:0.12, slow:0.25 }, /* 늑대 수인 할퀴기: 더 빠르고 덜 멈춘다 */
   shieldBash:{ windup:0.16, recovery:0.24, slow:0.08 }, /* 제논 방패 타격 */
   greatsword:{ windup:0.18, recovery:0.26, slow:0.07 }, /* 제논 대검 */
   breathRec:{ windup:0,    recovery:0.30, slow:0.10 }, /* 아타칸 브레스 발사 후딜 */
@@ -1817,19 +1838,38 @@ function randomBotLoadout(id){
 function maxHpForChar(id){ return characterById(id).maxHp; }
 /* ---- 캐릭터 수치 (장비·코인·상점 없음: 순수 실력 아레나) ---- */
 function baseMaxHpForPlayer(p){ return maxHpForChar(p && p.char); }
+function monsterBuffStacks(p){
+  return Math.max(0, Math.min(MONSTER_BUFF_MAX_STACKS,
+                              (p && p.monsterBuff) || 0));
+}
 function maxHpForPlayer(p){
+  /* 몬스터 처치 버프: 단계마다 최대 체력이 늘어난다 */
+  var buffHp = monsterBuffStacks(p) * MONSTER_BUFF_HP;
   /* 제논 대검 형태 최대 체력: 최소 164, 해방 순간 체력이 그보다
      높았으면 그 체력까지는 최대 체력으로 유지해 체력이 깎이지 않는다 */
   if (zenonSwordForm(p))
-    return Math.max(ZENON_SWORD_MAX_HP, (p && p.zenonSwordMaxHp) || 0);
-  return baseMaxHpForPlayer(p);
+    return Math.max(ZENON_SWORD_MAX_HP, (p && p.zenonSwordMaxHp) || 0) + buffHp;
+  return baseMaxHpForPlayer(p) + buffHp;
 }
-function atkMultFor(p){ return (p && (p.crownT || 0) > 0) ? CROWN_ATK_MULT : 1; }
+function atkMultFor(p){
+  var mult = 1 + monsterBuffStacks(p) * MONSTER_BUFF_ATK;
+  if (p && (p.crownT || 0) > 0) mult *= CROWN_ATK_MULT;
+  return mult;
+}
 function defenseFor(p){
-  return characterById(p && p.char).defense || 0;
+  return Math.min(0.45, (characterById(p && p.char).defense || 0) +
+                        monsterBuffStacks(p) * MONSTER_BUFF_DEF);
 }
-function moveSpeedMultFor(p){ return (p && (p.crownT || 0) > 0) ? CROWN_SPEED_MULT : 1; }
-function atkIntervalMultFor(p){ return (p && (p.crownT || 0) > 0) ? 1/CROWN_AS_MULT : 1; }
+function moveSpeedMultFor(p){
+  var mult = 1 + monsterBuffStacks(p) * MONSTER_BUFF_SPEED;
+  if (p && (p.crownT || 0) > 0) mult *= CROWN_SPEED_MULT;
+  return mult;
+}
+function atkIntervalMultFor(p){
+  var mult = 1 / (1 + monsterBuffStacks(p) * MONSTER_BUFF_AS);
+  if (p && (p.crownT || 0) > 0) mult /= CROWN_AS_MULT;
+  return mult;
+}
 function regenCapFor(p){ return maxHpForPlayer(p) / 2; }
 function playerRadius(p){
   if (p && (p.batT || 0) > 0) return BAT_RADIUS; /* 작은 박쥐 */
@@ -2112,15 +2152,20 @@ function loadoutFullLabel(lo){
   var c = characterById(lo && lo.c), sp = spellById(lo && lo.s);
   return c.name + " · " + c.title + " · " + sp.icon + " " + sp.name;
 }
-var SPAWNS = [ {x:ARENA_CX,y:ARENA_CY+705}, {x:ARENA_CX,y:ARENA_CY-705} ]; /* 원 반대편 시작 지점 */
+var SPAWNS = [ {x:ARENA_CX,y:ARENA_CY+1058}, {x:ARENA_CX,y:ARENA_CY-1058} ]; /* 원 반대편 시작 지점 (예전 705의 1.5배) */
 var SPAWN_ANGLES = [ -Math.PI/2, Math.PI/2 ];
 /* 엄폐물 배치: 전부 좌우·상하·180도 회전 대칭이라 어느 쪽도
-   유리하지 않다. 벽·나무·기둥·집 벽은 이동과 투사체를 모두 막는다.
-   - 중앙 다리를 감싸는 가로벽 4개: 다리 출구를 꺾어 원거리가
+   유리하지 않다. 성벽·폐허 벽·나무·기둥·바위·상자·울타리·집 벽은
+   이동과 투사체를 모두 막는다. 길목마다 엄폐 종류를 달리해
+   중앙 다리(성벽), 양옆 다리(기둥·폐허), 스폰 길(세로벽·바위),
+   집 앞(상자·울타리), 가장자리(나무·바위)의 싸움 양상이 갈린다.
+   - 중앙 다리를 감싸는 가로 성벽 4개: 다리 출구를 꺾어 원거리가
      일직선으로 때리지 못하고 근접이 벽을 타고 붙는다.
-   - 스폰 쪽 세로벽 4개: 접근·후퇴 엄폐.
-   - 나무 8그루: 대각선과 가장자리의 굵은 엄폐 (수관 아래 숨는 느낌).
-   - 기둥: 중앙 길과 강변의 짧은 엄폐.
+   - 강변 기둥: 다리 사이 둑의 짧은 엄폐.
+   - 폐허 벽: 양옆 다리 바깥 강변의 부서진 벽.
+   - 스폰 쪽 세로벽·바위: 접근·후퇴 엄폐.
+   - 상자·울타리: 집 앞과 양옆 다리 길목의 나무 엄폐.
+   - 나무 12그루: 대각선과 가장자리의 굵은 엄폐.
    - 집 4채: 네 귀퉁이. 강 쪽과 중앙 쪽에 문이 하나씩 있어 들어가
      숨거나 벽 뒤에서 각을 볼 수 있다. */
 var ALCOVE_YS = [], ALCOVE_HALF = 0, ALCOVE_L = 0, ALCOVE_R = 0;
@@ -2128,36 +2173,44 @@ var VOID_SEGMENTS = []; /* 낭떠러지 없음: 원 밖은 pointInVoid가 판정
 /* 집: 내부 직사각형(벽 포함). 안에 들어가면 부쉬처럼 상대에게
    보이지 않고, 공격하면 잠시 드러난다. 지붕은 반투명으로 그려
    안에 있는 본인은 자기 위치를 볼 수 있다. */
-var HOUSE_W = 278, HOUSE_H = 210, HOUSE_WALL = 22;
-var HOUSES = [ [450,400],[-450,-400],[-450,400],[450,-400] ].map(function(c){
+var HOUSE_W = 300, HOUSE_H = 224, HOUSE_WALL = 22;
+var HOUSES = [ [675,600],[-675,-600],[-675,600],[675,-600] ].map(function(c){
   return { x:ARENA_CX+c[0]-HOUSE_W/2, y:ARENA_CY+c[1]-HOUSE_H/2,
            w:HOUSE_W, h:HOUSE_H, cx:ARENA_CX+c[0], cy:ARENA_CY+c[1] };
 });
 var OBSTACLES = (function(){
   var obs = [];
-  function add(dx, dy, w, h, kind){
-    obs.push({ x:ARENA_CX+dx, y:ARENA_CY+dy, w:w, h:h, kind:kind });
+  /* 중심 좌표 기준. addSym은 네 사분면에 같은 엄폐물을 놓아
+     좌우·상하 대칭을 보장한다 */
+  function addC(dx, dy, w, h, kind){
+    obs.push({ x:ARENA_CX+dx-w/2, y:ARENA_CY+dy-h/2, w:w, h:h, kind:kind });
   }
-  /* 중앙 가로벽 (위·아래, 좌·우): 중앙 다리 출구를 감싼다.
-     이동에 덜 걸리게 길이·두께를 살짝 줄였다 (178x40→150x34) */
-  [-330, 180].forEach(function(dx){
-    add(dx, -249, 150, 34, "wall");
-    add(dx,  215, 150, 34, "wall");
-  });
-  /* 스폰 쪽 세로벽 (132→106으로 살짝 짧게) */
-  [-203, 173].forEach(function(dx){
-    add(dx, -550, 30, 106, "wall");
-    add(dx,  444, 30, 106, "wall");
-  });
+  function addSym(dx, dy, w, h, kind){
+    addC(dx, dy, w, h, kind); addC(-dx, dy, w, h, kind);
+    addC(dx, -dy, w, h, kind); addC(-dx, -dy, w, h, kind);
+  }
+  /* 중앙 다리 출구를 감싸는 가로 성벽 */
+  addSym(350, 300, 200, 34, "wall");
+  /* 스폰 쪽 세로벽 */
+  addSym(285, 750, 32, 150, "wall");
+  /* 양옆 다리 바깥 강변의 폐허 벽 */
+  addSym(880, 300, 170, 32, "broken");
+  /* 집 앞 상자 더미 */
+  addSym(465, 560, 64, 64, "crate");
+  /* 양옆 다리 길목을 가로지르는 울타리 (양옆으로 돌아갈 틈이 있다) */
+  addSym(645, 430, 150, 26, "fence");
+  /* 바위: 스폰 길 안쪽과 가장자리 */
+  addSym(180, 560, 72, 56, "rock");
+  addSym(1010, 560, 80, 60, "rock");
+  /* 기둥: 중앙 길 위·아래, 강변, 양옆 다리 바깥 */
+  addC(0, -470, 36, 36, "pillar");
+  addC(0, 470, 36, 36, "pillar");
+  addSym(430, 200, 34, 34, "pillar");
+  addSym(990, 180, 36, 36, "pillar");
   /* 나무 (중심 좌표 → 48x48 충돌 상자, 수관 아래로 조금 더 지나갈 수 있게) */
-  [[620,-200],[-620,200],[-620,-200],[620,200],
-   [-300,-620],[300,620],[300,-620],[-300,620]].forEach(function(c){
-    add(c[0]-24, c[1]-24, 48, 48, "tree");
-  });
-  /* 기둥: 중앙 길 위·아래와 강변 (38→32로 살짝 작게) */
-  [[0,-330],[0,330],[-660,-140],[660,140],[660,-140],[-660,140]].forEach(function(c){
-    add(c[0]-16, c[1]-16, 32, 32, "pillar");
-  });
+  addSym(1020, 300, 48, 48, "tree");
+  addSym(450, 930, 48, 48, "tree");
+  addSym(760, 820, 48, 48, "tree");
   /* 집 벽: 강 쪽 벽과 중앙 쪽 벽에 문(틈)을 하나씩 낸다 */
   HOUSES.forEach(function(house, hi){
     var x0 = house.x, y0 = house.y, x1 = house.x+house.w, y1 = house.y+house.h;
@@ -2169,13 +2222,13 @@ var OBSTACLES = (function(){
     }
     function hWall(y, door){
       if (!door){ wall(x0, y, house.w, t); return; }
-      var gap = 102, gx = house.cx - gap/2; /* 문을 넓혀 드나들기 쉽게 */
+      var gap = 110, gx = house.cx - gap/2; /* 문을 넓혀 드나들기 쉽게 */
       wall(x0, y, gx-x0, t);
       wall(gx+gap, y, x1-(gx+gap), t);
     }
     function vWall(x, door){
       if (!door){ wall(x, y0+t, t, house.h-2*t); return; }
-      var gap = 94, gy = house.cy - gap/2;
+      var gap = 100, gy = house.cy - gap/2;
       wall(x, y0+t, t, gy-(y0+t));
       wall(x, gy+gap, t, (y1-t)-(gy+gap));
     }
@@ -2188,16 +2241,20 @@ var OBSTACLES = (function(){
 })();
 /* 부쉬(수풀 은신 지대): 안에 들어가면 상대에게 보이지 않고,
    공격하면 잠시 드러난다. 같은 부쉬에 상대가 함께 있으면 서로 보인다.
-   강변 매복 부쉬 4곳 + 둑 가장자리 부쉬 2곳, 전부 대칭이다.
-   (강에는 들어갈 수 없으므로 부쉬는 전부 둑 위에 있다) */
+   강변 매복 부쉬 4곳 + 둑 가장자리 부쉬 2곳 + 스폰 길 부쉬 4곳,
+   전부 대칭이다. (강에는 들어갈 수 없으므로 부쉬는 전부 둑 위에 있다) */
 var BUSH_REVEAL_TIME = 1.1; /* 공격 후 부쉬·집에서 드러나 있는 시간 */
 var BUSH_ZONES = [
-  {x:ARENA_CX-235,y:ARENA_CY-140,rx:80,ry:52},
-  {x:ARENA_CX+235,y:ARENA_CY+140,rx:80,ry:52},
-  {x:ARENA_CX+235,y:ARENA_CY-140,rx:80,ry:52},
-  {x:ARENA_CX-235,y:ARENA_CY+140,rx:80,ry:52},
-  {x:ARENA_CX-560,y:ARENA_CY-150,rx:72,ry:52},
-  {x:ARENA_CX+560,y:ARENA_CY+150,rx:72,ry:52}
+  {x:ARENA_CX-300,y:ARENA_CY-215,rx:88,ry:56},
+  {x:ARENA_CX+300,y:ARENA_CY+215,rx:88,ry:56},
+  {x:ARENA_CX+300,y:ARENA_CY-215,rx:88,ry:56},
+  {x:ARENA_CX-300,y:ARENA_CY+215,rx:88,ry:56},
+  {x:ARENA_CX-840,y:ARENA_CY-225,rx:84,ry:56},
+  {x:ARENA_CX+840,y:ARENA_CY+225,rx:84,ry:56},
+  {x:ARENA_CX-430,y:ARENA_CY-800,rx:88,ry:56},
+  {x:ARENA_CX+430,y:ARENA_CY+800,rx:88,ry:56},
+  {x:ARENA_CX+430,y:ARENA_CY-800,rx:88,ry:56},
+  {x:ARENA_CX-430,y:ARENA_CY+800,rx:88,ry:56}
 ];
 var TORCHES = []; /* 횃불 장식 제거 (가시성·렉) */
 /* 이동 충돌 대상: 엄폐물 (원 경계는 collideWalls가 따로 막는다) */
@@ -2342,7 +2399,7 @@ function makePlayer(i){
            igniteT:0, igniteTickT:0, igniteBy:-1,
            skillCd:0, skillBufT:0, spellBufT:0, poisonT:0, poisonTickT:0, poisonBy:-1, attackCount:0, lastHurtAt:-99, regen:false, skillPrev:false, aimHoldPrev:false, aimHoldT:0, aimHoldAngle:SPAWN_ANGLES[i],
            divineShield:0, divineShieldT:0, divineShieldCdT:0, divineSpeedT:0, bloodT:0, leechAcc:0, charging:false, chargeT:0, chargeAngle:0, chargeAuto:false, atkSlowT:0,
-           axeStage:0, axeWindowT:0, beastT:TAIKAN_BEAST_CD, wolfAggroT:0,
+           axeStage:0, axeWindowT:0, beastT:0, wolfAggroT:0, wolfForm:false,
            zenonShield:(c.id === "zenon" ? ZENON_SHIELD_MAX : 0),
            swordT:0, guardT:0, shieldRegenT:0, zenonSwordMaxHp:0,
            breathFiring:false, breathGauge:1, breathAngle:SPAWN_ANGLES[i],
@@ -2358,7 +2415,7 @@ function makePlayer(i){
            stunT:0, slowT:0, stunStrikeT:0, lastImmuneAt:-99,
            dashT:0, dashVx:0, dashVy:0, bugT:BUG_INTERVAL,
            flurryT:0, flurryTickT:0, flurryHitDone:false, uppercutT:0, uppercutReady:false,
-           launchT:0, batT:0, crownT:0,
+           launchT:0, batT:0, crownT:0, monsterBuff:0,
            bubbleCount:0, bubbleT:0, riverWas:false,
            wavePushT:0, wavePushVx:0, wavePushVy:0, wavePushBy:-1, waveWallDmg:0,
            staffCharges:STAFF_FLURRY_MAX, staffChargeT:0,
@@ -2386,7 +2443,7 @@ function resetSkillState(p){
   p.attackCount = 0; p.lastHurtAt = -99; p.regen = false;
   p.divineShield = 0; p.divineShieldT = 0; p.divineShieldCdT = 0; p.divineSpeedT = 0;
   p.bloodT = 0; p.leechAcc = 0; /* 피의 진노도 죽으면 풀린다 */
-  p.axeStage = 0; p.axeWindowT = 0; p.beastT = 1.2; p.wolfAggroT = 0; /* 회전 베기 / 돌진 참격·맹수 초기화 */
+  p.axeStage = 0; p.axeWindowT = 0; p.beastT = 0; p.wolfAggroT = 0; p.wolfForm = false; /* 회전 베기·늑대 변신 초기화 */
   p.zenonShield = p.char === "zenon" ? ZENON_SHIELD_MAX : 0;
   p.swordT = 0; p.guardT = 0; p.shieldRegenT = 0; p.zenonSwordMaxHp = 0; /* 제논은 보호막 가득히 리스폰 */
   p.breathFiring = false; p.breathGauge = 1; p.breathAngle = p.angle;
@@ -2432,7 +2489,7 @@ function spawnPosFor(i){
   /* 구역이 좁아진 뒤에는 구역 안쪽 가장자리에서 리스폰해
      구역 밖에서 태어나 바로 피해를 입지 않게 한다 */
   var dir = i === 0 ? 1 : -1;
-  var d = Math.min(540, Math.max(120, (sim.zoneR || ARENA_R) - 85));
+  var d = Math.min(810, Math.max(140, (sim.zoneR || ARENA_R) - 100));
   return { x:ARENA_CX, y:ARENA_CY + dir*d };
 }
 function makeTowers(){
@@ -3000,8 +3057,8 @@ function damageTower(attackerIdx, dmg, hx, hy, opts){
   var tower = sim.towers[1-attackerIdx];
   if (!tower || tower.hp <= 0) return 0;
   var attacker = sim.players[attackerIdx];
-  if (!opts.knight && attacker && (attacker.crownT || 0) > 0)
-    dmg = Math.round(dmg * CROWN_ATK_MULT); /* 왕관 보물 공격력 증가 */
+  if (!opts.knight && attacker)
+    dmg = Math.round(dmg * atkMultFor(attacker)); /* 왕관+몬스터 버프 공격력 */
   var backdoor = false;
   if (!opts.knight && !towerPushSupported(attackerIdx, tower)){
     dmg = Math.max(1, Math.round(dmg * TOWER_BACKDOOR_MULT));
@@ -3045,6 +3102,24 @@ function popCloneInRadius(attackerIdx, x, y, r){
       r + playerRadius(sim.players[clone.owner]))
     return popClone(clone, attackerIdx, clone.x, clone.y);
   return false;
+}
+/* 타이론 패시브 푸른 갈퀴: 체력이 10% 이하로 떨어지는 순간 푸른
+   늑대 수인으로 변신한다. 그 판 동안 유지되며 액티브 스킬이
+   봉인되고, 시전 중이던 스킬·도끼 2타 대기도 함께 취소된다 */
+function wolfForm(p){ return !!(p && p.char === "taikan" && p.wolfForm); }
+function maybeTriggerWolfForm(i){
+  var p = sim.players[i];
+  if (!p || p.char !== "taikan" || !p.alive || p.hp <= 0 || p.wolfForm ||
+      sim.phase !== "playing") return false;
+  if (p.hp > maxHpForPlayer(p) * TAIKAN_CLAW_HP_FRAC) return false;
+  p.wolfForm = true;
+  p.axeStage = 0; p.axeWindowT = 0;
+  if (p.castT > 0 && !p.castFired){
+    p.castT = 0; p.castKind = ""; p.castFired = false; p.skillLockT = 0;
+  }
+  p.skillBufT = 0; p.skill2BufT = 0;
+  pushEvent({t:"wolfForm", x:p.x, y:p.y, who:i});
+  return true;
 }
 /* 아타칸 패시브 공허의 환술: 체력이 절반 이하로 처음 떨어지면
    잠시 은신하고, 있던 자리에 본체와 똑같이 보이는 분신을 남긴다 */
@@ -3110,8 +3185,8 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
   var grassTick = !!(opts && opts.grassTick);
   var dotTick = poisonTick || burnTick || igniteTick || grassTick;
   if (!dotTick && !(opts && opts.source) && attacker &&
-      attackerIdx !== targetIdx && (attacker.crownT || 0) > 0)
-    dmg = Math.round(dmg * CROWN_ATK_MULT); /* 왕관 보물 공격력 증가 */
+      attackerIdx !== targetIdx)
+    dmg = Math.round(dmg * atkMultFor(attacker)); /* 왕관+몬스터 버프 공격력 */
   /* 태초의 검: 본인이 직접 입히는 피해(기본 공격·액티브)만 +12%씩 쌓인다.
      기사·타워·소환수 피해(opts.source)와 지속 피해 틱은 늘지 않는다 */
   /* 점프 중에는 직접 공격에 맞지 않는다 (독 지속 피해는 계속 들어간다) */
@@ -3227,12 +3302,6 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     attacker.leechAcc = (attacker.leechAcc || 0) + hpDmg;
   target.flash = dotTick || hpDmg <= 0 ? 0.07 : 0.13; /* 짧고 강한 피격 섬광 */
   target.lastHurtAt = sim.time; target.regen = false;
-  /* 타이론 늑대 어그로: 상대 캐릭터 본인에게 직접 맞으면 늑대는
-     다른 적을 제쳐 두고 그 캐릭터만 노린다 */
-  if (target.char === "taikan" && attackerIdx !== targetIdx &&
-      !dotTick && !(opts && opts.source) &&
-      !(opts && opts.kind === "beastBite") && hpDmg > 0)
-    target.wolfAggroT = TAIKAN_WOLF_AGGRO_TIME;
   var hitFromX = (opts && opts.fromX !== undefined) ? opts.fromX : attacker.x;
   var hitFromY = (opts && opts.fromY !== undefined) ? opts.fromY : attacker.y;
   if (!dotTick && hpDmg > 0){
@@ -3315,6 +3384,8 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
     if (zenonShieldBroken) maybeTriggerZenonTransform(targetIdx);
     /* 아타칸 패시브: 절반 이하로 처음 떨어지는 순간 은신+분신 */
     maybeTriggerVoidClone(targetIdx);
+    /* 타이론 패시브: 체력 10% 이하가 되는 순간 늑대 수인 변신 */
+    maybeTriggerWolfForm(targetIdx);
     /* 대신 받은 몫은 곤충 체력에서 깎인다. 이걸로 곤충이 죽으면 폭발·회복도
        그대로 발동하고, 폭발로 판이 끝날 수도 있다. */
     if (shieldBug && shieldAmt > 0){
@@ -3562,9 +3633,8 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
      반환값: 피해가 적용됐는지 */
   if (!minion || minion.hp <= 0 || sim.phase !== "playing") return false;
   var byPlayer = !isUnitDamage(opts) && attackerIdx !== minion.owner;
-  if (byPlayer && sim.players[attackerIdx] &&
-      (sim.players[attackerIdx].crownT || 0) > 0)
-    dmg = Math.round(dmg * CROWN_ATK_MULT); /* 왕관 보물 공격력 증가 */
+  if (byPlayer && sim.players[attackerIdx])
+    dmg = Math.round(dmg * atkMultFor(sim.players[attackerIdx])); /* 왕관+몬스터 버프 */
   if (minion.kind === "monster" && byPlayer)
     minion.aggroBy = attackerIdx; /* 맞은 몬스터는 때린 쪽을 쫓는다 */
   var hpBefore = minion.hp;
@@ -3595,6 +3665,24 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
     if (minion.kind === "monster" && sim.monsterHomes &&
         sim.monsterHomes[minion.homeIdx])
       sim.monsterHomes[minion.homeIdx].t = MONSTER_RESPAWN;
+    if (minion.kind === "monster" &&
+        (attackerIdx === 0 || attackerIdx === 1)){
+      /* 미니 기사 처치 보상: 막타를 친 쪽(소환수·기사의 주인 포함)이
+         그 판 동안 능력치 한 단계를 쌓고, 늘어난 만큼 회복한다.
+         최대 단계에서는 체력만 회복한다 */
+      var buffP = sim.players[attackerIdx];
+      if (buffP && buffP.alive){
+        var capped = monsterBuffStacks(buffP) >= MONSTER_BUFF_MAX_STACKS;
+        if (!capped) buffP.monsterBuff = monsterBuffStacks(buffP) + 1;
+        var buffHeal = Math.min(capped ? MONSTER_BUFF_CAP_HEAL
+                                       : MONSTER_BUFF_HP,
+                                maxHpForPlayer(buffP) - buffP.hp);
+        if (buffHeal > 0) buffP.hp += buffHeal;
+        pushEvent({t:"monsterBuff", x:buffP.x, y:buffP.y, who:attackerIdx,
+                   stacks:monsterBuffStacks(buffP), capped:capped ? 1 : 0,
+                   amt:Math.round(buffHeal)});
+      }
+    }
     if (minion.kind === "bug"){
       /* 군체 곤충이 죽으면 밀러 체력이 조금 회복된다 (최대 체력까지만) */
       var bugOwner = sim.players[minion.owner];
@@ -4099,61 +4187,25 @@ function axeDash(i){
                      "axeDash", true, AXE_DASH_LINE_HALF_W,
                      { knockScale:1.15 });
 }
-/* 타이론 패시브 푸른 늑대: 준비되면 범위 안 가장 가까운 적
-   (상대 캐릭터·기사·소환수 중 가장 가까운 쪽)을 물어뜯는다.
-   단, 상대 캐릭터에게 맞은 직후(어그로)에는 무조건 그 캐릭터만
-   노린다. 닿을 수 없으면 다른 적을 물지 않고 기다린다. */
-function beastBite(i){
-  var p = sim.players[i], foe = sim.players[1-i];
-  var best = null, bestD = TAIKAN_BEAST_RANGE, bestIsPlayer = false;
-  var bestIsClone = false, bestIsTower = false;
-  var wolfAggro = (p.wolfAggroT || 0) > 0;
-  if (foe.alive && foe.airT <= 0){
-    var fd = len(foe.x-p.x, foe.y-p.y);
-    if (fd <= bestD && hasLOS(p.x, p.y, foe.x, foe.y)){
-      best = foe; bestD = fd; bestIsPlayer = true;
+/* 늑대 수인 기본 공격 할퀴기: 빠르게 긁어 입힌 실제 피해의
+   50%를 흡혈한다 (상대·소환수 모두, 보호막에 막힌 몫은 제외) */
+function clawAttack(i){
+  var p = sim.players[i];
+  p.leechAcc = 0;
+  var res = meleeAttack(i, TAIKAN_CLAW_RANGE, 0, TAIKAN_CLAW_DAMAGE,
+                        "claw", false, TAIKAN_CLAW_LINE_HALF_W,
+                        { knockScale:0.55, leech:true });
+  if (p.alive && sim.phase === "playing" && p.leechAcc > 0){
+    var heal = Math.min(Math.round(p.leechAcc * TAIKAN_CLAW_LEECH_FRAC),
+                        maxHpForPlayer(p) - p.hp);
+    if (heal > 0){
+      p.hp += heal;
+      pushEvent({t:"heal", x:p.x, y:p.y, who:i,
+                 amt:Math.round(heal), kind:"clawLeech"});
     }
   }
-  if (wolfAggro && !bestIsPlayer) return false; /* 어그로 대상이 닿을 때까지 대기 */
-  var mins = wolfAggro ? [] : foeMinionsOf(i);
-  for (var mi=0; mi<mins.length; mi++){
-    var md = len(mins[mi].x-p.x, mins[mi].y-p.y);
-    if (md < bestD && hasLOS(p.x, p.y, mins[mi].x, mins[mi].y)){
-      best = mins[mi]; bestD = md; bestIsPlayer = false;
-      bestIsClone = false; bestIsTower = false;
-    }
-  }
-  /* 늑대는 분신도 진짜로 보고 물어뜯고, 적이 없으면 타워도 문다 */
-  var foeCloneB = wolfAggro ? null : cloneOf(1-i);
-  if (foeCloneB){
-    var cld = len(foeCloneB.x-p.x, foeCloneB.y-p.y);
-    if (cld < bestD && hasLOS(p.x, p.y, foeCloneB.x, foeCloneB.y)){
-      best = foeCloneB; bestD = cld;
-      bestIsPlayer = false; bestIsClone = true; bestIsTower = false;
-    }
-  }
-  var foeTowerB = sim.towers && sim.towers[1-i];
-  if (!best && foeTowerB && foeTowerB.hp > 0){
-    var twd = len(foeTowerB.x-p.x, foeTowerB.y-p.y) - TOWER_R;
-    if (twd <= TAIKAN_BEAST_RANGE && hasLOS(p.x, p.y, foeTowerB.x, foeTowerB.y)){
-      best = foeTowerB; bestD = twd; bestIsTower = true;
-    }
-  }
-  if (!best) return false;
-  p.beastT = TAIKAN_BEAST_CD;
-  var ang = Math.atan2(best.y-p.y, best.x-p.x);
-  pushEvent({t:"beastBite", x:best.x, y:best.y, who:i, angle:ang,
-             px:p.x, py:p.y});
-  if (bestIsPlayer)
-    damagePlayer(1-i, i, TAIKAN_BEAST_DAMAGE, best.x, best.y,
-                 {kind:"beastBite", knock:0.5});
-  else if (bestIsClone)
-    popClone(best, i, best.x, best.y);
-  else if (bestIsTower)
-    damageTower(i, TAIKAN_BEAST_DAMAGE, best.x, best.y, {kind:"beastBite"});
-  else
-    damageMinion(best, i, TAIKAN_BEAST_DAMAGE, best.x, best.y, false);
-  return true;
+  p.leechAcc = 0;
+  return res;
 }
 /* 아타칸 기본 공격 공허의 숨결: 누르고 있는 동안 작은 공허탄이
    계속 나간다. 원거리라 기사·분신·적 타워에 막힌다. */
@@ -4715,6 +4767,8 @@ function skillMotionBusy(p){
          (p.batT || 0) > 0; /* 박쥐인 동안에는 다른 스킬이 나가지 않는다 */
 }
 function tryUseSkill(i, aimAngle, skillDist, autoAim){
+  /* 늑대 수인 변신 중에는 액티브 스킬이 봉인된다 */
+  if (wolfForm(sim.players[i])) return false;
   /* 봉 난타는 시전이 아니라 홀드 입력으로 처리한다 (stepStaffFlurryHold) */
   if (sim.players[i].active === "staffFlurry") return false;
   /* 액티브는 바로 터지지 않고 짧은 준비 동작을 거친다. 자동 조준이면
@@ -4801,6 +4855,7 @@ function autoSkill2Aim(i, fallbackAngle){
 }
 function tryUseSkill2(i, aimAngle, skillDist, autoAim){
   var p = sim.players[i];
+  if (wolfForm(p)) return false; /* 늑대 수인 변신 중 스킬 봉인 */
   if (!p.active2 || !p.alive ||
       (p.active2 === "holyMove" ? (p.skill2Charges || 0) <= 0
                                 : (p.skill2Cd || 0) > 0) ||
@@ -5474,7 +5529,7 @@ function caterpillarsOf(owner){
 function spawnWave(owner){
   if (caterpillarsOf(owner).length > WAVE_CAP_PER_SIDE - 6) return;
   var dir = owner === 0 ? -1 : 1;
-  var gateY = owner === 0 ? H-430 : 430; /* 타워 앞쪽에서 출발한다 (타워 뒤는 리스폰 공간만 남겼다) */
+  var gateY = ARENA_CY + (owner === 0 ? 765 : -765); /* 타워 앞쪽에서 출발한다 */
   var scale = 1 + Math.min(0.6, (sim.waveCount || 0) * 0.03);
   var waveId = ++sim.waveSeq;
   /* 기사마다 씨앗이 달라 걸음·무기·공격 타이밍이 제각각이다 */
@@ -5643,7 +5698,7 @@ function stepCaterpillars(dt){
     /* 웨이브는 아군 타워 앞쪽에서 출발하므로 타워를 돌아갈 일이 없다 */
     var prevAX = w.anchorX, prevAY = w.anchorY;
     w.anchorX = clamp(w.anchorX + vx*dt, W/2-24, W/2+24); /* 강을 건널 때 대열이 다리 밖으로 나가지 않게 */
-    w.anchorY = clamp(w.anchorY + vy*dt, 330, H-330);
+    w.anchorY = clamp(w.anchorY + vy*dt, ARENA_CY-960, ARENA_CY+960);
     /* 적 타워 앞에서는 앞줄이 타워 몸통에 닿지 않는 거리에서 멈춰
        서서 타워를 때린다 */
     var foeTower = sim.towers[1-w.owner];
@@ -6185,7 +6240,9 @@ function basicAttackPlan(p){
     case "lejin": return { kind:"spear",
       interval:LEJIN_BASIC_INTERVAL /
         ((p.bloodT || 0) > 0 ? 1 + LEJIN_BLOOD_AS : 1) };
-    case "taikan": return { kind:"axe", interval:TAIKAN_BASIC_INTERVAL };
+    case "taikan": return wolfForm(p)
+      ? { kind:"claw", interval:TAIKAN_CLAW_INTERVAL }
+      : { kind:"axe", interval:TAIKAN_BASIC_INTERVAL };
     case "zenon": return zenonSwordForm(p)
       ? { kind:"greatsword", interval:ZENON_SWORD_INTERVAL }
       : { kind:"shieldBash", interval:ZENON_BASH_INTERVAL };
@@ -6270,6 +6327,8 @@ function executeBasic(i){
     else shootElement(i, p.angle);
   } else if (kind === "spear"){
     spearThrust(i);
+  } else if (kind === "claw"){
+    clawAttack(i);
   } else if (kind === "axe"){
     meleeAttack(i, TAIKAN_BASIC_RANGE, 0,
                 TAIKAN_BASIC_DAMAGE, "axe", false,
@@ -6608,7 +6667,6 @@ function stepSim(dt){
         popClone(rockClone, i, rockClone.x, rockClone.y);
       if (explodeBarrelsInRadius(p.x, p.y, playerRadius(p)+14, i)) return;
     }
-    p.wolfAggroT = Math.max(0, (p.wolfAggroT || 0)-dt); /* 타이론 늑대 어그로 남은 시간 */
     /* 타이론 회전 베기 / 돌진 참격 재사용 창: 끝나면 2타 없이 쿨타임이 시작된다 */
     if (p.char === "taikan" && (p.axeStage || 0) === 1 && p.alive){
       p.axeWindowT = Math.max(0, (p.axeWindowT || 0) - dt);
@@ -6798,12 +6856,8 @@ function stepSim(dt){
         }
       }
     }
-    /* 타이론 패시브 푸른 늑대: 3초마다 근처 적을 물어뜯는다.
-       근처에 적이 없으면 준비 상태로 기다린다. */
-    if (p.char === "taikan" && p.airT <= 0 && (p.stunT || 0) <= 0){
-      p.beastT = Math.max(0, (p.beastT || 0) - dt);
-      if (p.beastT <= 0 && beastBite(i) && sim.phase !== "playing") return;
-    }
+    /* 타이론 패시브 푸른 갈퀴: 어떤 피해로든 체력 10% 이하가 되면 변신 */
+    if (p.char === "taikan") maybeTriggerWolfForm(i);
     /* 점프 중에는 착지 위치로 이동하며 공격할 수 없다 */
     if (p.airT > 0){
       p.airT -= dt;
@@ -7488,7 +7542,7 @@ function botInput(dt){
       var useful = Math.min(k.heal, myMissing);
       var deny = foe.hp < maxHpForPlayer(foe)*0.45 && kd < foeKd ? 10 : 0;
       if (useful < 10 && !deny) return;
-      if (kd > 860) return;
+      if (kd > 1150) return; /* 맵이 커져 먼 키트도 후보에 넣는다 */
       var score = useful*3.2 + deny + k.cover - kd*0.17 - (k.wait || 0)*7;
       /* 상대가 키트 곁을 지키고 있고 내가 약하면 무리해서 들어가지 않는다 */
       if (foeKd < 270 && foe.hp > me.hp + 18) score -= 46;
@@ -7510,8 +7564,27 @@ function botInput(dt){
       kitTarget = true; tx = CROWN_X; ty = CROWN_Y;
     }
   }
-  /* 몬스터가 붙어 물려고 하면 상대가 멀 때 일단 빠져나온다 */
-  if (!kitTarget && foeDist0 > 320){
+  /* 미니 기사 사냥: 상대가 멀고 체력이 넉넉하면 가까운 몬스터를
+     잡아 능력치 버프를 쌓는다. 상대가 가까워지면 사냥을 접는다 */
+  var farmMonster = null;
+  if (!kitTarget && !scrapTarget && foe.alive && foeDist0 > 640 &&
+      monsterBuffStacks(me) < MONSTER_BUFF_MAX_STACKS &&
+      me.hp > maxHpForPlayer(me)*0.5){
+    var farmBestD = 560;
+    for (var fmi=0; fmi<sim.minions.length; fmi++){
+      var fm = sim.minions[fmi];
+      if (fm.kind !== "monster" || fm.hp <= 0) continue;
+      var fmd = len(fm.x-me.x, fm.y-me.y);
+      if (fmd >= farmBestD) continue;
+      if (len(fm.x-ARENA_CX, fm.y-ARENA_CY) > botSafeR + 30) continue;
+      if (len(fm.x-foe.x, fm.y-foe.y) < 420) continue;
+      farmBestD = fmd; farmMonster = fm;
+    }
+    if (farmMonster){ tx = farmMonster.x; ty = farmMonster.y; }
+  }
+  /* 몬스터가 붙어 물려고 하면 상대가 멀 때 일단 빠져나온다
+     (사냥 중이면 물러나지 않고 계속 때린다) */
+  if (!kitTarget && !farmMonster && foeDist0 > 320){
     for (var moi2=0; moi2<sim.minions.length; moi2++){
       var mon = sim.minions[moi2];
       if (mon.kind !== "monster" || mon.hp <= 0) continue;
@@ -7524,7 +7597,7 @@ function botInput(dt){
     }
   }
   /* 타이론 봇: 던진 도끼를 주우러 가서 스킬을 재충전한다 */
-  if (me.char === "taikan" && sim.axes && !scrapTarget){
+  if (me.char === "taikan" && !wolfForm(me) && sim.axes && !scrapTarget){
     for (var axi2=0; axi2<sim.axes.length; axi2++){
       var axe2 = sim.axes[axi2];
       if (axe2.owner !== 1) continue;
@@ -7632,8 +7705,12 @@ function botInput(dt){
     radial = scrapTarget ? 1 : (dist > 112 ? 1 : (dist < 74 ? -0.45 : 0));
     strafeAmt = scrapTarget ? 0.15 : 0.62;
   } else if (me.char === "taikan"){
-    /* 도끼 사거리가 짧아 바짝 붙고, 1타 가장자리 각이면 그 거리를 유지한다 */
-    if ((me.axeStage || 0) === 1){
+    /* 도끼 사거리가 짧아 바짝 붙고, 1타 가장자리 각이면 그 거리를 유지한다.
+       늑대 수인 변신 중에는 물러나지 않고 붙어 할퀴기 흡혈로 버틴다 */
+    if (wolfForm(me)){
+      radial = dist > 96 ? 1 : (dist < 58 ? -0.25 : 0);
+      strafeAmt = 0.55;
+    } else if ((me.axeStage || 0) === 1){
       radial = dist > 210 ? 1 : (dist < 90 ? -0.4 : 0);
       strafeAmt = 0.5;
     } else {
@@ -7750,6 +7827,14 @@ function botInput(dt){
     my = uy + ux*kitWiggle;
     if (dist < 30){ mx = 0; my = 0; }
   }
+  if (farmMonster && !botWp){
+    /* 사냥 거리 유지: 근접은 붙고, 원거리는 물리지 않을 거리에서 쏜다 */
+    var farmWant = isMeleeChar(me.char) ? 95 : 360;
+    var farmRadial = dist > farmWant + 40 ? 1
+                   : (dist < farmWant - 70 ? -0.8 : 0);
+    mx = ux*farmRadial - uy*bot.strafeDir*0.35;
+    my = uy*farmRadial + ux*bot.strafeDir*0.35;
+  }
   if (botWp){ mx = ux; my = uy; } /* 다리 입구까지 곧장 간다 */
   /* 릴리 봇: 강 근처에서는 강물로 들어가 강화 이점을 노리고,
      강 안에서는 상대가 붙기 전까지 강 중앙 근처에 머문다 */
@@ -7762,7 +7847,7 @@ function botInput(dt){
     } else if (foeDist0 > 260 &&
                (me.skillCd <= 0 || (me.bubbleCount || 0) > 0 ||
                 me.hp < 70)){
-      var riverTx = clamp(foe.x, ARENA_CX-520, ARENA_CX+520);
+      var riverTx = clamp(foe.x, ARENA_CX-780, ARENA_CX+780);
       var riverDx = riverTx-me.x, riverDy = ARENA_CY-me.y;
       var riverD = len(riverDx, riverDy);
       if (riverD > 30 && riverD < 400 &&
@@ -8168,6 +8253,11 @@ function botInput(dt){
       (isMeleeChar(me.char) || hasLOS(me.x, me.y, botKnight.x, botKnight.y))){
     foeMin = botKnight; minDist = botKnightD; targetMinion = true;
   }
+  if (farmMonster && foeDist0 > 520){
+    foeMin = farmMonster;
+    minDist = len(farmMonster.x-me.x, farmMonster.y-me.y);
+    targetMinion = true;
+  }
   var aimTower = targetTower && !targetMinion;
   var aimClone = !!(bot.cloneFocus && foeCloneBot && !targetMinion);
   var aimTx = targetMinion ? foeMin.x
@@ -8443,11 +8533,11 @@ function botInput(dt){
          피해를 함께 노린다. 체력이 절반 이하이면 흡혈 회복까지 겹친다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
-    } else if (me.char === "taikan" && (me.axeStage || 0) === 1){
+    } else if (me.char === "taikan" && !wolfForm(me) && (me.axeStage || 0) === 1){
       /* 2타 돌진: 창이 끝나기 전에 상대 쪽으로 쓴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
-    } else if (me.char === "taikan" && realDist < AXE_SPIN_RADIUS + 30 &&
+    } else if (me.char === "taikan" && !wolfForm(me) && realDist < AXE_SPIN_RADIUS + 30 &&
                (realDist >= AXE_SPIN_EDGE_FROM - 25 ||
                 foe.hp <= AXE_SPIN_EDGE_DAMAGE + 2 ||
                 (foe.stunT || 0) > 0 || Math.random() < 0.5)){
@@ -8593,7 +8683,7 @@ function botInput(dt){
       var batAway = me.hp < maxHpForPlayer(me)*0.38 && realDist < 430;
       s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x) + (batAway ? Math.PI : 0);
       s2Dist = 120;
-    } else if (me.char === "taikan" && realDist >= 150 &&
+    } else if (me.char === "taikan" && !wolfForm(me) && realDist >= 150 &&
                realDist < AXE_THROW_MAX_DIST - 10 &&
                hasLOS(me.x, me.y, foe.x, foe.y)){
       /* 던질 위치를 상대 예측 위치에 맞춘다 (짧게 던져 바로 회수) */
@@ -16794,7 +16884,7 @@ function drawSkillPreview(positions){
       /* 2타 돌진: 창이 끝나기 전에 상대 쪽으로 쓴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
-    } else if (me.char === "taikan" && realDist < AXE_SPIN_RADIUS + 30 &&
+    } else if (me.char === "taikan" && !wolfForm(me) && realDist < AXE_SPIN_RADIUS + 30 &&
                (realDist >= AXE_SPIN_EDGE_FROM - 25 ||
                 foe.hp <= AXE_SPIN_EDGE_DAMAGE + 2 ||
                 (foe.stunT || 0) > 0 || Math.random() < 0.5)){
@@ -24480,8 +24570,12 @@ function drawSkillPreview(positions){
     radial = scrapTarget ? 1 : (dist > 112 ? 1 : (dist < 74 ? -0.45 : 0));
     strafeAmt = scrapTarget ? 0.15 : 0.62;
   } else if (me.char === "taikan"){
-    /* 도끼 사거리가 짧아 바짝 붙고, 1타 가장자리 각이면 그 거리를 유지한다 */
-    if ((me.axeStage || 0) === 1){
+    /* 도끼 사거리가 짧아 바짝 붙고, 1타 가장자리 각이면 그 거리를 유지한다.
+       늑대 수인 변신 중에는 물러나지 않고 붙어 할퀴기 흡혈로 버틴다 */
+    if (wolfForm(me)){
+      radial = dist > 96 ? 1 : (dist < 58 ? -0.25 : 0);
+      strafeAmt = 0.55;
+    } else if ((me.axeStage || 0) === 1){
       radial = dist > 210 ? 1 : (dist < 90 ? -0.4 : 0);
       strafeAmt = 0.5;
     } else {
@@ -25075,7 +25169,7 @@ function drawSkillPreview(positions){
       /* 2타 돌진: 창이 끝나기 전에 상대 쪽으로 쓴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
-    } else if (me.char === "taikan" && realDist < AXE_SPIN_RADIUS + 30 &&
+    } else if (me.char === "taikan" && !wolfForm(me) && realDist < AXE_SPIN_RADIUS + 30 &&
                (realDist >= AXE_SPIN_EDGE_FROM - 25 ||
                 foe.hp <= AXE_SPIN_EDGE_DAMAGE + 2 ||
                 (foe.stunT || 0) > 0 || Math.random() < 0.5)){
@@ -33273,7 +33367,7 @@ function drawSkillPreview(positions){
       /* 2타 돌진: 창이 끝나기 전에 상대 쪽으로 쓴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
-    } else if (me.char === "taikan" && realDist < AXE_SPIN_RADIUS + 30 &&
+    } else if (me.char === "taikan" && !wolfForm(me) && realDist < AXE_SPIN_RADIUS + 30 &&
                (realDist >= AXE_SPIN_EDGE_FROM - 25 ||
                 foe.hp <= AXE_SPIN_EDGE_DAMAGE + 2 ||
                 (foe.stunT || 0) > 0 || Math.random() < 0.5)){
@@ -41525,7 +41619,7 @@ function drawSkillPreview(positions){
       /* 2타 돌진: 창이 끝나기 전에 상대 쪽으로 쓴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
-    } else if (me.char === "taikan" && realDist < AXE_SPIN_RADIUS + 30 &&
+    } else if (me.char === "taikan" && !wolfForm(me) && realDist < AXE_SPIN_RADIUS + 30 &&
                (realDist >= AXE_SPIN_EDGE_FROM - 25 ||
                 foe.hp <= AXE_SPIN_EDGE_DAMAGE + 2 ||
                 (foe.stunT || 0) > 0 || Math.random() < 0.5)){
@@ -49723,7 +49817,7 @@ function drawSkillPreview(positions){
       /* 2타 돌진: 창이 끝나기 전에 상대 쪽으로 쓴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
-    } else if (me.char === "taikan" && realDist < AXE_SPIN_RADIUS + 30 &&
+    } else if (me.char === "taikan" && !wolfForm(me) && realDist < AXE_SPIN_RADIUS + 30 &&
                (realDist >= AXE_SPIN_EDGE_FROM - 25 ||
                 foe.hp <= AXE_SPIN_EDGE_DAMAGE + 2 ||
                 (foe.stunT || 0) > 0 || Math.random() < 0.5)){
@@ -57409,8 +57503,12 @@ function drawSkillPreview(positions){
     radial = scrapTarget ? 1 : (dist > 112 ? 1 : (dist < 74 ? -0.45 : 0));
     strafeAmt = scrapTarget ? 0.15 : 0.62;
   } else if (me.char === "taikan"){
-    /* 도끼 사거리가 짧아 바짝 붙고, 1타 가장자리 각이면 그 거리를 유지한다 */
-    if ((me.axeStage || 0) === 1){
+    /* 도끼 사거리가 짧아 바짝 붙고, 1타 가장자리 각이면 그 거리를 유지한다.
+       늑대 수인 변신 중에는 물러나지 않고 붙어 할퀴기 흡혈로 버틴다 */
+    if (wolfForm(me)){
+      radial = dist > 96 ? 1 : (dist < 58 ? -0.25 : 0);
+      strafeAmt = 0.55;
+    } else if ((me.axeStage || 0) === 1){
       radial = dist > 210 ? 1 : (dist < 90 ? -0.4 : 0);
       strafeAmt = 0.5;
     } else {
@@ -58004,7 +58102,7 @@ function drawSkillPreview(positions){
       /* 2타 돌진: 창이 끝나기 전에 상대 쪽으로 쓴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
-    } else if (me.char === "taikan" && realDist < AXE_SPIN_RADIUS + 30 &&
+    } else if (me.char === "taikan" && !wolfForm(me) && realDist < AXE_SPIN_RADIUS + 30 &&
                (realDist >= AXE_SPIN_EDGE_FROM - 25 ||
                 foe.hp <= AXE_SPIN_EDGE_DAMAGE + 2 ||
                 (foe.stunT || 0) > 0 || Math.random() < 0.5)){
@@ -66202,7 +66300,7 @@ function drawSkillPreview(positions){
       /* 2타 돌진: 창이 끝나기 전에 상대 쪽으로 쓴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
-    } else if (me.char === "taikan" && realDist < AXE_SPIN_RADIUS + 30 &&
+    } else if (me.char === "taikan" && !wolfForm(me) && realDist < AXE_SPIN_RADIUS + 30 &&
                (realDist >= AXE_SPIN_EDGE_FROM - 25 ||
                 foe.hp <= AXE_SPIN_EDGE_DAMAGE + 2 ||
                 (foe.stunT || 0) > 0 || Math.random() < 0.5)){
@@ -66917,6 +67015,14 @@ function playEventSound(ev){
     tone(196, 147, 0.3, "sawtooth", 0.028, 0, 700);
     return;
   }
+  if (ev.t === "monsterBuff"){
+    var buffMine = ev.who === myIndex;
+    tone(523, 523, 0.14, "triangle", buffMine ? 0.06 : 0.04);
+    tone(784, 784, 0.16, "triangle", buffMine ? 0.06 : 0.04, 0.09);
+    tone(1046, 1318, 0.3, "triangle", buffMine ? 0.065 : 0.045, 0.18);
+    if (navigator.vibrate && buffMine) navigator.vibrate(40);
+    return;
+  }
   if (ev.t === "shot"){
     if (ev.kind === "oneShot"){
       /* 즉시 사격: 평타보다 훨씬 크고 묵직한 총성 + 긴 울림 */
@@ -67317,10 +67423,12 @@ function playEventSound(ev){
     var pickPitch = 640 + (ev.count || 0)*55; /* 쌓일수록 음이 높아진다 */
     tone(pickPitch, pickPitch*1.55, 0.12, "triangle", 0.04);
     tone(pickPitch*1.55, pickPitch*2.05, 0.1, "sine", 0.03, 0.05);
-  } else if (ev.t === "beastBite"){
-    noiseBurst(0.16, mine?0.05:0.06, 1600, 0, "bandpass", 700);
-    tone(220, 90, 0.18, "sawtooth", mine?0.04:0.05, 0, 900);
-    if (navigator.vibrate && mine) navigator.vibrate(24);
+  } else if (ev.t === "wolfForm"){
+    /* 늑대 울음처럼 치솟는 소리 + 발톱 긁는 소리 */
+    tone(392, 784, 0.42, "sawtooth", mine?0.05:0.045, 0, 1100);
+    tone(587, 1175, 0.36, "triangle", mine?0.04:0.034, 0.08);
+    noiseBurst(0.22, mine?0.05:0.06, 2400, 0.05, "bandpass", 900);
+    if (navigator.vibrate) navigator.vibrate(mine ? [60,30,80] : 70);
   } else if (ev.t === "axeRecast" && mine){
     tone(660, 990, 0.12, "triangle", 0.035);
   } else if (ev.t === "guardStance"){
@@ -68104,6 +68212,11 @@ function handleEvent(ev){
       spawnParticles(ev.x, ev.y, "#65a30d", 14, 280, 0.55, 4, "spark");
       spawnParticles(ev.x, ev.y, "#1a2e05", 8, 200, 0.5, 4.4, "dot");
       spawnRing(ev.x, ev.y, "rgba(163,230,53,.85)", 52, 0.45, 4);
+    } else if (ev.kind === "monster"){
+      spawnParticles(ev.x, ev.y, "#facc15", 24, 340, 0.7, 5, "spark");
+      spawnParticles(ev.x, ev.y, "#ffffff", 12, 240, 0.55, 4.2, "dot");
+      spawnRing(ev.x, ev.y, "rgba(250,204,21,.92)", 88, 0.55, 6);
+      spawnFloater(ev.x, ev.y - 12, "미니 기사 처치!", "#fde68a", 20);
     } else {
       spawnParticles(ev.x, ev.y, "#65a30d", 26, 360, 0.75, 5.2, "spark");
       spawnParticles(ev.x, ev.y, "#1a2e05", 16, 260, 0.7, 5.6, "dot");
@@ -68112,6 +68225,21 @@ function handleEvent(ev){
       spawnFloater(ev.x, ev.y - 12, "큰 곤충 처치!", "#bef264", 20);
     }
     if (ev.who === myIndex && navigator.vibrate) navigator.vibrate(35);
+  } else if (ev.t === "monsterBuff"){
+    var buffCol = ev.who === myIndex ? "#fde68a" : "#fca5a5";
+    spawnParticles(ev.x, ev.y, "#facc15", 22, 240, 0.7, 4.6, "glow");
+    spawnParticles(ev.x, ev.y, "#ffffff", 10, 180, 0.55, 3.8, "spark");
+    spawnRing(ev.x, ev.y, "rgba(250,204,21,.95)", 74, 0.5, 5);
+    spawnFloater(ev.x, ev.y - 52,
+                 ev.capped ? "⚔ 체력 +" + (ev.amt || 0)
+                           : "⚔ 능력치 상승!",
+                 buffCol, 23);
+    if (!ev.capped)
+      spawnFloater(ev.x, ev.y - 24,
+                   "체력+" + MONSTER_BUFF_HP + " 공격+" +
+                   Math.round(MONSTER_BUFF_ATK*100) + "% 속도+" +
+                   (MONSTER_BUFF_SPEED*100) + "%",
+                   buffCol, 16);
   } else if (ev.t === "bugExplode"){
     var exR = ev.radius || BUG_EXPLODE_RADIUS;
     spawnImpactFlash(ev.x, ev.y, "#bef264", 58, Math.random()*Math.PI, 0.85);
@@ -68397,23 +68525,18 @@ function handleEvent(ev){
     spawnFloater(ev.x, ev.y - 10, pickLabel,
                  (ev.count || 0) >= SCRAP_MEGA_NEED - 1 ? "#fca5a5" : "#4ade80",
                  (ev.count || 0) >= SCRAP_MEGA_NEED - 1 ? 22 : 19);
-  } else if (ev.t === "beastBite"){
-    /* 실제 늑대가 목표까지 달려들어 물어뜯는 모습을 만든다 */
-    var wolf = wolfFx[ev.who];
-    if (!wolf){
-      wolf = wolfFx[ev.who] = { x:ev.px, y:ev.py, angle:ev.angle,
-                                phase:Math.random()*6.28, lungeT:0,
-                                tx:ev.x, ty:ev.y, sx:ev.px, sy:ev.py };
-    }
-    wolf.sx = wolf.x; wolf.sy = wolf.y;
-    wolf.tx = ev.x; wolf.ty = ev.y;
-    wolf.lungeT = 0.46; wolf.lungeDur = 0.46;
-    spawnParticles(ev.x, ev.y, "#38bdf8", 14, 300, 0.45, 4.2, "spark",
-                   ev.angle, 1.6, {maxDist:60});
-    spawnParticles(ev.x, ev.y, "#ffffff", 8, 220, 0.4, 3.8, "spark",
-                   ev.angle, 1.8, {maxDist:52});
-    spawnRing(ev.x, ev.y, "rgba(56,189,248,.95)", 52, 0.4, 4.5);
-    if (ev.who !== myIndex) hitVignette = Math.max(hitVignette, 0.35);
+  } else if (ev.t === "wolfForm"){
+    /* 푸른 갈퀴 변신: 푸른 털·발톱 빛이 터져 나온다 */
+    spawnImpactFlash(ev.x, ev.y, "#38bdf8", 96, Math.random()*Math.PI, 1.15);
+    spawnParticles(ev.x, ev.y, "#38bdf8", 34, 440, 0.65, 4.8, "spark");
+    spawnParticles(ev.x, ev.y, "#dbeafe", 20, 320, 0.6, 4.4, "glow");
+    spawnParticles(ev.x, ev.y, "#1d4ed8", 16, 260, 0.7, 5, "dot");
+    spawnRing(ev.x, ev.y, "rgba(56,189,248,.98)", 108, 0.58, 7);
+    spawnRing(ev.x, ev.y, "rgba(219,234,254,.92)", 70, 0.48, 5);
+    spawnFloater(ev.x, ev.y - 54, "🐺 푸른 갈퀴!", "#7dd3fc", 26);
+    spawnFloater(ev.x, ev.y - 28, "스킬 봉인 · 할퀴기 흡혈 50%", "#bae6fd", 16);
+    shake = Math.max(shake, ev.who === myIndex ? 7 : 10);
+    if (ev.who !== myIndex) hitVignette = Math.max(hitVignette, 0.45);
   } else if (ev.t === "axeRecast"){
     if (ev.who === myIndex)
       spawnRing(ev.x, ev.y, "rgba(56,189,248,.9)", 64, 0.45, 4.5);
@@ -68693,10 +68816,10 @@ function snapshotData(){
               (SPELL_IDX[p.spell] || 0),
               Math.round((p.igniteT || 0)*100)/100,
               Math.round((p.stunStrikeT || 0)*100)/100,
-              0, 0, 0, 0, 0, /* 옛 코인·장비 자리 (제거됨) */
+              monsterBuffStacks(p), 0, 0, 0, 0, /* 몬스터 버프 단계 + 옛 자리 */
               Math.round((p.bloodT || 0)*100)/100,
               p.axeStage|0, Math.round((p.axeWindowT || 0)*100)/100,
-              Math.round((p.beastT || 0)*100)/100,
+              p.wolfForm ? 1 : 0, /* 늑대 수인 변신 여부 (옛 맹수 타이머 자리) */
               Math.round((p.zenonShield || 0)*10)/10,
               Math.round((p.swordT || 0)*100)/100,
               Math.round((p.guardT || 0)*100)/100,
@@ -68886,7 +69009,7 @@ function applySnapshot(snap){
     p.stunStrikeT = a[68] || 0; /* 미니 강타 쿨타임 동기화 */
     p.bloodT = a[74] || 0; /* 레진 피의 진노 남은 시간 (옛 스냅샷이면 0) */
     p.axeStage = a[75] | 0; p.axeWindowT = a[76] || 0;
-    p.beastT = a[77] || 0;
+    p.wolfForm = !!a[77]; p.beastT = 0; /* 늑대 수인 변신 동기화 */
     p.zenonShield = a[78] || 0; p.swordT = a[79] || 0;
     p.guardT = a[80] || 0;
     p.breathGauge = a[81] === undefined ? 1 : a[81];
@@ -68912,6 +69035,7 @@ function applySnapshot(snap){
     p.staffCharges = a[110] === undefined ? STAFF_FLURRY_MAX : a[110]|0;
     p.staffChargeT = a[111] || 0; p.staffFlurryLeft = a[112] | 0;
     p.wavePushT = a[113] || 0; p.riverWas = !!a[114];
+    p.monsterBuff = a[69] | 0; /* 몬스터 버프 단계 동기화 */
     p.burnT = a[44] || 0; p.rootT = a[45] || 0; p.castDist = a[46] || 0;
     p.divineShield = a[29] || 0;
     p.airT = a[17] || 0; p.airDur = a[18] || 0;
@@ -71018,7 +71142,8 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.strokeStyle = "rgba(125,211,252,.8)"; g.lineWidth = 2; g.lineJoin = "round";
     g.beginPath(); g.moveTo(-38,-20); g.lineTo(-28,-3); g.lineTo(-39,3);
     g.lineTo(-28,11); g.lineTo(-36,21); g.stroke();
-    /* 도끼 (오른쪽): 나무 자루 + 넓은 날, 맹수 준비 시 푸르게 빛난다 */
+    /* 도끼 (오른쪽): 나무 자루 + 넓은 날. 변신 중에는 그리지 않는다 */
+    if (!beastReady){
     g.save(); g.translate(4,20); g.rotate(0.32);
     if (beastReady){
       g.fillStyle = "rgba(56,189,248,"+(0.22+0.16*beastPulse)+")";
@@ -71051,10 +71176,16 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.fillStyle = "#7dd3fc";
     g.beginPath(); g.arc(31,0,2.2,0,Math.PI*2); g.fill();
     g.restore();
-    /* 몸통: 푸른 외투 */
+    }
+    /* 몸통: 푸른 외투 (변신 중에는 푸른 털) */
     var taikanGrad = g.createRadialGradient(7,-8,4,0,0,PLAYER_R);
-    taikanGrad.addColorStop(0,"#3b82f6"); taikanGrad.addColorStop(0.55,"#1d4ed8");
-    taikanGrad.addColorStop(1,"#0a1e42");
+    if (beastReady){
+      taikanGrad.addColorStop(0,"#5b84ad"); taikanGrad.addColorStop(0.55,"#2c4f78");
+      taikanGrad.addColorStop(1,"#0d2036");
+    } else {
+      taikanGrad.addColorStop(0,"#3b82f6"); taikanGrad.addColorStop(0.55,"#1d4ed8");
+      taikanGrad.addColorStop(1,"#0a1e42");
+    }
     g.fillStyle = taikanGrad;
     g.beginPath(); g.arc(0,0,PLAYER_R,0,Math.PI*2); g.fill();
     g.strokeStyle = teamColor; g.lineWidth = 4.5;
@@ -71100,6 +71231,33 @@ function drawCharacterShape(g, c, angle, teamColor, empoweredReady, altState){
     g.fillStyle = "#ffffff";
     g.beginPath(); g.moveTo(14,-3); g.lineTo(18,-1.6); g.lineTo(14,-0.6); g.closePath(); g.fill();
     g.beginPath(); g.moveTo(14,3); g.lineTo(18,1.6); g.lineTo(14,0.6); g.closePath(); g.fill();
+    if (beastReady){
+      /* 늑대 수인: 주둥이·코·귀·빛나는 눈 */
+      [-1,1].forEach(function(side){
+        g.fillStyle = "#1e3a5f";
+        g.beginPath();
+        g.moveTo(-4,side*10); g.lineTo(-16,side*26); g.lineTo(-17,side*8);
+        g.closePath(); g.fill();
+        g.strokeStyle = "rgba(3,6,14,.9)"; g.lineWidth = 2; g.stroke();
+        g.fillStyle = "#7dd3fc";
+        g.beginPath();
+        g.moveTo(-7,side*11); g.lineTo(-13,side*20); g.lineTo(-14,side*10);
+        g.closePath(); g.fill();
+      });
+      g.fillStyle = "#94a3b8";
+      g.beginPath(); g.ellipse(15,0,10,7,0,0,Math.PI*2); g.fill();
+      g.strokeStyle = "rgba(3,6,14,.85)"; g.lineWidth = 2; g.stroke();
+      g.fillStyle = "#0f172a";
+      g.beginPath(); g.ellipse(23,0,3.6,4.4,0,0,Math.PI*2); g.fill();
+      g.fillStyle = "#ffffff";
+      g.beginPath(); g.moveTo(17,-4.5); g.lineTo(21,-2.4); g.lineTo(17,-1.4);
+      g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(17,4.5); g.lineTo(21,2.4); g.lineTo(17,1.4);
+      g.closePath(); g.fill();
+      g.fillStyle = "#38bdf8";
+      g.beginPath(); g.arc(10,-6.5,2.6,0,Math.PI*2); g.fill();
+      g.beginPath(); g.arc(10,6.5,2.6,0,Math.PI*2); g.fill();
+    }
   } else if (c.shape === "zenon"){
     /* 철의 기사 제논: altState면 대검 형태, 아니면 거대한 방패 형태 */
     var swordForm = !!altState;
@@ -71616,6 +71774,21 @@ function drawCharacterBackSilhouette(g, c, altState){
       g.beginPath(); g.moveTo(-10,side*10); g.lineTo(-36,side*30); g.stroke();
     });
   }
+  else if (c.shape === "taikan" && altState){
+    /* 늑대 수인: 흔들리는 꼬리 + 쫑긋한 귀 + 갈기 */
+    var tailWag2 = Math.sin(nowMs()/170)*8;
+    g.strokeStyle = "#16304f"; g.lineWidth = 13; g.lineCap = "round";
+    g.beginPath(); g.moveTo(-18,0);
+    g.quadraticCurveTo(-42, tailWag2*0.5, -56, tailWag2); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(-40, tailWag2*0.42);
+    g.quadraticCurveTo(-50, tailWag2*0.8, -56, tailWag2); g.stroke();
+    [-1,1].forEach(function(side){
+      poly([[-2,side*13],[-16,side*38],[-20,side*12]], "#1e3a5f");
+      poly([[-6,side*16],[-14,side*31],[-16,side*15]], "#7dd3fc");
+      poly([[6,side*16],[-14,side*30],[-4,side*10]], "#2c4f78");
+    });
+  }
   else if (c.shape === "taikan"){
     poly([[-6,-18],[-48,-34],[-36,-10],[-54,0],[-36,10],[-48,34],[-6,18]], "#0a2a6b");
     g.strokeStyle = "#38bdf8"; g.lineWidth = 2.6;
@@ -71889,6 +72062,24 @@ function drawCharacterWeaponOverlay(g, c, empoweredReady, altState){
     g.beginPath(); g.moveTo(68,0); g.lineTo(88,0); g.stroke();
     poly([[58,0],[44,-13],[50,0],[44,13]], "#7f1d1d", 2.8);
     g.restore();
+  } else if (c.shape === "taikan" && empoweredReady){
+    /* 늑대 수인 발톱: 양쪽 앞발에서 푸른 발톱이 뻗는다 */
+    [-1,1].forEach(function(side){
+      g.strokeStyle = "#16304f"; g.lineWidth = 13; g.lineCap = "round";
+      g.beginPath(); g.moveTo(2,side*18);
+      g.quadraticCurveTo(30,side*30,50,side*24); g.stroke();
+      g.strokeStyle = "#2c4f78"; g.lineWidth = 8;
+      g.beginPath(); g.moveTo(4,side*18);
+      g.quadraticCurveTo(30,side*29,48,side*24); g.stroke();
+      for (var ci=0; ci<3; ci++){
+        var cy = side*(24 + (ci-1)*9);
+        poly([[48,cy-4.5],[86 - Math.abs(ci-1)*10,cy + side*2],[48,cy+4.5]],
+             "#e0f2fe", 2.6);
+        g.strokeStyle = "#38bdf8"; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(54,cy);
+        g.lineTo(78 - Math.abs(ci-1)*10,cy + side*1.6); g.stroke();
+      }
+    });
   } else if (c.shape === "taikan"){
     g.save(); g.translate(10,24); g.rotate(0.16);
     g.strokeStyle = "rgba(2,6,16,.32)"; g.lineWidth = 11;
@@ -72862,223 +73053,10 @@ function drawCharacterPortrait(canvasEl, c){
 
 /* ---------------- 렌더링 ---------------- */
 
-/* 타이론 푸른 늑대: 실제 늑대가 옆을 따라다니며, 패시브가 터지면
-   목표까지 달려들어 물어뜯고 돌아온다. 판정은 beastBite가 맡고
-   이 함수는 각 화면에서 부드럽게 따라가는 표시만 담당한다. */
-function drawTaikanWolf(i, pos){
-  var p = sim.players[i];
-  if (!p || p.char !== "taikan" || !p.alive || mode === "lobby") return;
-  var dt = Math.min(0.05, renderDt || 0.016);
-  var wolf = wolfFx[i];
-  var wolfAggro = (p.wolfAggroT || 0) > 0;
-  var foeP = sim.players[1-i];
-  var sideA = (wolfAggro && foeP && foeP.alive)
-    ? Math.atan2(foeP.y-pos.y, foeP.x-pos.x) : p.angle + 2.35;
-  var homeDist = wolfAggro ? 64 : 56;
-  var homeX = pos.x + Math.cos(sideA)*homeDist;
-  var homeY = pos.y + Math.sin(sideA)*homeDist;
-  if (!wolf){
-    wolf = wolfFx[i] = { x:homeX, y:homeY, angle:p.angle,
-                         phase:Math.random()*6.28, lungeT:0, lungeDur:0.46,
-                         tx:homeX, ty:homeY, sx:homeX, sy:homeY };
-  }
-  var lunging = (wolf.lungeT || 0) > 0;
-  var jawOpen = 0;
-  if (lunging){
-    wolf.lungeT = Math.max(0, wolf.lungeT - dt);
-    var lp = 1 - wolf.lungeT/(wolf.lungeDur || 0.46);
-    /* 앞부분에 목표까지 달려들고, 뒷부분에 타이론 곁으로 돌아온다 */
-    var gx, gy;
-    if (lp < 0.42){
-      var f1 = lp/0.42, e1 = 1 - Math.pow(1-f1, 2.2);
-      gx = wolf.sx + (wolf.tx-wolf.sx)*e1;
-      gy = wolf.sy + (wolf.ty-wolf.sy)*e1;
-      jawOpen = Math.sin(f1*Math.PI);
-    } else {
-      var f2 = (lp-0.42)/0.58, e2 = f2*f2*(3-2*f2);
-      gx = wolf.tx + (homeX-wolf.tx)*e2;
-      gy = wolf.ty + (homeY-wolf.ty)*e2;
-      jawOpen = Math.max(0, 1 - f2*2.4);
-    }
-    var mvx = gx-wolf.x, mvy = gy-wolf.y;
-    if (len(mvx, mvy) > 2) wolf.angle = Math.atan2(mvy, mvx);
-    wolf.x = gx; wolf.y = gy;
-    wolf.phase += dt*22;
-  } else {
-    var dx = homeX-wolf.x, dy = homeY-wolf.y, dd = len(dx, dy);
-    if (dd > 340){ wolf.x = homeX; wolf.y = homeY; dd = 0; }
-    var followSpeed = clamp(dd*4.2, 0, 430);
-    if (dd > 3){
-      wolf.x += dx/dd*followSpeed*dt;
-      wolf.y += dy/dd*followSpeed*dt;
-      wolf.angle = Math.atan2(dy, dx);
-      wolf.phase += dt*(6 + followSpeed*0.045);
-    } else {
-      /* 가만히 있으면 타이론이 보는 쪽을 보고 꼬리를 흔든다 */
-      var wantA = p.angle;
-      var turn = Math.atan2(Math.sin(wantA-wolf.angle),
-                            Math.cos(wantA-wolf.angle));
-      wolf.angle += turn*Math.min(1, dt*5);
-      wolf.phase += dt*2.2;
-    }
-    wolf.speed = followSpeed;
-  }
-  var speedNow = lunging ? 420 : (wolf.speed || 0);
-  var running = speedNow > 45;
-  var gait = running ? Math.sin(wolf.phase) : 0;
-  var bobW = running ? Math.abs(Math.cos(wolf.phase))*2.6
-                     : Math.sin(nowMs()/520 + i*2)*0.8;
-  var team = COLORS[i];
-  ctx.save();
-  ctx.translate(wolf.x, wolf.y);
-  /* 그림자 + 소속 링 */
-  ctx.fillStyle = "rgba(2,6,14,.42)";
-  ctx.beginPath(); ctx.ellipse(2, 15, 30, 8, 0, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = wolfAggro ? "#f43f5e" : team;
-  ctx.globalAlpha = wolfAggro ? 0.85 : 0.55; ctx.lineWidth = 2.6;
-  ctx.beginPath(); ctx.ellipse(0, 14, 27, 10, 0, 0, Math.PI*2); ctx.stroke();
-  ctx.globalAlpha = 1;
-  ctx.rotate(wolf.angle);
-  ctx.translate(0, -bobW*0.4);
-  ctx.lineCap = "round"; ctx.lineJoin = "round";
-  /* 꼬리: 달릴 때 뒤로 펴지고, 가만히 있으면 흔들린다 */
-  var tailWag = running ? Math.sin(wolf.phase*0.9)*3
-                        : Math.sin(nowMs()/190 + i*3)*7;
-  ctx.strokeStyle = "#1e3a5f"; ctx.lineWidth = 9;
-  ctx.beginPath();
-  ctx.moveTo(-24, 0);
-  ctx.quadraticCurveTo(-38, tailWag*0.6, -47, tailWag);
-  ctx.stroke();
-  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(-34, tailWag*0.45);
-  ctx.quadraticCurveTo(-42, tailWag*0.8, -47, tailWag);
-  ctx.stroke();
-  /* 다리: 대각선 쌍이 번갈아 움직이는 트로트 */
-  var legPairs = [[15,-11,1],[15,11,-1],[-16,-11,-1],[-16,11,1]];
-  legPairs.forEach(function(leg){
-    var swing = running ? gait*leg[2]*9 : 0;
-    var lift = running ? Math.max(0, gait*leg[2])*3.2 : 0;
-    ctx.strokeStyle = "#16304f"; ctx.lineWidth = 6.5;
-    ctx.beginPath();
-    ctx.moveTo(leg[0], leg[1]*0.72);
-    ctx.lineTo(leg[0]+swing*0.55, leg[1] + (leg[1] > 0 ? 3 : -3));
-    ctx.lineTo(leg[0]+swing, leg[1]*1.18 - lift*0.3);
-    ctx.stroke();
-    ctx.fillStyle = "#0f2438";
-    ctx.beginPath();
-    ctx.ellipse(leg[0]+swing+2.5, leg[1]*1.18 - lift*0.3,
-                5.2, 3.6, 0, 0, Math.PI*2);
-    ctx.fill();
-  });
-  /* 몸통: 푸른 털 + 등줄기 */
-  var bodyGrad = ctx.createRadialGradient(-4,-6,4,0,0,34);
-  bodyGrad.addColorStop(0, "#5b84ad");
-  bodyGrad.addColorStop(0.55, "#2c4f78");
-  bodyGrad.addColorStop(1, "#16304f");
-  ctx.fillStyle = bodyGrad;
-  ctx.beginPath(); ctx.ellipse(0, 0, 29, 16.5, 0, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = "#0d2036"; ctx.lineWidth = 2.4; ctx.stroke();
-  ctx.fillStyle = "rgba(56,189,248,.5)";
-  ctx.beginPath(); ctx.ellipse(-3, 0, 21, 6.5, 0, 0, Math.PI*2); ctx.fill();
-  /* 갈기 털 */
-  ctx.fillStyle = "#1e3a5f";
-  for (var fi=0; fi<6; fi++){
-    var fx = 16 - fi*6.5;
-    ctx.beginPath();
-    ctx.moveTo(fx, -13);
-    ctx.lineTo(fx-5, -19 - (fi%2)*2.5);
-    ctx.lineTo(fx-8, -11);
-    ctx.closePath(); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(fx, 13);
-    ctx.lineTo(fx-5, 19 + (fi%2)*2.5);
-    ctx.lineTo(fx-8, 11);
-    ctx.closePath(); ctx.fill();
-  }
-  /* 목걸이 (진영 색) */
-  ctx.strokeStyle = team; ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(19, -12); ctx.quadraticCurveTo(24, 0, 19, 12);
-  ctx.stroke();
-  /* 머리: 귀·주둥이·턱·눈 */
-  ctx.save();
-  ctx.translate(27, 0);
-  ctx.rotate(jawOpen*0.08);
-  [[-4,-10],[ -4,10]].forEach(function(ear){
-    ctx.fillStyle = "#16304f";
-    ctx.beginPath();
-    ctx.moveTo(ear[0]-5, ear[1]*0.55);
-    ctx.lineTo(ear[0]-2, ear[1]*1.55);
-    ctx.lineTo(ear[0]+6, ear[1]*0.7);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#0d2036"; ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.fillStyle = "#7dd3fc";
-    ctx.beginPath();
-    ctx.moveTo(ear[0]-1.5, ear[1]*0.75);
-    ctx.lineTo(ear[0], ear[1]*1.28);
-    ctx.lineTo(ear[0]+3.5, ear[1]*0.8);
-    ctx.closePath(); ctx.fill();
-  });
-  var headGrad = ctx.createRadialGradient(2,-4,3,4,0,20);
-  headGrad.addColorStop(0, "#6f97bd");
-  headGrad.addColorStop(0.6, "#33597f");
-  headGrad.addColorStop(1, "#1b3a5c");
-  ctx.fillStyle = headGrad;
-  ctx.beginPath(); ctx.ellipse(3, 0, 15, 12.5, 0, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = "#0d2036"; ctx.lineWidth = 2.2; ctx.stroke();
-  /* 아래턱: 물어뜯을 때 벌어진다 */
-  ctx.save();
-  ctx.translate(9, 0);
-  ctx.rotate(jawOpen*0.5);
-  ctx.fillStyle = "#24466a";
-  ctx.beginPath();
-  ctx.moveTo(0, 2); ctx.lineTo(15, 3.5); ctx.lineTo(16, 7);
-  ctx.lineTo(2, 8); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  for (var ti2=0; ti2<3; ti2++){
-    ctx.beginPath();
-    ctx.moveTo(6+ti2*4, 3.4);
-    ctx.lineTo(8+ti2*4, 0.4);
-    ctx.lineTo(10+ti2*4, 3.6);
-    ctx.closePath(); ctx.fill();
-  }
-  ctx.restore();
-  /* 위 주둥이 + 코 + 송곳니 */
-  ctx.fillStyle = "#3d6591";
-  ctx.beginPath();
-  ctx.moveTo(8, -7); ctx.lineTo(24, -3.4); ctx.lineTo(25, 1.5);
-  ctx.lineTo(10, 4); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = "#0d2036"; ctx.lineWidth = 1.8; ctx.stroke();
-  ctx.fillStyle = "#0b1626";
-  ctx.beginPath(); ctx.ellipse(24.5, -0.8, 3.6, 3, 0, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  [[15,-1],[20,0]].forEach(function(tooth){
-    ctx.beginPath();
-    ctx.moveTo(tooth[0], tooth[1]+2.6);
-    ctx.lineTo(tooth[0]+2, tooth[1]+7.5+jawOpen*2);
-    ctx.lineTo(tooth[0]+4.4, tooth[1]+2.8);
-    ctx.closePath(); ctx.fill();
-  });
-  /* 눈: 푸르게 빛난다 */
-  [[6,-6.5],[6,6.5]].forEach(function(eye){
-    ctx.fillStyle = "#0b1626";
-    ctx.beginPath(); ctx.arc(eye[0], eye[1], 3.1, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = "#7dd3fc";
-    ctx.beginPath(); ctx.arc(eye[0]+0.8, eye[1], 1.7, 0, Math.PI*2); ctx.fill();
-  });
-  ctx.restore();
-  ctx.restore();
-  /* 준비 완료 표시: 머리 위에 작은 푸른 점 */
-  if ((p.beastT || 0) <= 0 && !lunging){
-    var rp = 0.5 + 0.5*Math.sin(nowMs()/140);
-    ctx.fillStyle = "rgba(125,211,252,"+(0.65+0.35*rp)+")";
-    ctx.beginPath();
-    ctx.arc(wolf.x, wolf.y - 34 - rp*2, 4.2, 0, Math.PI*2);
-    ctx.fill();
-  }
-}
-/* 공허의 속박 연결선: 고리가 이어지고, 속박까지 남은 진행도가 보인다 */
+/* 타이론은 이제 동행 늑대 없이, 빈사 때 본인이 늑대 수인으로
+   변신한다 (모습은 drawCharacterShape의 taikan 분기가 맡는다) */
+function drawTaikanWolf(i, pos){}
+
 function drawVoidChains(positions){
   if (mode === "lobby") return;
   for (var ti=0; ti<2; ti++){
@@ -73624,11 +73602,12 @@ function drawPlayer(i, pos, isMe, clone){
   } else drawCharacterShape(ctx, characterById(p.char), angle, COLORS[i],
                      (p.char === "ray" && p.attackCount % 3 === 2) ||
                      grandReady(p) || stunStrikeReady(p) ||
-                     (p.char === "taikan" && (p.beastT || 0) <= 0),
+                     wolfForm(p),
                      p.char === "khan" ? khanThrustReady(p)
                      : (p.char === "beach" ? p.element
                      : (p.char === "lejin" ? (p.bloodT || 0) > 0
-                     : (p.char === "zenon" ? zenonSwordForm(p) : false))));
+                     : (p.char === "zenon" ? zenonSwordForm(p)
+                     : wolfForm(p)))));
   curWeaponPose = null;
   /* 입체감: 위쪽 하이라이트 + 아래쪽 그늘 + 림라이트.
      빛 방향은 화면 기준으로 고정해 게스트 회전에서도 같다.
@@ -74372,11 +74351,10 @@ function drawPlayer(i, pos, isMe, clone){
     ctx.fillText(zenonSwordForm(p) ? "⚔" : "🛡", -44, stackY + 4);
   }
   if (mode !== "lobby" && p.char === "taikan"){
-    /* 맹수 준비(늑대)와 회전 베기 / 돌진 참격 단계 점 2개 */
+    /* 변신 중이면 늑대 표시, 평소엔 회전 베기 / 돌진 참격 단계 점 2개 */
     stackBacking(3, 16);
-    var beastReady2 = (p.beastT || 0) <= 0;
     ctx.font = "900 13px system-ui, sans-serif"; ctx.textAlign = "center";
-    ctx.globalAlpha = beastReady2 ? 1 : 0.35;
+    ctx.globalAlpha = wolfForm(p) ? 1 : 0.35;
     ctx.fillText("🐺", -16, stackY + 4.5);
     ctx.globalAlpha = 1;
     for (var axi=0; axi<2; axi++){
@@ -74423,6 +74401,7 @@ function drawPlayer(i, pos, isMe, clone){
   if ((p.flurryT || 0) > 0) statusIcons.push("🌀");
   if ((p.uppercutT || 0) > 0) statusIcons.push("👊");
   if ((p.crownT || 0) > 0) statusIcons.push("👑");
+  if (monsterBuffStacks(p) > 0) statusIcons.push("⚔");
   if ((p.batT || 0) > 0) statusIcons.push("🦇");
   if ((p.parryT || 0) > 0) statusIcons.push("⚔");
   if ((p.launchT || 0) > 0) statusIcons.push("⬆");
@@ -74433,6 +74412,17 @@ function drawPlayer(i, pos, isMe, clone){
     for (var sii=0; sii<statusIcons.length; sii++)
       ctx.fillText(statusIcons[sii],
                    (sii-(statusIcons.length-1)/2)*20, barY - 8);
+  }
+  /* 몬스터 버프 단계는 숫자 대신 점으로 보여준다 */
+  var buffStacks = monsterBuffStacks(p);
+  if (buffStacks > 0){
+    for (var bdi=0; bdi<MONSTER_BUFF_MAX_STACKS; bdi++){
+      var bdx = (bdi-(MONSTER_BUFF_MAX_STACKS-1)/2)*13;
+      ctx.beginPath(); ctx.arc(bdx, barY - 24, 4.2, 0, Math.PI*2);
+      ctx.fillStyle = bdi < buffStacks ? "#facc15" : "rgba(255,255,255,.22)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.lineWidth = 1.4; ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -74551,18 +74541,18 @@ var GRASS_TUFTS = [], FIELD_STONES = [], GRASS_PATCHES = [], FIELD_FLOWERS = [];
   var seed = 987654321;
   function rnd(){ seed = (seed*1103515245 + 12345) % 2147483648; return seed/2147483648; }
   var i;
-  for (i=0;i<360;i++) GRASS_TUFTS.push({
+  for (i=0;i<620;i++) GRASS_TUFTS.push({
     x:WALL+16+rnd()*(W-WALL*2-32), y:WALL+16+rnd()*(H-WALL*2-32),
     s:0.7+rnd()*1.0, a:rnd()*Math.PI });
-  for (i=0;i<84;i++) FIELD_STONES.push({
+  for (i=0;i<140;i++) FIELD_STONES.push({
     x:WALL+20+rnd()*(W-WALL*2-40), y:WALL+20+rnd()*(H-WALL*2-40),
     r:3+rnd()*6 });
   /* 잔디 얼룩: 밝고 어두운 덩어리로 바닥 질감을 만든다 */
-  for (i=0;i<130;i++) GRASS_PATCHES.push({
+  for (i=0;i<210;i++) GRASS_PATCHES.push({
     x:WALL+30+rnd()*(W-WALL*2-60), y:WALL+30+rnd()*(H-WALL*2-60),
     rx:34+rnd()*72, ry:18+rnd()*34, a:rnd()*Math.PI, light:rnd() > 0.5 });
   var flowerCols = ["#fbcfe8", "#fde68a", "#c4b5fd", "#fda4af", "#ffffff"];
-  for (i=0;i<150;i++) FIELD_FLOWERS.push({
+  for (i=0;i<240;i++) FIELD_FLOWERS.push({
     x:WALL+24+rnd()*(W-WALL*2-48), y:WALL+24+rnd()*(H-WALL*2-48),
     r:2.2+rnd()*2.4, c:flowerCols[i % flowerCols.length] });
 })();
@@ -74633,7 +74623,80 @@ function drawBushCanopy(z, idx){
 }
 function drawObstacleStone(ob, idx){
   /* 충돌 판정(사각형)과 똑같은 실루엣으로 그리되 성벽·기둥·부서진
-     벽처럼 보이게 한다. kind: wall(성벽)/pillar(기둥)/broken(토막) */
+     벽·바위·상자·울타리처럼 보이게 한다 */
+  if (ob.kind === "rock" || ob.kind === "crate" || ob.kind === "fence"){
+    ctx.fillStyle = "rgba(0,0,0,.38)";
+    roundRect(ob.x+5, ob.y+8, ob.w, ob.h, 8); ctx.fill();
+    if (ob.kind === "rock"){
+      /* 바위: 각진 돌덩이 + 이끼 */
+      var rg = ctx.createLinearGradient(ob.x, ob.y, ob.x, ob.y+ob.h);
+      rg.addColorStop(0, "#8d99ae"); rg.addColorStop(0.55, "#66738a");
+      rg.addColorStop(1, "#4b576c");
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(ob.x+6, ob.y+ob.h-4);
+      ctx.lineTo(ob.x+2, ob.y+ob.h*0.45);
+      ctx.lineTo(ob.x+ob.w*0.3, ob.y+4);
+      ctx.lineTo(ob.x+ob.w*0.72, ob.y+2);
+      ctx.lineTo(ob.x+ob.w-3, ob.y+ob.h*0.4);
+      ctx.lineTo(ob.x+ob.w-7, ob.y+ob.h-4);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#2e3a4d"; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.strokeStyle = "rgba(226,232,240,.35)"; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(ob.x+ob.w*0.3, ob.y+6);
+      ctx.lineTo(ob.x+ob.w*0.48, ob.y+ob.h*0.5);
+      ctx.lineTo(ob.x+ob.w*0.38, ob.y+ob.h-8);
+      ctx.moveTo(ob.x+ob.w*0.48, ob.y+ob.h*0.5);
+      ctx.lineTo(ob.x+ob.w*0.78, ob.y+ob.h*0.42);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(34,139,74,.55)";
+      [[0.24,0.72,8],[0.66,0.8,6],[0.82,0.62,5]].forEach(function(mp){
+        ctx.beginPath();
+        ctx.arc(ob.x+ob.w*mp[0], ob.y+ob.h*mp[1], mp[2], 0, Math.PI*2);
+        ctx.fill();
+      });
+    } else if (ob.kind === "crate"){
+      /* 상자 더미: 나무 상자 두 개를 겹쳐 쌓은 모습 */
+      var cg = ctx.createLinearGradient(ob.x, ob.y, ob.x, ob.y+ob.h);
+      cg.addColorStop(0, "#a97c50"); cg.addColorStop(1, "#7d5836");
+      ctx.fillStyle = cg;
+      roundRect(ob.x, ob.y, ob.w, ob.h, 5); ctx.fill();
+      ctx.save();
+      roundRect(ob.x, ob.y, ob.w, ob.h, 5); ctx.clip();
+      ctx.strokeStyle = "rgba(43,28,14,.6)"; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(ob.x, ob.y+ob.h/2); ctx.lineTo(ob.x+ob.w, ob.y+ob.h/2);
+      ctx.moveTo(ob.x+ob.w/2, ob.y); ctx.lineTo(ob.x+ob.w/2, ob.y+ob.h/2);
+      ctx.moveTo(ob.x+8, ob.y+ob.h/2+6);
+      ctx.lineTo(ob.x+ob.w-8, ob.y+ob.h-6);
+      ctx.moveTo(ob.x+ob.w-8, ob.y+ob.h/2+6);
+      ctx.lineTo(ob.x+8, ob.y+ob.h-6);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,224,168,.2)";
+      ctx.fillRect(ob.x+3, ob.y+3, ob.w-6, 7);
+      ctx.restore();
+      ctx.strokeStyle = "#3d2a16"; ctx.lineWidth = 2.6;
+      roundRect(ob.x, ob.y, ob.w, ob.h, 5); ctx.stroke();
+    } else {
+      /* 울타리: 가로 널판 두 줄 + 말뚝 */
+      ctx.fillStyle = "#8a653a";
+      roundRect(ob.x, ob.y+3, ob.w, 8, 3); ctx.fill();
+      roundRect(ob.x, ob.y+ob.h-11, ob.w, 8, 3); ctx.fill();
+      ctx.strokeStyle = "#3d2a16"; ctx.lineWidth = 2;
+      roundRect(ob.x, ob.y+3, ob.w, 8, 3); ctx.stroke();
+      roundRect(ob.x, ob.y+ob.h-11, ob.w, 8, 3); ctx.stroke();
+      for (var fx=ob.x+8; fx<ob.x+ob.w-4; fx+=30){
+        ctx.fillStyle = "#6f4f2c";
+        roundRect(fx, ob.y-2, 11, ob.h+4, 3); ctx.fill();
+        ctx.strokeStyle = "#33220f"; ctx.lineWidth = 2;
+        roundRect(fx, ob.y-2, 11, ob.h+4, 3); ctx.stroke();
+        ctx.fillStyle = "#a87c4a";
+        ctx.beginPath(); ctx.arc(fx+5.5, ob.y+2, 2.6, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    return;
+  }
   ctx.fillStyle = "rgba(0,0,0,.38)";
   roundRect(ob.x+5, ob.y+8, ob.w, ob.h, 8); ctx.fill();
   var grad = ctx.createLinearGradient(ob.x, ob.y, ob.x, ob.y+ob.h);
@@ -76030,7 +76093,7 @@ function drawRiverBase(){
     ctx.stroke();
   }
   /* 둑 돌멩이 */
-  for (var si=0; si<44; si++){
+  for (var si=0; si<72; si++){
     var sx = ARENA_CX - ARENA_R + 24 + si*36 +
              bushHash(si*17.3)*18;
     var sy = (si % 2 ? y1 + 7 : y0 - 7) + (bushHash(si*29.7)-0.5)*6;
@@ -76227,7 +76290,9 @@ var mapCacheCanvas = null, mapCacheScale = 0, mapCacheTimer = 0;
 var renderPositions = [{x:0,y:0}, {x:0,y:0}];
 var vigGrad = null, vigW = 0, vigH = 0;
 function mapCacheDesiredScale(){
-  return clamp(view.scale * view.dpr, 0.8, 1.25);
+  /* 맵이 1.5배로 커져 캐시 캔버스도 그만큼 커진다. 상한을 낮춰
+     폰 메모리 부담을 예전 수준으로 유지한다 */
+  return clamp(view.scale * view.dpr, 0.7, 1.05);
 }
 function scheduleMapCache(){
   if (mapCacheTimer) return;
@@ -76278,24 +76343,104 @@ function drawStaticMapLayer(viewL, viewR, viewT, viewB, inView){
   ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, ARENA_R, 0, Math.PI*2);
   ctx.fill();
   var stone = ctx.createRadialGradient(ARENA_CX, ARENA_CY, 60,
-                                       ARENA_CX, ARENA_CY, 690);
+                                       ARENA_CX, ARENA_CY, 1035);
   stone.addColorStop(0, "#5d646f"); stone.addColorStop(0.7, "#4c525c");
   stone.addColorStop(1, "#41474f");
   ctx.fillStyle = stone;
-  ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, 690, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, 1035, 0, Math.PI*2); ctx.fill();
   /* 동심 가이드 링 + 방사선 (거리 감각) */
   ctx.strokeStyle = "rgba(226,232,240,.13)"; ctx.lineWidth = 2.5;
-  [180, 360, 540].forEach(function(r){
+  [270, 540, 810].forEach(function(r){
     ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, r, 0, Math.PI*2); ctx.stroke();
   });
   ctx.strokeStyle = "rgba(226,232,240,.07)";
   ctx.beginPath();
   for (var spi=0; spi<12; spi++){
     var sa = spi*Math.PI/6;
-    ctx.moveTo(ARENA_CX + Math.cos(sa)*180, ARENA_CY + Math.sin(sa)*180);
-    ctx.lineTo(ARENA_CX + Math.cos(sa)*690, ARENA_CY + Math.sin(sa)*690);
+    ctx.moveTo(ARENA_CX + Math.cos(sa)*270, ARENA_CY + Math.sin(sa)*270);
+    ctx.lineTo(ARENA_CX + Math.cos(sa)*1035, ARENA_CY + Math.sin(sa)*1035);
   }
   ctx.stroke();
+  /* 흙길: 스폰에서 중앙 다리로, 양옆 다리 길목과 집 앞까지 이어진다.
+     길 위에서는 이동이 달라지지 않고 길잡이 역할만 한다 */
+  ctx.save();
+  ctx.beginPath(); ctx.arc(ARENA_CX, ARENA_CY, ARENA_R, 0, Math.PI*2);
+  ctx.clip();
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  function dirtPath(pts, wdt){
+    ctx.strokeStyle = "rgba(138,111,77,.20)"; ctx.lineWidth = wdt+26;
+    ctx.beginPath();
+    pts.forEach(function(pt, pi){
+      if (pi === 0) ctx.moveTo(ARENA_CX+pt[0], ARENA_CY+pt[1]);
+      else ctx.lineTo(ARENA_CX+pt[0], ARENA_CY+pt[1]);
+    });
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(160,130,92,.26)"; ctx.lineWidth = wdt;
+    ctx.beginPath();
+    pts.forEach(function(pt, pi){
+      if (pi === 0) ctx.moveTo(ARENA_CX+pt[0], ARENA_CY+pt[1]);
+      else ctx.lineTo(ARENA_CX+pt[0], ARENA_CY+pt[1]);
+    });
+    ctx.stroke();
+  }
+  dirtPath([[0,1090],[0,0],[0,-1090]], 66);            /* 중앙 길 */
+  dirtPath([[-645,880],[-645,0],[-645,-880]], 52);     /* 왼쪽 다리 길 */
+  dirtPath([[645,880],[645,0],[645,-880]], 52);        /* 오른쪽 다리 길 */
+  dirtPath([[-645,430],[-430,620],[-675,600]], 40);    /* 집 앞 곁길 */
+  dirtPath([[645,430],[430,620],[675,600]], 40);
+  dirtPath([[-645,-430],[-430,-620],[-675,-600]], 40);
+  dirtPath([[645,-430],[430,-620],[675,-600]], 40);
+  /* 꽃 초원: 스폰 길 부쉬와 가장자리 쪽 밝은 잔디 덩어리 */
+  [[-430,800],[430,800],[-430,-800],[430,-800],
+   [-920,620],[920,620],[-920,-620],[920,-620]].forEach(function(mp){
+    var mg = ctx.createRadialGradient(ARENA_CX+mp[0], ARENA_CY+mp[1], 10,
+                                      ARENA_CX+mp[0], ARENA_CY+mp[1], 190);
+    mg.addColorStop(0, "rgba(74,160,92,.30)");
+    mg.addColorStop(1, "rgba(74,160,92,0)");
+    ctx.fillStyle = mg;
+    ctx.beginPath();
+    ctx.ellipse(ARENA_CX+mp[0], ARENA_CY+mp[1], 190, 130, 0, 0, Math.PI*2);
+    ctx.fill();
+  });
+  /* 잔디 얼룩·풀포기·꽃·돌멩이 장식 (강·원 밖은 건너뛴다) */
+  function decorOk(x, y){
+    return len(x-ARENA_CX, y-ARENA_CY) < ARENA_R-24 &&
+           Math.abs(y-ARENA_CY) > RIVER_HALF+16;
+  }
+  GRASS_PATCHES.forEach(function(gp){
+    if (!decorOk(gp.x, gp.y)) return;
+    ctx.fillStyle = gp.light ? "rgba(52,120,72,.20)" : "rgba(10,40,24,.22)";
+    ctx.beginPath();
+    ctx.ellipse(gp.x, gp.y, gp.rx, gp.ry, gp.a, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.strokeStyle = "rgba(94,180,110,.5)"; ctx.lineWidth = 2.2;
+  ctx.lineCap = "round";
+  GRASS_TUFTS.forEach(function(gt){
+    if (!decorOk(gt.x, gt.y)) return;
+    var gs = 7*gt.s;
+    ctx.beginPath();
+    ctx.moveTo(gt.x-gs*0.6, gt.y+gs*0.4);
+    ctx.lineTo(gt.x-gs*0.25, gt.y-gs*0.7);
+    ctx.moveTo(gt.x, gt.y+gs*0.45);
+    ctx.lineTo(gt.x+gs*0.1, gt.y-gs);
+    ctx.moveTo(gt.x+gs*0.6, gt.y+gs*0.4);
+    ctx.lineTo(gt.x+gs*0.45, gt.y-gs*0.6);
+    ctx.stroke();
+  });
+  FIELD_FLOWERS.forEach(function(fl){
+    if (!decorOk(fl.x, fl.y)) return;
+    ctx.fillStyle = fl.c;
+    ctx.beginPath(); ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI*2); ctx.fill();
+  });
+  FIELD_STONES.forEach(function(fs){
+    if (!decorOk(fs.x, fs.y)) return;
+    ctx.fillStyle = "rgba(141,155,175,.55)";
+    ctx.beginPath();
+    ctx.ellipse(fs.x, fs.y, fs.r, fs.r*0.62, fs.x*0.01, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.restore();
   /* 강과 다리, 집 바닥 */
   drawRiverBase();
   for (var hfi=0; hfi<HOUSES.length; hfi++)
@@ -77016,8 +77161,9 @@ function render(dt){
     var aimUx = Math.cos(lastAim), aimUy = Math.sin(lastAim);
     var aimRange = me.char === "khan" && khanThrustReady(me)
         ? KHAN_THRUST_RANGE
+        : (wolfForm(me) ? TAIKAN_CLAW_RANGE
         : (me.char === "zenon" && zenonSwordForm(me)
-            ? ZENON_SWORD_RANGE : basicRangeFor(me.char));
+            ? ZENON_SWORD_RANGE : basicRangeFor(me.char)));
     var foeAim = sim.players[1-myIndex], foeAimPos = positions[1-myIndex];
     var aimLen = rayBlockDist(myIndex, mp.x, mp.y, lastAim,
       aimRange, { wall:true, pad:2, hitPad:2,
@@ -77077,7 +77223,7 @@ function render(dt){
       : swKind === "wave" ? "56,189,248"
       : (swKind === "staff" || swKind === "staffFlurry" ||
          swKind === "staffPush") ? "217,119,6"
-      : swKind === "claw" ? "163,230,53"
+      : swKind === "claw" ? "56,189,248"
       : swKind === "tankCat" ? (sw.owner === 0 ? "147,197,253" : "252,165,165")
       : swKind === "bug" ? "132,204,22"
       : swKind === "bigBug" ? "101,163,13"
@@ -77195,6 +77341,27 @@ function render(dt){
         ctx.beginPath();
         ctx.moveTo(sw.x + swUx*24 + ox, sw.y + swUy*24 + oy);
         ctx.lineTo(sw.x + swUx*swExt + ox, sw.y + swUy*swExt + oy);
+        ctx.stroke();
+      });
+    } else if (swKind === "claw"){
+      /* 푸른 갈퀴: 세 줄 발톱 자국이 조준 방향으로 긁고 지나간다 */
+      [-22,0,22].forEach(function(off){
+        var ox2 = -swUy*off, oy2 = swUx*off;
+        ctx.strokeStyle = "rgba(56,189,248,"+(0.85*swA)+")"; ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(sw.x + swUx*22 + ox2, sw.y + swUy*22 + oy2);
+        ctx.quadraticCurveTo(sw.x + swUx*swExt*0.6 + ox2*0.7,
+                             sw.y + swUy*swExt*0.6 + oy2*0.7,
+                             sw.x + swUx*swExt + ox2*0.35,
+                             sw.y + swUy*swExt + oy2*0.35);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,"+(0.95*swA)+")"; ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(sw.x + swUx*26 + ox2, sw.y + swUy*26 + oy2);
+        ctx.quadraticCurveTo(sw.x + swUx*swExt*0.6 + ox2*0.7,
+                             sw.y + swUy*swExt*0.6 + oy2*0.7,
+                             sw.x + swUx*swExt + ox2*0.35,
+                             sw.y + swUy*swExt + oy2*0.35);
         ctx.stroke();
       });
     } else if (swKind === "wave"){
@@ -78580,8 +78747,7 @@ var SKILL_ICON_ART = {
   bloodAwaken:'<path d="M24 4c7 10 13 16 13 25a13 13 0 0 1-26 0c0-9 6-15 13-25z" fill="#e11d48" stroke="#881337" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 29c0 5 3 8 7 8" fill="none" stroke="#fecdd3" stroke-width="3.6" stroke-linecap="round"/><path d="M8 14l6 6M40 14l-6 6" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/>',
   lifesteal:'<path d="M24 20c-4-7-12-11-20-9 2 2 3 5 2 8 3-1 6 0 8 3 2-3 6-4 10-2 4-2 8-1 10 2 2-3 5-4 8-3-1-3 0-6 2-8-8-2-16 2-20 9z" fill="#312e81" stroke="#0f0a2e" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="24" cy="27" rx="7" ry="10" fill="#4c1d95" stroke="#0f0a2e" stroke-width="2.4"/><circle cx="21" cy="24" r="2" fill="#fda4af"/><circle cx="27" cy="24" r="2" fill="#fda4af"/><path d="M20 31l2 5 2-5 2 5 2-5" fill="#fff"/>',
   taikanBasic:'<path d="M14 42L34 16" stroke="#92400e" stroke-width="6" stroke-linecap="round"/><path d="M24 6c10-2 18 5 19 15-9 2-18-3-20-12z" fill="#7dd3fc" stroke="#075985" stroke-width="2.8" stroke-linejoin="round"/><path d="M28 10c5 0 9 3 11 7" fill="none" stroke="#e0f2fe" stroke-width="3.4" stroke-linecap="round"/>',
-  axeStrike:'<path d="M8 32a17 17 0 0 1 24-22" fill="none" stroke="#38bdf8" stroke-width="5.4" stroke-linecap="round"/><path d="M40 16a17 17 0 0 1-24 22" fill="none" stroke="#bae6fd" stroke-width="5.4" stroke-linecap="round"/><path d="M18 38L34 16" stroke="#92400e" stroke-width="5.4" stroke-linecap="round"/><path d="M26 8c8-1 14 4 15 12-7 1-14-2-16-10z" fill="#7dd3fc" stroke="#075985" stroke-width="2.6" stroke-linejoin="round"/>',
-  blueBeast:'<path d="M12 6l8 6h8l8-6v16l-12 18L12 22z" fill="#2563eb" stroke="#172554" stroke-width="2.8" stroke-linejoin="round"/><path d="M16 14l4 8M32 14l-4 8" stroke="#93c5fd" stroke-width="3.2" stroke-linecap="round"/><circle cx="18" cy="24" r="2.6" fill="#bae6fd"/><circle cx="30" cy="24" r="2.6" fill="#bae6fd"/><path d="M20 34l4 5 4-5" fill="#eff6ff"/>',
+  axeStrike:'<path d="M8 32a17 17 0 0 1 24-22" fill="none" stroke="#38bdf8" stroke-width="5.4" stroke-linecap="round"/><path d="M40 16a17 17 0 0 1-24 22" fill="none" stroke="#bae6fd" stroke-width="5.4" stroke-linecap="round"/><path d="M18 38L34 16" stroke="#92400e" stroke-width="5.4" stroke-linecap="round"/><path d="M26 8c8-1 14 4 15 12-7 1-14-2-16-10z" fill="#7dd3fc" stroke="#075985" stroke-width="2.6" stroke-linejoin="round"/>',    blueBeast:'<path d="M14 8c6 10 6 24 0 34M24 6c6 11 6 26 0 38M34 8c6 10 6 24 0 34" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><path d="M14 8c6 10 6 24 0 34M24 6c6 11 6 26 0 38M34 8c6 10 6 24 0 34" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>',
   zenonBasic:'<path d="M24 3l17 6v15c0 11-7 18-17 21C14 42 7 35 7 24V9z" fill="#94a3b8" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 9v29M13 15h22" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="24" r="6" fill="#f5c542" stroke="#854d0e" stroke-width="2.4"/>',
   guardStance:'<path d="M24 3l17 6v15c0 11-7 18-17 21C14 42 7 35 7 24V9z" fill="#facc15" stroke="#854d0e" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 9l11 4v11c0 7-4 12-11 14-7-2-11-7-11-14V13z" fill="#fef9c3"/><path d="M16 24l6 6 10-12" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
   abandonDefense:'<path d="M16 42L38 8l5-5-1 9L22 44z" fill="#f8fafc" stroke="#334155" stroke-width="2.8" stroke-linejoin="round"/><path d="M18 36l-9 7 11-1 3-6z" fill="#f5c542" stroke="#7c4a03" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 14l8 6M8 24l9 3" stroke="#fde68a" stroke-width="3.6" stroke-linecap="round"/>',
@@ -78646,6 +78812,10 @@ function updateSkillButton(){
   } else if (me.char === "jetty"){
     ariaState = "고철 " + (me.scrapCount || 0) + "/" + SCRAP_MEGA_NEED;
     if (me.skillCd > 0) cdLeft = me.skillCd;
+  } else if (wolfForm(me)){
+    /* 늑대 수인 변신 중: 액티브 스킬 봉인 */
+    cls = "cooldown"; cdCover = 100; elColor = "#38bdf8";
+    ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 50%";
   } else if (me.char === "taikan" && (me.axeStage || 0) === 1){
     /* 회전 베기 / 돌진 참격 2타 대기: 재사용 창이 줄어드는 덮개 */
     cls = "aiming";
@@ -78706,8 +78876,7 @@ function updateSkillButton(){
   if (me.divineSpeedT > 0) ariaState += " · 속도 증가 중";
   if (me.char === "zenon" && zenonSwordForm(me))
     ariaState += " · 대검 형태 " + me.swordT.toFixed(1) + "초";
-  if (me.char === "taikan" && (me.beastT || 0) <= 0)
-    ariaState += " · 푸른 늑대 준비";
+  if (wolfForm(me)) ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 50%";
   if (me.char === "atakan")
     ariaState += " · 숨결 게이지 " +
       Math.round((me.breathGauge === undefined ? 1 : me.breathGauge)*100) +
@@ -78811,7 +78980,9 @@ function updateSkill2Button(){
     cls = "aiming";
     ariaState = "박쥐술 중 " + me.batT.toFixed(1) + "초 · 강 위를 날 수 있어요";
   }
-  if (me.char === "taikan" && (sim.axes || []).some(function(a){ return a.owner === myIndex; }))
+  if (wolfForm(me)){
+    cls = "cooldown"; ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 50%";
+  } else if (me.char === "taikan" && (sim.axes || []).some(function(a){ return a.owner === myIndex; }))
     ariaState += " · 떨어진 도끼를 주우면 재충전";
   if (me.char === "zenon")
     ariaState += zenonSwordForm(me) ? " · 검 상태 참격 이동" : " · 방패 상태 인간 전차";
@@ -78868,7 +79039,7 @@ function updateSkill2Button(){
     countEl.hidden = trapN < 0 || !badge2Text;
     if (trapN >= 0 && badge2Text) countEl.textContent = badge2Text;
   }
-  setCdFill("skill2", clamp(cdLeft > 0 ? cdLeft/(isHolyMove ? HOLY_MOVE_RECHARGE : def.cd) : 0, 0, 1));
+  setCdFill("skill2", wolfForm(me) ? 1 : clamp(cdLeft > 0 ? cdLeft/(isHolyMove ? HOLY_MOVE_RECHARGE : def.cd) : 0, 0, 1));
 }
 
 var spellBtnCache = "";
@@ -79136,7 +79307,7 @@ function skillInfo(key){
       desc:"시야가 대폭 넓어져요.",
       stats:"시야 대폭 증가" };
     case "taikanBasic": return {
-      desc:"도끼를 베어 " + TAIKAN_BASIC_DAMAGE + "의 피해를 입혀요.",
+      desc:"도끼를 베어 " + TAIKAN_BASIC_DAMAGE + "의 피해를 입혀요. 푸른 갈퀴 변신 중에는 할퀴기(공격력 " + TAIKAN_CLAW_DAMAGE + ", " + TAIKAN_CLAW_INTERVAL + "초 간격, 흡혈 " + Math.round(TAIKAN_CLAW_LEECH_FRAC*100) + "%)로 바뀌어요.",
       stats:"공격력 " + TAIKAN_BASIC_DAMAGE + " | 사정거리 " + TAIKAN_BASIC_RANGE +
         " | 공격 간격 " + TAIKAN_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "axeStrike": return {
@@ -79145,9 +79316,11 @@ function skillInfo(key){
         " | 범위 " + AXE_SPIN_RADIUS + " | 2타 공격력 " + AXE_DASH_DAMAGE +
         " | 쿨타임 " + SKILLS.axeStrike.cd + "초 | 벽 관통 ✕" };
     case "blueBeast": return {
-      desc:"푸른 늑대가 " + TAIKAN_BEAST_CD + "초마다 가장 가까운 적을 물어뜯어 " + TAIKAN_BEAST_DAMAGE + "의 피해를 입혀요. 타이론을 공격한 상대 캐릭터를 우선 노려요.",
-      stats:"공격력 " + TAIKAN_BEAST_DAMAGE + " | 사정거리 " + TAIKAN_BEAST_RANGE +
-        " | 주기 " + TAIKAN_BEAST_CD + "초" };
+      desc:"체력이 " + Math.round(TAIKAN_CLAW_HP_FRAC*100) + "% 이하가 되면 푸른 늑대 수인으로 변신해 그 판 동안 유지돼요. 변신 중에는 액티브 스킬이 모두 봉인되고, 기본 공격이 빠른 할퀴기로 바뀌어 입힌 피해의 " + Math.round(TAIKAN_CLAW_LEECH_FRAC*100) + "%를 흡혈해요.",
+      stats:"발동 체력 " + Math.round(TAIKAN_CLAW_HP_FRAC*100) + "% 이하 | 할퀴기 공격력 " +
+        TAIKAN_CLAW_DAMAGE + " | 사정거리 " + TAIKAN_CLAW_RANGE +
+        " | 공격 간격 " + TAIKAN_CLAW_INTERVAL + "초 | 흡혈 " +
+        Math.round(TAIKAN_CLAW_LEECH_FRAC*100) + "% | 액티브 스킬 봉인" };
     case "zenonBasic": return {
       desc:"방패로 밀쳐 " + ZENON_BASH_DAMAGE + "의 피해와 " + ZENON_BASH_SLOW_TIME + "초 둔화(이동 속도 " + Math.round((1-ZENON_BASH_SLOW_MULT)*100) + "% 감소)를 줘요. 대검 형태에서는 " + ZENON_SWORD_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ZENON_BASH_DAMAGE + "·대검 " + ZENON_SWORD_DAMAGE +
@@ -81041,7 +81214,6 @@ function frame(){
       gtp.igniteT = Math.max(0, (gtp.igniteT || 0) - dt);
       gtp.stunStrikeT = Math.max(0, (gtp.stunStrikeT || 0) - dt);
       gtp.axeWindowT = Math.max(0, (gtp.axeWindowT || 0) - dt);
-      gtp.beastT = Math.max(0, (gtp.beastT || 0) - dt);
       gtp.swordT = Math.max(0, (gtp.swordT || 0) - dt);
       gtp.guardT = Math.max(0, (gtp.guardT || 0) - dt);
       if (gtp.breathFiring)
@@ -81113,6 +81285,7 @@ function frame(){
                     chainT:meP.chainT, voidStealthT:meP.voidStealthT,
                     slowMult:meP.slowMult, uppercutT:meP.uppercutT,
                     flurryT:meP.flurryT, launchT:meP.launchT, batT:meP.batT, crownT:meP.crownT,
+                    monsterBuff:meP.monsterBuff, wolfForm:meP.wolfForm,
                     rockChargeT:meP.rockChargeT, rockChargeAngle:meP.rockChargeAngle,
                     dashT:meP.dashT, dashVx:meP.dashVx, dashVy:meP.dashVy,
                     items:meP.items,
