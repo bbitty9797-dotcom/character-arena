@@ -1846,7 +1846,7 @@ var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon"
                   "bazooka","gearSecond","shishiSonson","sanzenSekai",
                   "quakeWave","airCrack","iceAge","iceBall",
                   "blackHole","darkRelease"];
-/* 캐릭터는 스무 명. 각 캐릭터의 기본 공격·액티브 2개·패시브 1개가 고정이다. */
+/* 캐릭터는 열다섯 명. 각 캐릭터의 기본 공격·액티브 2개·패시브 1개가 고정이다. */
 var CHARACTERS = [
   { id:"mini",  name:"미니", title:"기사단장",
     basic:"miniBasic", active:"bigswing", active2:"concussion", passive:"stunStrike",
@@ -1892,22 +1892,7 @@ var CHARACTERS = [
     color:"#38bdf8", dark:"#075985", accent:"#bae6fd", shape:"lily", speed:1.02, maxHp:144, defense:0.03, radius:24 },
   { id:"junbong", name:"준봉", title:"은둔 고수",
     basic:"junbongBasic", active:"staffFlurry", active2:"staffPush", passive:"beggarEvasion",
-    color:"#78716c", dark:"#292524", accent:"#facc15", shape:"junbong", speed:1.09, maxHp:208, defense:0.04, radius:24 },
-  { id:"luffy", name:"루피", title:"고무 인간",
-    basic:"gomuPistol", active:"bazooka", active2:"gearSecond", passive:"elasticity",
-    color:"#e23b3b", dark:"#5b1a12", accent:"#f5d76e", shape:"luffy", speed:1.10, maxHp:198, defense:0.04, radius:24 },
-  { id:"zoro", name:"조로", title:"삼도류 검사",
-    basic:"santoryu", active:"shishiSonson", active2:"sanzenSekai", passive:"kiki",
-    color:"#2e8b57", dark:"#10231a", accent:"#c9f2d8", shape:"zoro", speed:1.06, maxHp:204, defense:0.06, radius:24 },
-  { id:"whitebeard", name:"흰수염", title:"흰수염 해적단 선장",
-    basic:"naginata", active:"quakeWave", active2:"airCrack", passive:"worldStrongest",
-    color:"#f3ead8", dark:"#4a3421", accent:"#8e44ad", shape:"whitebeard", speed:0.93, maxHp:254, defense:0.14, radius:30 },
-  { id:"aokiji", name:"아오키지", title:"얼음 대장",
-    basic:"iceSpear", active:"iceAge", active2:"iceBall", passive:"freeze",
-    color:"#7fd4f7", dark:"#123a5c", accent:"#e8fbff", shape:"aokiji", speed:1.00, maxHp:158, defense:0.04, radius:24 },
-  { id:"blackbeard", name:"검은수염", title:"어둠의 사나이",
-    basic:"darkFist", active:"blackHole", active2:"darkRelease", passive:"darkness",
-    color:"#3b2d4d", dark:"#120a1e", accent:"#b388ff", shape:"blackbeard", speed:0.97, maxHp:226, defense:0.07, radius:27 }
+    color:"#78716c", dark:"#292524", accent:"#facc15", shape:"junbong", speed:1.09, maxHp:208, defense:0.04, radius:24 }
 ];
 var CHARACTER_BY_ID = {};
 CHARACTERS.forEach(function(c, idx){ c.index = idx; CHARACTER_BY_ID[c.id] = c; });
