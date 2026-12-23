@@ -1130,7 +1130,7 @@ var SKILLS = {
   grandMagic:{ name:"대마법", short:"대마법", icon:"✨", cd:0 },
   jettyBasic:{ name:"고철 펀치", short:"고철 펀치", icon:"🔩", cd:0 },
   scrapBoom:{ name:"고철 자폭", short:"고철 자폭", icon:"💣", cd:13.0 },
-  scrapCollect:{ name:"고철 대폭발", short:"고철 대폭발", icon:"🧲", cd:0 },
+  scrapCollect:{ name:"고철 대폭발", short:"고철 대폭발", icon:"💥", cd:0 },
   encoreBasic:{ name:"저격 탄환", short:"저격 탄환", icon:"🎯", cd:0 },
   oneShot:{ name:"즉시 사격", short:"즉시 사격", icon:"💥", cd:13.0 },
   killingIntent:{ name:"매의 눈", short:"매의 눈", icon:"🦅", cd:0 },
@@ -1154,7 +1154,7 @@ var SKILLS = {
   rangedBugSummon:{ name:"원거리 곤충 소환", short:"원거리 곤충 소환", icon:"🦗", cd:11.5 },
   shadowFlurry:{ name:"그림자 난무", short:"그림자 난무", icon:"🌀", cd:10.0 },
   midMagic:{ name:"중마법", short:"중마법", icon:"🔥", cd:11.0 },
-  scrapUppercut:{ name:"고철 어퍼컷", short:"고철 어퍼컷", icon:"👊", cd:12.0 },
+  scrapMagnet:{ name:"고철 자력", short:"고철 자력", icon:"🧲", cd:12.0 },
   surprise:{ name:"서프라이즈", short:"서프라이즈", icon:"🎩", cd:15.0 },
   batForm:{ name:"박쥐술", short:"박쥐술", icon:"🦇", cd:12.0 },
   axeDoubleSwing:{ name:"도끼 연속 휘두르기", short:"도끼 연속 휘두르기", icon:"🪓", cd:10.0 },
@@ -1388,11 +1388,13 @@ var GRASS_FIELD_DURATION = 4.0, GRASS_FIELD_INITIAL_DAMAGE = 16;
 var GRASS_FIELD_TICK_INTERVAL = 0.5, GRASS_FIELD_TICK_DAMAGE = 3;
 var GRASS_FIELD_REVEAL_TIME = 0.9;
 var GRASS_FIELD_ROOT_TIME = 1.0; /* 풀밭이 솟을 때 안에 있던 상대 속박 시간 */
-/* 제티: 고철 펀치 + 고철 자폭(고철 6개) + 고철 대폭발(수집 회복) */
+/* 제티: 고철 펀치 + 고철 자폭(고철 7개) + 고철 자력(주위 고철을 끌어와 먹기)
+   + 고철 대폭발(수집 회복). 자폭으로 깐 7개를 자력으로 싹 먹으면
+   누적 7개가 돼 다음 1개에서 대폭발이 터진다 */
 var JETTY_BASIC_DAMAGE = 24, JETTY_BASIC_INTERVAL = 0.67;
 var JETTY_BASIC_RANGE = 136, JETTY_BASIC_LINE_HALF_W = 36;
 var SCRAP_BOOM_DAMAGE = 40, SCRAP_BOOM_RADIUS = 152, SCRAP_BOOM_SELF_DAMAGE = 10;
-var SCRAP_COUNT = 6, SCRAP_HEAL = 8, SCRAP_LIFE = 9, SCRAP_PICKUP_DIST = 44;
+var SCRAP_COUNT = 7, SCRAP_HEAL = 8, SCRAP_LIFE = 9, SCRAP_PICKUP_DIST = 44;
 var SCRAP_DROP_ON_HIT = 1;        /* 기본 공격 적중 시 바닥에 떨어지는 고철 수 */
 var SCRAP_MEGA_NEED = 8;         /* 누적 이만큼 먹으면 대폭발 */
 var SCRAP_MEGA_DAMAGE = 66, SCRAP_MEGA_RADIUS = 270, SCRAP_MEGA_SELF_DAMAGE = 15;
@@ -1426,7 +1428,7 @@ var ONE_SHOT_RECOIL = 485;
    찌르기당 회복량에 상한을 둔다. */
 var LEJIN_BASIC_DAMAGE = 36, LEJIN_BASIC_INTERVAL = 1.1;
 var LEJIN_BASIC_RANGE = 215, LEJIN_BASIC_LINE_HALF_W = 22;
-var LEJIN_TIP_FROM = 140, LEJIN_TIP_BONUS = 12; /* 창끝 구간: 중심 거리 140~215, 피의 진노 중 추가 피해 */
+var LEJIN_TIP_FROM = 140, LEJIN_TIP_BONUS = 18; /* 창끝 구간: 중심 거리 140~215, 피의 진노 중 추가 피해 (스킬 공격력 상향 12→18) */
 var LEJIN_TIP_BONUS_BASE = 7; /* 평소에도 창끝으로 맞히면 붙는 추가 피해 */
 var LEJIN_BLOOD_TIME = 3.5, LEJIN_BLOOD_AS = 0.40; /* 피의 진노: 공격 속도 +40% */
 var LEJIN_LEECH_FRAC = 0.30, LEJIN_LEECH_CAP = 16, LEJIN_LEECH_HP_FRAC = 0.5;
@@ -1475,8 +1477,8 @@ var ZENON_GUARD_TIME = 1.4;
 var BREATH_DAMAGE = 7, BREATH_INTERVAL = 0.14;
 var BREATH_RANGE = 565, BREATH_R = 12, BREATH_SPEED = 1110;
 var BREATH_GAUGE_DRAIN_TIME = 2.7;      /* 가득 찬 게이지로 2.7초 연속 발사 */
-var BREATH_RECHARGE_DELAY = 0.35;       /* 손을 뗀 뒤 다시 차기까지 */
-var BREATH_RECHARGE_RATE = 0.60;        /* 초당 게이지 회복량 */
+var BREATH_RECHARGE_DELAY = 0.30;       /* 손을 뗀 뒤 다시 차기까지 */
+var BREATH_RECHARGE_RATE = 0.72;        /* 초당 게이지 회복량 (충전 속도 상향 0.60→0.72) */
 var BREATH_MIN_GAUGE = 0.035;           /* 이보다 적으면 새로 발사 시작 불가 */
 var BREATH_SPREAD = 0.035, BREATH_MOVE_SLOW = 0.58;
 var BREATH_KNOCK = 0.55; /* 브레스 명중 시 약한 넉백 (연속으로 밀어낸다) */
@@ -1528,8 +1530,9 @@ var FLURRY_TIME = 0.38, FLURRY_DAMAGE = 36, FLURRY_RADIUS = 108; /* 빠르게 �
 var MID_MAGIC_MIN_DIST = 70, MID_MAGIC_MAX_DIST = 450, MID_MAGIC_TAP_DIST = 320;
 var MID_MAGIC_RADIUS = 92, MID_MAGIC_DELAY = 0.45;
 var MID_FIRE_DAMAGE = 30, MID_GRASS_DAMAGE = 18, MID_GRASS_ROOT = 0.85, MID_GRASS_HEAL = 12;
-var UPPERCUT_TIME = 3.2, UPPERCUT_SPEED_MULT = 1.25, UPPERCUT_ATK_MULT = 1.25, UPPERCUT_LAUNCH = 0.45;
-var UPPERCUT_SCRAP_DROP = 3; /* 어퍼컷이 상대 캐릭터에게 맞으면 고철 3개를 떨군다 */
+/* 고철 자력: 반경 안 내 고철을 전부 자석으로 끌어와 먹는다.
+   자폭 고철(74~170 거리)은 물론 펀치로 떨어진 고철까지 한 번에 모은다 */
+var SCRAP_MAGNET_RADIUS = 460, SCRAP_MAGNET_SPEED = 1050;
 var BAT_TIME = 2.6, BAT_SPEED_MULT = 1.9, BAT_RADIUS = 14; /* 박쥐술: 작은 박쥐로 매우 빠르게 이동, 강 위를 날아 건넌다 */
 /* 도끼 연속 휘두르기: 조준한 방향 정면 부채꼴로 빠르게 2번 벤다.
    1타와 2타는 반대 방향으로 휘둘러 보이고, 넉백이 약해 두 타가
@@ -1837,7 +1840,7 @@ var CAST = {
   rangedBugSummon:{ windup:0.28, recovery:0.26, slow:0.6 }, /* 원거리 곤충 소환 */
   shadowFlurry:{ windup:0.12, recovery:0.18, slow:0.85 },
   midMagic:{ windup:0.24, recovery:0.24, slow:0.55 },
-  scrapUppercut:{ windup:0.16, recovery:0.20, slow:0.7 },
+  scrapMagnet:{ windup:0.22, recovery:0.26, slow:0.55 } /* 고철 자력: 자석을 켜는 준비 동작 */,
   surprise:{ windup:0.18, recovery:0.22, slow:0.6 },
   batForm:{ windup:0.12, recovery:0.16, slow:0.85 },
   axeDoubleSwing:{ windup:0.14, recovery:0.38, slow:0.45 } /* 1타 뒤 0.18초 간격으로 2타, 후딜까지 모션 유지 */,
@@ -1862,7 +1865,7 @@ var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon"
                   "paulBlink","elementSwitch","scrapBoom","oneShot","bloodAwaken",
                   "axeStrike","guardStance","voidChain",
                   "concussion","arrowStorm","darkVeil","rockCharge","divineGrace","rangedBugSummon",
-                  "shadowFlurry","midMagic","scrapUppercut","surprise","batForm",
+                  "shadowFlurry","midMagic","scrapMagnet","surprise","batForm",
                   "axeDoubleSwing","zenonSkill2","voidWave",
                   "wave","bubbleOrbit","staffFlurry","staffPush",
                   "bazooka","gearSecond","shishiSonson","sanzenSekai",
@@ -1892,7 +1895,7 @@ var CHARACTERS = [
     basic:"paulBasic", active:"paulBlink", active2:"shadowFlurry", passive:"backstab",
     color:"#252d42", dark:"#02040a", accent:"#b18cff", shape:"paul", speed:1.2, maxHp:204, defense:0.06, radius:23 },
   { id:"jetty", name:"제티", title:"고철 로봇",
-    basic:"jettyBasic", active:"scrapBoom", active2:"scrapUppercut", passive:"scrapCollect",
+    basic:"jettyBasic", active:"scrapBoom", active2:"scrapMagnet", passive:"scrapCollect",
     color:"#b9c9da", dark:"#2b3d52", accent:"#ffb020", shape:"jetty", speed:1.02, maxHp:214, defense:0.09, radius:27 },
   { id:"encore", name:"앵콜", title:"미친 저격수",
     basic:"encoreBasic", active:"oneShot", active2:"surprise", passive:"killingIntent",
@@ -1931,9 +1934,12 @@ function otherLoadout(id){
   var oc = otherCharacter(id);
   return { c:oc.id, s:botSpellFor(oc.id, id) };
 }
-/* 봇전 상대는 내가 고른 캐릭터를 제외하고 랜덤으로 고른다 */
+/* 봇전 상대는 내가 고른 캐릭터와 앵콜을 제외하고 랜덤으로 고른다
+   (앵콜은 봇 상대로 나오지 않는다. 내가 앵콜을 고르는 건 그대로 가능) */
 function randomBotLoadout(id){
-  var pool = CHARACTERS.filter(function(c){ return c.id !== id; });
+  var pool = CHARACTERS.filter(function(c){
+    return c.id !== id && c.id !== "encore";
+  });
   var oc = pool[Math.floor(Math.random()*pool.length)];
   return { c:oc.id, s:botSpellFor(oc.id, id) };
 }
@@ -2266,7 +2272,7 @@ function skill2DistRange(charId){
   if (charId === "miller") return [SUMMON_MIN_DIST, SUMMON_MAX_DIST, SUMMON_TAP_DIST];
   if (charId === "paul") return [40, FLURRY_RADIUS, FLURRY_RADIUS];
   if (charId === "beach") return [MID_MAGIC_MIN_DIST, MID_MAGIC_MAX_DIST, MID_MAGIC_TAP_DIST];
-  if (charId === "jetty") return [40, JETTY_BASIC_RANGE, JETTY_BASIC_RANGE];
+  if (charId === "jetty") return [40, SCRAP_MAGNET_RADIUS, SCRAP_MAGNET_RADIUS]; /* 고철 자력은 방향 무관, 반경만 표시 */
   if (charId === "encore") return [80, 270, 155];
   if (charId === "lejin") return [40, 120, 120]; /* 박쥐술은 방향·거리 값을 쓰지 않는다 */
   if (charId === "taikan") return [40, AXE_DOUBLE_RANGE, AXE_DOUBLE_RANGE]; /* 방향만 정하는 정면 부채꼴 */
@@ -2684,6 +2690,7 @@ var guestScraps = [];  /* 게스트가 스냅샷으로 받는 제티 고철 표�
 var guestClones = [];  /* 게스트가 스냅샷으로 받는 아타칸 분신 표시 상태 */
 var wolfFx = [null, null]; /* 타이론 늑대 표시 상태 (각 화면에서 부드럽게 따라간다) */
 var beams = [];        /* 신벌 빛광선 이펙트 */
+var graceMarks = [];   /* 신의 가호 검격이 꽂힌 땅에 남는 빛 (판정 캡슐 그대로) */
 var tracers = [];      /* 앵콜 저격 궤적선 이펙트 */
 var myCharacter = "mini", myBasic = "miniBasic", myActive = "bigswing", myActive2 = "concussion", myPassive = "stunStrike";
 var mySpell = "flash"; /* 소환사 스펠 선택 (점멸·점화 중 하나) */
@@ -2749,7 +2756,7 @@ function makePlayer(i){
            burnT:0, burnTickT:0, burnBy:-1, rootT:0,
            stunT:0, slowT:0, stunStrikeT:0, lastImmuneAt:-99,
            dashT:0, dashVx:0, dashVy:0, bugT:BUG_INTERVAL,
-           flurryT:0, flurryTickT:0, flurryHitDone:false, uppercutT:0, uppercutReady:false,
+           flurryT:0, flurryTickT:0, flurryHitDone:false,
            launchT:0, batT:0, crownT:0, monsterBuff:0, knightKills:0,
            bubbleCount:0, bubbleT:0, riverWas:false,
            wavePushT:0, wavePushVx:0, wavePushVy:0, wavePushBy:-1, waveWallDmg:0,
@@ -2804,7 +2811,7 @@ function resetSkillState(p){
   p.rootT = 0;
   p.stunT = 0; p.slowT = 0; p.stunStrikeT = 0; p.lastImmuneAt = -99; /* 강타는 준비된 채로 리스폰 */
   p.dashT = 0; p.dashVx = 0; p.dashVy = 0; p.bugT = BUG_INTERVAL;
-  p.flurryT = 0; p.flurryTickT = 0; p.flurryHitDone = false; p.uppercutT = 0; p.uppercutReady = false;
+  p.flurryT = 0; p.flurryTickT = 0; p.flurryHitDone = false;
   p.launchT = 0; p.batT = 0; p.crownT = 0;
   p.bubbleCount = 0; p.bubbleT = 0; p.riverWas = false;
   p.wavePushT = 0; p.wavePushVx = 0; p.wavePushVy = 0;
@@ -2909,7 +2916,7 @@ function resetMatch(countdownSec){
       if (sim.players[bi].char === "miller") spawnStartingBugs(bi);
     for (var moi=0;moi<MONSTER_HOMES.length;moi++) spawnMonster(moi);
   }
-  visualSwings = []; rings = []; floaters = []; guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
+  visualSwings = []; rings = []; floaters = []; guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null]; graceMarks = []; graceMarks = [];
   impactFlashes = []; flashBursts = []; hitStopT = 0; shake = 0; hitVignette = 0;
   killFx = []; killScreen = null; killSlowT = 0;
   sim.phase = "countdown";
@@ -3049,7 +3056,6 @@ function movePlayer(p, input, dt){
   if (p.char === "encore" && input.fire) spd *= 0.64; /* 조준 자세에서는 느리게 움직인다 */
   if (p.atkSlowT > 0) spd *= 0.52;                /* 묵직한 공격의 후딜 */
   if ((p.slowT || 0) > 0) spd *= (p.slowMult || ZENON_BASH_SLOW_MULT); /* 둔화 */
-  if ((p.uppercutT || 0) > 0) spd *= UPPERCUT_SPEED_MULT; /* 고철 어퍼컷 가속 */
   if ((p.flurryT || 0) > 0) spd *= 1.08; /* 그림자 난무 중에도 움직일 수 있다 */
   if ((p.batT || 0) > 0) spd *= BAT_SPEED_MULT; /* 박쥐술: 매우 빠른 비행 */
   if (lilyInRiver(p)) spd *= LILY_RIVER_SPEED_MULT;
@@ -3885,7 +3891,7 @@ function applyLaunch(targetIdx, attackerIdx, hx, hy, dur){
   if (!target.alive || sim.phase !== "playing") return;
   if ((target.guardT || 0) > 0) return;
   if (statusImmune(target)){ pushImmuneEvent(targetIdx, attackerIdx, hx, hy, "launch"); return; }
-  target.launchT = Math.max(target.launchT || 0, dur || UPPERCUT_LAUNCH);
+  target.launchT = Math.max(target.launchT || 0, dur || 0.45);
   target.staffFlurryLeft = 0; target.staffFlurryHeld = false; target.axeDoubleT = 0; /* 봉 난타·연속 휘두르기는 에어본에도 끊긴다 */
   target.vx *= 0.15; target.vy *= 0.15; target.dashT = 0;
   if (target.castT > 0){ target.castT = 0; target.castKind = ""; target.castFired = false; target.skillLockT = 0; }
@@ -5477,9 +5483,21 @@ function executeSkill2(i){
                        dur:MID_MAGIC_DELAY, r:MID_MAGIC_RADIUS });
     pushEvent({t:"midMagicWarn", x:mPos.x, y:mPos.y, who:i,
                element:p.element, radius:MID_MAGIC_RADIUS});
-  } else if (p.active2 === "scrapUppercut"){
-    p.uppercutT = UPPERCUT_TIME; p.uppercutReady = true;
-    pushEvent({t:"scrapUppercut", x:p.x, y:p.y, who:i, dur:UPPERCUT_TIME});
+  } else if (p.active2 === "scrapMagnet"){
+    /* 고철 자력: 반경 안 내 고철을 싹 다 자석으로 끌어온다.
+       끌려오는 고철은 주인에게 날아가 닿는 순간 먹힌다 (회복·누적·
+       대폭발 판정은 평소 고철 먹기와 같은 자리에서 일어난다) */
+    var magnetN = 0;
+    for (var mgi=0; mgi<sim.scraps.length; mgi++){
+      var mgSc = sim.scraps[mgi];
+      if (mgSc.owner !== i || mgSc.magnet) continue;
+      if (len(mgSc.x-p.x, mgSc.y-p.y) > SCRAP_MAGNET_RADIUS) continue;
+      mgSc.magnet = true;
+      mgSc.life = Math.max(mgSc.life, 1.2); /* 끌려오는 동안 사라지지 않는다 */
+      magnetN++;
+    }
+    pushEvent({t:"scrapMagnet", x:p.x, y:p.y, who:i,
+               radius:SCRAP_MAGNET_RADIUS, count:magnetN});
   } else if (p.active2 === "surprise"){
     var fromSX = p.x, fromSY = p.y;
     var mirrorX = ARENA_CX*2 - p.x, mirrorY = ARENA_CY*2 - p.y;
@@ -5767,7 +5785,7 @@ function executeSkill(i){
     p.element = (p.element + 1) % 2;
     pushEvent({t:"elementSwitch", x:p.x, y:p.y, who:i, element:p.element});
   } else if (p.active === "scrapBoom"){
-    /* 고철 자폭: 주변에 피해를 입히고 고철 6개를 남긴다.
+    /* 고철 자폭: 주변에 피해를 입히고 고철 7개를 남긴다.
        자신도 피해를 입지만 체력이 1 밑으로 내려가지 않아 죽지는 않는다 */
     pushEvent({t:"scrapBoom", x:p.x, y:p.y, who:i, radius:SCRAP_BOOM_RADIUS});
     for (var ski=0; ski<SCRAP_COUNT; ski++){
@@ -6928,25 +6946,12 @@ function executeBasic(i){
     meleeAttack(i, PAUL_BASIC_RANGE, 0,
                 PAUL_BASIC_DAMAGE, "dagger", false, PAUL_BASIC_LINE_HALF_W);
   } else if (kind === "scrapPunch"){
-    var upper = (p.uppercutT || 0) > 0;
     var punchRes = meleeAttack(i, JETTY_BASIC_RANGE, 0,
-                upper ? Math.round(JETTY_BASIC_DAMAGE * UPPERCUT_ATK_MULT)
-                      : JETTY_BASIC_DAMAGE,
-                "scrapPunch", false, JETTY_BASIC_LINE_HALF_W,
-                { knockScale:upper ? 1.25 : 1 });
-    var uppercutLanded = false;
-    if (sim.phase === "playing" && upper && p.uppercutReady &&
-        punchRes && punchRes.playerRes === 1){
-      p.uppercutReady = false;
-      uppercutLanded = true;
-      var launchFoe = sim.players[1-i];
-      if (launchFoe.alive)
-        applyLaunch(1-i, i, launchFoe.x, launchFoe.y, UPPERCUT_LAUNCH);
-    }
-    /* 어퍼컷이 상대 캐릭터에게 맞으면 고철 3개를 떨군다 (평소 펀치는 1개) */
+                JETTY_BASIC_DAMAGE,
+                "scrapPunch", false, JETTY_BASIC_LINE_HALF_W);
+    /* 펀치가 맞으면 맞은 자리에 고철 1개가 떨어진다 */
     if (sim.phase === "playing" && punchRes && punchRes.hit && p.alive)
-      dropScraps(i, punchRes.x, punchRes.y,
-                 uppercutLanded ? UPPERCUT_SCRAP_DROP : SCRAP_DROP_ON_HIT);
+      dropScraps(i, punchRes.x, punchRes.y, SCRAP_DROP_ON_HIT);
   } else if (kind === "elem" || kind === "grand"){
     p.attackCount += 1;
     if (kind === "grand") castGrandMagic(i, p.angle);
@@ -7246,8 +7251,6 @@ function stepSim(dt){
     p.darkSealCdT = Math.max(0, (p.darkSealCdT || 0)-dt); /* 검은수염 봉인 내부 쿨타임 */
     p.arrowStormT = Math.max(0, (p.arrowStormT || 0)-dt); /* 재히 화살폭풍 남은 시간 */
     p.moveLockT = Math.max(0, (p.moveLockT || 0)-dt); /* 봉쇄 화살 이동기 봉쇄 남은 시간 */
-    p.uppercutT = Math.max(0, (p.uppercutT || 0)-dt);
-    if (p.uppercutT <= 0) p.uppercutReady = false;
     p.crownT = Math.max(0, (p.crownT || 0)-dt); /* 왕관 보물 버프 남은 시간 */
     p.launchT = Math.max(0, (p.launchT || 0)-dt);
     p.parryT = Math.max(0, (p.parryT || 0)-dt);
@@ -7791,17 +7794,32 @@ function stepSim(dt){
   }
   /* 제티 고철: 주인이 밟으면 체력을 회복하고 누적 수가 오르며,
      누적 8개가 되는 즉시 엄청 큰 대폭발이 일어나고 누적은 0으로 돌아간다.
-     7개가 되면 대폭발 임박을 예고한다. 시간이 지나면 사라진다 */
+     7개가 되면 대폭발 임박을 예고한다. 시간이 지나면 사라진다.
+     고철 자력에 끌린 고철은 주인에게 날아가 닿으면 그대로 먹힌다 */
   if (sim.scraps.length){
     var keptScraps = [];
     for (var sci2=0; sci2<sim.scraps.length; sci2++){
       var sc = sim.scraps[sci2];
+      var scOwner = sim.players[sc.owner];
+      if (sc.magnet){
+        if (!scOwner.alive){
+          sc.magnet = false; /* 주인이 쓰러지면 끌림이 풀리고 바닥에 남는다 */
+        } else {
+          var mgDx = scOwner.x-sc.x, mgDy = scOwner.y-sc.y;
+          var mgD = len(mgDx, mgDy);
+          var mgStep = Math.min(mgD, SCRAP_MAGNET_SPEED*dt);
+          if (mgD > 0.001){
+            sc.x += mgDx/mgD*mgStep;
+            sc.y += mgDy/mgD*mgStep;
+          }
+          sc.life = Math.max(sc.life, 0.6);
+        }
+      }
       sc.life -= dt;
       if (sc.life <= 0){
         pushEvent({t:"scrapExpire", x:sc.x, y:sc.y, who:sc.owner});
         continue;
       }
-      var scOwner = sim.players[sc.owner];
       if (scOwner.alive && scOwner.airT <= 0 &&
           len(scOwner.x-sc.x, scOwner.y-sc.y) <=
             SCRAP_PICKUP_DIST + playerRadius(scOwner)){
@@ -8181,7 +8199,7 @@ function botInput(dt){
     var bestScrapD = 620;
     for (var sci3=0; sci3<sim.scraps.length; sci3++){
       var sc3 = sim.scraps[sci3];
-      if (sc3.owner !== 1) continue;
+      if (sc3.owner !== 1 || sc3.magnet) continue; /* 자력에 끌리는 고철은 알아서 온다 */
       var scd = len(sc3.x-me.x, sc3.y-me.y);
       if (scd < bestScrapD){ bestScrapD = scd; scrapTarget = sc3; }
     }
@@ -8514,9 +8532,6 @@ function botInput(dt){
       radial = -0.8; strafeAmt = Math.max(strafeAmt, 0.85); /* 파도 각을 피한다 */
     } else if ((foe.flurryT || 0) > 0 && foeDist0 < FLURRY_RADIUS + 95){
       radial = -1; strafeAmt = 0.75;
-    } else if ((foe.uppercutT || 0) > 0 && foe.uppercutReady &&
-               foeDist0 < 285 && !isMeleeChar(me.char)){
-      radial = -0.9; strafeAmt = 0.9;
     } else if ((foe.parryT || 0) > 0 && foeDist0 < 330){
       radial = Math.min(radial, -0.35); strafeAmt = Math.max(strafeAmt, 0.8);
     } else if (((foe.stunT || 0) > 0 || foe.rootT > 0 || (foe.launchT || 0) > 0) &&
@@ -9314,9 +9329,13 @@ function botInput(dt){
       }
     } else if (me.char === "jetty" && realDist < SCRAP_BOOM_RADIUS + 8 &&
                (me.hp > 34 || foe.hp <= SCRAP_BOOM_DAMAGE + 6)){
-      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다 */
+      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다.
+         자폭 뒤에는 고철 자력으로 7개를 바로 끌어먹을 수 있게
+         두 번째 액티브 타이머를 짧게 당긴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
+      if ((me.skill2Cd || 0) <= 0)
+        bot.skill2Timer = Math.min(bot.skill2Timer || 0, 0.45);
     } else if (me.char === "encore" && realDist >= 240 && realDist < 1100 &&
                (foe.hp <= ONE_SHOT_DAMAGE + 14 || false ||
                 !hasLOS(me.x, me.y, foe.x, foe.y) ||
@@ -9448,9 +9467,7 @@ function botInput(dt){
       me.castT <= 0 && me.airT <= 0 && (me.stunT || 0) <= 0 &&
       (foe.prot || 0) <= 0.3){
     var s2Aim = null, s2Dist = tapSkill2Dist(me.char);
-    if (bot.zoneEscape && me.char === "jetty" && (me.uppercutT || 0) <= 0){
-      s2Aim = Math.atan2(ARENA_CY-me.y, ARENA_CX-me.x); s2Dist = JETTY_BASIC_RANGE;
-    } else if (bot.zoneEscape && me.char === "encore" &&
+    if (bot.zoneEscape && me.char === "encore" &&
                len(ARENA_CX*2-me.x-ARENA_CX, ARENA_CY*2-me.y-ARENA_CY) <
                len(me.x-ARENA_CX, me.y-ARENA_CY)){
       s2Aim = Math.atan2(ARENA_CY-me.y, ARENA_CX-me.x); s2Dist = 155;
@@ -9503,9 +9520,24 @@ function botInput(dt){
       s2Aim = Math.atan2(mTy-me.y, mTx-me.x);
       s2Dist = clamp(len(mTx-me.x, mTy-me.y),
                      MID_MAGIC_MIN_DIST, MID_MAGIC_MAX_DIST);
-    } else if (me.char === "jetty" && realDist >= 120 && realDist < 430 &&
-               (me.uppercutT || 0) <= 0){
-      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = JETTY_BASIC_RANGE;
+    } else if (me.char === "jetty"){
+      /* 고철 자력: 반경 안 고철이 2개 이상이거나, 1개라도 먹으면
+         대폭발 임박(누적 6+)·체력이 낮을 때 끌어와 먹는다.
+         자폭 직후 깔린 7개는 반경 안이라 바로 싹 모인다 */
+      var magnetNear = 0;
+      for (var mgi2=0; mgi2<sim.scraps.length; mgi2++){
+        var mgSc2 = sim.scraps[mgi2];
+        if (mgSc2.owner === 1 && !mgSc2.magnet &&
+            len(mgSc2.x-me.x, mgSc2.y-me.y) <= SCRAP_MAGNET_RADIUS)
+          magnetNear++;
+      }
+      if (magnetNear >= 2 ||
+          (magnetNear >= 1 &&
+           ((me.scrapCount || 0) >= SCRAP_MEGA_NEED - 2 ||
+            me.hp < maxHpForPlayer(me)*0.55))){
+        s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x);
+        s2Dist = SCRAP_MAGNET_RADIUS;
+      }
     } else if (me.char === "encore" &&
                ((me.hp < 34 && realDist < 360) ||
                 (foe.hp < 30 && realDist > 700 && Math.random() < 0.5))){
@@ -11740,7 +11772,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null]; graceMarks = [];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -11853,7 +11885,8 @@ function snapshotData(){
                                              z.halfLen || 0]; }),
     sc: sim.scraps.map(function(sc){ return [r1(sc.x), r1(sc.y), sc.owner,
                                                Math.round(sc.life*10)/10,
-                                               Math.round(sc.seed*100)/100]; }),
+                                               Math.round(sc.seed*100)/100,
+                                               sc.magnet ? 1 : 0]; }),
     tw: (sim.towers || []).map(function(t){
           return [t.targetPlayer,
                   Math.round((t.attackCd || 0)*100)/100,
@@ -11909,7 +11942,7 @@ function applySnapshot(snap){
         (prevPhase === "roundEnd" && snap.ph === "countdown")){
       guest.prev = null; guest.predInit = false; cam.init = false;
       particles = []; rings = []; floaters = []; visualSwings = [];
-      beams = []; tracers = []; killFx = []; killScreen = null;
+      beams = []; tracers = []; killFx = []; killScreen = null; graceMarks = [];
       hitStopT = 0; shake = 0; hitVignette = 0;
       resetAllInputs();
     }
@@ -12052,7 +12085,8 @@ function applySnapshot(snap){
              angle:z[7] || 0, halfLen:z[8] || 0 };
   });
   guestScraps = (snap.sc || []).map(function(sc){
-    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0 };
+    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0,
+             magnet:!!sc[5] };
   });
   guestClones = (snap.cl || []).map(function(c){
     return { x:c[0], y:c[1], angle:c[2] || 0, owner:c[3],
@@ -17743,9 +17777,13 @@ function drawSkillPreview(positions){
       }
     } else if (me.char === "jetty" && realDist < SCRAP_BOOM_RADIUS + 8 &&
                (me.hp > 34 || foe.hp <= SCRAP_BOOM_DAMAGE + 6)){
-      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다 */
+      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다.
+         자폭 뒤에는 고철 자력으로 7개를 바로 끌어먹을 수 있게
+         두 번째 액티브 타이머를 짧게 당긴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
+      if ((me.skill2Cd || 0) <= 0)
+        bot.skill2Timer = Math.min(bot.skill2Timer || 0, 0.45);
     } else if (me.char === "encore" && realDist >= 240 && realDist < 1100 &&
                (foe.hp <= ONE_SHOT_DAMAGE + 14 || false ||
                 !hasLOS(me.x, me.y, foe.x, foe.y) ||
@@ -19957,7 +19995,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null]; graceMarks = [];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -20070,7 +20108,8 @@ function snapshotData(){
                                              z.halfLen || 0]; }),
     sc: sim.scraps.map(function(sc){ return [r1(sc.x), r1(sc.y), sc.owner,
                                                Math.round(sc.life*10)/10,
-                                               Math.round(sc.seed*100)/100]; }),
+                                               Math.round(sc.seed*100)/100,
+                                               sc.magnet ? 1 : 0]; }),
     tw: (sim.towers || []).map(function(t){
           return [t.targetPlayer,
                   Math.round((t.attackCd || 0)*100)/100,
@@ -20126,7 +20165,7 @@ function applySnapshot(snap){
         (prevPhase === "roundEnd" && snap.ph === "countdown")){
       guest.prev = null; guest.predInit = false; cam.init = false;
       particles = []; rings = []; floaters = []; visualSwings = [];
-      beams = []; tracers = []; killFx = []; killScreen = null;
+      beams = []; tracers = []; killFx = []; killScreen = null; graceMarks = [];
       hitStopT = 0; shake = 0; hitVignette = 0;
       resetAllInputs();
     }
@@ -20269,7 +20308,8 @@ function applySnapshot(snap){
              angle:z[7] || 0, halfLen:z[8] || 0 };
   });
   guestScraps = (snap.sc || []).map(function(sc){
-    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0 };
+    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0,
+             magnet:!!sc[5] };
   });
   guestClones = (snap.cl || []).map(function(c){
     return { x:c[0], y:c[1], angle:c[2] || 0, owner:c[3],
@@ -26047,9 +26087,13 @@ function drawSkillPreview(positions){
       }
     } else if (me.char === "jetty" && realDist < SCRAP_BOOM_RADIUS + 8 &&
                (me.hp > 34 || foe.hp <= SCRAP_BOOM_DAMAGE + 6)){
-      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다 */
+      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다.
+         자폭 뒤에는 고철 자력으로 7개를 바로 끌어먹을 수 있게
+         두 번째 액티브 타이머를 짧게 당긴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
+      if ((me.skill2Cd || 0) <= 0)
+        bot.skill2Timer = Math.min(bot.skill2Timer || 0, 0.45);
     } else if (me.char === "encore" && realDist >= 240 && realDist < 1100 &&
                (foe.hp <= ONE_SHOT_DAMAGE + 14 || false ||
                 !hasLOS(me.x, me.y, foe.x, foe.y) ||
@@ -28261,7 +28305,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null]; graceMarks = [];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -28374,7 +28418,8 @@ function snapshotData(){
                                              z.halfLen || 0]; }),
     sc: sim.scraps.map(function(sc){ return [r1(sc.x), r1(sc.y), sc.owner,
                                                Math.round(sc.life*10)/10,
-                                               Math.round(sc.seed*100)/100]; }),
+                                               Math.round(sc.seed*100)/100,
+                                               sc.magnet ? 1 : 0]; }),
     tw: (sim.towers || []).map(function(t){
           return [t.targetPlayer,
                   Math.round((t.attackCd || 0)*100)/100,
@@ -28430,7 +28475,7 @@ function applySnapshot(snap){
         (prevPhase === "roundEnd" && snap.ph === "countdown")){
       guest.prev = null; guest.predInit = false; cam.init = false;
       particles = []; rings = []; floaters = []; visualSwings = [];
-      beams = []; tracers = []; killFx = []; killScreen = null;
+      beams = []; tracers = []; killFx = []; killScreen = null; graceMarks = [];
       hitStopT = 0; shake = 0; hitVignette = 0;
       resetAllInputs();
     }
@@ -28573,7 +28618,8 @@ function applySnapshot(snap){
              angle:z[7] || 0, halfLen:z[8] || 0 };
   });
   guestScraps = (snap.sc || []).map(function(sc){
-    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0 };
+    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0,
+             magnet:!!sc[5] };
   });
   guestClones = (snap.cl || []).map(function(c){
     return { x:c[0], y:c[1], angle:c[2] || 0, owner:c[3],
@@ -34264,9 +34310,13 @@ function drawSkillPreview(positions){
       }
     } else if (me.char === "jetty" && realDist < SCRAP_BOOM_RADIUS + 8 &&
                (me.hp > 34 || foe.hp <= SCRAP_BOOM_DAMAGE + 6)){
-      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다 */
+      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다.
+         자폭 뒤에는 고철 자력으로 7개를 바로 끌어먹을 수 있게
+         두 번째 액티브 타이머를 짧게 당긴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
+      if ((me.skill2Cd || 0) <= 0)
+        bot.skill2Timer = Math.min(bot.skill2Timer || 0, 0.45);
     } else if (me.char === "encore" && realDist >= 240 && realDist < 1100 &&
                (foe.hp <= ONE_SHOT_DAMAGE + 14 || false ||
                 !hasLOS(me.x, me.y, foe.x, foe.y) ||
@@ -36478,7 +36528,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null]; graceMarks = [];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -36591,7 +36641,8 @@ function snapshotData(){
                                              z.halfLen || 0]; }),
     sc: sim.scraps.map(function(sc){ return [r1(sc.x), r1(sc.y), sc.owner,
                                                Math.round(sc.life*10)/10,
-                                               Math.round(sc.seed*100)/100]; }),
+                                               Math.round(sc.seed*100)/100,
+                                               sc.magnet ? 1 : 0]; }),
     tw: (sim.towers || []).map(function(t){
           return [t.targetPlayer,
                   Math.round((t.attackCd || 0)*100)/100,
@@ -36647,7 +36698,7 @@ function applySnapshot(snap){
         (prevPhase === "roundEnd" && snap.ph === "countdown")){
       guest.prev = null; guest.predInit = false; cam.init = false;
       particles = []; rings = []; floaters = []; visualSwings = [];
-      beams = []; tracers = []; killFx = []; killScreen = null;
+      beams = []; tracers = []; killFx = []; killScreen = null; graceMarks = [];
       hitStopT = 0; shake = 0; hitVignette = 0;
       resetAllInputs();
     }
@@ -36790,7 +36841,8 @@ function applySnapshot(snap){
              angle:z[7] || 0, halfLen:z[8] || 0 };
   });
   guestScraps = (snap.sc || []).map(function(sc){
-    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0 };
+    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0,
+             magnet:!!sc[5] };
   });
   guestClones = (snap.cl || []).map(function(c){
     return { x:c[0], y:c[1], angle:c[2] || 0, owner:c[3],
@@ -42535,9 +42587,13 @@ function drawSkillPreview(positions){
       }
     } else if (me.char === "jetty" && realDist < SCRAP_BOOM_RADIUS + 8 &&
                (me.hp > 34 || foe.hp <= SCRAP_BOOM_DAMAGE + 6)){
-      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다 */
+      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다.
+         자폭 뒤에는 고철 자력으로 7개를 바로 끌어먹을 수 있게
+         두 번째 액티브 타이머를 짧게 당긴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
+      if ((me.skill2Cd || 0) <= 0)
+        bot.skill2Timer = Math.min(bot.skill2Timer || 0, 0.45);
     } else if (me.char === "encore" && realDist >= 240 && realDist < 1100 &&
                (foe.hp <= ONE_SHOT_DAMAGE + 14 || false ||
                 !hasLOS(me.x, me.y, foe.x, foe.y) ||
@@ -44749,7 +44805,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null]; graceMarks = [];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -44862,7 +44918,8 @@ function snapshotData(){
                                              z.halfLen || 0]; }),
     sc: sim.scraps.map(function(sc){ return [r1(sc.x), r1(sc.y), sc.owner,
                                                Math.round(sc.life*10)/10,
-                                               Math.round(sc.seed*100)/100]; }),
+                                               Math.round(sc.seed*100)/100,
+                                               sc.magnet ? 1 : 0]; }),
     tw: (sim.towers || []).map(function(t){
           return [t.targetPlayer,
                   Math.round((t.attackCd || 0)*100)/100,
@@ -44918,7 +44975,7 @@ function applySnapshot(snap){
         (prevPhase === "roundEnd" && snap.ph === "countdown")){
       guest.prev = null; guest.predInit = false; cam.init = false;
       particles = []; rings = []; floaters = []; visualSwings = [];
-      beams = []; tracers = []; killFx = []; killScreen = null;
+      beams = []; tracers = []; killFx = []; killScreen = null; graceMarks = [];
       hitStopT = 0; shake = 0; hitVignette = 0;
       resetAllInputs();
     }
@@ -45061,7 +45118,8 @@ function applySnapshot(snap){
              angle:z[7] || 0, halfLen:z[8] || 0 };
   });
   guestScraps = (snap.sc || []).map(function(sc){
-    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0 };
+    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0,
+             magnet:!!sc[5] };
   });
   guestClones = (snap.cl || []).map(function(c){
     return { x:c[0], y:c[1], angle:c[2] || 0, owner:c[3],
@@ -50752,9 +50810,13 @@ function drawSkillPreview(positions){
       }
     } else if (me.char === "jetty" && realDist < SCRAP_BOOM_RADIUS + 8 &&
                (me.hp > 34 || foe.hp <= SCRAP_BOOM_DAMAGE + 6)){
-      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다 */
+      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다.
+         자폭 뒤에는 고철 자력으로 7개를 바로 끌어먹을 수 있게
+         두 번째 액티브 타이머를 짧게 당긴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
+      if ((me.skill2Cd || 0) <= 0)
+        bot.skill2Timer = Math.min(bot.skill2Timer || 0, 0.45);
     } else if (me.char === "encore" && realDist >= 240 && realDist < 1100 &&
                (foe.hp <= ONE_SHOT_DAMAGE + 14 || false ||
                 !hasLOS(me.x, me.y, foe.x, foe.y) ||
@@ -52966,7 +53028,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null]; graceMarks = [];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -53079,7 +53141,8 @@ function snapshotData(){
                                              z.halfLen || 0]; }),
     sc: sim.scraps.map(function(sc){ return [r1(sc.x), r1(sc.y), sc.owner,
                                                Math.round(sc.life*10)/10,
-                                               Math.round(sc.seed*100)/100]; }),
+                                               Math.round(sc.seed*100)/100,
+                                               sc.magnet ? 1 : 0]; }),
     tw: (sim.towers || []).map(function(t){
           return [t.targetPlayer,
                   Math.round((t.attackCd || 0)*100)/100,
@@ -53135,7 +53198,7 @@ function applySnapshot(snap){
         (prevPhase === "roundEnd" && snap.ph === "countdown")){
       guest.prev = null; guest.predInit = false; cam.init = false;
       particles = []; rings = []; floaters = []; visualSwings = [];
-      beams = []; tracers = []; killFx = []; killScreen = null;
+      beams = []; tracers = []; killFx = []; killScreen = null; graceMarks = [];
       hitStopT = 0; shake = 0; hitVignette = 0;
       resetAllInputs();
     }
@@ -53278,7 +53341,8 @@ function applySnapshot(snap){
              angle:z[7] || 0, halfLen:z[8] || 0 };
   });
   guestScraps = (snap.sc || []).map(function(sc){
-    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0 };
+    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0,
+             magnet:!!sc[5] };
   });
   guestClones = (snap.cl || []).map(function(c){
     return { x:c[0], y:c[1], angle:c[2] || 0, owner:c[3],
@@ -59056,9 +59120,13 @@ function drawSkillPreview(positions){
       }
     } else if (me.char === "jetty" && realDist < SCRAP_BOOM_RADIUS + 8 &&
                (me.hp > 34 || foe.hp <= SCRAP_BOOM_DAMAGE + 6)){
-      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다 */
+      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다.
+         자폭 뒤에는 고철 자력으로 7개를 바로 끌어먹을 수 있게
+         두 번째 액티브 타이머를 짧게 당긴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
+      if ((me.skill2Cd || 0) <= 0)
+        bot.skill2Timer = Math.min(bot.skill2Timer || 0, 0.45);
     } else if (me.char === "encore" && realDist >= 240 && realDist < 1100 &&
                (foe.hp <= ONE_SHOT_DAMAGE + 14 || false ||
                 !hasLOS(me.x, me.y, foe.x, foe.y) ||
@@ -61270,7 +61338,7 @@ var guest = { prev:null, prevAt:0, latest:null, latestAt:0, lastEvId:0,
 var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","bug","dagger","scrapPunch","tankCat","spear","axe","axeSpin","axeDash","shieldBash","greatsword"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null]; graceMarks = [];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -61383,7 +61451,8 @@ function snapshotData(){
                                              z.halfLen || 0]; }),
     sc: sim.scraps.map(function(sc){ return [r1(sc.x), r1(sc.y), sc.owner,
                                                Math.round(sc.life*10)/10,
-                                               Math.round(sc.seed*100)/100]; }),
+                                               Math.round(sc.seed*100)/100,
+                                               sc.magnet ? 1 : 0]; }),
     tw: (sim.towers || []).map(function(t){
           return [t.targetPlayer,
                   Math.round((t.attackCd || 0)*100)/100,
@@ -61439,7 +61508,7 @@ function applySnapshot(snap){
         (prevPhase === "roundEnd" && snap.ph === "countdown")){
       guest.prev = null; guest.predInit = false; cam.init = false;
       particles = []; rings = []; floaters = []; visualSwings = [];
-      beams = []; tracers = []; killFx = []; killScreen = null;
+      beams = []; tracers = []; killFx = []; killScreen = null; graceMarks = [];
       hitStopT = 0; shake = 0; hitVignette = 0;
       resetAllInputs();
     }
@@ -61582,7 +61651,8 @@ function applySnapshot(snap){
              angle:z[7] || 0, halfLen:z[8] || 0 };
   });
   guestScraps = (snap.sc || []).map(function(sc){
-    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0 };
+    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0,
+             magnet:!!sc[5] };
   });
   guestClones = (snap.cl || []).map(function(c){
     return { x:c[0], y:c[1], angle:c[2] || 0, owner:c[3],
@@ -67273,9 +67343,13 @@ function drawSkillPreview(positions){
       }
     } else if (me.char === "jetty" && realDist < SCRAP_BOOM_RADIUS + 8 &&
                (me.hp > 34 || foe.hp <= SCRAP_BOOM_DAMAGE + 6)){
-      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다 */
+      /* 붙었을 때 자폭해 피해와 고철을 함께 챙긴다.
+         자폭 뒤에는 고철 자력으로 7개를 바로 끌어먹을 수 있게
+         두 번째 액티브 타이머를 짧게 당긴다 */
       inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
       inp.skill = true;
+      if ((me.skill2Cd || 0) <= 0)
+        bot.skill2Timer = Math.min(bot.skill2Timer || 0, 0.45);
     } else if (me.char === "encore" && realDist >= 240 && realDist < 1100 &&
                (foe.hp <= ONE_SHOT_DAMAGE + 14 || false ||
                 !hasLOS(me.x, me.y, foe.x, foe.y) ||
@@ -67951,7 +68025,7 @@ function playEventSound(ev){
     else { noiseBurst(0.25,0.06,4200,0,"highpass",6000); tone(420,760,0.25,"triangle",0.05); }
     return;
   }
-  if (ev.t === "scrapUppercut"){ clang(0.05,1300); tone(360,880,0.22,"triangle",0.045); return; }
+  if (ev.t === "scrapMagnet"){ clang(0.05,1500); tone(300,1150,0.26,"triangle",0.05); return; }
   if (ev.t === "surprise"){ tone(520,1560,0.28,"sine",0.055); noiseBurst(0.2,0.04,5000,0,"highpass",6500); return; }
   if (ev.t === "batForm"){ whoosh(0.05, 1600, 2600, 0.28); tone(880, 1560, 0.24, "sine", 0.04); return; }
   if (ev.t === "batEnd"){ whoosh(0.035, 2200, 900, 0.2); return; }
@@ -68632,30 +68706,46 @@ function handleEvent(ev){
       spawnFloater(ev.x, ev.y - 34, "봉 난타 충전 완료!", "#fde047", 18);
     }
   } else if (ev.t === "divineGrace"){
-    /* 신의 가호: 검격이 위에서 아래로 팍 꽂히듯 밴드 전체에
-       금빛 빛기둥과 파편이 한 번에 터진다 */
+    /* 신의 가호: 검격이 위에서 아래로 팍 꽂히듯 판정 캡슐 전체가
+       한 번에 터지고, 꽂힌 땅에는 같은 캡슐 모양의 빛이 남는다.
+       파편·링도 캡슐 폭(반폭) 안에서만 터져 보이는 범위와
+       실제 판정 범위가 어긋나지 않는다 */
     var grUx2 = Math.cos(ev.angle), grUy2 = Math.sin(ev.angle);
     var grRange = ev.range || DIVINE_GRACE_RANGE;
-    for (var gri=0; gri<=8; gri++){
-      var grD = grRange*gri/8;
-      var grX = ev.x + grUx2*grD, grY = ev.y + grUy2*grD;
+    var grHalfW = ev.halfW || DIVINE_GRACE_HALF_W;
+    graceMarks.push({ x:ev.x, y:ev.y, angle:ev.angle, range:grRange,
+                      halfW:grHalfW, life:1.7, maxLife:1.7,
+                      seed:Math.random()*Math.PI*2 });
+    if (graceMarks.length > 6)
+      graceMarks.splice(0, graceMarks.length - 6);
+    for (var gri=0; gri<=10; gri++){
+      var grD = grRange*gri/10;
+      var grOff = (Math.random()*2-1) * grHalfW * 0.55;
+      var grX = ev.x + grUx2*grD - grUy2*grOff;
+      var grY = ev.y + grUy2*grD + grUx2*grOff;
       spawnParticles(grX, grY, gri % 2 ? "#fde68a" : "#ffffff",
-                     7, 330, 0.46, 4.6, "spark", -Math.PI/2, 1.5,
-                     {maxDist:84});
-      spawnParticles(grX, grY, "#facc15", 4, 210, 0.52, 5, "glow",
-                     0, Math.PI*2, {maxDist:58});
+                     10, 430, 0.5, 5.2, "spark",
+                     mode === "guest" ? Math.PI/2 : -Math.PI/2, 1.7,
+                     {maxDist:grHalfW});
+      spawnParticles(grX, grY, "#facc15", 6, 260, 0.62, 5.6, "glow",
+                     0, Math.PI*2, {maxDist:grHalfW*0.8});
     }
+    /* 캡슐을 따라 세 곳에서 충격 섬광이 팍 터진다 */
+    [0.18, 0.55, 0.92].forEach(function(grFrac){
+      spawnImpactFlash(ev.x + grUx2*grRange*grFrac,
+                       ev.y + grUy2*grRange*grFrac,
+                       "#fde68a", grHalfW*1.15, ev.angle, 1.05);
+    });
     spawnRing(ev.x + grUx2*grRange*0.55, ev.y + grUy2*grRange*0.55,
-              "rgba(253,224,71,.9)", (ev.halfW || DIVINE_GRACE_HALF_W)*1.5,
-              0.42, 6);
+              "rgba(253,224,71,.95)", grHalfW, 0.46, 7);
     spawnRing(ev.x + grUx2*grRange, ev.y + grUy2*grRange,
-              "rgba(255,255,255,.9)", 54, 0.4, 5);
-    spawnFloater(ev.x + grUx2*grRange*0.5,
-                 ev.y + grUy2*grRange*0.5 - 40,
-                 "⚔ 신의 가호!", "#fde68a", 23);
-    shake = Math.max(shake, ev.who === myIndex || ev.hit ? 9 : 5);
-    tone(1180, 240, 0.28, "triangle", ev.who === myIndex ? 0.06 : 0.04);
-    if (navigator.vibrate && ev.who === myIndex) navigator.vibrate(42);
+              "rgba(255,255,255,.95)", grHalfW, 0.44, 6);
+    shake = Math.max(shake, ev.who === myIndex || ev.hit ? 13 : 7);
+    if (ev.hit) triggerHitStop(DIVINE_GRACE_DAMAGE, ev.who === myIndex);
+    tone(1420, 180, 0.34, "triangle", ev.who === myIndex ? 0.075 : 0.05);
+    clang(0.06, 1900);
+    thump(0.07, 82, 0.3);
+    if (navigator.vibrate && ev.who === myIndex) navigator.vibrate(55);
   } else if (ev.t === "hit"){
     endTracer(ev.by, ev.kind, ev.x, ev.y);
     var tier = impactTier(ev.dmg);
@@ -69738,10 +69828,15 @@ function handleEvent(ev){
     spawnFloater(ev.x, ev.y - 42, mmFire ? "🔥 중마법" : "🌿 중마법",
                  mmFire ? "#fdba74" : "#86efac", 21);
     shake = Math.max(shake, 4);
-  } else if (ev.t === "scrapUppercut"){
-    spawnRing(ev.x, ev.y, "rgba(251,191,36,.9)", 58, 0.45, 5);
-    spawnParticles(ev.x, ev.y, "#fbbf24", 20, 240, 0.5, 4.4, "spark");
-    spawnFloater(ev.x, ev.y - 42, "👊 고철 어퍼컷", "#fde68a", 20);
+  } else if (ev.t === "scrapMagnet"){
+    /* 고철 자력: 반경 링이 조여들듯 퍼지고 금빛 입자가 몸으로 모인다.
+       끌려오는 고철 자체는 스냅샷 위치로 양쪽 화면에 그대로 보인다 */
+    spawnRing(ev.x, ev.y, "rgba(251,191,36,.85)",
+              ev.radius || SCRAP_MAGNET_RADIUS, 0.55, 6);
+    spawnRing(ev.x, ev.y, "rgba(255,255,255,.8)", 64, 0.42, 5);
+    spawnParticles(ev.x, ev.y, "#fbbf24", 26, 300, 0.5, 4.4, "spark");
+    spawnParticles(ev.x, ev.y, "#fde68a", 16, 190, 0.62, 4.6, "glow");
+    if (navigator.vibrate && ev.who === myIndex) navigator.vibrate(28);
   } else if (ev.t === "surprise"){
     spawnParticles(ev.x, ev.y, "#fda4af", 24, 280, 0.55, 4.6, "glow");
     spawnRing(ev.x, ev.y, "rgba(253,164,175,.9)", 62, 0.45, 5);
@@ -69920,7 +70015,7 @@ var SWING_KINDS = ["sword","bigswing","punch","slash","thrust","claw","bigBug","
                   "quake","airCrack","darkFist","darkRelease","axeDouble"];
 function guestViewReset(){
   guest.prev = null; guest.latest = null; guest.lastEvId = 0; guest.predInit = false;
-  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null];
+  guestMinions = []; guestStrikes = []; guestZones = []; guestScraps = []; guestClones = []; guestFields = []; beams = []; tracers = []; wolfFx = [null, null]; graceMarks = [];
 }
 function kindIndexMap(arr){
   var m = {};
@@ -70049,7 +70144,7 @@ function snapshotData(){
               p.skill2Charges|0,
               Math.round((p.skill2ChargeT || 0)*100)/100,
               Math.round((p.flurryT || 0)*100)/100,
-              Math.round((p.uppercutT || 0)*100)/100, p.uppercutReady?1:0,
+              0, 0, /* 옛 고철 어퍼컷 자리 (인덱스 유지) */
               Math.round((p.launchT || 0)*100)/100,
               Math.round((p.batT || 0)*100)/100,
               Math.round(p.zenonSwordMaxHp || 0),
@@ -70105,7 +70200,8 @@ function snapshotData(){
                                              z.halfLen || 0]; }),
     sc: sim.scraps.map(function(sc){ return [r1(sc.x), r1(sc.y), sc.owner,
                                                Math.round(sc.life*10)/10,
-                                               Math.round(sc.seed*100)/100]; }),
+                                               Math.round(sc.seed*100)/100,
+                                               sc.magnet ? 1 : 0]; }),
     tw: (sim.towers || []).map(function(t){
           return [t.targetPlayer,
                   Math.round((t.attackCd || 0)*100)/100,
@@ -70179,7 +70275,7 @@ function applySnapshot(snap){
         (prevPhase === "roundEnd" && snap.ph === "countdown")){
       guest.prev = null; guest.predInit = false; cam.init = false;
       particles = []; rings = []; floaters = []; visualSwings = [];
-      beams = []; tracers = []; killFx = []; killScreen = null;
+      beams = []; tracers = []; killFx = []; killScreen = null; graceMarks = [];
       hitStopT = 0; shake = 0; hitVignette = 0;
       resetAllInputs();
     }
@@ -70231,8 +70327,8 @@ function applySnapshot(snap){
     p.skill2Cd = a[91] || 0; p.blindT = a[92] || 0; p.castIs2 = !!a[93];
     p.skill2Charges = a[94] || 0;
     p.skill2ChargeT = a[95] || 0;
-    p.flurryT = a[96] || 0; p.uppercutT = a[97] || 0;
-    p.uppercutReady = !!a[98]; p.launchT = a[99] || 0;
+    p.flurryT = a[96] || 0; /* a[97]·a[98]은 옛 어퍼컷 자리 */
+    p.launchT = a[99] || 0;
     p.batT = a[100] || 0; p.zenonSwordMaxHp = a[101] || 0;
     p.parryT = a[102] || 0; p.tankT = a[103] || 0;
     p.slowMult = a[104] === undefined ? 1 : a[104];
@@ -70348,7 +70444,8 @@ function applySnapshot(snap){
              angle:z[7] || 0, halfLen:z[8] || 0 };
   });
   guestScraps = (snap.sc || []).map(function(sc){
-    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0 };
+    return { x:sc[0], y:sc[1], owner:sc[2], life:sc[3], seed:sc[4] || 0,
+             magnet:!!sc[5] };
   });
   guestClones = (snap.cl || []).map(function(c){
     return { x:c[0], y:c[1], angle:c[2] || 0, owner:c[3],
@@ -75628,21 +75725,6 @@ function drawPlayer(i, pos, isMe, clone){
       spawnParticles(pos.x+(Math.random()-0.5)*150, pos.y+(Math.random()-0.5)*150,
                      "#a78bfa", 2, 180, 0.36, 4, "spark");
   }
-  if ((p.uppercutT || 0) > 0){
-    ctx.save(); ctx.lineCap = "round";
-    ctx.strokeStyle = p.uppercutReady ? "rgba(251,191,36,.95)" : "rgba(251,191,36,.55)";
-    ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.arc(0,0,pr+11,-Math.PI/2,
-      -Math.PI/2 + Math.PI*2*clamp(p.uppercutT/UPPERCUT_TIME,0,1)); ctx.stroke();
-    if (p.uppercutReady){
-      ctx.fillStyle = "#fbbf24";
-      ctx.beginPath();
-      ctx.moveTo(0,-pr-30); ctx.lineTo(10,-pr-16); ctx.lineTo(3,-pr-16);
-      ctx.lineTo(3,-pr-7); ctx.lineTo(-3,-pr-7); ctx.lineTo(-3,-pr-16);
-      ctx.lineTo(-10,-pr-16); ctx.closePath(); ctx.fill();
-    }
-    ctx.restore();
-  }
   if ((p.batT || 0) > 0){
     /* 박쥐술 남은 시간 호 */
     ctx.save();
@@ -76015,7 +76097,6 @@ function drawPlayer(i, pos, isMe, clone){
   if ((p.guardT || 0) > 0) statusIcons.push("🛡");
   if ((p.chainT || 0) > 0) statusIcons.push("⛓");
   if ((p.flurryT || 0) > 0) statusIcons.push("🌀");
-  if ((p.uppercutT || 0) > 0) statusIcons.push("👊");
   if ((p.crownT || 0) > 0) statusIcons.push("👑");
   if ((p.batT || 0) > 0) statusIcons.push("🦇");
   if ((p.parryT || 0) > 0) statusIcons.push("⚔");
@@ -77338,6 +77419,9 @@ function drawCastTelegraphs(positions){
     } else if (cp.castKind === "rangedBugSummon"){
       var jp3 = resolveSummonPos(cpos.x, cpos.y, ang, cp.castDist);
       ringAt(jp3.x, jp3.y, SPIT_BUG_R+14);
+    } else if (cp.castKind === "scrapMagnet"){
+      /* 고철 자력 예고: 끌어올 반경을 그대로 보여준다 (양쪽 화면) */
+      ringAt(cpos.x, cpos.y, SCRAP_MAGNET_RADIUS);
     } else if (cp.castKind === "scrapBoom"){
       ringAt(cpos.x, cpos.y, SCRAP_BOOM_RADIUS);
       /* 폭발이 임박할수록 안쪽 경고 링이 조여든다 */
@@ -78727,7 +78811,31 @@ function drawSkill2Preview(positions){
     guideLine2(bp.x, bp.y);
     ring2(bp.x, bp.y, MID_MAGIC_RADIUS, 0.13);
   } else if (me.char === "jetty"){
-    ring2(mp.x, mp.y, JETTY_BASIC_RANGE, 0.10);
+    /* 고철 자력 미리보기: 끌어올 반경과 그 안의 내 고철을 잇는 선,
+       먹을 개수를 그대로 보여준다 */
+    ring2(mp.x, mp.y, SCRAP_MAGNET_RADIUS, 0.08);
+    var pvScraps = mode === "guest" ? guestScraps : sim.scraps;
+    var pvMagnetN = 0;
+    ctx.strokeStyle = "rgba(251,191,36,"+(0.55+0.35*pulse)+")";
+    ctx.lineWidth = 3; ctx.setLineDash([8,7]);
+    ctx.lineDashOffset = -nowMs()/12;
+    for (var pvi=0; pvi<pvScraps.length; pvi++){
+      var pvSc = pvScraps[pvi];
+      if (pvSc.owner !== myIndex || pvSc.magnet) continue;
+      if (len(pvSc.x-mp.x, pvSc.y-mp.y) > SCRAP_MAGNET_RADIUS) continue;
+      pvMagnetN++;
+      ctx.beginPath(); ctx.moveTo(pvSc.x, pvSc.y);
+      ctx.lineTo(mp.x, mp.y); ctx.stroke();
+      ctx.fillStyle = "rgba(251,191,36,.9)";
+      ctx.beginPath(); ctx.arc(pvSc.x, pvSc.y, 7, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    ctx.font = "900 26px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = pvMagnetN > 0 ? "#fde68a" : "rgba(255,255,255,.55)";
+    ctx.fillText("🧲 " + pvMagnetN + "개", mp.x,
+                 mp.y - playerRadius(me) - 34);
+    ctx.textBaseline = "alphabetic";
   } else if (me.char === "encore"){
     var ep = resolveTargetPos(ARENA_CX*2-mp.x, ARENA_CY*2-mp.y, 0, 0, 0, 0,
                               playerRadius(me), false);
@@ -79090,6 +79198,86 @@ function render(dt){
     }
   }
   var me = sim.players[myIndex];
+  /* 신의 가호: 검격이 꽂힌 땅에 판정 캡슐(사거리·반폭) 그대로
+     금빛이 남아 천천히 식는다. 캐릭터보다 먼저 그려 발밑에 깔린다 */
+  for (var gmi=graceMarks.length-1; gmi>=0; gmi--){
+    var gm = graceMarks[gmi];
+    gm.life -= fxDt;
+    if (gm.life <= 0){ graceMarks.splice(gmi,1); continue; }
+    if (!inView(gm.x, gm.y, gm.range)) continue;
+    var gmFrac = clamp(gm.life/gm.maxLife, 0, 1);
+    var gmProg = 1 - gmFrac;
+    var gmA = Math.min(1, gmProg*7) * Math.pow(gmFrac, 0.6);
+    var gmUx = Math.cos(gm.angle), gmUy = Math.sin(gm.angle);
+    var gmEx = gm.x + gmUx*gm.range, gmEy = gm.y + gmUy*gm.range;
+    ctx.save(); clipObstacleShadow(gm.x, gm.y);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    /* 판정 캡슐 전체에 깔리는 빛 */
+    var gmGrad = ctx.createLinearGradient(gm.x, gm.y, gmEx, gmEy);
+    gmGrad.addColorStop(0, "rgba(250,204,21,"+(0.34*gmA)+")");
+    gmGrad.addColorStop(0.6, "rgba(253,224,71,"+(0.26*gmA)+")");
+    gmGrad.addColorStop(1, "rgba(255,255,255,"+(0.30*gmA)+")");
+    ctx.strokeStyle = gmGrad;
+    ctx.lineWidth = gm.halfW*2;
+    ctx.beginPath(); ctx.moveTo(gm.x, gm.y); ctx.lineTo(gmEx, gmEy);
+    ctx.stroke();
+    /* 캡슐 가장자리 빛줄: 판정 폭의 경계가 그대로 보인다 */
+    [-1, 1].forEach(function(gmSide){
+      var gmOff = gmSide*(gm.halfW-3);
+      ctx.strokeStyle = "rgba(253,224,71,"+(0.8*gmA)+")";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(gm.x - gmUy*gmOff, gm.y + gmUx*gmOff);
+      ctx.lineTo(gmEx - gmUy*gmOff, gmEy + gmUx*gmOff);
+      ctx.stroke();
+    });
+    /* 중심 코어: 꽂힌 검격 자리 */
+    ctx.strokeStyle = "rgba(255,255,255,"+(0.75*gmA)+")";
+    ctx.lineWidth = 13*(0.5+0.5*gmFrac);
+    ctx.beginPath(); ctx.moveTo(gm.x, gm.y); ctx.lineTo(gmEx, gmEy);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,"+(0.95*gmA)+")";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(gm.x, gm.y); ctx.lineTo(gmEx, gmEy);
+    ctx.stroke();
+    /* 땅이 갈라진 듯한 빛 균열 (캡슐 폭 안에서만) */
+    ctx.strokeStyle = "rgba(254,240,138,"+(0.85*gmA)+")";
+    ctx.lineWidth = 2.6;
+    for (var gki=0; gki<11; gki++){
+      var gkD = gm.range*(gki+0.5)/11;
+      var gkOff = Math.sin(gm.seed + gki*2.7)*gm.halfW*0.55;
+      var gkX = gm.x + gmUx*gkD - gmUy*gkOff;
+      var gkY = gm.y + gmUy*gkD + gmUx*gkOff;
+      var gkA = gm.angle + Math.sin(gm.seed*2 + gki*1.9)*0.85;
+      var gkL = 15 + 13*Math.abs(Math.sin(gm.seed + gki*3.4));
+      ctx.beginPath();
+      ctx.moveTo(gkX - Math.cos(gkA)*gkL, gkY - Math.sin(gkA)*gkL);
+      ctx.lineTo(gkX + Math.cos(gkA)*gkL, gkY + Math.sin(gkA)*gkL);
+      ctx.stroke();
+    }
+    /* 검격 끝점 빛덩이 */
+    var gmEnd = ctx.createRadialGradient(gmEx, gmEy, 2, gmEx, gmEy,
+                                         gm.halfW);
+    gmEnd.addColorStop(0, "rgba(255,255,255,"+(0.8*gmA)+")");
+    gmEnd.addColorStop(0.45, "rgba(253,224,71,"+(0.45*gmA)+")");
+    gmEnd.addColorStop(1, "rgba(250,204,21,0)");
+    ctx.fillStyle = gmEnd;
+    ctx.beginPath(); ctx.arc(gmEx, gmEy, gm.halfW, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    /* 남은 빛에서 금빛 입자가 피어오른다 */
+    if (Math.random() < 0.55){
+      var gmPd = Math.random()*gm.range;
+      var gmPo = (Math.random()*2-1)*gm.halfW*0.7;
+      spawnParticles(gm.x + gmUx*gmPd - gmUy*gmPo,
+                     gm.y + gmUy*gmPd + gmUx*gmPo,
+                     Math.random() < 0.5 ? "#fde68a" : "#ffffff",
+                     1, 85, 0.55, 4, "glow",
+                     mode === "guest" ? Math.PI/2 : -Math.PI/2, 0.5,
+                     {maxDist:52});
+    }
+  }
   /* 제티 고철: 금빛으로 반짝이는 고철 조각 (주인 편 색 링) */
   if (mode !== "lobby"){
     var renderScraps = mode === "guest" ? guestScraps : sim.scraps;
@@ -79097,6 +79285,23 @@ function render(dt){
       var rsc = renderScraps[rsci];
       if (!inView(rsc.x, rsc.y, 60)) continue;
       var scPulse = 0.5 + 0.5*Math.sin(nowMs()/180 + (rsc.seed || 0));
+      if (rsc.magnet){
+        /* 자력에 끌려 날아오는 고철: 주인까지 금빛 줄이 이어진다 */
+        var scOwnerPos = positions[rsc.owner];
+        ctx.save();
+        ctx.strokeStyle = "rgba(251,191,36,.75)"; ctx.lineWidth = 3.5;
+        ctx.lineCap = "round"; ctx.setLineDash([9,7]);
+        ctx.lineDashOffset = -nowMs()/9;
+        ctx.beginPath(); ctx.moveTo(rsc.x, rsc.y);
+        ctx.lineTo(scOwnerPos.x, scOwnerPos.y); ctx.stroke();
+        ctx.setLineDash([]); ctx.lineDashOffset = 0;
+        ctx.fillStyle = "rgba(253,224,71,.35)";
+        ctx.beginPath(); ctx.arc(rsc.x, rsc.y, 34+5*scPulse, 0, Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+        if (Math.random() < 0.7)
+          spawnParticles(rsc.x, rsc.y, "#fde68a", 1, 60, 0.34, 3.6, "spark");
+      }
       var scFade = rsc.life < 2 ? 0.45 + 0.55*Math.abs(Math.sin(nowMs()/130)) : 1;
       ctx.save();
       ctx.translate(rsc.x, rsc.y);
@@ -80868,7 +81073,7 @@ var SKILL_ICON_ART = {
   grandMagic:'<circle cx="30" cy="16" r="11" fill="#f97316" stroke="#7c2d12" stroke-width="2.8"/><circle cx="26" cy="12" r="4" fill="#fed7aa"/><path d="M22 22L6 40M28 26L14 42M18 18L4 30" stroke="#fb923c" stroke-width="4.4" stroke-linecap="round"/><path d="M10 44c1-8 7-14 16-15-1 9-7 15-16 15z" fill="#4ade80" stroke="#14532d" stroke-width="2.4" stroke-linejoin="round"/>',
   jettyBasic:'<rect x="12" y="18" width="24" height="20" rx="6" fill="#94a3b8" stroke="#1e293b" stroke-width="2.8"/><path d="M16 18v-5a4 4 0 0 1 8 0v5M24 18v-5a4 4 0 0 1 8 0v5" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.6"/><circle cx="19" cy="28" r="3" fill="#fbbf24"/><circle cx="29" cy="28" r="3" fill="#fbbf24"/><path d="M17 35h14" stroke="#334155" stroke-width="3.4" stroke-linecap="round"/><path d="M38 10l4 4M42 10l-4 4" stroke="#f59e0b" stroke-width="3.4" stroke-linecap="round"/>',
   scrapBoom:'<circle cx="22" cy="29" r="15" fill="#334155" stroke="#0f172a" stroke-width="3"/><circle cx="16" cy="23" r="4.5" fill="#94a3b8"/><path d="M30 16c3-6 8-9 13-9" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/><path d="M43 2v8M38 6h10M39 2l7 7" stroke="#fde047" stroke-width="3.6" stroke-linecap="round"/><path d="M14 34l6-6M28 36l-5-7" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/>',
-  scrapCollect:'<path d="M14 6v16a10 10 0 0 0 20 0V6" fill="none" stroke="#ef4444" stroke-width="10"/><path d="M14 6v16a10 10 0 0 0 20 0V6" fill="none" stroke="#991b1b" stroke-width="10" stroke-dasharray="0 999" opacity="0"/><path d="M9 6h10v10H9zM29 6h10v10H29z" fill="#f1f5f9" stroke="#334155" stroke-width="2.4"/><rect x="17" y="36" width="7" height="7" fill="#fbbf24" stroke="#92400e" stroke-width="2"/><rect x="27" y="38" width="6" height="6" fill="#94a3b8" stroke="#334155" stroke-width="2"/>',
+  scrapCollect:'<path d="M24 4l4 12 11-6-5 11 12 2-11 6 9 9-13-3-2 12-5-11-10 7 4-12L6 29l12-3-7-10 11 5z" fill="#f97316" stroke="#7c2d12" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="7" fill="#fde047" stroke="#92400e" stroke-width="2.4"/><rect x="20" y="20" width="8" height="8" fill="#94a3b8" stroke="#334155" stroke-width="2"/>',
   encoreBasic:'<circle cx="24" cy="24" r="15" fill="none" stroke="#f43f5e" stroke-width="4.4"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10" stroke="#fda4af" stroke-width="4.4" stroke-linecap="round"/><path d="M17 31l10-10 6-2-2 6-10 10z" fill="#fde68a" stroke="#92400e" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="24" r="3" fill="#fff"/>',
   oneShot:'<path d="M6 34L34 12l9-3-4 8L14 38z" fill="#fbbf24" stroke="#92400e" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 40l8-2-4-6z" fill="#f43f5e" stroke="#881337" stroke-width="2.2" stroke-linejoin="round"/><path d="M38 26l4 8M44 20l-2 9M32 32l9 3" stroke="#fda4af" stroke-width="3.6" stroke-linecap="round"/><circle cx="40" cy="10" r="4" fill="#fff1f2"/>',
   killingIntent:'<path d="M6 24c6-11 14-16 18-16s12 5 18 16c-6 11-14 16-18 16S12 35 6 24z" fill="#fef3c7" stroke="#92400e" stroke-width="2.8"/><circle cx="24" cy="24" r="9" fill="#f59e0b" stroke="#7c2d12" stroke-width="2.6"/><circle cx="24" cy="24" r="4" fill="#111827"/><circle cx="27" cy="20" r="1.8" fill="#fff"/><path d="M8 10l10 6M40 10L30 16" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>',
@@ -80885,7 +81090,7 @@ var SKILL_ICON_ART = {
   voidClone:'<circle cx="18" cy="16" r="8" fill="#7c3aed" stroke="#2e1065" stroke-width="2.6"/><path d="M6 42c2-10 7-15 12-15s10 5 12 15z" fill="#4c1d95" stroke="#2e1065" stroke-width="2.6"/><circle cx="34" cy="13" r="7" fill="#e879f9" opacity=".75"/><path d="M24 38c2-8 6-12 10-12s8 4 10 12z" fill="#a855f7" opacity=".75"/><circle cx="15" cy="15" r="1.8" fill="#fae8ff"/><circle cx="21" cy="15" r="1.8" fill="#fae8ff"/>',
   shadowFlurry:'<circle cx="24" cy="24" r="9" fill="#1e1b4b" stroke="#7c3aed" stroke-width="2.8"/><path d="M8 30a17 17 0 0 1 24-22" fill="none" stroke="#a78bfa" stroke-width="5.4" stroke-linecap="round"/><path d="M40 18a17 17 0 0 1-24 22" fill="none" stroke="#ddd6fe" stroke-width="5.4" stroke-linecap="round"/><path d="M18 38L34 12l5-5-1 9L23 40z" fill="#c4b5fd" stroke="#1e1b4b" stroke-width="2.4" stroke-linejoin="round"/><circle cx="21" cy="22" r="2.2" fill="#f5d0fe"/><circle cx="28" cy="22" r="2.2" fill="#f5d0fe"/>',
   midMagic:'<path d="M20 4c3 7 10 11 10 19a10 10 0 0 1-20 0c0-5 3-8 5-12 1 3 2 5 5 6-1-5-1-9 0-13z" fill="#fb923c" stroke="#7c2d12" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 43c1-9 8-16 18-18-1 10-8 17-18 18z" fill="#4ade80" stroke="#14532d" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 41c4-6 9-10 14-12" fill="none" stroke="#bbf7d0" stroke-width="2.8" stroke-linecap="round"/><circle cx="39" cy="10" r="4" fill="#fde047" stroke="#a16207" stroke-width="2.2"/>',
-  scrapUppercut:'<rect x="13" y="20" width="22" height="19" rx="6" fill="#94a3b8" stroke="#1e293b" stroke-width="2.8"/><path d="M17 20v-5a4 4 0 0 1 8 0v5M25 20v-5a4 4 0 0 1 8 0v5" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.6"/><path d="M24 43V34M17 39l7-7 7 7" fill="none" stroke="#fbbf24" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14l5-6M40 14l-5-6" stroke="#fde047" stroke-width="3.6" stroke-linecap="round"/>',
+  scrapMagnet:'<path d="M14 6v16a10 10 0 0 0 20 0V6" fill="none" stroke="#ef4444" stroke-width="10"/><path d="M9 6h10v10H9zM29 6h10v10H29z" fill="#f1f5f9" stroke="#334155" stroke-width="2.4"/><rect x="8" y="36" width="7" height="7" fill="#fbbf24" stroke="#92400e" stroke-width="2"/><rect x="21" y="40" width="6" height="6" fill="#94a3b8" stroke="#334155" stroke-width="2"/><rect x="34" y="36" width="7" height="7" fill="#fbbf24" stroke="#92400e" stroke-width="2"/><path d="M11 33l3-5M24 37v-6M37 33l-3-5" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>',
   surprise:'<path d="M10 18h28l-3 8H13z" fill="#312e81" stroke="#0f0a2e" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 18V8a8 6 0 0 1 16 0v10z" fill="#4c1d95" stroke="#0f0a2e" stroke-width="2.6"/><path d="M16 14h16" stroke="#f43f5e" stroke-width="4"/><path d="M8 40c8-8 24-8 32 0M14 34l-6 6 8 1M34 34l6 6-8 1" fill="none" stroke="#fda4af" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="31" r="3.4" fill="#fde68a"/>',
   batForm:'<circle cx="37" cy="10" r="7" fill="#fde68a" stroke="#a16207" stroke-width="2.2"/><path d="M24 19c-4-8-13-12-21-10 2 2 3 5 2 8 3-1 6 0 8 3 2-3 7-4 11-1 4-3 9-2 11 1 2-3 5-4 8-3-1-3 0-6 2-8-8-2-17 2-21 10z" fill="#312e81" stroke="#0f0a2e" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="24" cy="28" rx="7.5" ry="10.5" fill="#4c1d95" stroke="#0f0a2e" stroke-width="2.4"/><path d="M18 21l-2-6 6 3M30 21l2-6-6 3" fill="#312e81" stroke="#0f0a2e" stroke-width="2.2" stroke-linejoin="round"/><circle cx="21" cy="26" r="2.1" fill="#fda4af"/><circle cx="27" cy="26" r="2.1" fill="#fda4af"/><path d="M20 32l2 5 2-5 2 5 2-5" fill="#fff"/><path d="M6 40h10M32 42h10" stroke="#fb7185" stroke-width="3.6" stroke-linecap="round"/>',
   axeDoubleSwing:'<path d="M6 32a20 20 0 0 1 14-24" fill="none" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/><path d="M42 16a20 20 0 0 1-14 24" fill="none" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/><path d="M14 42L31 20" stroke="#92400e" stroke-width="6" stroke-linecap="round"/><path d="M22 8c9-2 17 4 18 14-8 2-17-2-19-11z" fill="#7dd3fc" stroke="#075985" stroke-width="2.8" stroke-linejoin="round"/>',
@@ -81106,10 +81311,17 @@ function updateSkill2Button(){
   var ariaState = cdLeft > 0 ? "쿨타임 " + Math.ceil(cdLeft) + "초" : "준비 완료";
   if (me.char === "beach") ariaState += " · 현재 " + elementOf(me).name + " 원소";
   if (me.char === "paul" && (me.flurryT || 0) > 0){ cls = "aiming"; ariaState = "그림자 난무 중"; }
-  if (me.char === "jetty" && (me.uppercutT || 0) > 0){
-    cls = "aiming";
-    ariaState = "고철 어퍼컷 중 " + me.uppercutT.toFixed(1) + "초" +
-      (me.uppercutReady ? " · 에어본 준비" : "");
+  if (me.char === "jetty"){
+    var hudScraps = mode === "guest" ? guestScraps : sim.scraps;
+    var hudMagnetN = 0;
+    for (var hmi=0; hmi<hudScraps.length; hmi++){
+      var hmSc = hudScraps[hmi];
+      if (hmSc.owner === myIndex && !hmSc.magnet &&
+          len(hmSc.x-me.x, hmSc.y-me.y) <= SCRAP_MAGNET_RADIUS)
+        hudMagnetN++;
+    }
+    ariaState += " · 고철 자력 범위 안 고철 " + hudMagnetN + "개";
+    if (me.castKind === "scrapMagnet") cls = "aiming";
   }
   if (me.char === "lejin" && (me.batT || 0) > 0){
     cls = "aiming";
@@ -81477,7 +81689,9 @@ function skillInfo(key){
         "초 | 사정거리 " + BREATH_RANGE + " | 약한 넉백 | 둔화 " +
         Math.round((1-BREATH_SLOW_MULT)*100) + "%(" + BREATH_SLOW_TIME +
         "초, 맞는 동안 갱신) | 게이지 " +
-        BREATH_GAUGE_DRAIN_TIME + "초 연속 발사 | 벽 관통 ✕" };
+        BREATH_GAUGE_DRAIN_TIME + "초 연속 발사 | 재충전 초당 " +
+        Math.round(BREATH_RECHARGE_RATE*100) + "%(손 뗀 뒤 " +
+        BREATH_RECHARGE_DELAY + "초 뒤부터) | 벽 관통 ✕" };
     case "voidChain": return {
       desc:"상대에게 공허의 속박을 날려요. 사슬이 맞을 때 " + VOID_CHAIN_DAMAGE + "의 피해를 입히고 연결되며, " + VOID_CHAIN_TETHER_TIME + "초 뒤 속박이 걸릴 때 " + VOID_CHAIN_ROOT_DAMAGE + "의 피해를 한 번 더 입혀요. 연결 거리 밖으로 벗어나면 끊겨요.",
       stats:"명중 피해 " + VOID_CHAIN_DAMAGE + " · 속박 피해 " + VOID_CHAIN_ROOT_DAMAGE +
@@ -81543,11 +81757,11 @@ function skillInfo(key){
         "+속박 " + MID_GRASS_ROOT + "초·회복 " + MID_GRASS_HEAL +
         " | 범위 " + MID_MAGIC_RADIUS + " | 시전 거리 " + MID_MAGIC_MIN_DIST + "~" + MID_MAGIC_MAX_DIST +
         " | 쿨타임 " + SKILLS.midMagic.cd + "초" };
-    case "scrapUppercut": return {
-      desc:UPPERCUT_TIME + "초 동안 이동속도와 기본 공격 피해가 " + Math.round((UPPERCUT_SPEED_MULT-1)*100) + "% 늘어나요. 이 동안 처음 맞힌 상대 캐릭터는 " + UPPERCUT_LAUNCH + "초 동안 위로 떠오르고, 그 자리에 고철 " + UPPERCUT_SCRAP_DROP + "개를 떨궈요.",
-      stats:"이동속도·공격력 +" + Math.round((UPPERCUT_ATK_MULT-1)*100) +
-        "% | 지속시간 " + UPPERCUT_TIME + "초 | 에어본 " + UPPERCUT_LAUNCH +
-        "초 | 고철 " + UPPERCUT_SCRAP_DROP + "개 | 쿨타임 " + SKILLS.scrapUppercut.cd + "초" };
+    case "scrapMagnet": return {
+      desc:"자석을 켜서 반경 " + SCRAP_MAGNET_RADIUS + " 안에 있는 내 고철을 싹 다 끌어와 먹어요. 고철을 먹을 때마다 체력을 " + SCRAP_HEAL + " 회복하고 누적 수가 오르며, " + SCRAP_MEGA_NEED + "개째에서 크게 폭발해요. 자폭으로 남긴 고철 " + SCRAP_COUNT + "개를 한 번에 모을 수 있어요.",
+      stats:"반경 " + SCRAP_MAGNET_RADIUS + " | 고철 회복 " + SCRAP_HEAL +
+        "/개 | 대폭발 필요 " + SCRAP_MEGA_NEED + "개 | 쿨타임 " +
+        SKILLS.scrapMagnet.cd + "초" };
     case "surprise": return {
       desc:"맵 중심을 기준으로 반대편 대칭 위치로 순간이동해요.",
       stats:"이동 위치 맵 반대편 | 쿨타임 " + SKILLS.surprise.cd + "초" };
@@ -83465,8 +83679,6 @@ function frame(){
       gtp.staffChargeT = Math.max(0, (gtp.staffChargeT || 0) - dt);
       gtp.skill2ChargeT = Math.max(0, (gtp.skill2ChargeT || 0) - dt);
       gtp.flurryT = Math.max(0, (gtp.flurryT || 0) - dt);
-      gtp.uppercutT = Math.max(0, (gtp.uppercutT || 0) - dt);
-      if (gtp.uppercutT <= 0) gtp.uppercutReady = false;
       gtp.launchT = Math.max(0, (gtp.launchT || 0) - dt);
       gtp.batT = Math.max(0, (gtp.batT || 0) - dt);
       gtp.crownT = Math.max(0, (gtp.crownT || 0) - dt);
@@ -83513,7 +83725,7 @@ function frame(){
                     staffFlurryLeft:meP.staffFlurryLeft,
                     staffFlurryAngle:meP.staffFlurryAngle,
                     chainT:meP.chainT, voidStealthT:meP.voidStealthT,
-                    slowMult:meP.slowMult, uppercutT:meP.uppercutT,
+                    slowMult:meP.slowMult,
                     flurryT:meP.flurryT, launchT:meP.launchT, batT:meP.batT, crownT:meP.crownT,
                     monsterBuff:meP.monsterBuff, knightKills:meP.knightKills,
                     wolfForm:meP.wolfForm,
