@@ -1093,7 +1093,7 @@ var ARENA_CX = W/2, ARENA_CY = H/2, ARENA_R = 1290; /* 예전 860의 1.5배 */
 var RIVER_HALF = 96;
 var BRIDGES = [ {dx:0, half:140}, {dx:-645, half:84}, {dx:645, half:84} ];
 var LANE_X = 205, LANE_W = 510; /* 옛 라인 좌표 (미사용 장식 함수 호환용) */
-var PLAYER_R = 25, SPEED = 228; /* 기본 이동속도: 아레나답게 시원하게 190에서 228로. 캐릭터별 speed 배율과 봇도 이 값을 공유한다 */
+var PLAYER_R = 28, SPEED = 228; /* 기본 이동속도 228. 캐릭터 히트박스는 원거리 투사체가 너무 빗나가지 않게 기존보다 반지름 +3만 적당히 키웠다(과하게 키우지 않음). 몸통 그림·투사체/근접 판정·벽 충돌·봇 판단·온라인 호스트 판정이 모두 같은 radius/playerRadius를 공유해 보이는 크기와 판정이 함께 움직이고, 벽 관통 규칙은 그대로다. */
 /* 3판 2선승제: 한 판에서 한 명이 죽으면 그 판이 끝나고, 둘 다 시작
    위치·풀피·스킬/스펠 상태 초기화로 다음 판을 시작한다. 구역 축소·
    폭발 통·회복 오브도 판마다 초기화돼 각 판이 독립적으로 진행된다.
@@ -1875,49 +1875,49 @@ var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon"
 var CHARACTERS = [
   { id:"mini",  name:"미니", title:"기사단장",
     basic:"miniBasic", active:"bigswing", active2:"concussion", passive:"stunStrike",
-    color:"#a9bcd8", dark:"#26364f", accent:"#ffd23f", shape:"mini", speed:1.07, maxHp:240, defense:0.07, radius:25 },
+    color:"#a9bcd8", dark:"#26364f", accent:"#ffd23f", shape:"mini", speed:1.07, maxHp:240, defense:0.07, radius:28 },
   { id:"jaehi", name:"재히", title:"엘프 궁수",
     basic:"jaehiBasic", active:"triple", active2:"arrowStorm", passive:"poisonArrow",
-    color:"#00d95f", dark:"#04502a", accent:"#d8ff7a", shape:"jaehi", speed:1.01, maxHp:112, defense:0.02, radius:25 },
+    color:"#00d95f", dark:"#04502a", accent:"#d8ff7a", shape:"jaehi", speed:1.01, maxHp:112, defense:0.02, radius:28 },
   { id:"ray", name:"레이", title:"흑마법사",
     basic:"rayBasic", active:"chargeOrb", active2:"darkVeil", passive:"empoweredOrb",
-    color:"#8b2bff", dark:"#2a065e", accent:"#f0abfc", shape:"ray", speed:1, maxHp:118, defense:0.03, radius:25 },
+    color:"#8b2bff", dark:"#2a065e", accent:"#f0abfc", shape:"ray", speed:1, maxHp:118, defense:0.03, radius:28 },
   { id:"titan", name:"타이탄", title:"거인의 후예",
     basic:"titanBasic", active:"slam", active2:"rockCharge", passive:"stoneArmor",
-    color:"#97836c", dark:"#2c241c", accent:"#ffb020", shape:"titan", speed:0.94, maxHp:250, defense:0.20, radius:31 },
+    color:"#97836c", dark:"#2c241c", accent:"#ffb020", shape:"titan", speed:0.94, maxHp:250, defense:0.20, radius:34 },
   { id:"khan", name:"칸", title:"성기사",
     basic:"khanBasic", active:"divine", active2:"divineGrace", passive:"divineShield",
-    color:"#f4f8ff", dark:"#54698c", accent:"#ffd60a", shape:"khan", speed:1.03, maxHp:220, defense:0.08, radius:25 },
+    color:"#f4f8ff", dark:"#54698c", accent:"#ffd60a", shape:"khan", speed:1.03, maxHp:220, defense:0.08, radius:28 },
   { id:"miller", name:"밀러", title:"군체의 왕",
     basic:"millerBasic", active:"bigBugSummon", active2:"rangedBugSummon", passive:"swarm",
-    color:"#00b84f", dark:"#022c16", accent:"#b6ff2e", shape:"miller", speed:1.06, maxHp:184, defense:0.04, radius:23 },
+    color:"#00b84f", dark:"#022c16", accent:"#b6ff2e", shape:"miller", speed:1.06, maxHp:184, defense:0.04, radius:26 },
   { id:"paul", name:"폴", title:"그림자 암살자",
     basic:"paulBasic", active:"paulBlink", active2:"shadowFlurry", passive:"backstab",
-    color:"#252d42", dark:"#02040a", accent:"#b18cff", shape:"paul", speed:1.2, maxHp:204, defense:0.06, radius:23 },
+    color:"#252d42", dark:"#02040a", accent:"#b18cff", shape:"paul", speed:1.2, maxHp:204, defense:0.06, radius:26 },
   { id:"jetty", name:"제티", title:"고철 로봇",
     basic:"jettyBasic", active:"scrapBoom", active2:"scrapMagnet", passive:"scrapCollect",
-    color:"#b9c9da", dark:"#2b3d52", accent:"#ffb020", shape:"jetty", speed:1.02, maxHp:214, defense:0.09, radius:27 },
+    color:"#b9c9da", dark:"#2b3d52", accent:"#ffb020", shape:"jetty", speed:1.02, maxHp:214, defense:0.09, radius:30 },
   { id:"encore", name:"앵콜", title:"미친 저격수",
     basic:"encoreBasic", active:"oneShot", active2:"surprise", passive:"killingIntent",
-    color:"#3a2d6b", dark:"#0a0618", accent:"#ff2e63", shape:"encore", speed:0.99, maxHp:96, defense:0.02, radius:24 },
+    color:"#3a2d6b", dark:"#0a0618", accent:"#ff2e63", shape:"encore", speed:0.99, maxHp:96, defense:0.02, radius:27 },
   { id:"lejin", name:"레진", title:"뱀파이어 창술사",
     basic:"lejinBasic", active:"bloodAwaken", active2:"batForm", passive:"lifesteal",
-    color:"#3d4454", dark:"#0b0e14", accent:"#e11d48", shape:"lejin", speed:1.02, maxHp:200, defense:0.06, radius:25 },
+    color:"#3d4454", dark:"#0b0e14", accent:"#e11d48", shape:"lejin", speed:1.02, maxHp:200, defense:0.06, radius:28 },
   { id:"taikan", name:"타이론", title:"푸른 학살자",
     basic:"taikanBasic", active:"axeStrike", active2:"axeDoubleSwing", passive:"blueBeast",
-    color:"#2563eb", dark:"#0a1e42", accent:"#7dd3fc", shape:"taikan", speed:1.08, maxHp:222, defense:0.05, radius:24 },
+    color:"#2563eb", dark:"#0a1e42", accent:"#7dd3fc", shape:"taikan", speed:1.08, maxHp:222, defense:0.05, radius:27 },
   { id:"zenon", name:"제논", title:"해방의 기사",
     basic:"zenonBasic", active:"guardStance", active2:"zenonSkill2", passive:"abandonDefense",
-    color:"#9fb2c8", dark:"#232f42", accent:"#e8c476", shape:"zenon", speed:1.0, maxHp:228, defense:0.12, radius:27 },
+    color:"#9fb2c8", dark:"#232f42", accent:"#e8c476", shape:"zenon", speed:1.0, maxHp:228, defense:0.12, radius:30 },
   { id:"atakan", name:"아타칸", title:"공허의 주인",
     basic:"atakanBasic", active:"voidChain", active2:"voidWave", passive:"voidClone",
-    color:"#7c3aed", dark:"#1e0a3d", accent:"#e879f9", shape:"atakan", speed:1.02, maxHp:162, defense:0.03, radius:27 },
+    color:"#7c3aed", dark:"#1e0a3d", accent:"#e879f9", shape:"atakan", speed:1.02, maxHp:162, defense:0.03, radius:30 },
   { id:"lily", name:"릴리", title:"물의 요정",
     basic:"lilyBasic", active:"wave", active2:"bubbleOrbit", passive:"waterSpirit",
-    color:"#38bdf8", dark:"#075985", accent:"#bae6fd", shape:"lily", speed:1.02, maxHp:144, defense:0.03, radius:24 },
+    color:"#38bdf8", dark:"#075985", accent:"#bae6fd", shape:"lily", speed:1.02, maxHp:144, defense:0.03, radius:27 },
   { id:"junbong", name:"준봉", title:"은둔 고수",
     basic:"junbongBasic", active:"staffFlurry", active2:"staffPush", passive:"beggarEvasion",
-    color:"#78716c", dark:"#292524", accent:"#facc15", shape:"junbong", speed:1.09, maxHp:208, defense:0.04, radius:24 }
+    color:"#78716c", dark:"#292524", accent:"#facc15", shape:"junbong", speed:1.09, maxHp:208, defense:0.04, radius:27 }
 ];
 var CHARACTER_BY_ID = {};
 CHARACTERS.forEach(function(c, idx){ c.index = idx; CHARACTER_BY_ID[c.id] = c; });
