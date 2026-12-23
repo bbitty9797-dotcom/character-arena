@@ -1150,7 +1150,7 @@ var SKILLS = {
   arrowStorm:{ name:"화살폭풍", short:"화살폭풍", icon:"🌪", cd:13.0 },
   darkVeil:{ name:"암흑 장막", short:"암흑 장막", icon:"🌫️", cd:14.5 },
   rockCharge:{ name:"돌 돌진", short:"돌 돌진", icon:"🪨", cd:12.0 },
-  holyMove:{ name:"신성 이동", short:"신성 이동", icon:"🪽", cd:5.0 },
+  divineGrace:{ name:"신의 가호", short:"신의 가호", icon:"⚔", cd:11.0 },
   rangedBugSummon:{ name:"원거리 곤충 소환", short:"원거리 곤충 소환", icon:"🦗", cd:11.5 },
   shadowFlurry:{ name:"그림자 난무", short:"그림자 난무", icon:"🌀", cd:10.0 },
   midMagic:{ name:"중마법", short:"중마법", icon:"🔥", cd:11.0 },
@@ -1284,22 +1284,23 @@ var MINI_BASIC_DAMAGE = 34, MINI_BASIC_INTERVAL = 0.78;
 var MINI_BASIC_RANGE = 150, MINI_BASIC_LINE_HALF_W = 32; /* 기본 공격은 부채꼴이 아니라 조준 방향 일자 판정(반폭, 조준이 살짝 빗나가도 맞는 너비) */
 var BIG_SWING_DAMAGE = 54, BIG_SWING_RANGE = 230, BIG_SWING_HALF_ARC = 1.35;
 var MINI_STUN_CD = 5.6, MINI_STUN_TIME = 0.75; /* 강타: 5.6초마다 준비, 명중 시 0.75초 기절 */
-var ARROW_DAMAGE = 18, ARROW_INTERVAL = 0.62, ARROW_SPEED = 1290, ARROW_R = 8, ARROW_RANGE = 620; /* 일반 원거리 중 가장 길다 */
+var MINI_STUN_SPEED_MULT = 1.12, MINI_STUN_DMG_MULT = 1.25; /* 강타 준비 상태: 이동 속도 +12%, 검 피해 +25% */
+var ARROW_DAMAGE = 18, ARROW_INTERVAL = 0.62, ARROW_SPEED = 1420, ARROW_R = 8, ARROW_RANGE = 680; /* 일반 원거리 중 가장 길다 */
 var TRIPLE_DAMAGE = 17, TRIPLE_SPEED = 1430, TRIPLE_SPREAD = 0.16, TRIPLE_RANGE = 850;
 var TRIPLE_MOVE_LOCK_TIME = 2.5; /* 봉쇄 화살 명중 시 이동기 봉쇄 시간 */
 var ARROW_STORM_TIME = 3, ARROW_STORM_AS_MULT = 2.2, ARROW_STORM_ARROWS = 3;
 var ARROW_STORM_DAMAGE = 10, ARROW_STORM_SPREAD = 0.16; /* 화살폭풍: 발당 피해·퍼짐 */
 var POISON_TIME = 3, POISON_TICK_INTERVAL = 0.5, POISON_TICK_DAMAGE = 1.5; /* 초당 2, 총 6 */
 var POISON_SLOW_MULT = 0.85; /* 독에 걸린 동안 이동 속도 15% 감소 (약한 슬로우) */
-var ORB_DAMAGE = 19, ORB_INTERVAL = 0.78, ORB_SPEED = 1180, ORB_R = 13, ORB_RANGE = 610; /* 재히보다 살짝 짧은 대신 크고 기절이 있다 */
-var ORB_BIG_DAMAGE = 34, ORB_BIG_SPEED = 1270, ORB_BIG_R = 20;
+var ORB_DAMAGE = 19, ORB_INTERVAL = 0.78, ORB_SPEED = 1320, ORB_R = 16, ORB_RANGE = 610; /* 재히보다 살짝 짧은 대신 크고 기절이 있다 */
+var ORB_BIG_DAMAGE = 34, ORB_BIG_SPEED = 1400, ORB_BIG_R = 24;
 var ORB_STUN_TIME = 0.8; /* 레이 3번째 흑마법 강화 명중 시 기절 시간 */
 /* 레이 액티브 홀드 충전: 누르는 동안 커지고 놓으면 발사. 충전 비율에 따라
    피해·크기·폭발 범위가 커지고 탄속은 조금 느려진다 */
 var ORB_CHARGE_MAX_TIME = 1.3;
 var ORB_CHARGE_MIN_DAMAGE = 20, ORB_CHARGE_MAX_DAMAGE = 55;
-var ORB_CHARGE_MIN_R = 16, ORB_CHARGE_MAX_R = 35;
-var ORB_CHARGE_MIN_SPEED = 1320, ORB_CHARGE_MAX_SPEED = 1130;
+var ORB_CHARGE_MIN_R = 19, ORB_CHARGE_MAX_R = 40;
+var ORB_CHARGE_MIN_SPEED = 1450, ORB_CHARGE_MAX_SPEED = 1240;
 var ORB_CHARGE_RANGE = 870;
 var ORB_CHARGE_MIN_EXPLODE = 72, ORB_CHARGE_MAX_EXPLODE = 118;
 var ORB_CHARGE_R = ORB_CHARGE_MAX_R;              /* 표시 기본값 */
@@ -1341,7 +1342,7 @@ var DIVINE_DAMAGE = 52, DIVINE_DELAY = 0.68;
 var DIVINE_ARM_HALF_LEN = 82, DIVINE_ARM_HALF_WIDTH = 38;
 var DIVINE_MIN_DIST = 70, DIVINE_MAX_DIST = 340, DIVINE_TAP_DIST = 215;
 var DIVINE_SHIELD_AMOUNT = 20, DIVINE_SHIELD_TIME = 3, DIVINE_SHIELD_INTERNAL_CD = 9;
-var DIVINE_SPEED_MULT = 1.45, DIVINE_SPEED_TIME = 1.4; /* 보호막이 사라지면 속도 1.45배 */
+var DIVINE_SPEED_MULT = 1.68, DIVINE_SPEED_TIME = 1.4; /* 보호막이 사라지면 속도 1.68배 (기존 증가량의 1.5배) */
 /* 밀러 */
 var MILLER_BASIC_DAMAGE = 25, MILLER_BASIC_INTERVAL = 0.78;
 var MILLER_BASIC_RANGE = 420, MILLER_BASIC_SPEED = 990, MILLER_BASIC_R = 11;
@@ -1401,7 +1402,7 @@ var SCRAP_MAX_ON_FLOOR = 16;      /* 한 명 몫 바닥 고철 상한 (오래된
    조준하고, 놓으면 발사한다. 맵 전체 시야는 없어 카메라·시야는
    다른 캐릭터와 같고, 사거리만 길게 유지한다.
    스탯 표시(characterStats)와 스킬 설명(skillInfo)도 이 상수를 쓴다 */
-var SNIPER_INTERVAL = 1.8;                    /* 한 발 쏘고 1.8초 재장전 */
+var SNIPER_INTERVAL = 2.0;                    /* 한 발 쏘고 2초 재장전 */
 var ENCORE_MIN_AIM_TIME = 0.22;               /* 조준 스틱을 이만큼은 누르고 있어야 놓을 때 발사된다 (톡 눌러 바로 나가지 않게) */
 var SNIPER_SPEED = 2600, SNIPER_R = 6, SNIPER_RANGE = 1700;
 var SNIPER_DAMAGE_FRAC = 1/4;                 /* 상대 최대 체력의 1/4: 누구든 4발이면 죽는다 */
@@ -1444,11 +1445,11 @@ var AXE_DASH_SPEED = 640, AXE_DASH_TIME = 0.18;
 /* 패시브 푸른 갈퀴: 체력이 25% 이하로 떨어지면 푸른 늑대 수인으로
    변신한다. 한 번 변신하면 그 판 동안 유지되고(흡혈로 체력이 차도
    돌아오지 않는다), 액티브 스킬 2개가 봉인되는 대신 기본 공격이
-   빠른 할퀴기로 바뀌어 입힌 피해의 80%를 흡혈한다 */
+   빠른 할퀴기로 바뀌어 입힌 피해의 70%를 흡혈한다 */
 var TAIKAN_CLAW_HP_FRAC = 0.25;
 var TAIKAN_CLAW_DAMAGE = 23, TAIKAN_CLAW_INTERVAL = 0.27;
 var TAIKAN_CLAW_RANGE = 138, TAIKAN_CLAW_LINE_HALF_W = 42;
-var TAIKAN_CLAW_LEECH_FRAC = 0.80;
+var TAIKAN_CLAW_LEECH_FRAC = 0.70;
 var TAIKAN_CLAW_SPEED_MULT = 1.18; /* 변신 중 이동 속도 +18% */
 /* 제논(철의 기사): 기본 보호막을 두른 방어 형태와, 보호막이
    깨지는 순간 갑주를 뭉쳐 만든 대검으로 해방돼 싸우는 5초의
@@ -1498,9 +1499,8 @@ var VOID_CLONE_DURATION = 6, VOID_CLONE_SPEED_MULT = 1.30;
      피해는 없지만 쿨타임이 가장 길다. 시야 차단이라 타이탄도 걸린다.
    - 타이탄 돌 던지기: 두꺼운 돌을 던지는 원거리 견제. 느리지만
      굵고 넉백이 세다. 벽·소환수에 막힌다.
-   - 칸 신성 이동: 아주 짧은 거리를 빠르게 이동한다. 2회 충전되고,
-      이동 1번이 기본 공격 1번 판정으로 심판 스택을 1개 채운다
-      (실제로 기본 공격이 나가지는 않는다). */
+   - 칸 신의 가호: 강한 검격을 내려찍어 긴 사거리의 일자 범위를
+      한 번에 벤다. 조준 방향만 정하면 되고 벽에 막힌다. */
 var CONCUSSION_DAMAGE = 34, CONCUSSION_RADIUS = 72, CONCUSSION_STUN = 0.9;
 /* 뇌진탕 실제 명중 경계: 착지점에서 상대 중심까지 이 거리 안이면 맞는다.
    미리보기·착지 표시·착지 이펙트 링은 전부 이 반경으로 그린다. */
@@ -1512,14 +1512,17 @@ var CONCUSSION_AIR_TIME = 0.36;
 var TRAP_DAMAGE = 14, TRAP_ROOT_TIME = 1.15, TRAP_MAX = 4;
 var TRAP_MIN_DIST = 40, TRAP_MAX_DIST = 200, TRAP_TAP_DIST = 130;
 var TRAP_TRIGGER_R = 46, TRAP_LIFE = 30, TRAP_ARM_TIME = 0.5;
-var VEIL_RADIUS = 300, VEIL_TIME = 3.4, VEIL_MIN_DIST = 60;
+var VEIL_RADIUS = 365, VEIL_TIME = 3.4, VEIL_MIN_DIST = 60;
+var VEIL_STUN_TIME = 0.8; /* 장막 안 상대에게 레이 공격이 맞으면 확정 기절 */
 var VEIL_MAX_DIST = 430, VEIL_TAP_DIST = 300, BLIND_VISION = 165;
 var ROCK_R = 27;
 var ROCK_CHARGE_TIME = 3.0, ROCK_CHARGE_SPEED = 335, ROCK_CHARGE_DAMAGE = 40;
 var ROCK_CHARGE_TURN = 1.7, ROCK_CHARGE_KNOCK = 2.2;
-/* 신성 이동: 짧고 빠른 대시. 2회 충전, 충전 1개당 재충전 5초 */
-var HOLY_MOVE_MIN_DIST = 60, HOLY_MOVE_MAX_DIST = 165, HOLY_MOVE_TAP_DIST = 150;
-var HOLY_MOVE_TIME = 0.16, HOLY_MOVE_MAX = 2, HOLY_MOVE_RECHARGE = 5.5;
+/* 칸 액티브2 신의 가호: 강한 검격을 위에서 아래로 내려찍어 조준 방향
+   긴 일자 범위를 한 번에 벤다. 판정은 캡슐(사거리·반폭)이고 미리보기·
+   예고·이펙트 밴드도 같은 값을 쓴다 */
+var DIVINE_GRACE_DAMAGE = 48, DIVINE_GRACE_RANGE = 430;
+var DIVINE_GRACE_HALF_W = 44;
 /* ---- 두 번째 액티브 (폴·비치·제티·앵콜·레진·타이론·제논·아타칸) ---- */
 var FLURRY_TIME = 0.38, FLURRY_DAMAGE = 36, FLURRY_RADIUS = 108; /* 빠르게 딱 1번만 돈다 (피해 1회) */
 var MID_MAGIC_MIN_DIST = 70, MID_MAGIC_MAX_DIST = 450, MID_MAGIC_TAP_DIST = 320;
@@ -1551,6 +1554,7 @@ var WAVE_RIVER_DAMAGE = 42, WAVE_RIVER_WALL_DAMAGE = 46;
 var WAVE_PUSH_TIME = 0.5, LILY_RIVER_SPEED_MULT = 1.08;
 var BUBBLE_COUNT = 3, BUBBLE_RIVER_COUNT = 5, BUBBLE_DURATION = 12;
 var BUBBLE_DAMAGE = 13, BUBBLE_SPEED = 1110, BUBBLE_R = 10;
+var BUBBLE_SHIELD_AMOUNT = 18, BUBBLE_SHIELD_TIME = 4; /* 방울방울 시전 시 약간의 보호막 */
 /* 준봉(은둔 고수): 긴 봉으로 거리를 두고 때리는 근접. 봉 난타는
    아타칸 기본 공격처럼 누르고 있는 동안 0.11초 간격으로 타격하며
    한 타마다 충전 1개를 쓰고(최대 10개), 누른 채 드래그하거나 조준
@@ -1829,7 +1833,7 @@ var CAST = {
   arrowStorm: { windup:0.15, recovery:0.15, slow:0.70 }, /* 화살폭풍 */
   darkVeil:   { windup:0.30, recovery:0.26, slow:0.5 },  /* 암흑 장막 */
   rockCharge:  { windup:0.30, recovery:0.30, slow:0.4 },  /* 돌 돌진: 몸을 웅크린다 */
-  holyMove:   { windup:0.06, recovery:0.14, slow:0.7 },  /* 신성 이동: 거의 즉시 출발 */
+  divineGrace:{ windup:0.32, recovery:0.34, slow:0.45 }, /* 신의 가호: 검을 높이 들었다가 내려찍는다 */
   rangedBugSummon:{ windup:0.28, recovery:0.26, slow:0.6 }, /* 원거리 곤충 소환 */
   shadowFlurry:{ windup:0.12, recovery:0.18, slow:0.85 },
   midMagic:{ windup:0.24, recovery:0.24, slow:0.55 },
@@ -1857,7 +1861,7 @@ var CAST = {
 var CAST_KINDS = ["bigswing","triple","chargeOrb","slam","divine","bigBugSummon",
                   "paulBlink","elementSwitch","scrapBoom","oneShot","bloodAwaken",
                   "axeStrike","guardStance","voidChain",
-                  "concussion","arrowStorm","darkVeil","rockCharge","holyMove","rangedBugSummon",
+                  "concussion","arrowStorm","darkVeil","rockCharge","divineGrace","rangedBugSummon",
                   "shadowFlurry","midMagic","scrapUppercut","surprise","batForm",
                   "axeDoubleSwing","zenonSkill2","voidWave",
                   "wave","bubbleOrbit","staffFlurry","staffPush",
@@ -1879,7 +1883,7 @@ var CHARACTERS = [
     basic:"titanBasic", active:"slam", active2:"rockCharge", passive:"stoneArmor",
     color:"#97836c", dark:"#2c241c", accent:"#ffb020", shape:"titan", speed:0.94, maxHp:250, defense:0.20, radius:31 },
   { id:"khan", name:"칸", title:"성기사",
-    basic:"khanBasic", active:"divine", active2:"holyMove", passive:"divineShield",
+    basic:"khanBasic", active:"divine", active2:"divineGrace", passive:"divineShield",
     color:"#f4f8ff", dark:"#54698c", accent:"#ffd60a", shape:"khan", speed:1.03, maxHp:220, defense:0.08, radius:25 },
   { id:"miller", name:"밀러", title:"군체의 왕",
     basic:"millerBasic", active:"bigBugSummon", active2:"rangedBugSummon", passive:"swarm",
@@ -2055,6 +2059,17 @@ function grandLeft(p){ return GRAND_EVERY - ((p && p.attackCount) % GRAND_EVERY 
 function stunStrikeReady(p){
   return !!p && p.char === "mini" && p.passive === "stunStrike" &&
          (p.stunStrikeT || 0) <= 0;
+}
+/* 레이 암흑 장막 안에 있는지 (장막 주인 기준). 장막 안 상대에게
+   레이 공격이 맞으면 확정 기절이 걸린다 */
+function inVeilOf(owner, x, y){
+  if (!sim || !sim.veils) return false;
+  for (var vi=0; vi<sim.veils.length; vi++){
+    var v = sim.veils[vi];
+    if (v.owner === owner && v.t > 0 &&
+        len(x-v.x, y-v.y) <= (v.r || VEIL_RADIUS)) return true;
+  }
+  return false;
 }
 /* 비치 풀밭: 예고 시간이 끝나면 활성화돼, 안에 있는 비치는 은신하고
    상대는 지속 피해를 받는다. 중심이 반지름 안에 들어와야 효과가 걸린다 */
@@ -2247,7 +2262,7 @@ function skill2DistRange(charId){
   if (charId === "jaehi") return [0, 0, 0]; /* 화살폭풍은 자기 버프 */
   if (charId === "ray") return [VEIL_MIN_DIST, VEIL_MAX_DIST, VEIL_TAP_DIST];
   if (charId === "titan") return [80, 620, 620];
-  if (charId === "khan") return [HOLY_MOVE_MIN_DIST, HOLY_MOVE_MAX_DIST, HOLY_MOVE_TAP_DIST];
+  if (charId === "khan") return [80, DIVINE_GRACE_RANGE, DIVINE_GRACE_RANGE]; /* 방향만 정하는 긴 검격 */
   if (charId === "miller") return [SUMMON_MIN_DIST, SUMMON_MAX_DIST, SUMMON_TAP_DIST];
   if (charId === "paul") return [40, FLURRY_RADIUS, FLURRY_RADIUS];
   if (charId === "beach") return [MID_MAGIC_MIN_DIST, MID_MAGIC_MAX_DIST, MID_MAGIC_TAP_DIST];
@@ -2713,7 +2728,7 @@ function makePlayer(i){
            hp:c.maxHp, alive:true, score:0, fireCd:0, respawn:0, prot:0, flash:0,
            char:c.id, basic:c.basic, active:c.active, active2:c.active2 || "",
            passive:c.passive, skill2Cd:0, skill2Prev:false, skill2BufT:0,
-           skill2Charges:HOLY_MOVE_MAX, skill2ChargeT:0,
+           skill2Charges:0, skill2ChargeT:0,
            blindT:0, castIs2:false,
            spell:lo.s, spellCd:0, spellPrev:false,
            igniteT:0, igniteTickT:0, igniteBy:-1,
@@ -2759,7 +2774,7 @@ function makePlayer(i){
 function resetSkillState(p){
   p.fireCd = 0; p.skillCd = 0; p.skillBufT = 0; p.spellBufT = 0; p.skillPrev = false; p.aimHoldPrev = false; p.aimHoldT = 0; p.aimHoldAngle = p.angle;
   p.skill2Cd = 0; p.skill2Prev = false; p.skill2BufT = 0; p.blindT = 0; p.castIs2 = false;
-  p.skill2Charges = HOLY_MOVE_MAX; p.skill2ChargeT = 0;
+  p.skill2Charges = 0; p.skill2ChargeT = 0;
   p.poisonT = 0; p.poisonTickT = 0; p.poisonBy = -1;
   p.attackCount = 0; p.lastHurtAt = -99; p.regen = false;
   p.divineShield = 0; p.divineShieldT = 0; p.divineShieldCdT = 0; p.divineSpeedT = 0;
@@ -3022,6 +3037,7 @@ function movePlayer(p, input, dt){
   }
   var spd = SPEED * (characterById(p.char).speed || 1) * moveSpeedMultFor(p); /* 태초의 신발 */
   if (p.divineSpeedT > 0) spd *= DIVINE_SPEED_MULT; /* 칸 보호막 소멸 후 속도 증가 */
+  if (stunStrikeReady(p)) spd *= MINI_STUN_SPEED_MULT; /* 미니 강타 준비 상태: 이동 속도 증가 */
   if (zenonSwordForm(p)) spd *= ZENON_SWORD_SPEED_MULT; /* 제논 대검 형태: 날렵해진다 */
   if ((p.guardT || 0) > 0) spd *= 0.55; /* 방어 태세 중에는 느리게 움직인다 */
   if (p.breathFiring) spd *= BREATH_MOVE_SLOW; /* 브레스 발사 중 둔화 */
@@ -3311,10 +3327,12 @@ function riverCrossingWaypoint(x, y, tx, ty){
 var inputs = [ {mx:0,my:0,aim:0,aimActive:false,fire:false,skill:false,spell:false},
                {mx:0,my:0,aim:Math.PI/2,aimActive:false,fire:false,skill:false,spell:false} ];
 
-/* 칸 은총이 사라지는 순간(깨짐·시간 종료) 이동속도 1.45배를 준다 */
+/* 칸 은총이 사라지는 순간(깨짐·시간 종료) 이동속도 증가를 준다.
+   릴리 방울방울 보호막은 같은 필드를 쓰지만 속도 증가는 칸만 받는다 */
 function grantDivineSpeed(idx, broken){
   var p = sim.players[idx];
-  if (!p || !p.alive || sim.phase !== "playing") return;
+  if (!p || !p.alive || sim.phase !== "playing" ||
+      p.passive !== "divineShield") return;
   p.divineSpeedT = DIVINE_SPEED_TIME;
   pushEvent({t:"divineSpeed", x:p.x, y:p.y, who:idx,
              dur:DIVINE_SPEED_TIME, broken:broken ? 1 : 0});
@@ -3525,7 +3543,7 @@ function damagePlayer(targetIdx, attackerIdx, dmg, hx, hy, opts){
      투사체 판정 쪽에서 처리한다 */
   var meleeKinds = {sword:1,bigswing:1,punch:1,slash:1,thrust:1,claw:1,
     dagger:1,scrapPunch:1,spear:1,axe:1,axeSpin:1,axeDash:1,shieldBash:1,
-    greatsword:1,zenonSlash:1,shadowFlurry:1,voidWave:1,zenonTank:1,
+    greatsword:1,zenonSlash:1,shadowFlurry:1,voidWave:1,zenonTank:1,divineGrace:1,
     staff:1,staffFlurry:1,staffPush:1,wave:1,
     gomu:1,bazooka:1,santoryu:1,shishi:1,sanzen:1,naginata:1,
     quake:1,airCrack:1,darkFist:1,darkRelease:1};
@@ -3776,7 +3794,7 @@ function applyPoison(targetIdx, attackerIdx, hx, hy){
 /* 재히 봉쇄 화살: 맞으면 이동기(점멸·돌진·순간이동 계열)를 봉쇄한다.
    진행 중인 대시도 끊긴다. 상태이상 면역·방어 태세에는 걸리지 않는다. */
 var MOVE_SKILLS = { paulBlink:1, slam:1, shishiSonson:1, concussion:1,
-                    rockCharge:1, holyMove:1, batForm:1, zenonSkill2:1 };
+                    rockCharge:1, batForm:1, zenonSkill2:1 };
 function applyMoveLock(targetIdx, attackerIdx, hx, hy){
   var target = sim.players[targetIdx];
   if (!target.alive || sim.phase !== "playing") return;
@@ -4494,10 +4512,12 @@ function explodeMegaScrap(i){
   return false;
 }
 function swingSword(i, big){
-  /* 미니 기본 공격(일격)과 액티브(휩쓸기) */
+  /* 미니 기본 공격(일격)과 액티브(휩쓸기). 강타가 준비된 상태에서는
+     검 피해가 늘어난다 (기본 공격·휩쓸기 공통) */
+  var stunMult = stunStrikeReady(sim.players[i]) ? MINI_STUN_DMG_MULT : 1;
   return meleeAttack(i, big ? BIG_SWING_RANGE : MINI_BASIC_RANGE,
               big ? BIG_SWING_HALF_ARC : 0,
-              big ? BIG_SWING_DAMAGE : MINI_BASIC_DAMAGE,
+              Math.round((big ? BIG_SWING_DAMAGE : MINI_BASIC_DAMAGE) * stunMult),
               big ? "bigswing" : "sword", big,
               big ? 0 : MINI_BASIC_LINE_HALF_W);
 }
@@ -4574,7 +4594,7 @@ function axeDoubleSwingHit(i, side){
                      { knockScale:0.5, side:side });
 }
 /* 늑대 수인 기본 공격 할퀴기: 빠르게 긁어 입힌 실제 피해의
-   80%를 흡혈한다 (상대·소환수 모두, 보호막에 막힌 몫은 제외) */
+   70%를 흡혈한다 (상대·소환수 모두, 보호막에 막힌 몫은 제외) */
 function clawAttack(i){
   var p = sim.players[i];
   p.leechAcc = 0;
@@ -5100,9 +5120,14 @@ function explodeChargedOrb(bl, directPlayer, directMinion){
   /* 흑마법 폭발은 벽 관통: 폭발 범위 안이면 벽 뒤 적도 맞는다 */
   if (!directPlayer && foe.alive && foe.airT <= 0 &&
       len(foe.x-bl.x, foe.y-bl.y) <= explodeR + playerRadius(foe)){
-    if (damagePlayer(1-bl.owner, bl.owner, splashDmg,
-                     foe.x, foe.y, {fromX:bl.x, fromY:bl.y, knock:1.2}) === 2)
-      return true;
+    var splashRes = damagePlayer(1-bl.owner, bl.owner, splashDmg,
+                     foe.x, foe.y, {fromX:bl.x, fromY:bl.y, knock:1.2,
+                                    kind:"orbCharge"});
+    if (splashRes === 2) return true;
+    /* 폭발에 맞아도 장막 안이면 확정 기절 */
+    if (splashRes === 1 && foe.alive && sim.phase === "playing" &&
+        inVeilOf(bl.owner, foe.x, foe.y))
+      applyStun(1-bl.owner, bl.owner, foe.x, foe.y, VEIL_STUN_TIME);
   }
   var mins = foeMinionsOf(bl.owner);
   for (var mi=0; mi<mins.length; mi++){
@@ -5340,9 +5365,7 @@ function tryUseSkill2(i, aimAngle, skillDist, autoAim){
   var p = sim.players[i];
   if (wolfForm(p)) return false; /* 늑대 수인 변신 중 스킬 봉인 */
   if ((p.moveLockT || 0) > 0 && MOVE_SKILLS[p.active2]) return false;
-  if (!p.active2 || !p.alive ||
-      (p.active2 === "holyMove" ? (p.skill2Charges || 0) <= 0
-                                : (p.skill2Cd || 0) > 0) ||
+  if (!p.active2 || !p.alive || (p.skill2Cd || 0) > 0 ||
       skillMotionBusy(p) || (p.guardT || 0) > 0 ||
       (p.atkT > 0 && !p.atkFired) ||
       (p.stunT || 0) > 0 || sim.phase !== "playing") return false;
@@ -5360,11 +5383,7 @@ function tryUseSkill2(i, aimAngle, skillDist, autoAim){
   if (!isFinite(aimAngle)) aimAngle = p.angle;
   if (!isFinite(skillDist)) skillDist = tapSkill2Dist(p.char);
   var cast = CAST[p.active2] || { windup:0.2, recovery:0.2, slow:0.6 };
-  if (p.active2 === "holyMove"){
-    p.skill2Charges = Math.max(0, (p.skill2Charges || 0) - 1);
-    if ((p.skill2ChargeT || 0) <= 0) p.skill2ChargeT = HOLY_MOVE_RECHARGE;
-    p.skill2Cd = 0;
-  } else p.skill2Cd = SKILLS[p.active2].cd;
+  p.skill2Cd = SKILLS[p.active2].cd;
   p.castKind = p.active2;
   p.castIs2 = true;
   p.castWindup = cast.windup;
@@ -5434,17 +5453,16 @@ function executeSkill2(i){
     p.dashT = 0;
     pushEvent({t:"rockCharge", x:p.x, y:p.y, who:i, angle:p.angle,
                dur:ROCK_CHARGE_TIME});
-  } else if (p.active2 === "holyMove"){
-    /* 신성 이동: 아주 짧은 거리를 빠르게 이동한다. 이동 1번이 기본 공격
-       1번 판정이라 심판 스택(attackCount)이 1개 차지만, 실제로 기본
-       공격이 나가지는 않는다 */
-    var moveDist = clamp(skillDist, HOLY_MOVE_MIN_DIST, HOLY_MOVE_MAX_DIST);
-    p.dashT = HOLY_MOVE_TIME;
-    p.dashVx = Math.cos(p.angle) * moveDist / HOLY_MOVE_TIME;
-    p.dashVy = Math.sin(p.angle) * moveDist / HOLY_MOVE_TIME;
-    p.attackCount += 1;
-    pushEvent({t:"holyMove", x:p.x, y:p.y, who:i, angle:p.angle,
-               dist:moveDist, stack:khanComboStage(p)});
+  } else if (p.active2 === "divineGrace"){
+    /* 신의 가호: 강한 검격을 위에서 아래로 내려찍어 조준 방향 긴
+       일자 범위를 한 번에 벤다. 판정은 캡슐(사거리·반폭)이며
+       미리보기·예고·이펙트 밴드와 같은 범위다. 벽 뒤 대상은 맞지 않는다 */
+    var graceRes = meleeAttack(i, DIVINE_GRACE_RANGE, 0,
+                               DIVINE_GRACE_DAMAGE, "divineGrace", true,
+                               DIVINE_GRACE_HALF_W, { knockScale:1.25 });
+    pushEvent({t:"divineGrace", x:p.x, y:p.y, who:i, angle:p.angle,
+               range:DIVINE_GRACE_RANGE, halfW:DIVINE_GRACE_HALF_W,
+               hit:graceRes.hit ? 1 : 0});
   } else if (p.active2 === "shadowFlurry"){
     /* 빠르게 딱 1번만 돈다: 회전 중간에 피해가 1회만 들어간다 */
     p.flurryT = FLURRY_TIME; p.flurryTickT = 0.14; p.flurryHitDone = false;
@@ -5532,8 +5550,13 @@ function executeSkill2(i){
        밖이면 3개. 다시 쓰면 개수가 새로 채워진다 */
     p.bubbleCount = bubbleMaxFor(p);
     p.bubbleT = BUBBLE_DURATION;
+    /* 약간의 보호막도 함께 두른다. 보호막 수치·남은 시간은 칸 은총과
+       같은 필드를 써서 온라인 동기화·보호막 링 표시가 그대로 맞는다 */
+    p.divineShield = Math.max(p.divineShield || 0, BUBBLE_SHIELD_AMOUNT);
+    p.divineShieldT = Math.max(p.divineShieldT || 0, BUBBLE_SHIELD_TIME);
     pushEvent({t:"bubbleCast", x:p.x, y:p.y, who:i,
-               count:p.bubbleCount, river:lilyInRiver(p) ? 1 : 0});
+               count:p.bubbleCount, river:lilyInRiver(p) ? 1 : 0,
+               shield:BUBBLE_SHIELD_AMOUNT});
   } else if (p.active2 === "staffPush"){
     /* 타구 봉법: 봉을 창처럼 길게 찌른다. 상대에게 맞히면(보호막이
        흡수해도 맞힌 것으로 본다) 상대가 있던 자리로 순간이동한다.
@@ -7168,16 +7191,6 @@ function stepSim(dt){
     p.fireCd -= dt;
     p.skillCd = Math.max(0, p.skillCd-dt);
     p.skill2Cd = Math.max(0, (p.skill2Cd || 0)-dt);
-    if (p.char === "khan" && (p.skill2Charges || 0) < HOLY_MOVE_MAX){
-      p.skill2ChargeT = Math.max(0, (p.skill2ChargeT || 0) - dt);
-      if (p.skill2ChargeT <= 0){
-        p.skill2Charges = Math.min(HOLY_MOVE_MAX, (p.skill2Charges || 0) + 1);
-        p.skill2ChargeT = p.skill2Charges < HOLY_MOVE_MAX
-          ? HOLY_MOVE_RECHARGE : 0;
-        pushEvent({t:"holyMoveCharge", x:p.x, y:p.y, who:i,
-                   charges:p.skill2Charges});
-      }
-    }
     p.skillLockT = Math.max(0, (p.skillLockT || 0)-dt);
     /* 릴리 방울방울 지속시간 + 강 진입 시 물방울 5개로 보충 */
     if (p.char === "lily" && p.alive){
@@ -8037,6 +8050,13 @@ function stepSim(dt){
                              false);
         if (hitRes === 1 && bl.kind === "orbBig")
           applyStun(1-bl.owner, bl.owner, bl.x, bl.y);
+        /* 암흑 장막 안 상대에게 레이 공격(흑마법·강화·폭발 직격)이
+           맞으면 확정 기절한다 */
+        if (hitRes === 1 && target.alive && sim.phase === "playing" &&
+            (bl.kind === "orb" || bl.kind === "orbBig" ||
+             bl.kind === "orbCharge") &&
+            inVeilOf(bl.owner, target.x, target.y))
+          applyStun(1-bl.owner, bl.owner, bl.x, bl.y, VEIL_STUN_TIME);
         /* 공허의 속박: 맞으면 연결되고 2초 뒤 속박한다.
            무적·방어로 막힌 타격(hitRes 0)에는 연결되지 않는다 */
         /* 아타칸 브레스: 맞은 상대를 둔화시킨다. 이미 브레스 둔화가
@@ -8069,7 +8089,10 @@ function stepSim(dt){
                        dur:ICE_BALL_ROOT_TIME});
           }
         }
-        if (hitRes === 1 && bl.kind === "voidChain" &&
+        /* 맞을 때 1차 피해(투사체 피해)가 들어가고, 연결이 유지되면
+           속박이 걸릴 때 2차 피해가 따로 들어간다. 보호막이 1차
+           피해를 전부 흡수해도(hitRes 3) 사슬은 연결된다 */
+        if ((hitRes === 1 || hitRes === 3) && bl.kind === "voidChain" &&
             target.alive && sim.phase === "playing"){
           target.chainT = VOID_CHAIN_TETHER_TIME;
           target.chainBy = bl.owner;
@@ -8727,7 +8750,7 @@ function botInput(dt){
   }
   /* 한 방이면 터지는 상대 곤충과는 폭발 범위 밖 거리를 유지하려 한다.
      기준은 봇 캐릭터의 기본 공격 한 방 피해다 (곤충 체력 32 반영). */
-  var botOneHit = me.char === "mini" ? MINI_BASIC_DAMAGE
+  var botOneHit = me.char === "mini" ? Math.round(MINI_BASIC_DAMAGE * (stunStrikeReady(me) ? MINI_STUN_DMG_MULT : 1))
     : me.char === "titan" ? TITAN_BASIC_DAMAGE
     : me.char === "khan" ? (khanThrustReady(me)
         ? KHAN_THRUST_DAMAGE : KHAN_SLASH_DAMAGE)
@@ -8778,6 +8801,20 @@ function botInput(dt){
       dist < 310 && foe.hp > botOneHit){
     mx = -ux*0.9 - uy*bot.strafeDir*0.55;
     my = -uy*0.9 + ux*bot.strafeDir*0.55;
+  }
+  /* 상대 칸이 신의 가호를 내려찍으려 하면 검격 밴드 옆으로 비킨다 */
+  if (foe.char === "khan" && foe.castKind === "divineGrace" &&
+      !foe.castFired && foe.castT > 0){
+    var grUx = Math.cos(foe.castAngle), grUy = Math.sin(foe.castAngle);
+    var grDx = me.x-foe.x, grDy = me.y-foe.y;
+    var grProj = grDx*grUx + grDy*grUy;
+    var grPerp = grDx*grUy - grDy*grUx;
+    if (grProj > -30 && grProj < DIVINE_GRACE_RANGE + 45 &&
+        Math.abs(grPerp) < DIVINE_GRACE_HALF_W + 58){
+      var grSide = grPerp >= 0 ? 1 : -1;
+      mx = -grUy*grSide - grUx*0.2;
+      my =  grUx*grSide - grUy*0.2;
+    }
   }
   /* 상대 제티가 고철 7개면 대폭발 범위 밖으로 빠진다.
      한 방에 처치할 수 있으면 그대로 공격해 대폭발을 막는다 */
@@ -9411,9 +9448,7 @@ function botInput(dt){
       me.castT <= 0 && me.airT <= 0 && (me.stunT || 0) <= 0 &&
       (foe.prot || 0) <= 0.3){
     var s2Aim = null, s2Dist = tapSkill2Dist(me.char);
-    if (bot.zoneEscape && me.char === "khan" && (me.skill2Charges || 0) > 0){
-      s2Aim = Math.atan2(ARENA_CY-me.y, ARENA_CX-me.x); s2Dist = HOLY_MOVE_TAP_DIST;
-    } else if (bot.zoneEscape && me.char === "jetty" && (me.uppercutT || 0) <= 0){
+    if (bot.zoneEscape && me.char === "jetty" && (me.uppercutT || 0) <= 0){
       s2Aim = Math.atan2(ARENA_CY-me.y, ARENA_CX-me.x); s2Dist = JETTY_BASIC_RANGE;
     } else if (bot.zoneEscape && me.char === "encore" &&
                len(ARENA_CX*2-me.x-ARENA_CX, ARENA_CY*2-me.y-ARENA_CY) <
@@ -9450,14 +9485,15 @@ function botInput(dt){
       s2Aim = Math.atan2(foe.y+foe.vy*leadRk-me.y,
                          foe.x+foe.vx*leadRk-me.x) + bot.aimErr*0.5;
       s2Dist = 620;
-    } else if (me.char === "khan" && (me.skill2Charges || 0) > 0 &&
-               realDist >= 150 && realDist < 430){
-      /* 신성 이동: 상대 쪽으로 짧게 파고들며 심판 스택을 채운다.
-         체력이 낮으면 반대로 빠져나오는 데 쓴다 */
-      var retreatH = me.hp < 55 && realDist < 260;
-      s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x) +
-              (retreatH ? Math.PI : 0) + bot.aimErr*0.4;
-      s2Dist = HOLY_MOVE_TAP_DIST;
+    } else if (me.char === "khan" &&
+               realDist >= 130 && realDist < DIVINE_GRACE_RANGE + 24 &&
+               hasLOS(me.x, me.y, foe.x, foe.y)){
+      /* 신의 가호: 긴 검격이 닿는 거리에서 준비 시간을 감안해
+         상대 이동 방향 앞을 노리고 내려찍는다 */
+      var leadG = CAST.divineGrace.windup*0.85;
+      var gTx = foe.x + foe.vx*leadG, gTy = foe.y + foe.vy*leadG;
+      s2Aim = Math.atan2(gTy-me.y, gTx-me.x) + bot.aimErr*0.4;
+      s2Dist = DIVINE_GRACE_RANGE;
     } else if (me.char === "paul" && realDist < FLURRY_RADIUS + 42){
       s2Aim = Math.atan2(foe.y-me.y, foe.x-me.x); s2Dist = FLURRY_RADIUS;
     } else if (me.char === "beach" && realDist >= 150 && realDist < 560 &&
@@ -17295,7 +17331,7 @@ function drawSkillPreview(positions){
   }
   /* 한 방이면 터지는 상대 곤충과는 폭발 범위 밖 거리를 유지하려 한다.
      기준은 봇 캐릭터의 기본 공격 한 방 피해다 (곤충 체력 32 반영). */
-  var botOneHit = me.char === "mini" ? MINI_BASIC_DAMAGE
+  var botOneHit = me.char === "mini" ? Math.round(MINI_BASIC_DAMAGE * (stunStrikeReady(me) ? MINI_STUN_DMG_MULT : 1))
     : me.char === "titan" ? TITAN_BASIC_DAMAGE
     : me.char === "khan" ? (khanThrustReady(me)
         ? KHAN_THRUST_DAMAGE : KHAN_SLASH_DAMAGE)
@@ -17338,6 +17374,20 @@ function drawSkillPreview(positions){
       dist < 310 && foe.hp > botOneHit){
     mx = -ux*0.9 - uy*bot.strafeDir*0.55;
     my = -uy*0.9 + ux*bot.strafeDir*0.55;
+  }
+  /* 상대 칸이 신의 가호를 내려찍으려 하면 검격 밴드 옆으로 비킨다 */
+  if (foe.char === "khan" && foe.castKind === "divineGrace" &&
+      !foe.castFired && foe.castT > 0){
+    var grUx = Math.cos(foe.castAngle), grUy = Math.sin(foe.castAngle);
+    var grDx = me.x-foe.x, grDy = me.y-foe.y;
+    var grProj = grDx*grUx + grDy*grUy;
+    var grPerp = grDx*grUy - grDy*grUx;
+    if (grProj > -30 && grProj < DIVINE_GRACE_RANGE + 45 &&
+        Math.abs(grPerp) < DIVINE_GRACE_HALF_W + 58){
+      var grSide = grPerp >= 0 ? 1 : -1;
+      mx = -grUy*grSide - grUx*0.2;
+      my =  grUx*grSide - grUy*0.2;
+    }
   }
   /* 상대 제티가 고철 7개면 대폭발 범위 밖으로 빠진다.
      한 방에 처치할 수 있으면 그대로 공격해 대폭발을 막는다 */
@@ -25585,7 +25635,7 @@ function drawSkillPreview(positions){
   }
   /* 한 방이면 터지는 상대 곤충과는 폭발 범위 밖 거리를 유지하려 한다.
      기준은 봇 캐릭터의 기본 공격 한 방 피해다 (곤충 체력 32 반영). */
-  var botOneHit = me.char === "mini" ? MINI_BASIC_DAMAGE
+  var botOneHit = me.char === "mini" ? Math.round(MINI_BASIC_DAMAGE * (stunStrikeReady(me) ? MINI_STUN_DMG_MULT : 1))
     : me.char === "titan" ? TITAN_BASIC_DAMAGE
     : me.char === "khan" ? (khanThrustReady(me)
         ? KHAN_THRUST_DAMAGE : KHAN_SLASH_DAMAGE)
@@ -25628,6 +25678,20 @@ function drawSkillPreview(positions){
       dist < 310 && foe.hp > botOneHit){
     mx = -ux*0.9 - uy*bot.strafeDir*0.55;
     my = -uy*0.9 + ux*bot.strafeDir*0.55;
+  }
+  /* 상대 칸이 신의 가호를 내려찍으려 하면 검격 밴드 옆으로 비킨다 */
+  if (foe.char === "khan" && foe.castKind === "divineGrace" &&
+      !foe.castFired && foe.castT > 0){
+    var grUx = Math.cos(foe.castAngle), grUy = Math.sin(foe.castAngle);
+    var grDx = me.x-foe.x, grDy = me.y-foe.y;
+    var grProj = grDx*grUx + grDy*grUy;
+    var grPerp = grDx*grUy - grDy*grUx;
+    if (grProj > -30 && grProj < DIVINE_GRACE_RANGE + 45 &&
+        Math.abs(grPerp) < DIVINE_GRACE_HALF_W + 58){
+      var grSide = grPerp >= 0 ? 1 : -1;
+      mx = -grUy*grSide - grUx*0.2;
+      my =  grUx*grSide - grUy*0.2;
+    }
   }
   /* 상대 제티가 고철 7개면 대폭발 범위 밖으로 빠진다.
      한 방에 처치할 수 있으면 그대로 공격해 대폭발을 막는다 */
@@ -33788,7 +33852,7 @@ function drawSkillPreview(positions){
   }
   /* 한 방이면 터지는 상대 곤충과는 폭발 범위 밖 거리를 유지하려 한다.
      기준은 봇 캐릭터의 기본 공격 한 방 피해다 (곤충 체력 32 반영). */
-  var botOneHit = me.char === "mini" ? MINI_BASIC_DAMAGE
+  var botOneHit = me.char === "mini" ? Math.round(MINI_BASIC_DAMAGE * (stunStrikeReady(me) ? MINI_STUN_DMG_MULT : 1))
     : me.char === "titan" ? TITAN_BASIC_DAMAGE
     : me.char === "khan" ? (khanThrustReady(me)
         ? KHAN_THRUST_DAMAGE : KHAN_SLASH_DAMAGE)
@@ -33831,6 +33895,20 @@ function drawSkillPreview(positions){
       dist < 310 && foe.hp > botOneHit){
     mx = -ux*0.9 - uy*bot.strafeDir*0.55;
     my = -uy*0.9 + ux*bot.strafeDir*0.55;
+  }
+  /* 상대 칸이 신의 가호를 내려찍으려 하면 검격 밴드 옆으로 비킨다 */
+  if (foe.char === "khan" && foe.castKind === "divineGrace" &&
+      !foe.castFired && foe.castT > 0){
+    var grUx = Math.cos(foe.castAngle), grUy = Math.sin(foe.castAngle);
+    var grDx = me.x-foe.x, grDy = me.y-foe.y;
+    var grProj = grDx*grUx + grDy*grUy;
+    var grPerp = grDx*grUy - grDy*grUx;
+    if (grProj > -30 && grProj < DIVINE_GRACE_RANGE + 45 &&
+        Math.abs(grPerp) < DIVINE_GRACE_HALF_W + 58){
+      var grSide = grPerp >= 0 ? 1 : -1;
+      mx = -grUy*grSide - grUx*0.2;
+      my =  grUx*grSide - grUy*0.2;
+    }
   }
   /* 상대 제티가 고철 7개면 대폭발 범위 밖으로 빠진다.
      한 방에 처치할 수 있으면 그대로 공격해 대폭발을 막는다 */
@@ -42045,7 +42123,7 @@ function drawSkillPreview(positions){
   }
   /* 한 방이면 터지는 상대 곤충과는 폭발 범위 밖 거리를 유지하려 한다.
      기준은 봇 캐릭터의 기본 공격 한 방 피해다 (곤충 체력 32 반영). */
-  var botOneHit = me.char === "mini" ? MINI_BASIC_DAMAGE
+  var botOneHit = me.char === "mini" ? Math.round(MINI_BASIC_DAMAGE * (stunStrikeReady(me) ? MINI_STUN_DMG_MULT : 1))
     : me.char === "titan" ? TITAN_BASIC_DAMAGE
     : me.char === "khan" ? (khanThrustReady(me)
         ? KHAN_THRUST_DAMAGE : KHAN_SLASH_DAMAGE)
@@ -42088,6 +42166,20 @@ function drawSkillPreview(positions){
       dist < 310 && foe.hp > botOneHit){
     mx = -ux*0.9 - uy*bot.strafeDir*0.55;
     my = -uy*0.9 + ux*bot.strafeDir*0.55;
+  }
+  /* 상대 칸이 신의 가호를 내려찍으려 하면 검격 밴드 옆으로 비킨다 */
+  if (foe.char === "khan" && foe.castKind === "divineGrace" &&
+      !foe.castFired && foe.castT > 0){
+    var grUx = Math.cos(foe.castAngle), grUy = Math.sin(foe.castAngle);
+    var grDx = me.x-foe.x, grDy = me.y-foe.y;
+    var grProj = grDx*grUx + grDy*grUy;
+    var grPerp = grDx*grUy - grDy*grUx;
+    if (grProj > -30 && grProj < DIVINE_GRACE_RANGE + 45 &&
+        Math.abs(grPerp) < DIVINE_GRACE_HALF_W + 58){
+      var grSide = grPerp >= 0 ? 1 : -1;
+      mx = -grUy*grSide - grUx*0.2;
+      my =  grUx*grSide - grUy*0.2;
+    }
   }
   /* 상대 제티가 고철 7개면 대폭발 범위 밖으로 빠진다.
      한 방에 처치할 수 있으면 그대로 공격해 대폭발을 막는다 */
@@ -50248,7 +50340,7 @@ function drawSkillPreview(positions){
   }
   /* 한 방이면 터지는 상대 곤충과는 폭발 범위 밖 거리를 유지하려 한다.
      기준은 봇 캐릭터의 기본 공격 한 방 피해다 (곤충 체력 32 반영). */
-  var botOneHit = me.char === "mini" ? MINI_BASIC_DAMAGE
+  var botOneHit = me.char === "mini" ? Math.round(MINI_BASIC_DAMAGE * (stunStrikeReady(me) ? MINI_STUN_DMG_MULT : 1))
     : me.char === "titan" ? TITAN_BASIC_DAMAGE
     : me.char === "khan" ? (khanThrustReady(me)
         ? KHAN_THRUST_DAMAGE : KHAN_SLASH_DAMAGE)
@@ -50291,6 +50383,20 @@ function drawSkillPreview(positions){
       dist < 310 && foe.hp > botOneHit){
     mx = -ux*0.9 - uy*bot.strafeDir*0.55;
     my = -uy*0.9 + ux*bot.strafeDir*0.55;
+  }
+  /* 상대 칸이 신의 가호를 내려찍으려 하면 검격 밴드 옆으로 비킨다 */
+  if (foe.char === "khan" && foe.castKind === "divineGrace" &&
+      !foe.castFired && foe.castT > 0){
+    var grUx = Math.cos(foe.castAngle), grUy = Math.sin(foe.castAngle);
+    var grDx = me.x-foe.x, grDy = me.y-foe.y;
+    var grProj = grDx*grUx + grDy*grUy;
+    var grPerp = grDx*grUy - grDy*grUx;
+    if (grProj > -30 && grProj < DIVINE_GRACE_RANGE + 45 &&
+        Math.abs(grPerp) < DIVINE_GRACE_HALF_W + 58){
+      var grSide = grPerp >= 0 ? 1 : -1;
+      mx = -grUy*grSide - grUx*0.2;
+      my =  grUx*grSide - grUy*0.2;
+    }
   }
   /* 상대 제티가 고철 7개면 대폭발 범위 밖으로 빠진다.
      한 방에 처치할 수 있으면 그대로 공격해 대폭발을 막는다 */
@@ -58538,7 +58644,7 @@ function drawSkillPreview(positions){
   }
   /* 한 방이면 터지는 상대 곤충과는 폭발 범위 밖 거리를 유지하려 한다.
      기준은 봇 캐릭터의 기본 공격 한 방 피해다 (곤충 체력 32 반영). */
-  var botOneHit = me.char === "mini" ? MINI_BASIC_DAMAGE
+  var botOneHit = me.char === "mini" ? Math.round(MINI_BASIC_DAMAGE * (stunStrikeReady(me) ? MINI_STUN_DMG_MULT : 1))
     : me.char === "titan" ? TITAN_BASIC_DAMAGE
     : me.char === "khan" ? (khanThrustReady(me)
         ? KHAN_THRUST_DAMAGE : KHAN_SLASH_DAMAGE)
@@ -58581,6 +58687,20 @@ function drawSkillPreview(positions){
       dist < 310 && foe.hp > botOneHit){
     mx = -ux*0.9 - uy*bot.strafeDir*0.55;
     my = -uy*0.9 + ux*bot.strafeDir*0.55;
+  }
+  /* 상대 칸이 신의 가호를 내려찍으려 하면 검격 밴드 옆으로 비킨다 */
+  if (foe.char === "khan" && foe.castKind === "divineGrace" &&
+      !foe.castFired && foe.castT > 0){
+    var grUx = Math.cos(foe.castAngle), grUy = Math.sin(foe.castAngle);
+    var grDx = me.x-foe.x, grDy = me.y-foe.y;
+    var grProj = grDx*grUx + grDy*grUy;
+    var grPerp = grDx*grUy - grDy*grUx;
+    if (grProj > -30 && grProj < DIVINE_GRACE_RANGE + 45 &&
+        Math.abs(grPerp) < DIVINE_GRACE_HALF_W + 58){
+      var grSide = grPerp >= 0 ? 1 : -1;
+      mx = -grUy*grSide - grUx*0.2;
+      my =  grUx*grSide - grUy*0.2;
+    }
   }
   /* 상대 제티가 고철 7개면 대폭발 범위 밖으로 빠진다.
      한 방에 처치할 수 있으면 그대로 공격해 대폭발을 막는다 */
@@ -66741,7 +66861,7 @@ function drawSkillPreview(positions){
   }
   /* 한 방이면 터지는 상대 곤충과는 폭발 범위 밖 거리를 유지하려 한다.
      기준은 봇 캐릭터의 기본 공격 한 방 피해다 (곤충 체력 32 반영). */
-  var botOneHit = me.char === "mini" ? MINI_BASIC_DAMAGE
+  var botOneHit = me.char === "mini" ? Math.round(MINI_BASIC_DAMAGE * (stunStrikeReady(me) ? MINI_STUN_DMG_MULT : 1))
     : me.char === "titan" ? TITAN_BASIC_DAMAGE
     : me.char === "khan" ? (khanThrustReady(me)
         ? KHAN_THRUST_DAMAGE : KHAN_SLASH_DAMAGE)
@@ -66784,6 +66904,20 @@ function drawSkillPreview(positions){
       dist < 310 && foe.hp > botOneHit){
     mx = -ux*0.9 - uy*bot.strafeDir*0.55;
     my = -uy*0.9 + ux*bot.strafeDir*0.55;
+  }
+  /* 상대 칸이 신의 가호를 내려찍으려 하면 검격 밴드 옆으로 비킨다 */
+  if (foe.char === "khan" && foe.castKind === "divineGrace" &&
+      !foe.castFired && foe.castT > 0){
+    var grUx = Math.cos(foe.castAngle), grUy = Math.sin(foe.castAngle);
+    var grDx = me.x-foe.x, grDy = me.y-foe.y;
+    var grProj = grDx*grUx + grDy*grUy;
+    var grPerp = grDx*grUy - grDy*grUx;
+    if (grProj > -30 && grProj < DIVINE_GRACE_RANGE + 45 &&
+        Math.abs(grPerp) < DIVINE_GRACE_HALF_W + 58){
+      var grSide = grPerp >= 0 ? 1 : -1;
+      mx = -grUy*grSide - grUx*0.2;
+      my =  grUx*grSide - grUy*0.2;
+    }
   }
   /* 상대 제티가 고철 7개면 대폭발 범위 밖으로 빠진다.
      한 방에 처치할 수 있으면 그대로 공격해 대폭발을 막는다 */
@@ -68462,6 +68596,8 @@ function handleEvent(ev){
     spawnRing(ev.x, ev.y, "rgba(186,230,253,.9)", 52, 0.4, 4.5);
     if (ev.t === "bubbleBoost")
       spawnFloater(ev.x, ev.y - 34, "물방울 " + (ev.count || 5) + "개!", "#7dd3fc", 19);
+    if (ev.t === "bubbleCast" && ev.shield)
+      spawnFloater(ev.x, ev.y - 34, "🫧 보호막 +" + ev.shield, "#bae6fd", 19);
   } else if (ev.t === "bubbleExpire"){
     spawnParticles(ev.x, ev.y, "#bae6fd", 8, 120, 0.4, 3.6, "glow",
                    0, Math.PI*2, {maxDist:44});
@@ -68495,17 +68631,31 @@ function handleEvent(ev){
       spawnRing(ev.x, ev.y, "rgba(250,204,21,.8)", 46, 0.36, 4);
       spawnFloater(ev.x, ev.y - 34, "봉 난타 충전 완료!", "#fde047", 18);
     }
-  } else if (ev.t === "holyMove"){
-    spawnParticles(ev.x, ev.y, "#fde68a", 16, 260, 0.42, 4.2, "glow",
-                   ev.angle + Math.PI, 1.1, {maxDist:70});
-    spawnParticles(ev.x, ev.y, "#ffffff", 8, 200, 0.34, 3.4, "spark",
-                   ev.angle + Math.PI, 1.4, {maxDist:56});
-    spawnRing(ev.x, ev.y, "rgba(253,224,71,.85)", 46, 0.34, 4);
-    tone(720, 1320, 0.16, "sine", ev.who === myIndex ? 0.045 : 0.03);
-    if (navigator.vibrate && ev.who === myIndex) navigator.vibrate(18);
-  } else if (ev.t === "holyMoveCharge"){
-    if (ev.who === myIndex)
-      spawnRing(ev.x, ev.y, "rgba(253,224,71,.7)", 38, 0.3, 3);
+  } else if (ev.t === "divineGrace"){
+    /* 신의 가호: 검격이 위에서 아래로 팍 꽂히듯 밴드 전체에
+       금빛 빛기둥과 파편이 한 번에 터진다 */
+    var grUx2 = Math.cos(ev.angle), grUy2 = Math.sin(ev.angle);
+    var grRange = ev.range || DIVINE_GRACE_RANGE;
+    for (var gri=0; gri<=8; gri++){
+      var grD = grRange*gri/8;
+      var grX = ev.x + grUx2*grD, grY = ev.y + grUy2*grD;
+      spawnParticles(grX, grY, gri % 2 ? "#fde68a" : "#ffffff",
+                     7, 330, 0.46, 4.6, "spark", -Math.PI/2, 1.5,
+                     {maxDist:84});
+      spawnParticles(grX, grY, "#facc15", 4, 210, 0.52, 5, "glow",
+                     0, Math.PI*2, {maxDist:58});
+    }
+    spawnRing(ev.x + grUx2*grRange*0.55, ev.y + grUy2*grRange*0.55,
+              "rgba(253,224,71,.9)", (ev.halfW || DIVINE_GRACE_HALF_W)*1.5,
+              0.42, 6);
+    spawnRing(ev.x + grUx2*grRange, ev.y + grUy2*grRange,
+              "rgba(255,255,255,.9)", 54, 0.4, 5);
+    spawnFloater(ev.x + grUx2*grRange*0.5,
+                 ev.y + grUy2*grRange*0.5 - 40,
+                 "⚔ 신의 가호!", "#fde68a", 23);
+    shake = Math.max(shake, ev.who === myIndex || ev.hit ? 9 : 5);
+    tone(1180, 240, 0.28, "triangle", ev.who === myIndex ? 0.06 : 0.04);
+    if (navigator.vibrate && ev.who === myIndex) navigator.vibrate(42);
   } else if (ev.t === "hit"){
     endTracer(ev.by, ev.kind, ev.x, ev.y);
     var tier = impactTier(ev.dmg);
@@ -69460,7 +69610,7 @@ function handleEvent(ev){
     spawnRing(ev.x, ev.y, "rgba(56,189,248,.98)", 108, 0.58, 7);
     spawnRing(ev.x, ev.y, "rgba(219,234,254,.92)", 70, 0.48, 5);
     spawnFloater(ev.x, ev.y - 54, "🐺 푸른 갈퀴!", "#7dd3fc", 26);
-    spawnFloater(ev.x, ev.y - 28, "스킬 봉인 · 할퀴기 흡혈 80%", "#bae6fd", 16);
+    spawnFloater(ev.x, ev.y - 28, "스킬 봉인 · 할퀴기 흡혈 70%", "#bae6fd", 16);
     shake = Math.max(shake, ev.who === myIndex ? 7 : 10);
     if (ev.who !== myIndex) hitVignette = Math.max(hitVignette, 0.45);
   } else if (ev.t === "axeRecast"){
@@ -70079,7 +70229,7 @@ function applySnapshot(snap){
     p.breathEmpty = !!a[88];
     p.bushHidden = !!a[89]; /* 부쉬 은신 동기화 (상대 화면에서 숨김) */
     p.skill2Cd = a[91] || 0; p.blindT = a[92] || 0; p.castIs2 = !!a[93];
-    p.skill2Charges = a[94] === undefined ? HOLY_MOVE_MAX : a[94];
+    p.skill2Charges = a[94] || 0;
     p.skill2ChargeT = a[95] || 0;
     p.flurryT = a[96] || 0; p.uppercutT = a[97] || 0;
     p.uppercutReady = !!a[98]; p.launchT = a[99] || 0;
@@ -77104,7 +77254,7 @@ function drawCastTelegraphs(positions){
         (cp.castKind === "bigswing" || cp.castKind === "triple" ||
          cp.castKind === "slam" || cp.castKind === "divine" ||
          cp.castKind === "concussion" || cp.castKind === "darkVeil" ||
-         cp.castKind === "holyMove" ||
+         cp.castKind === "divineGrace" ||
          cp.castKind === "bigBugSummon" || cp.castKind === "rangedBugSummon" ||
          cp.castKind === "voidChain" ||
          cp.castKind === "bazooka" || cp.castKind === "shishiSonson" ||
@@ -77312,11 +77462,25 @@ function drawCastTelegraphs(positions){
       var vp2 = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
                                  VEIL_MIN_DIST, VEIL_MAX_DIST, 10, true);
       ringAt(vp2.x, vp2.y, VEIL_RADIUS);
-    } else if (cp.castKind === "holyMove"){
-      var hm2 = resolveTargetPos(cpos.x, cpos.y, ang, cp.castDist,
-                                 HOLY_MOVE_MIN_DIST, HOLY_MOVE_MAX_DIST,
-                                 playerRadius(cp), false);
-      ringAt(hm2.x, hm2.y, playerRadius(cp)+14);
+    } else if (cp.castKind === "divineGrace"){
+      /* 신의 가호 예고: 실제 판정 캡슐(사거리·반폭) 그대로 밴드를
+         보여주고, 끝점에 검 표시를 띄운다 (본인 화면만) */
+      clipObstacleShadow(cpos.x, cpos.y);
+      ctx.strokeStyle = "rgba(250,204,21,"+(0.16+0.22*prog)+")";
+      ctx.lineWidth = DIVINE_GRACE_HALF_W*2; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cpos.x, cpos.y);
+      ctx.lineTo(cpos.x+Math.cos(ang)*DIVINE_GRACE_RANGE,
+                 cpos.y+Math.sin(ang)*DIVINE_GRACE_RANGE);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,"+(0.35+0.55*prog)+")";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(cpos.x, cpos.y);
+      ctx.lineTo(cpos.x+Math.cos(ang)*DIVINE_GRACE_RANGE,
+                 cpos.y+Math.sin(ang)*DIVINE_GRACE_RANGE);
+      ctx.stroke();
+      ringAt(cpos.x+Math.cos(ang)*DIVINE_GRACE_RANGE,
+             cpos.y+Math.sin(ang)*DIVINE_GRACE_RANGE,
+             DIVINE_GRACE_HALF_W, 0.10);
     } else if (cp.castKind === "rockCharge"){
       var s2Ux = Math.cos(ang), s2Uy = Math.sin(ang);
       var s2Base = playerRadius(cp) + 18;
@@ -78509,12 +78673,26 @@ function drawSkill2Preview(positions){
     ctx.beginPath(); ctx.arc(sp2.x, sp2.y, SPIT_BUG_RANGE, 0, Math.PI*2); ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
   } else if (me.char === "khan"){
-    /* 신성 이동: 착지 자리 미리보기 */
-    var hp2 = resolveTargetPos(mp.x, mp.y, angle, dist,
-                               HOLY_MOVE_MIN_DIST, HOLY_MOVE_MAX_DIST,
-                               playerRadius(me), false);
-    guideLine2(hp2.x, hp2.y);
-    ring2(hp2.x, hp2.y, playerRadius(me)+14, 0.12);
+    /* 신의 가호: 실제 판정 캡슐 그대로 긴 검격 밴드를 보여준다 */
+    ctx.save(); clipObstacleShadow(mp.x, mp.y);
+    ctx.strokeStyle = "rgba(250,204,21,.20)";
+    ctx.lineWidth = DIVINE_GRACE_HALF_W*2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y);
+    ctx.lineTo(mp.x + Math.cos(angle)*DIVINE_GRACE_RANGE,
+               mp.y + Math.sin(angle)*DIVINE_GRACE_RANGE);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,"+(0.55+0.35*pulse)+")";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(mp.x, mp.y);
+    ctx.lineTo(mp.x + Math.cos(angle)*DIVINE_GRACE_RANGE,
+               mp.y + Math.sin(angle)*DIVINE_GRACE_RANGE);
+    ctx.stroke();
+    ctx.restore();
+    guideLine2(mp.x + Math.cos(angle)*DIVINE_GRACE_RANGE,
+               mp.y + Math.sin(angle)*DIVINE_GRACE_RANGE);
+    ring2(mp.x + Math.cos(angle)*DIVINE_GRACE_RANGE,
+          mp.y + Math.sin(angle)*DIVINE_GRACE_RANGE,
+          DIVINE_GRACE_HALF_W, 0.10);
   } else if (me.char === "titan"){
     var foePv2 = sim.players[1-myIndex], foePv2Pos = positions[1-myIndex];
     var renderMinionsPv2 = mode === "guest" ? guestMinions : sim.minions;
@@ -79136,7 +79314,7 @@ function render(dt){
       : swKind === "dagger" ? "167,139,250"
       : swKind === "scrapPunch" ? "251,191,36"
       : swKind === "slash" ? "226,232,240"
-      : swKind === "thrust" ? "250,204,21"
+      : swKind === "thrust" || swKind === "divineGrace" ? "250,204,21"
       : swKind === "wave" ? "56,189,248"
       : (swKind === "staff" || swKind === "staffFlurry" ||
          swKind === "staffPush") ? "217,119,6"
@@ -80676,7 +80854,7 @@ var SKILL_ICON_ART = {
   khanBasic:'<path d="M12 40L36 10l6-6-2 10L18 42z" fill="#f8fafc" stroke="#334155" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 34l-7 7 9-2 3-5z" fill="#f5c542" stroke="#7c4a03" stroke-width="2.2" stroke-linejoin="round"/><path d="M34 6l4 8M40 12l-8 2" stroke="#fde047" stroke-width="3.4" stroke-linecap="round"/>',
   divine:'<path d="M10 8l28 32M38 8L10 40" stroke="#fde047" stroke-width="9" stroke-linecap="round"/><path d="M10 8l28 32M38 8L10 40" stroke="#fff7cc" stroke-width="3.6" stroke-linecap="round"/><circle cx="24" cy="24" r="7" fill="#fff" stroke="#d97706" stroke-width="2.6"/><path d="M24 3v6M24 39v6M3 24h6M39 24h6" stroke="#fbbf24" stroke-width="3.6" stroke-linecap="round"/>',
   divineShield:'<path d="M24 3l17 6v15c0 11-7 18-17 21C14 42 7 35 7 24V9z" fill="#facc15" stroke="#854d0e" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 9l11 4v11c0 7-4 12-11 14-7-2-11-7-11-14V13z" fill="#fef9c3"/><path d="M24 15v16M17 22h14" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>',
-  holyMove:'<path d="M8 34c8 2 18-2 24-12l8-14-3 16c-3 10-13 16-24 15z" fill="#fef9c3" stroke="#a16207" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 32c6 0 12-4 16-10M12 26c5 1 10-1 14-6" fill="none" stroke="#facc15" stroke-width="3.2" stroke-linecap="round"/><path d="M4 16h12M2 26h10" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="10" r="5" fill="#fff" stroke="#d97706" stroke-width="2.4"/>',
+  divineGrace:'<path d="M24 3l4 7v22l-4 7-4-7V10z" fill="#fef9c3" stroke="#a16207" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 10v24" stroke="#facc15" stroke-width="3" stroke-linecap="round"/><path d="M13 34h22" stroke="#92400e" stroke-width="4.4" stroke-linecap="round"/><path d="M24 34v7" stroke="#78350f" stroke-width="4.4" stroke-linecap="round"/><circle cx="24" cy="44" r="3" fill="#fde68a" stroke="#92400e" stroke-width="2"/><path d="M6 14l7 4M42 14l-7 4M8 44l6-3M40 44l-6-3" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round"/>',
   holyWaveOld:'<circle cx="16" cy="24" r="9" fill="#fde047" stroke="#b45309" stroke-width="2.6"/><path d="M16 6v5M16 37v5M4 12l4 4M4 36l4-4" stroke="#fbbf24" stroke-width="3.6" stroke-linecap="round"/><path d="M28 12a16 16 0 0 1 0 24M36 7a22 22 0 0 1 0 34" fill="none" stroke="#fef08a" stroke-width="5" stroke-linecap="round"/>',
   millerBasic:'<ellipse cx="17" cy="28" rx="12" ry="13" fill="#16a34a" stroke="#052e16" stroke-width="2.8"/><circle cx="13" cy="24" r="2.8" fill="#ef4444"/><circle cx="21" cy="24" r="2.8" fill="#ef4444"/><path d="M27 20c5-2 9-2 12 1-3 3-7 4-12 3z" fill="#365314" stroke="#1a2e05" stroke-width="2.2" stroke-linejoin="round"/><circle cx="42" cy="13" r="5" fill="#a3e635" stroke="#365314" stroke-width="2.4"/><circle cx="45" cy="24" r="3.6" fill="#bef264" stroke="#365314" stroke-width="2"/><circle cx="38" cy="31" r="2.8" fill="#d9f99d"/><path d="M8 15C4 9 4 5 6 3c4 2 7 6 8 10" fill="#84cc16" stroke="#365314" stroke-width="2.2" stroke-linejoin="round"/>',
   bigBugSummon:'<ellipse cx="23" cy="28" rx="16" ry="15" fill="#14532d" stroke="#052e16" stroke-width="3"/><path d="M23 14v28M10 21c8 5 18 5 26 0M9 33c9-5 19-5 28 0" fill="none" stroke="#052e16" stroke-width="2.8"/><path d="M12 15C6 8 5 4 7 2c5 2 9 6 10 11M34 15c6-7 7-11 5-13-5 2-9 6-10 11" fill="#365314" stroke="#1a2e05" stroke-width="2.4" stroke-linejoin="round"/><circle cx="17" cy="23" r="3.4" fill="#ef4444"/><circle cx="29" cy="23" r="3.4" fill="#ef4444"/><path d="M15 38c5 3 11 3 16 0" fill="none" stroke="#a3e635" stroke-width="3.4" stroke-linecap="round"/><path d="M6 28H2M44 28h-4" stroke="#052e16" stroke-width="4" stroke-linecap="round"/>',
@@ -80785,7 +80963,7 @@ function updateSkillButton(){
   } else if (wolfForm(me)){
     /* 늑대 수인 변신 중: 액티브 스킬 봉인 */
     cls = "cooldown"; cdCover = 100; elColor = "#38bdf8";
-    ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 80%";
+    ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 70%";
   } else if (me.char === "taikan" && (me.axeStage || 0) === 1){
     /* 회전 베기 / 돌진 참격 2타 대기: 재사용 창이 줄어드는 덮개 */
     cls = "aiming";
@@ -80846,7 +81024,7 @@ function updateSkillButton(){
   if (me.divineSpeedT > 0) ariaState += " · 속도 증가 중";
   if (me.char === "zenon" && zenonSwordForm(me))
     ariaState += " · 대검 형태 " + me.swordT.toFixed(1) + "초";
-  if (wolfForm(me)) ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 80%";
+  if (wolfForm(me)) ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 70%";
   if (me.char === "atakan")
     ariaState += " · 숨결 게이지 " +
       Math.round((me.breathGauge === undefined ? 1 : me.breathGauge)*100) +
@@ -80906,8 +81084,7 @@ function updateSkillButton(){
 }
 
 var skill2BtnCache = "";
-/* 두 번째 액티브 버튼: 미니·재히·레이·타이탄·칸·밀러만 보인다.
-   재히는 설치한 덫 개수, 칸은 신성 이동 충전 횟수를 배지로 보여준다. */
+/* 두 번째 액티브 버튼: 쿨타임 덮개로 준비 상태를 보여준다. */
 function updateSkill2Button(){
   var me = sim.players[myIndex];
   var key2 = skill2Of(me.char);
@@ -80923,17 +81100,10 @@ function updateSkill2Button(){
     return;
   }
   var def = SKILLS[key2];
-  var isHolyMove = key2 === "holyMove";
-  var charges = isHolyMove ? (me.skill2Charges || 0) : -1;
-  var cdLeft = isHolyMove
-    ? (charges < HOLY_MOVE_MAX ? (me.skill2ChargeT || 0) : 0)
-    : (me.skill2Cd || 0);
-  var cls = (isHolyMove ? charges <= 0 : cdLeft > 0) ? "cooldown" : "ready";
+  var cdLeft = me.skill2Cd || 0;
+  var cls = cdLeft > 0 ? "cooldown" : "ready";
   var icon = key2;
-  var ariaState = isHolyMove
-    ? "충전 " + charges + "/" + HOLY_MOVE_MAX +
-      (charges < HOLY_MOVE_MAX ? " · 다음 충전 " + cdLeft.toFixed(1) + "초" : "")
-    : (cdLeft > 0 ? "쿨타임 " + Math.ceil(cdLeft) + "초" : "준비 완료");
+  var ariaState = cdLeft > 0 ? "쿨타임 " + Math.ceil(cdLeft) + "초" : "준비 완료";
   if (me.char === "beach") ariaState += " · 현재 " + elementOf(me).name + " 원소";
   if (me.char === "paul" && (me.flurryT || 0) > 0){ cls = "aiming"; ariaState = "그림자 난무 중"; }
   if (me.char === "jetty" && (me.uppercutT || 0) > 0){
@@ -80946,7 +81116,7 @@ function updateSkill2Button(){
     ariaState = "박쥐술 중 " + me.batT.toFixed(1) + "초 · 강 위를 날 수 있어요";
   }
   if (wolfForm(me)){
-    cls = "cooldown"; ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 80%";
+    cls = "cooldown"; ariaState = "푸른 갈퀴 변신 중 · 스킬 봉인, 할퀴기 흡혈 70%";
   }
   if (me.char === "zenon")
     ariaState += zenonSwordForm(me) ? " · 검 상태 참격 이동" : " · 방패 상태 인간 전차";
@@ -80968,7 +81138,7 @@ function updateSkill2Button(){
   }
   if (me.char === "junbong")
     ariaState += " · 봉 난타 충전 " + (me.staffCharges || 0) + "/" + STAFF_FLURRY_MAX;
-  var dots2 = isHolyMove ? charges : -1, dots2Total = HOLY_MOVE_MAX;
+  var dots2 = -1, dots2Total = 3;
   if (me.char === "lily"){
     dots2 = trapN;
     dots2Total = lilyInRiver(me) ? BUBBLE_RIVER_COUNT
@@ -80999,7 +81169,7 @@ function updateSkill2Button(){
     btn.setAttribute("aria-label", aria);
   }
   setCdFill("skill2", wolfForm(me) ? 1
-    : clamp(cdLeft > 0 ? cdLeft/(isHolyMove ? HOLY_MOVE_RECHARGE : def.cd) : 0, 0, 1));
+    : clamp(cdLeft > 0 ? cdLeft/def.cd : 0, 0, 1));
 }
 
 var spellBtnCache = "";
@@ -81148,12 +81318,12 @@ function skillInfo(key){
       stats:"공격력 " + BIG_SWING_DAMAGE + " | 사정거리 " + BIG_SWING_RANGE +
         " | 쿨타임 " + SKILLS.bigswing.cd + "초 | 기사 관통 ○ · 벽 관통 ✕ | 기절 " + MINI_STUN_TIME + "초(강타 준비 시)" };
     case "stunStrike": return {
-      desc:"강타가 준비된 상태에서 검 공격이 맞으면 적을 " + MINI_STUN_TIME + "초 동안 기절시키고, 빗나가면 준비 상태가 그대로 남아요.",
-      stats:"기절 " + MINI_STUN_TIME + "초 | 준비 주기 " + MINI_STUN_CD + "초" };
+      desc:"강타가 준비된 동안 이동 속도가 " + Math.round((MINI_STUN_SPEED_MULT-1)*100) + "% 빨라지고 검 피해가 " + Math.round((MINI_STUN_DMG_MULT-1)*100) + "% 늘어나요. 준비된 상태에서 검 공격이 맞으면 적을 " + MINI_STUN_TIME + "초 동안 기절시키고, 빗나가면 준비 상태가 그대로 남아요.",
+      stats:"기절 " + MINI_STUN_TIME + "초 | 준비 주기 " + MINI_STUN_CD + "초 | 준비 중 이동 속도 +" + Math.round((MINI_STUN_SPEED_MULT-1)*100) + "% · 검 피해 +" + Math.round((MINI_STUN_DMG_MULT-1)*100) + "%" };
     case "jaehiBasic": return {
       desc:"푸른빛 영혼 화살을 쏘아 " + ARROW_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ARROW_DAMAGE + " | 사정거리 " + ARROW_RANGE +
-        " | 공격 간격 " + ARROW_INTERVAL + "초 | 벽 관통 ✕" };
+        " | 공격 간격 " + ARROW_INTERVAL + "초 | 투사체 속도 " + ARROW_SPEED + " | 벽 관통 ✕" };
     case "triple": return {
       desc:"화살 3발을 한 번에 쏘아 발당 " + TRIPLE_DAMAGE + "의 피해를 입히고 독을 걸어요. 맞은 상대는 " + TRIPLE_MOVE_LOCK_TIME + "초 동안 이동기(점멸·돌진·순간이동)를 쓸 수 없어요. 버튼을 누른 채 드래그하면 화살 궤적을 보며 방향을 조준할 수 있어요.",
       stats:"공격력 " + TRIPLE_DAMAGE + "×3발 | 사정거리 " + TRIPLE_RANGE +
@@ -81170,7 +81340,8 @@ function skillInfo(key){
     case "rayBasic": return {
       desc:"흑마법을 날려 " + ORB_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ORB_DAMAGE + " | 사정거리 " + ORB_RANGE +
-        " | 공격 간격 " + ORB_INTERVAL + "초 | 벽 관통 ✕" };
+        " | 공격 간격 " + ORB_INTERVAL + "초 | 투사체 속도 " + ORB_SPEED +
+        " · 크기 반경 " + ORB_R + " | 벽 관통 ✕" };
     case "chargeOrb": return {
       desc:"누르고 있는 동안 커지고, 놓으면 벽을 관통해 날아가 폭발해 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE +
@@ -81180,7 +81351,8 @@ function skillInfo(key){
     case "empoweredOrb": return {
       desc:"3번째로 쏘는 흑마법은 더 크고 강해져 " + ORB_BIG_DAMAGE + "의 피해를 입히고, 맞은 적을 " + ORB_STUN_TIME + "초 동안 기절시켜요.",
       stats:"공격력 " + ORB_BIG_DAMAGE + " | 사정거리 " + ORB_RANGE +
-        " | 기절 " + ORB_STUN_TIME + "초 | 3번째 공격마다" };
+        " | 기절 " + ORB_STUN_TIME + "초 | 투사체 속도 " + ORB_BIG_SPEED +
+        " · 크기 반경 " + ORB_BIG_R + " | 3번째 공격마다" };
     case "titanBasic": return {
       desc:"돌주먹을 조준 방향으로 일자로 내질러 " + TITAN_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + TITAN_BASIC_DAMAGE + " | 사정거리 " + TITAN_BASIC_RANGE +
@@ -81307,8 +81479,8 @@ function skillInfo(key){
         "초, 맞는 동안 갱신) | 게이지 " +
         BREATH_GAUGE_DRAIN_TIME + "초 연속 발사 | 벽 관통 ✕" };
     case "voidChain": return {
-      desc:"상대에게 공허의 속박을 날려요. 맞으면 사슬이 연결되고 " + VOID_CHAIN_TETHER_TIME + "초 뒤 추가 피해와 함께 속박해요. 연결 거리 밖으로 벗어나면 끊겨요.",
-      stats:"공격력 " + VOID_CHAIN_DAMAGE + "·속박 " + VOID_CHAIN_ROOT_DAMAGE +
+      desc:"상대에게 공허의 속박을 날려요. 사슬이 맞을 때 " + VOID_CHAIN_DAMAGE + "의 피해를 입히고 연결되며, " + VOID_CHAIN_TETHER_TIME + "초 뒤 속박이 걸릴 때 " + VOID_CHAIN_ROOT_DAMAGE + "의 피해를 한 번 더 입혀요. 연결 거리 밖으로 벗어나면 끊겨요.",
+      stats:"명중 피해 " + VOID_CHAIN_DAMAGE + " · 속박 피해 " + VOID_CHAIN_ROOT_DAMAGE +
         " | 사정거리 " + VOID_CHAIN_RANGE + " | 연결 " +
         VOID_CHAIN_TETHER_TIME + "초 뒤 속박 " + VOID_CHAIN_ROOT_TIME +
         "초 | 쿨타임 " + SKILLS.voidChain.cd + "초 | 벽 관통 ✕" };
@@ -81347,19 +81519,20 @@ function skillInfo(key){
         " | 화살 " + ARROW_STORM_ARROWS + "발 | 발당 피해 " + ARROW_STORM_DAMAGE +
         " | 쿨타임 " + SKILLS.arrowStorm.cd + "초" };
     case "darkVeil": return {
-      desc:"암흑 장막을 만들어 안의 상대를 실명시켜요. 피해는 없어요.",
+      desc:"암흑 장막을 만들어 안의 상대를 실명시켜요. 장막 안에 있는 상대에게 레이의 공격이 맞으면 " + VEIL_STUN_TIME + "초 동안 확정 기절해요.",
       stats:"범위 " + VEIL_RADIUS + " | 시전 거리 " + VEIL_MIN_DIST + "~" + VEIL_MAX_DIST +
         " | 지속시간 " + VEIL_TIME + "초 | 실명 시야 " + BLIND_VISION +
-        " | 쿨타임 " + SKILLS.darkVeil.cd + "초" };
+        " | 장막 안 명중 시 기절 " + VEIL_STUN_TIME + "초 | 쿨타임 " +
+        SKILLS.darkVeil.cd + "초" };
     case "rockCharge": return {
       desc:"" + ROCK_CHARGE_TIME + "초 동안 굴러가며 돌진해요. 충돌하면 " + ROCK_CHARGE_DAMAGE + "의 피해와 함께 크게 밀쳐내요.",
       stats:"공격력 " + ROCK_CHARGE_DAMAGE + " | 지속시간 " + ROCK_CHARGE_TIME +
         "초 | 이동속도 " + ROCK_CHARGE_SPEED + " | 쿨타임 " + SKILLS.rockCharge.cd + "초" };
-    case "holyMove": return {
-      desc:"아주 짧은 거리를 빠르게 이동해요. 2회까지 충전되고, 이동마다 심판 스택이 1개 차요.",
-      stats:"이동 거리 " + HOLY_MOVE_MIN_DIST + "~" + HOLY_MOVE_MAX_DIST +
-        " | 충전 " + HOLY_MOVE_MAX + "회 | 재충전 " + HOLY_MOVE_RECHARGE +
-        "초 | 심판 스택 +1" };
+    case "divineGrace": return {
+      desc:"강한 검격을 위에서 아래로 내려찍어 조준 방향 긴 범위를 한 번에 베어 " + DIVINE_GRACE_DAMAGE + "의 피해를 입혀요. 버튼을 누른 채 드래그하면 검격 범위를 보며 방향을 조준할 수 있어요.",
+      stats:"공격력 " + DIVINE_GRACE_DAMAGE + " | 사정거리 " + DIVINE_GRACE_RANGE +
+        " | 폭 " + (DIVINE_GRACE_HALF_W*2) + " | 쿨타임 " + SKILLS.divineGrace.cd +
+        "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "shadowFlurry": return {
       desc:"빠르게 한 바퀴 회전하며 범위 안 적에게 " + FLURRY_DAMAGE + "의 피해를 한 번 입혀요.",
       stats:"공격력 " + FLURRY_DAMAGE + "×1 | 범위 " + FLURRY_RADIUS +
@@ -81417,9 +81590,10 @@ function skillInfo(key){
         WAVE_RANGE + " (강 안 " + WAVE_RIVER_RANGE + ") | 폭 " + (WAVE_HALF_W*2) +
         " (강 안 " + (WAVE_RIVER_HALF_W*2) + ") | 쿨타임 " + SKILLS.wave.cd + "초" };
     case "bubbleOrbit": return {
-      desc:"몸 주위를 도는 물방울 " + BUBBLE_COUNT + "개를 만들어요(강 안에서는 " + BUBBLE_RIVER_COUNT + "개). 기본 공격마다 물방울 1개가 함께 나가 " + BUBBLE_DAMAGE + "의 추가 피해를 입혀요.",
+      desc:"몸 주위를 도는 물방울 " + BUBBLE_COUNT + "개를 만들어요(강 안에서는 " + BUBBLE_RIVER_COUNT + "개). 기본 공격마다 물방울 1개가 함께 나가 " + BUBBLE_DAMAGE + "의 추가 피해를 입히고, 시전할 때 " + BUBBLE_SHIELD_AMOUNT + "의 보호막을 " + BUBBLE_SHIELD_TIME + "초 동안 둘러요.",
       stats:"물방울 " + BUBBLE_COUNT + "개 (강 안 " + BUBBLE_RIVER_COUNT + "개) | 추가 피해 " +
-        BUBBLE_DAMAGE + " | 지속시간 " + BUBBLE_DURATION + "초 | 쿨타임 " +
+        BUBBLE_DAMAGE + " | 보호막 " + BUBBLE_SHIELD_AMOUNT + "(" + BUBBLE_SHIELD_TIME +
+        "초) | 지속시간 " + BUBBLE_DURATION + "초 | 쿨타임 " +
         SKILLS.bubbleOrbit.cd + "초" };
     case "waterSpirit": return {
       desc:"강에 들어갈 수 있어요. 강 안에서는 파도가 강해지고 물방울이 " + BUBBLE_COUNT + "개에서 " + BUBBLE_RIVER_COUNT + "개로 늘며, 이동 속도가 " + Math.round((LILY_RIVER_SPEED_MULT-1)*100) + "% 빨라져요.",
