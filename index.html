@@ -823,6 +823,163 @@
     box-shadow:inset 0 10px 16px rgba(255,255,255,.38),
       inset 0 -10px 16px rgba(0,0,0,.16),
       0 5px 0 rgba(0,0,0,.35), 0 0 18px rgba(56,189,248,.8); }
+
+  /* ---------- 입장 인트로: '캐릭터 아레나' 두둥 (짧게, 입력은 막지 않는다) ---------- */
+  #titleIntro{ position:absolute; inset:0; z-index:60; display:flex;
+    flex-direction:column; align-items:center; justify-content:center;
+    pointer-events:none; overflow:hidden;
+    background:radial-gradient(ellipse 90% 62% at 50% 46%,
+      rgba(13,26,48,.88) 0%, rgba(5,10,22,.94) 58%, rgba(3,6,14,.97) 100%);
+    animation:titleIntroOut .34s ease-in 1.18s forwards; }
+  #titleIntro.done{ display:none; }
+  #titleIntro .tiRing{ position:absolute; left:50%; top:46%;
+    width:min(78vw,430px); aspect-ratio:1; border-radius:50%;
+    transform:translate(-50%,-50%);
+    border:2px solid rgba(232,196,118,.55);
+    box-shadow:0 0 0 10px rgba(232,196,118,.07),
+      inset 0 0 60px rgba(59,130,246,.18);
+    animation:tiRing 1.15s cubic-bezier(.16,1,.3,1) both; }
+  #titleIntro .tiRing::after{ content:""; position:absolute; inset:12px;
+    border-radius:50%; border:1px dashed rgba(147,197,253,.4); }
+  @keyframes tiRing{ 0%{ transform:translate(-50%,-50%) scale(1.7);
+      opacity:0; } 34%{ opacity:1; }
+    100%{ transform:translate(-50%,-50%) scale(1); opacity:.9; } }
+  #titleIntro .tiSwords{ width:min(30vw,128px); height:auto; z-index:1;
+    filter:drop-shadow(0 10px 22px rgba(0,0,0,.65));
+    animation:tiSlam .62s cubic-bezier(.16,1.4,.3,1) both; }
+  #titleIntro .tiName{ z-index:1; margin-top:2px; text-align:center;
+    font-size:clamp(44px,13.5vw,84px); line-height:1.04; font-weight:900;
+    letter-spacing:-.02em; color:#fff7e0; white-space:nowrap;
+    text-shadow:0 3px 0 rgba(120,72,10,.9), 0 10px 34px rgba(0,0,0,.8),
+      0 0 44px rgba(245,197,66,.45);
+    animation:tiSlam .62s cubic-bezier(.16,1.4,.3,1) .07s both; }
+  #titleIntro .tiSub{ z-index:1; margin-top:12px; padding:5px 16px;
+    border-radius:99px; font-size:clamp(12px,3.6vw,16px); font-weight:900;
+    letter-spacing:.14em; text-indent:.14em; color:#bae6fd;
+    background:rgba(10,20,40,.55); border:1px solid rgba(147,197,253,.55);
+    animation:tiFade .5s ease-out .42s both; }
+  @keyframes tiSlam{ 0%{ transform:scale(2.35) translateY(-16px);
+      opacity:0; } 55%{ transform:scale(.94) translateY(2px); opacity:1; }
+    74%{ transform:scale(1.035); } 100%{ transform:scale(1); opacity:1; } }
+  @keyframes tiFade{ from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:none; } }
+  @keyframes titleIntroOut{ to{ opacity:0; visibility:hidden; } }
+  @media (prefers-reduced-motion:reduce){
+    #titleIntro{ animation:titleIntroOut .25s ease-in .55s forwards; }
+    #titleIntro .tiRing,#titleIntro .tiSwords,
+    #titleIntro .tiName,#titleIntro .tiSub{ animation:none; }
+  }
+  /* ---------- 이름 칸 + 랜덤 캐릭터 버튼 ---------- */
+  .nameRow{ display:flex; gap:8px; align-items:stretch; }
+  .nameRow input{ flex:1; min-width:0; }
+  #randomCharBtn{ flex:none; min-height:48px; padding:8px 14px;
+    display:flex; align-items:center; gap:7px; border-radius:12px;
+    font-size:15px; font-weight:900; color:#241a05;
+    background:linear-gradient(180deg,#f5d78a,#d9b36c);
+    border:1px solid #f5d78a;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),
+      0 5px 16px rgba(217,179,108,.35); }
+  #randomCharBtn:active{ transform:translateY(1px) scale(.98); }
+  #randomCharBtn svg{ width:22px; height:22px; flex:none;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+  #randomCharBtn.rolling svg{ animation:diceRoll .55s ease-in-out; }
+  @keyframes diceRoll{ 0%{ transform:rotate(0); }
+    35%{ transform:rotate(-24deg) translateY(-3px); }
+    70%{ transform:rotate(20deg); } 100%{ transform:rotate(0); } }
+  @media (prefers-reduced-motion:reduce){
+    #randomCharBtn.rolling svg{ animation:none; } }
+  /* 스펠 버튼 준비 색: 강타는 금빛, 정화는 청록빛 테두리 */
+  #spellBtn.ready.smite{ border-color:#f5d78a;
+    box-shadow:inset 0 10px 16px rgba(255,255,255,.38),
+      inset 0 -10px 16px rgba(0,0,0,.16), 0 5px 0 rgba(0,0,0,.35),
+      0 0 20px rgba(245,215,138,.8); }
+  #spellBtn.ready.cleanse{ border-color:#5eead4;
+    box-shadow:inset 0 10px 16px rgba(255,255,255,.38),
+      inset 0 -10px 16px rgba(0,0,0,.16), 0 5px 0 rgba(0,0,0,.35),
+      0 0 20px rgba(45,212,191,.8); }
+  #spellBtn.blocked .spellCdNum{ display:block; }
+  /* ---------- 폰: 캐릭터 선택칸이 잘리지 않게 ----------
+     격자는 minmax(0,1fr)로 칸 폭을 강제하고, 글자·초상을 화면 폭에
+     맞춰 줄여 칭호까지 카드 안에 들어간다. 패널 여백과 스킬·스펠
+     줄 높이도 줄여 선택칸 전체(격자+스탯+스킬+스펠)가 한 화면에
+     들어오게 한다. */
+  .charGrid{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .charCard{ overflow:hidden; }
+  .charCard canvas{ width:min(36px,9.5vw); height:min(36px,9.5vw); }
+  .charCard .cName{ max-width:100%;
+    font-size:clamp(10.5px,3.3vw,12.5px); }
+  .charCard .cTitle{ max-width:100%; letter-spacing:-.06em;
+    font-size:clamp(7px,2.25vw,8.8px); }
+  @media (max-width:480px){
+    .panel{ width:calc(100% - 16px); max-height:calc(100% - 12px);
+      padding:14px 14px 16px; }
+    .panel h1{ font-size:22px; margin-bottom:2px; }
+    .panel label{ margin:9px 0 5px; }
+    .panel input{ min-height:44px; }
+    #randomCharBtn{ min-height:44px; padding:7px 12px; }
+    .charPicker{ gap:6px; margin:9px 0 2px; }
+    .charGrid{ gap:5px; }
+    .charCard{ padding:5px 1px 6px; border-radius:10px; }
+    .charCard.selected::after{ width:16px; height:16px; top:3px; right:3px;
+      font-size:10.5px; }
+    .charDetail{ gap:5px; }
+    .charStats{ gap:4px; }
+    .charStats .stat{ padding:4px 1px 5px; border-radius:9px; }
+    .charStats .statLabel{ font-size:9.5px; }
+    .charStats .statValue{ font-size:13px; }
+    .skillCard{ padding:5px 9px; gap:8px; border-radius:10px; }
+    .skillCard .sIcon{ width:34px; height:34px; }
+    .skillCard .sIcon svg{ width:26px; height:26px; }
+    .skillCard .sName{ font-size:14px; }
+    .spellPickLabel{ margin-top:3px; }
+    .spellPick{ gap:5px; }
+    .spellCard{ padding:6px 8px; gap:7px; border-radius:10px; }
+    .spellCard .spIcon{ width:34px; height:34px; }
+    .spellCard .spIcon svg{ width:26px; height:26px; }
+    .spellCard .spName{ font-size:14px; }
+    .panel .big{ min-height:47px; margin-top:8px; }
+  }
+  @media (max-width:340px){
+    .charCard .cTitle{ display:none; }
+    .charCard canvas{ width:28px; height:28px; }
+  }
+  .charMotive{ font-size:12.5px; line-height:1.45; font-weight:700;
+    color:#cbd5e1; text-align:center; padding:2px 6px 0;
+    word-break:keep-all; }
+  .charMotive b{ color:#f5d78a; }
+
+  /* 선택칸 전체(격자·스탯·동기·스킬·스펠)가 한 화면에 보이게:
+     높이가 낮은 화면에서는 카드·줄을 더 압축하고 스펠은 4칸 한 줄로 */
+  @media (max-height:980px), (max-width:480px){
+    .panel{ padding:12px 14px 14px; }
+    .panel h1{ font-size:21px; margin-bottom:0; }
+    .panel label{ margin:7px 0 4px; font-size:12px; }
+    .panel input{ min-height:41px; }
+    #randomCharBtn{ min-height:41px; }
+    .charPicker{ gap:5px; margin:8px 0 2px; }
+    .charGrid{ gap:4px; }
+    .charCard{ padding:4px 1px 5px; }
+    .charCard canvas{ width:27px; height:27px; }
+    .charCard .cName{ font-size:11.5px; line-height:1.2; }
+    .charCard .cTitle{ font-size:7.8px; line-height:1.2; }
+    .charDetail{ gap:4px; }
+    .charStats .stat{ padding:3px 1px 4px; }
+    .charStats .statLabel{ font-size:9px; }
+    .charStats .statValue{ font-size:12.5px; }
+    .charMotive{ font-size:12px; padding:1px 4px 0; }
+    .skillCard{ padding:4px 9px; gap:8px; }
+    .skillCard .sIcon{ width:30px; height:30px; }
+    .skillCard .sIcon svg{ width:23px; height:23px; }
+    .skillCard .sName{ font-size:13.5px; }
+    .spellPickLabel{ margin-top:2px; font-size:12px; }
+    .spellPick{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+    .spellCard{ flex-direction:column; align-items:center;
+      text-align:center; gap:2px; padding:6px 2px 7px; }
+    .spellCard .spIcon{ width:30px; height:30px; }
+    .spellCard .spIcon svg{ width:23px; height:23px; }
+    .spellCard .spName{ font-size:13px; }
+    .spellCard .spInfo{ display:none; }
+  }
 </style>
 </head>
 <body>
@@ -994,11 +1151,34 @@
     </div>
     <div id="respawnMsg"></div>
 
+
+    <div id="titleIntro" aria-hidden="true">
+      <div class="tiRing"></div>
+      <svg class="tiSwords" viewBox="0 0 120 72" aria-hidden="true">
+        <g stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 8 L74 52 L82 58 L88 52 L34 10 Z" fill="#dbe7f5" stroke="#334155" stroke-width="2.4"/>
+          <path d="M106 8 L46 52 L38 58 L32 52 L86 10 Z" fill="#f5d78a" stroke="#7c4a03" stroke-width="2.4"/>
+          <path d="M22 44 L38 60" stroke="#92400e" stroke-width="7"/>
+          <path d="M98 44 L82 60" stroke="#5b3a1e" stroke-width="7"/>
+          <circle cx="20" cy="62" r="5" fill="#f5c542" stroke="#7c4a03" stroke-width="1.8"/>
+          <circle cx="100" cy="62" r="5" fill="#7dd3fc" stroke="#075985" stroke-width="1.8"/>
+          <path d="M60 2 L63 12 L73 15 L63 18 L60 28 L57 18 L47 15 L57 12 Z" fill="#fff7cc"/>
+        </g>
+      </svg>
+      <div class="tiName">캐릭터 아레나</div>
+      <div class="tiSub">깨진 왕관을 차지하라</div>
+    </div>
     <section class="panel" id="lobby">
       <div id="lobbyMain">
         <h1>캐릭터 아레나</h1>
         <label for="myName">내 이름</label>
-        <input id="myName" maxlength="8" placeholder="예: 재민" autocomplete="off" />
+        <div class="nameRow">
+          <input id="myName" maxlength="8" placeholder="예: 재민" autocomplete="off" />
+          <button type="button" id="randomCharBtn" aria-label="캐릭터 랜덤 선택">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="9" fill="#fff7e0" stroke="#7c4a03" stroke-width="3"/><circle cx="15" cy="15" r="4.4" fill="#b45309"/><circle cx="33" cy="15" r="4.4" fill="#b45309"/><circle cx="24" cy="24" r="4.4" fill="#dc2626"/><circle cx="15" cy="33" r="4.4" fill="#b45309"/><circle cx="33" cy="33" r="4.4" fill="#b45309"/></svg>
+            <span>랜덤</span>
+          </button>
+        </div>
         <div class="charPicker" aria-label="캐릭터 선택"></div>
         <button class="big blue" id="createRoomBtn">방 만들기 · 방 코드 받기</button>
         <div class="joinRow">
@@ -1007,7 +1187,7 @@
         </div>
         <div class="note" id="roomInviteNote" hidden></div>
         <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
-        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b>은 ㄴ자·ㄱ자·ㅁ자 모양에 문이 3곳씩 뚫려 있고, 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>성벽·폐허·나무·바위·상자·울타리·부쉬</b>가 투사체를 막아줘요 · 중앙에는 <b>👑 왕관 보물</b>이 나타나고, 양옆 다리 위 <b>✚ 체력 키트</b>는 +16, 집 안 작은 키트는 +11 회복해요 · <b>미니 기사</b>를 잡을 때마다 체력+20·공격력+7%·이동 속도+4%·공격 속도+5%·방어력+2%p씩 쌓여요(최대 5단계, 머리 위 기사 머리 표시 옆 숫자가 늘어나고, 체력도 조금 회복해요) · 동·서 양쪽 원형 둥지의 <b>👑 엘리트 미니 기사</b>는 회전 참격을 쓰지만 잡으면 강화 3단계를 한 번에 줘요 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
+        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b>은 ㄴ자·ㄱ자·ㅁ자 모양에 문이 3곳씩 뚫려 있고, 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>성벽·폐허·나무·바위·상자·울타리·부쉬</b>가 투사체를 막아줘요 · 중앙에는 깨진 왕관의 <b>👑 왕관 조각</b>이 나타나고, 양옆 다리 위 <b>✚ 체력 키트</b>는 +16, 집 안 작은 키트는 +11 회복해요 · <b>미니 기사</b>를 잡을 때마다 체력+20·공격력+7%·이동 속도+4%·공격 속도+5%·방어력+2%p씩 쌓여요(최대 5단계, 머리 위 기사 머리 표시 옆 숫자가 늘어나고, 체력도 조금 회복해요) · 동·서 양쪽 원형 둥지의 <b>👑 엘리트 미니 기사</b>는 회전 참격을 쓰지만 잡으면 강화 3단계를 한 번에 줘요 · 강물 속 <b>🐟 물고기 기사</b> 3마리는 강을 오가며 느린 물탄을 쏘고, 잡으면 미니 기사와 같은 강화를 줘요 · 소환사 스펠 <b>강타</b>는 몹에게만 큰 피해를 줘 빠르게 잡게 해주고, <b>정화</b>는 모든 상태이상을 지워줘요 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
         <p style="margin:10px 0 0"><b>3판 2선승제</b>예요 · 한 판에서 한 명이 죽으면 그 판이 끝나고 <b>둘 다 시작 위치·풀피·스킬 초기화</b>로 다시 시작해요 · 구역·폭발 통·회복 오브도 판마다 새로 시작해요 · 먼저 <b>2판</b>을 이기면 최종 승리해요.</p>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
@@ -1087,10 +1267,10 @@
    움직인다(시야 배율은 예전 그대로). */
 var W = 2820, H = 2820, WALL = 30;
 var ARENA_CX = W/2, ARENA_CY = H/2, ARENA_R = 1290; /* 예전 860의 1.5배 */
-/* 강: 중앙 가로 띠(|dy|<=96). 강물에는 들어갈 수 없고 다리 위로만
+/* 강: 중앙 가로 띠(|dy|<=102). 강물에는 들어갈 수 없고 다리 위로만
    건널 수 있다 (collideRiver가 둑·다리 옆면을 벽처럼 막는다).
    중앙 다리는 넓게, 양옆 다리는 조금 좁게 둬 건너는 각이 갈린다 */
-var RIVER_HALF = 96;
+var RIVER_HALF = 102; /* 예전 96에서 진짜 조금만 넓혔다 (다리 위치·진입 규칙은 그대로) */
 var BRIDGES = [ {dx:0, half:140}, {dx:-645, half:84}, {dx:645, half:84} ];
 var LANE_X = 205, LANE_W = 510; /* 옛 라인 좌표 (미사용 장식 함수 호환용) */
 var PLAYER_R = 28, SPEED = 228; /* 기본 이동속도 228. 캐릭터 히트박스는 원거리 투사체가 너무 빗나가지 않게 기존보다 반지름 +3만 적당히 키웠다(과하게 키우지 않음). 몸통 그림·투사체/근접 판정·벽 충돌·봇 판단·온라인 호스트 판정이 모두 같은 radius/playerRadius를 공유해 보이는 크기와 판정이 함께 움직이고, 벽 관통 규칙은 그대로다. */
@@ -1637,33 +1817,47 @@ var MONSTER_KILL_HEAL = 10; /* 처치 시 추가 회복 (엘리트는 3배) */
 /* 액티브1·2는 처음부터 사용할 수 있다. 미니 기사 처치 수는
    강화 단계(최대 5)와 별개로 세어 머리 위에 표시한다(엘리트는 3).
    판이 바뀌면 초기화된다 */
-var MONSTER_HP = 125, MONSTER_DAMAGE = 10, MONSTER_R = 25;
-var MONSTER_WANDER_SPEED = 70, MONSTER_CHASE_SPEED = 125;
-var MONSTER_AGGRO_RANGE = 230, MONSTER_LEASH_RANGE = 420;
-var MONSTER_ATTACK_RANGE = 70, MONSTER_ATTACK_CD = 1.25;
-var MONSTER_RESPAWN = 32, MONSTER_WANDER_RADIUS = 190;
+/* 몹은 조금 더 단단하고 아프게, 대신 인식·사정거리는 조금 짧게,
+   집에서 너무 멀리까지 따라오지 않게(끈 길이 축소) 잡았다 */
+var MONSTER_HP = 142, MONSTER_DAMAGE = 12, MONSTER_R = 25;
+var MONSTER_WANDER_SPEED = 70, MONSTER_CHASE_SPEED = 132;
+var MONSTER_AGGRO_RANGE = 205, MONSTER_LEASH_RANGE = 330;
+var MONSTER_ATTACK_RANGE = 64, MONSTER_ATTACK_CD = 1.25;
+var MONSTER_RESPAWN = 32, MONSTER_WANDER_RADIUS = 165;
 /* 엘리트 미니 기사: 동·서 양쪽 가장자리를 원형으로 뚫은 둥지에
    한 마리씩 산다(180도 대칭). 일반 기사보다 훨씬 크고 단단하며,
    잡으면 강화 3단계를 한 번에 준다. 스킬은 예고 뒤 주변을
    크게 베는 회전 참격으로, 예고 중에 기절시키면 끊긴다 */
 var ELITE_PITS = [ {x:ARENA_CX+1015, y:ARENA_CY+600, r:145},
                    {x:ARENA_CX-1015, y:ARENA_CY-600, r:145} ];
-var ELITE_HP = 320, ELITE_DAMAGE = 17, ELITE_R = 34;
-var ELITE_WANDER_SPEED = 55, ELITE_CHASE_SPEED = 135;
-var ELITE_AGGRO_RANGE = 270, ELITE_LEASH_RANGE = 320;
-var ELITE_ATTACK_RANGE = 82, ELITE_ATTACK_CD = 1.3;
+var ELITE_HP = 360, ELITE_DAMAGE = 19, ELITE_R = 34;
+var ELITE_WANDER_SPEED = 55, ELITE_CHASE_SPEED = 140;
+var ELITE_AGGRO_RANGE = 240, ELITE_LEASH_RANGE = 270;
+var ELITE_ATTACK_RANGE = 76, ELITE_ATTACK_CD = 1.3;
 var ELITE_RESPAWN = 55, ELITE_WANDER_RADIUS = 92;
 var ELITE_BUFF_STACKS = 3;
 var ELITE_SKILL_CD = 6.5, ELITE_SKILL_FIRST_CD = 3.2;
-var ELITE_SKILL_WINDUP = 0.75, ELITE_SKILL_RADIUS = 158;
-var ELITE_SKILL_TRIGGER = 215, ELITE_SKILL_DAMAGE = 18;
+var ELITE_SKILL_WINDUP = 0.75, ELITE_SKILL_RADIUS = 150;
+var ELITE_SKILL_TRIGGER = 198, ELITE_SKILL_DAMAGE = 20;
+/* 물고기 기사: 강물 속을 오가는 원거리 몹 3마리. 느린 물탄을
+   천천히 쏘고, 강 밖으로는 나오지 않아 둑·다리에서 노릴 수 있다.
+   잡으면 미니 기사와 같은 강화 1단계를 준다 */
+var FISH_HP = 175, FISH_DAMAGE = 13, FISH_R = 26;
+var FISH_WANDER_SPEED = 62, FISH_CHASE_SPEED = 108;
+var FISH_AGGRO_RANGE = 285, FISH_LEASH_X = 380;
+var FISH_ATTACK_RANGE = 330, FISH_ATTACK_CD = 2.4;
+var FISH_BOLT_SPEED = 380, FISH_BOLT_R = 12;
+var FISH_RESPAWN = 36, FISH_WANDER_X = 300;
 var MONSTER_HOMES = [ {x:ARENA_CX, y:ARENA_CY},
                       {x:ARENA_CX-780, y:ARENA_CY-360},
                       {x:ARENA_CX+780, y:ARENA_CY+360},
                       {x:ARENA_CX+780, y:ARENA_CY-360},
                       {x:ARENA_CX-780, y:ARENA_CY+360},
                       {x:ELITE_PITS[0].x, y:ELITE_PITS[0].y, elite:1},
-                      {x:ELITE_PITS[1].x, y:ELITE_PITS[1].y, elite:1} ];
+                      {x:ELITE_PITS[1].x, y:ELITE_PITS[1].y, elite:1},
+                      {x:ARENA_CX-460, y:ARENA_CY, fish:1},
+                      {x:ARENA_CX, y:ARENA_CY, fish:1},
+                      {x:ARENA_CX+460, y:ARENA_CY, fish:1} ];
 /* 양옆 작은 다리 위 작은 회복 키트: 회복량은 적게 잡아
    미니 기사 사냥으로 버티는 쪽이 더 이득이게 한다. 다리 위라
    건너는 길목에서 챙길 수 있지만 그만큼 노출된다. */
@@ -1737,30 +1931,43 @@ var TOWER_MAX_HP = 520, TOWER_BACKDOOR_MULT = 0.18;
 var TOWER_DMG_PLAYER = 25, TOWER_DMG_MINION = 50;
 var TOWER_SHOT_SPEED = 545;
 var TOWER_POS = [ {x:ARENA_CX, y:ARENA_CY+960}, {x:ARENA_CX, y:ARENA_CY-960} ];
-/* 소환사 스펠: 캐릭터와 별개로 점멸·점화 중 하나를 골라 쓴다.
+/* 소환사 스펠: 캐릭터와 별개로 점멸·점화·강타·정화 중 하나를 골라 쓴다.
    점멸은 짧게 터치하면 지금 보는 방향으로, 꾹 누른 채 드래그하면
    미리보기로 고른 방향으로 짧게 순간이동한다. 강 위에는 착지할 수
    없고 쿨타임이 40초로 길다. 점화는 사거리 안 상대에게 불을 붙여
-   4초간 0.5초마다 3(총 24) 지속 피해를 주는 마무리용으로 쿨타임 35초다.
-   쿨타임이 길어 한 판에 몇 번 못 쓰지만, 판이 바뀌면 초기화된다.
+   4초간 0.5초마다 3.5(총 28) 지속 피해를 주는 마무리용으로 쿨타임 35초다.
+   강타는 영웅에게는 쓸 수 없고 미니·엘리트·물고기 기사와 그 외 몹에게만
+   큰 피해를 줘 빠르게 먹게 한다. 정화는 걸린 모든 상태이상을 지우며
+   기절·속박 중에도 쓸 수 있다. 쿨타임은 판이 바뀌면 초기화된다.
    타이탄은 상태이상 면역이라 점화가 걸리지 않는다(쿨타임도 소모 안 함). */
 var FLASH_DIST = 182, FLASH_CD = 40; /* 미리보기 착지 위치와 실제 이동이 이 값을 공유한다 */
 var IGNITE_RANGE = 430, IGNITE_TIME = 4, IGNITE_TICK_INTERVAL = 0.5;
-var IGNITE_TICK_DAMAGE = 3.5, IGNITE_CD = 35; /* 총 24 피해 */
+var IGNITE_TICK_DAMAGE = 3.5, IGNITE_CD = 35; /* 총 28 피해 */
+var SMITE_DAMAGE = 170, SMITE_RANGE = 480, SMITE_CD = 30;
+var CLEANSE_CD = 26;
 var SPELLS = {
   flash:{ id:"flash", name:"점멸", icon:"⚡", cd:FLASH_CD,
           desc:"짧게 누르면 보는 방향으로, 드래그하면 원하는 방향으로 순간이동해요" },
   ignite:{ id:"ignite", name:"점화", icon:"🔥", cd:IGNITE_CD,
            desc:"상대에게 불을 붙여 " + IGNITE_TIME + "초 동안 총 " +
-           (IGNITE_TICK_DAMAGE*(IGNITE_TIME/IGNITE_TICK_INTERVAL)) + "의 피해를 입혀요" }
+           (IGNITE_TICK_DAMAGE*(IGNITE_TIME/IGNITE_TICK_INTERVAL)) + "의 피해를 입혀요" },
+  smite:{ id:"smite", name:"강타", icon:"🔨", cd:SMITE_CD,
+          desc:"사거리 안 몹에게만 " + SMITE_DAMAGE +
+          "의 피해를 입혀요. 미니·엘리트·물고기 기사를 우선 노리고, 영웅에게는 쓸 수 없어요" },
+  cleanse:{ id:"cleanse", name:"정화", icon:"✨", cd:CLEANSE_CD,
+            desc:"걸린 모든 상태이상(기절·속박·둔화·독·화상·점화·실명·이동기 봉쇄·스킬 봉인·사슬)을 지워요. 기절·속박 중에도 쓸 수 있어요" }
 };
-var SPELL_IDS = ["flash", "ignite"];
+var SPELL_IDS = ["flash", "ignite", "smite", "cleanse"];
 function spellById(id){ return SPELLS[id] || SPELLS.flash; }
 /* 봇 스펠 선택: 붙어야 하는 캐릭터는 점멸로 파고들고 빠지며,
    거리에서 견제하는 캐릭터는 점화로 마무리한다. 폴은 자체 순간이동이
-   있어 점화, 앵콜은 도주용 점멸을 고른다. 상대가 타이탄이면 점화가
-   면역이라 무조건 점멸을 고른다. */
+   있어 점화, 앵콜은 도주용 점멸을 고른다. 기사인 미니·제논은 강타로
+   몹을 빠르게 먹고, 붙어야 해서 상태이상에 취약한 타이론·레진은
+   정화를 고른다. 상대가 타이탄이면 점화가 면역이라 점화 캐릭터만
+   점멸로 바꾼다(강타·정화는 그대로 쓴다). */
 function botSpellFor(charId, foeCharId){
+  if (charId === "mini" || charId === "zenon") return "smite";
+  if (charId === "taikan" || charId === "lejin") return "cleanse";
   if (foeCharId === "titan") return "flash";
   if (charId === "jaehi" || charId === "ray" || charId === "beach" ||
       charId === "paul" || charId === "atakan" || charId === "lily" ||
@@ -1921,6 +2128,41 @@ var CHARACTERS = [
 ];
 var CHARACTER_BY_ID = {};
 CHARACTERS.forEach(function(c, idx){ c.index = idx; CHARACTER_BY_ID[c.id] = c; });
+/* 세계관 '깨진 왕관의 섬': 캐릭터마다 섬에 온 동기 한 줄과
+   승리 대사 한 줄만 가볍게 붙인다 */
+var CHAR_LORE = {
+  mini:{ motive:"깨진 왕관을 되찾아 기사단을 다시 세우겠다.",
+         win:"왕관은 다시 하나로!" },
+  jaehi:{ motive:"숲을 태운 자를 찾으러 섬에 왔다.",
+          win:"화살은 거짓말을 안 해." },
+  ray:{ motive:"왕관 조각의 어둠이 나를 부른다.",
+        win:"어둠은 결국 내 편이야." },
+  titan:{ motive:"조각을 부숴 산으로 돌아가겠다.",
+          win:"돌은 부서져도 서 있다." },
+  khan:{ motive:"빛의 이름으로 왕관을 정화하겠다.",
+         win:"빛은 지지 않는다." },
+  miller:{ motive:"군체가 먹을 왕관의 힘을 노린다.",
+           win:"우리가 곧 왕이다." },
+  paul:{ motive:"왕관 조각을 훔쳐 그림자로 사라지겠다.",
+         win:"보이지 않는 자가 이긴다." },
+  jetty:{ motive:"조각으로 몸을 완성하겠다.",
+          win:"고철도 왕이 될 수 있어!" },
+  encore:{ motive:"한 발로 섬의 왕을 정하겠다.",
+           win:"앵콜은 없어. 끝이야." },
+  lejin:{ motive:"왕관의 피로 영원히 살겠다.",
+          win:"밤은 아직 끝나지 않았어." },
+  taikan:{ motive:"조각을 쥐고 학살의 끝을 보겠다.",
+           win:"푸른 달 아래, 내가 선다." },
+  zenon:{ motive:"왕관에게서 모두를 해방하겠다.",
+          win:"검은 자유를 위해 있다." },
+  atakan:{ motive:"공허에 왕관을 바치겠다.",
+           win:"공허가 너를 삼켰다." },
+  lily:{ motive:"강을 되살릴 물의 조각을 찾는다.",
+         win:"물은 결국 길을 찾아." },
+  junbong:{ motive:"왕관 따위, 술 한 잔이면 족하다.",
+            win:"허허, 아직 멀었구먼." }
+};
+function charLore(id){ return CHAR_LORE[id] || {motive:"", win:""}; }
 function characterById(id){ return CHARACTER_BY_ID[id] || CHARACTERS[0]; }
 function otherCharacter(id){
   /* 봇/기본 상대는 다음 캐릭터로 순환한다 (미니→재히→레이→미니) */
@@ -2693,7 +2935,7 @@ var beams = [];        /* 신벌 빛광선 이펙트 */
 var graceMarks = [];   /* 신의 가호 검격이 꽂힌 땅에 남는 빛 (판정 캡슐 그대로) */
 var tracers = [];      /* 앵콜 저격 궤적선 이펙트 */
 var myCharacter = "mini", myBasic = "miniBasic", myActive = "bigswing", myActive2 = "concussion", myPassive = "stunStrike";
-var mySpell = "flash"; /* 소환사 스펠 선택 (점멸·점화 중 하나) */
+var mySpell = "flash"; /* 소환사 스펠 선택 (점멸·점화·강타·정화 중 하나) */
 function setMyCharacter(id){
   var c = characterById(id);
   myCharacter = c.id; myBasic = c.basic; myActive = c.active; myActive2 = c.active2 || ""; myPassive = c.passive;
@@ -2999,7 +3241,8 @@ function collideWalls(p, radius){
   }
   /* 강물 진입 차단 (다리로만 건넌다). 박쥐는 강 위를 날고,
      릴리는 물의 정령이라 강물에 그대로 들어갈 수 있다 */
-  if (!((p.batT || 0) > 0) && p.char !== "lily") collideRiver(p, R);
+  if (!((p.batT || 0) > 0) && p.char !== "lily" && !p.fish)
+    collideRiver(p, R); /* 물고기 기사는 강물 속에서 산다 */
   /* 폭발 통도 몸으로 통과할 수 없다 (터진 통은 통과 가능) */
   if (sim && sim.barrels){
     for (var bi=0; bi<sim.barrels.length; bi++){
@@ -3948,11 +4191,66 @@ function igniteBlockText(reason){
     : reason === "immune" ? "상태이상 면역이라 점화가 걸리지 않아요"
     : "지금은 점화할 수 없어요";
 }
+
+/* 강타 대상: 사거리 안 몹 중 미니·엘리트·물고기 기사를 우선하고,
+   없으면 그 외 적 몹(상대 소환수)을 노린다. 영웅·아군 소환수는
+   절대 대상이 되지 않는다. 버튼 상태·안내·실제 판정이 공유한다 */
+function smiteTarget(i){
+  var p = sim.players[i], best = null, bestD = 1e18, bestOther = null,
+      bestOtherD = 1e18;
+  for (var mi=0; mi<sim.minions.length; mi++){
+    var m = sim.minions[mi];
+    if (!m || m.hp <= 0 || m.owner === i) continue;
+    var d = len(m.x-p.x, m.y-p.y);
+    if (d > SMITE_RANGE + minionRadius(m)) continue;
+    if (!hasLOS(p.x, p.y, m.x, m.y)) continue;
+    if (m.kind === "monster"){
+      if (d < bestD){ bestD = d; best = m; }
+    } else if (d < bestOtherD){ bestOtherD = d; bestOther = m; }
+  }
+  return best || bestOther;
+}
+function smiteBlockReason(i){
+  return smiteTarget(i) ? "" : "noMob";
+}
+function smiteBlockText(reason){
+  return "강타할 몹이 사거리 안에 없어요";
+}
+/* 정화가 지우는 상태이상 전부: 기절·속박·둔화·독·화상·점화·실명·
+   이동기 봉쇄·스킬 봉인·공허 사슬. 에어본·넉백 진행 자체는 지우지
+   않는다 */
+function hasStatusEffect(p){
+  return !!p && ((p.stunT || 0) > 0 || (p.rootT || 0) > 0 ||
+    (p.slowT || 0) > 0 || (p.poisonT || 0) > 0 || (p.burnT || 0) > 0 ||
+    (p.igniteT || 0) > 0 || (p.blindT || 0) > 0 ||
+    (p.moveLockT || 0) > 0 || (p.chainT || 0) > 0 ||
+    ((p.skillLockT || 0) > 0 && (p.castT || 0) <= 0 && !p.charging));
+}
+function cleanseBlockReason(i){
+  return hasStatusEffect(sim.players[i]) ? "" : "noStatus";
+}
+function cleanseBlockText(reason){
+  return "제거할 상태이상이 없어요";
+}
+function applyCleanse(i){
+  var p = sim.players[i];
+  p.stunT = 0; p.rootT = 0;
+  p.slowT = 0; p.slowMult = 1;
+  p.poisonT = 0; p.poisonTickT = 0; p.poisonBy = -1;
+  p.burnT = 0; p.burnTickT = 0; p.burnBy = -1;
+  p.igniteT = 0; p.igniteTickT = 0; p.igniteBy = -1;
+  p.blindT = 0; p.moveLockT = 0;
+  p.chainT = 0; p.chainBy = -1;
+  if ((p.castT || 0) <= 0 && !p.charging) p.skillLockT = 0;
+  pushEvent({t:"cleanse", x:p.x, y:p.y, who:i});
+}
 function tryUseSpell(i, input){
   var p = sim.players[i], foe = sim.players[1-i];
-  if (!p.alive || p.spellCd > 0 || p.airT > 0 || (p.batT || 0) > 0 ||
-      (p.stunT || 0) > 0 || sim.phase !== "playing") return "wait";
   var spell = spellById(p.spell);
+  /* 정화는 기절·속박을 풀려고 쓰는 스펠이라 기절 중에도 발동한다 */
+  if (!p.alive || p.spellCd > 0 || p.airT > 0 || (p.batT || 0) > 0 ||
+      ((p.stunT || 0) > 0 && spell.id !== "cleanse") ||
+      sim.phase !== "playing") return "wait";
   if (spell.id === "flash"){
     if ((p.moveLockT || 0) > 0){
       pushEvent({t:"spellFail", x:p.x, y:p.y, who:i, spell:"flash",
@@ -3989,6 +4287,33 @@ function tryUseSpell(i, input){
     pushEvent({t:"flash", x:fromX, y:fromY, toX:p.x, toY:p.y, who:i,
                angle:angle});
     return "ok";
+  } else if (spell.id === "smite"){
+    var smiteMob = smiteTarget(i);
+    if (!smiteMob){
+      pushEvent({t:"spellFail", x:p.x, y:p.y, who:i, spell:"smite",
+                 reason:"noMob"});
+      return "fail";
+    }
+    p.stealthT = 0; /* 공격성 스펠이라 은신이 풀린다 */
+    revealFromBush(p);
+    breakVoidStealth(p);
+    if (p.char === "beach") p.grassRevealT = GRASS_FIELD_REVEAL_TIME;
+    p.spellCd = spell.cd;
+    pushEvent({t:"smite", x:smiteMob.x, y:smiteMob.y, who:i,
+               kind:smiteMob.kind || "", elite:smiteMob.elite ? 1 : 0,
+               fish:smiteMob.fish ? 1 : 0, dmg:SMITE_DAMAGE});
+    damageMinion(smiteMob, i, SMITE_DAMAGE, smiteMob.x, smiteMob.y,
+                 false, {atkKind:"smite", smite:true});
+    return "ok";
+  } else if (spell.id === "cleanse"){
+    if (cleanseBlockReason(i)){
+      pushEvent({t:"spellFail", x:p.x, y:p.y, who:i, spell:"cleanse",
+                 reason:"noStatus"});
+      return "fail";
+    }
+    p.spellCd = spell.cd;
+    applyCleanse(i);
+    return "ok";
   } else {
     var igniteReason = igniteBlockReason(i);
     if (igniteReason){
@@ -4019,7 +4344,8 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
      반환값: 피해가 적용됐는지 */
   if (!minion || minion.hp <= 0 || sim.phase !== "playing") return false;
   var byPlayer = !isUnitDamage(opts) && attackerIdx !== minion.owner;
-  if (byPlayer && sim.players[attackerIdx])
+  /* 강타는 설명 수치 그대로 들어간다 (공격력 배율 미적용) */
+  if (byPlayer && sim.players[attackerIdx] && !(opts && opts.smite))
     dmg = Math.round(dmg * atkMultFor(sim.players[attackerIdx])); /* 왕관+몬스터 버프 */
   if (minion.kind === "monster" && byPlayer)
     minion.aggroBy = attackerIdx; /* 맞은 몬스터는 때린 쪽을 쫓는다 */
@@ -4051,7 +4377,8 @@ function damageMinion(minion, attackerIdx, dmg, hx, hy, allowPassive, opts){
     if (minion.kind === "monster" && sim.monsterHomes &&
         sim.monsterHomes[minion.homeIdx])
       sim.monsterHomes[minion.homeIdx].t =
-        minion.elite ? ELITE_RESPAWN : MONSTER_RESPAWN;
+        minion.elite ? ELITE_RESPAWN
+          : (minion.fish ? FISH_RESPAWN : MONSTER_RESPAWN);
     if (minion.kind === "monster" &&
         (attackerIdx === 0 || attackerIdx === 1)){
       /* 미니 기사 처치 보상: 막타를 친 쪽(소환수·기사의 주인 포함)이
@@ -6492,19 +6819,23 @@ function stepCaterpillars(dt){
 function spawnMonster(homeIdx){
   var home = MONSTER_HOMES[homeIdx];
   var elite = home.elite ? 1 : 0;
+  var fish = home.fish ? 1 : 0;
   sim.minions.push({ x:home.x, y:home.y, vx:0, vy:0, kind:"monster",
-                     elite:elite,
-                     r:elite ? ELITE_R : MONSTER_R,
+                     elite:elite, fish:fish,
+                     r:elite ? ELITE_R : (fish ? FISH_R : MONSTER_R),
                      angle:homeIdx*Math.PI*2/3,
-                     hp:elite ? ELITE_HP : MONSTER_HP,
-                     maxHp:elite ? ELITE_HP : MONSTER_HP, owner:2,
+                     hp:elite ? ELITE_HP : (fish ? FISH_HP : MONSTER_HP),
+                     maxHp:elite ? ELITE_HP : (fish ? FISH_HP : MONSTER_HP),
+                     owner:2,
                      homeIdx:homeIdx, life:9999, attackCd:0.6, flash:0,
                      spawnT:0.45, chargeT:0, seed:Math.random(),
                      wanderT:0, wanderX:home.x, wanderY:home.y,
                      aggroBy:-1, rootT:0, stunT:0, slowT:0, burnT:0,
                      skillCd:ELITE_SKILL_FIRST_CD, skillPhase:0, skillT:0,
-                     atkT:0, hitT:0, hitAngle:0, hitPower:1, walkPhase:0 });
-  pushEvent({t:"monsterSpawn", x:home.x, y:home.y, elite:elite});
+                     atkT:0, atkDur:fish ? 0.44 : 0.36,
+                     hitT:0, hitAngle:0, hitPower:1, walkPhase:0 });
+  pushEvent({t:"monsterSpawn", x:home.x, y:home.y, elite:elite,
+             fish:fish});
 }
 /* 중립 몬스터 한 마리 진행. 판이 끝나면 true를 돌려준다.
    집 주변을 돌아다니다가 가까이 온 캐릭터를 쫓아 물고, 집에서
@@ -6529,23 +6860,28 @@ function stepMonster(m, dt){
       if (m.hp <= 0) return false;
     }
   }
-  var mAggro = m.elite ? ELITE_AGGRO_RANGE : MONSTER_AGGRO_RANGE;
+  var mAggro = m.elite ? ELITE_AGGRO_RANGE
+             : (m.fish ? FISH_AGGRO_RANGE : MONSTER_AGGRO_RANGE);
   var mLeash = m.elite ? ELITE_LEASH_RANGE : MONSTER_LEASH_RANGE;
-  var mChase = m.elite ? ELITE_CHASE_SPEED : MONSTER_CHASE_SPEED;
+  var mChase = m.elite ? ELITE_CHASE_SPEED
+             : (m.fish ? FISH_CHASE_SPEED : MONSTER_CHASE_SPEED);
   var mWanderR = m.elite ? ELITE_WANDER_RADIUS : MONSTER_WANDER_RADIUS;
-  var mAtkRange = m.elite ? ELITE_ATTACK_RANGE : MONSTER_ATTACK_RANGE;
+  var mAtkRange = m.elite ? ELITE_ATTACK_RANGE
+                : (m.fish ? FISH_ATTACK_RANGE : MONSTER_ATTACK_RANGE);
   var homeDist = len(m.x-home.x, m.y-home.y);
   var target = null, targetIdx = -1, targetDist = 1e18;
   for (var pi=0; pi<2; pi++){
     var pl = sim.players[pi];
     if (!pl.alive || pl.airT > 0 || pl.stealthT > 0) continue;
     var pd = len(pl.x-m.x, pl.y-m.y);
-    var aggroRange = (m.aggroBy === pi) ? mAggro*1.7 : mAggro;
+    /* 맞았을 때도 예전만큼 멀리 쫓아오지는 않는다 */
+    var aggroRange = (m.aggroBy === pi) ? mAggro*1.35 : mAggro;
     if (pd < aggroRange && pd < targetDist){
       target = pl; targetIdx = pi; targetDist = pd;
     }
   }
-  if (homeDist > mLeash){ target = null; m.aggroBy = -1; }
+  if (m.fish ? Math.abs(m.x-home.x) > FISH_LEASH_X
+             : homeDist > mLeash){ target = null; m.aggroBy = -1; }
   /* 엘리트 스킬 회전 참격: 가까이 붙으면 예고(붉은 원) 뒤
      주변을 크게 베어 피해+넉백. 예고 중 기절하면 끊긴다 */
   var eliteWindup = false;
@@ -6584,7 +6920,41 @@ function stepMonster(m, dt){
     }
   }
   var tx, ty, speed;
-  if (target){
+  if (target && m.fish){
+    /* 물고기 기사: 강물 안에서만 움직이며 느린 물탄을 천천히 쏜다.
+       너무 붙으면 강을 따라 물러나 거리를 유지한다 */
+    m.angle = Math.atan2(target.y-m.y, target.x-m.x);
+    if (targetDist <= mAtkRange + playerRadius(target)*0.5 &&
+        m.attackCd <= 0 && m.stunT <= 0 && m.rootT <= 0 &&
+        hasLOS(m.x, m.y, target.x, target.y)){
+      m.attackCd = FISH_ATTACK_CD;
+      m.atkT = 0.44; m.atkDur = 0.44;
+      var fishLead = targetDist/FISH_BOLT_SPEED*0.45;
+      var fishAimX = target.x + (target.vx || 0)*fishLead;
+      var fishAimY = target.y + (target.vy || 0)*fishLead;
+      var fishAng = Math.atan2(fishAimY-m.y, fishAimX-m.x);
+      sim.bullets.push({ x:m.x + Math.cos(fishAng)*(FISH_R+6),
+        y:m.y + Math.sin(fishAng)*(FISH_R+6),
+        vx:Math.cos(fishAng)*FISH_BOLT_SPEED,
+        vy:Math.sin(fishAng)*FISH_BOLT_SPEED,
+        owner:2, life:(FISH_ATTACK_RANGE+170)/FISH_BOLT_SPEED,
+        pierce:true, big:false, dmg:FISH_DAMAGE,
+        kind:"fishBolt", r:FISH_BOLT_R });
+      pushEvent({t:"shot", x:m.x, y:m.y, who:2, big:0,
+                 angle:fishAng, kind:"fishBolt"});
+    }
+    if (targetDist < 205){
+      tx = m.x + (m.x >= target.x ? 190 : -190);
+      ty = ARENA_CY + clamp(m.y-ARENA_CY,
+                            -(RIVER_HALF-34), RIVER_HALF-34);
+      speed = mChase;
+    } else if (targetDist > mAtkRange*0.82){
+      tx = target.x;
+      ty = ARENA_CY + clamp(target.y-ARENA_CY,
+                            -(RIVER_HALF-22), RIVER_HALF-22);
+      speed = mChase;
+    } else { tx = m.x; ty = m.y; speed = 0; }
+  } else if (target){
     tx = target.x; ty = target.y; speed = mChase;
     if (!eliteWindup) m.angle = Math.atan2(ty-m.y, tx-m.x);
     if (!eliteWindup &&
@@ -6601,6 +6971,17 @@ function stepMonster(m, dt){
       if (mres === 2) return true;
     }
     if (targetDist <= mAtkRange*0.72 || eliteWindup) speed = 0;
+  } else if (m.fish){
+    /* 강을 따라 오가며 돌아다닌다 (강 밖으로 나가지 않는다) */
+    m.wanderT = (m.wanderT || 0) - dt;
+    if (m.wanderT <= 0 || len(m.wanderX-m.x, m.wanderY-m.y) < 30){
+      m.wanderT = 2.6 + Math.random()*3.2;
+      m.wanderX = home.x + (Math.random()*2-1)*FISH_WANDER_X;
+      m.wanderY = ARENA_CY + (Math.random()*2-1)*(RIVER_HALF-38);
+    }
+    tx = m.wanderX; ty = m.wanderY; speed = FISH_WANDER_SPEED;
+    if (homeDist < 90 && m.hp < m.maxHp)
+      m.hp = Math.min(m.maxHp, m.hp + 16*dt);
   } else if (homeDist > mWanderR*1.25){
     tx = home.x; ty = home.y; speed = mChase*0.9;
     if (eliteWindup) speed = 0;
@@ -6625,7 +7006,7 @@ function stepMonster(m, dt){
   }
   if (m.rootT > 0 || m.stunT > 0) speed = 0;
   else if (m.slowT > 0) speed *= MINION_SLOW_MULT;
-  var wp = riverCrossingWaypoint(m.x, m.y, tx, ty);
+  var wp = m.fish ? null : riverCrossingWaypoint(m.x, m.y, tx, ty);
   if (wp){ tx = wp.x; ty = wp.y; }
   var mdx = tx-m.x, mdy = ty-m.y, md = len(mdx, mdy);
   var dvx = 0, dvy = 0;
@@ -6638,6 +7019,11 @@ function stepMonster(m, dt){
   m.x += m.vx*dt; m.y += m.vy*dt;
   m.walkPhase = (m.walkPhase || 0) + len(m.vx, m.vy)*dt*0.055;
   collideWalls(m, minionRadius(m));
+  if (m.fish){
+    /* 넉백을 맞아도 강물 밖으로 밀려나지 않는다 */
+    m.y = clamp(m.y, ARENA_CY-(RIVER_HALF-16), ARENA_CY+(RIVER_HALF-16));
+    m.x = clamp(m.x, ARENA_CX-1140, ARENA_CX+1140);
+  }
   return false;
 }
 function stepMinions(dt){
@@ -7910,6 +8296,38 @@ function stepSim(dt){
         } else { bl.x = x2; bl.y = y2; }
         continue;
       }
+      /* 물고기 기사 물탄: 중립 투사체라 양쪽 영웅 모두 맞을 수 있고,
+         벽에 막히며 다른 몹·소환수는 통과한다 */
+      if (bl.kind === "fishBolt"){
+        var fishWallD = rayObstacleDist(x1,y1,Math.atan2(uy,ux),
+                                        stepDist,blR,true);
+        var fishWallT = fishWallD <= stepDist ? fishWallD/stepDist
+                                              : Infinity;
+        var fishHitIdx = -1, fishHitT = Infinity;
+        for (var fpi=0; fpi<2; fpi++){
+          var fp = sim.players[fpi];
+          if (!fp.alive || fp.airT > 0) continue;
+          var fpT = segmentCircleEntryT(x1,y1,x2,y2,fp.x,fp.y,
+                                        playerRadius(fp)+blR);
+          if (fpT <= 1 && fpT < fishHitT){ fishHitT = fpT; fishHitIdx = fpi; }
+        }
+        var fishTermT = Math.min(fishWallT, fishHitT);
+        if (fishTermT > 1){ bl.x = x2; bl.y = y2; continue; }
+        bl.x = x1 + (x2-x1)*fishTermT;
+        bl.y = y1 + (y2-y1)*fishTermT;
+        dead = true;
+        if (fishHitIdx >= 0 && fishHitT <= fishWallT){
+          if (damagePlayer(fishHitIdx, 1-fishHitIdx, bl.dmg || FISH_DAMAGE,
+                           bl.x, bl.y,
+                           {fromX:bl.x-ux*30, fromY:bl.y-uy*30,
+                            knock:0.55, source:"monster",
+                            kind:"fishBolt"}) === 2) return;
+        } else {
+          pushEvent({t:"spark", x:bl.x, y:bl.y, who:2,
+                     kind:"fishBolt", angle:Math.atan2(uy,ux)});
+        }
+        continue;
+      }
       /* 벽 관통은 앵콜 즉시 사격과 레이 흑마법 폭발뿐이다.
          나머지 투사체(모든 기본 공격·재히 난사 포함)는 벽에 막힌다 */
       var wallPierce = bl.kind === "oneShot" || bl.kind === "orbCharge";
@@ -8160,8 +8578,11 @@ function botInput(dt){
   }
   /* 상대가 죽어 리스폰 중이면 봇은 타워를 밀러 간다 (아래 targetTower) */
   if ((me.stunT || 0) > 0){
-    /* 기절 중에는 봇도 아무것도 못 한다 */
+    /* 기절 중에는 봇도 아무것도 못 한다. 단, 정화가 있으면 바로 풀고 나온다 */
     inp.aim = Math.atan2(foe.y-me.y, foe.x-me.x);
+    if (me.spell === "cleanse" && (me.spellCd || 0) <= 0 &&
+        hasStatusEffect(me))
+      inp.spell = true;
     return;
   }
   /* 은신 중인 상대는 마지막으로 본 위치만 쫓는다 */
@@ -9630,8 +10051,26 @@ function botInput(dt){
                         (botAggro || 1);
     }
   }
-  /* 봇 소환사 스펠: 점멸은 도주·마무리 진입, 점화는 처치각일 때 쓴다 */
+  /* 봇 소환사 스펠: 점멸은 도주·마무리 진입, 점화는 처치각일 때,
+     강타는 몹을 한 방에 먹을 수 있을 때, 정화는 상태이상이 걸렸을 때 쓴다 */
   bot.spellTimer = Math.max(0, (bot.spellTimer || 0) - dt);
+  if ((me.spellCd || 0) <= 0 && bot.spellTimer <= 0 && me.airT <= 0){
+    if (me.spell === "cleanse" && hasStatusEffect(me) &&
+        ((me.rootT || 0) > 0 || (me.chainT || 0) > 0 ||
+         (me.blindT || 0) > 0 || (me.moveLockT || 0) > 0 ||
+         ((me.poisonT || 0) > 0 || (me.burnT || 0) > 0 ||
+          (me.igniteT || 0) > 0) && me.hp < maxHpForPlayer(me)*0.55 ||
+         (me.slowT || 0) > 0 && foeDist0 < 300)){
+      inp.spell = true; bot.spellTimer = 2.5;
+    } else if (me.spell === "smite"){
+      var botSmiteMob = smiteTarget(1);
+      if (botSmiteMob && botSmiteMob.kind === "monster" &&
+          botSmiteMob.hp <= SMITE_DAMAGE &&
+          (foeDist0 > 430 || botSmiteMob.elite || botSmiteMob.fish)){
+        inp.spell = true; bot.spellTimer = 2.5;
+      }
+    }
+  }
   if ((me.spellCd || 0) <= 0 && bot.spellTimer <= 0 && !foeHidden &&
       !bot.cloneFocus && foe.alive &&
       (me.stunT || 0) <= 0 && me.airT <= 0){
@@ -67488,7 +67927,7 @@ function spawnRing(x,y,color,maxR,life,width){
 }
 function spawnFloater(x,y,text,color,size,power){
   /* 플레이 중 글자는 상태이상·코인·아이템 알림만 남긴다 */
-  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|은신!|봉인!|빙결!|기어 세컨드!|삼천세계!|지진파!|공기 균열!|아이스 에이지!|블랙홀!|어둠 해방!|화살폭풍!|이동기 봉쇄!)$/.test(String(text).trim()) &&
+  if (!/(기절!|둔화!|화상!|속박!|독!|점화!|점멸!|강타!|정화!|은신!|봉인!|빙결!|기어 세컨드!|삼천세계!|지진파!|공기 균열!|아이스 에이지!|블랙홀!|어둠 해방!|화살폭풍!|이동기 봉쇄!)$/.test(String(text).trim()) &&
       !/코인|태초의|물약|타워|분신|사슬/.test(String(text))) return;
   var upOff = mode === "guest" ? 34 : -34; /* 게스트는 월드 아래가 화면 위 */
   floaters.push({ x:x+(Math.random()-0.5)*16, y:y+upOff, text:text, color:color,
@@ -68427,6 +68866,19 @@ function playEventSound(ev){
   } else if (ev.t === "igniteTick"){
     if (soundThrottled("igniteTick", 200)) return;
     tone(mine?500:700, mine?340:540, 0.07, "sawtooth", mine?0.028:0.02);
+  } else if (ev.t === "smite"){
+    thump(mine?0.16:0.11, 90, 0.4);
+    noiseBurst(0.22, mine?0.09:0.06, 2600);
+    tone(1560, 520, 0.2, "triangle", mine?0.05:0.035);
+    if (navigator.vibrate && mine) navigator.vibrate([35,25,55]);
+  } else if (ev.t === "cleanse"){
+    tone(784, 1175, 0.2, "sine", mine?0.055:0.04);
+    tone(1175, 1568, 0.24, "triangle", mine?0.045:0.032, 0.07);
+    noiseBurst(0.24, 0.035, 5200, 0, "highpass", 7600);
+    if (navigator.vibrate && mine) navigator.vibrate(30);
+  } else if (ev.t === "shot" && ev.kind === "fishBolt"){
+    tone(420, 760, 0.18, "sine", 0.032);
+    noiseBurst(0.16, 0.028, 1400, 0, "bandpass", 700);
   } else if (ev.t === "spellFail" && mine){
     if (soundThrottled("spellFail", 250)) return;
     tone(320, 210, 0.1, "square", 0.022);
@@ -69111,11 +69563,11 @@ function handleEvent(ev){
     spawnParticles(ev.x, ev.y, "#fde68a", 26, 240, 0.7, 4.6, "spark");
     spawnParticles(ev.x, ev.y, "#ffffff", 12, 150, 0.55, 3.8, "glow");
     spawnRing(ev.x, ev.y, "rgba(250,204,21,.98)", 96, 0.6, 6);
-    spawnFloater(ev.x, ev.y - 58, "👑 왕관 보물!", "#fde68a", 24, 1.3);
+    spawnFloater(ev.x, ev.y - 58, "👑 왕관 조각!", "#fde68a", 24, 1.3);
   } else if (ev.t === "crownPickup"){
     spawnParticles(ev.px, ev.py - 10, "#fde68a", 24, 210, 0.75, 4.6, "spark");
     spawnRing(ev.px, ev.py, "rgba(250,204,21,.98)", 78, 0.55, 6);
-    spawnFloater(ev.px, ev.py - 56, "👑 왕관 버프!", "#fde68a", 23, 1.1);
+    spawnFloater(ev.px, ev.py - 56, "👑 왕관 조각의 힘!", "#fde68a", 23, 1.1);
   } else if (ev.t === "monsterSpawn"){
     spawnParticles(ev.x, ev.y, ev.elite ? "#f5c542" : "#a78bfa",
                    ev.elite ? 34 : 16, ev.elite ? 300 : 180, 0.7, 5, "glow");
@@ -69528,11 +69980,31 @@ function handleEvent(ev){
         spawnFloater(ev.x, ev.y + 14, "보호막 파괴!", "#ffffff", 18);
     }
     if (ev.who === myIndex && ev.dmg) hitVignette = Math.max(hitVignette, 0.34);
+  } else if (ev.t === "smite"){
+    /* 하늘에서 금빛 강타가 몹 머리 위로 꽂힌다 (양쪽 화면 공통) */
+    spawnParticles(ev.x, ev.y - 46, "#fde68a", 20, 300, 0.5, 5, "spark",
+                   Math.PI/2, 0.5, {maxDist:110});
+    spawnParticles(ev.x, ev.y, "#ffffff", 14, 260, 0.45, 4.6, "glow");
+    spawnParticles(ev.x, ev.y, "#f59e0b", 16, 340, 0.55, 5, "spark");
+    spawnRing(ev.x, ev.y, "rgba(245,215,138,.98)", 86, 0.52, 7);
+    spawnRing(ev.x, ev.y, "rgba(255,255,255,.9)", 54, 0.42, 5);
+    spawnFloater(ev.x, ev.y - 20, "🔨 강타!",
+                 ev.who === myIndex ? "#fde68a" : "#fca5a5", 26);
+    shake = Math.max(shake, ev.who === myIndex ? 5 : 4);
+  } else if (ev.t === "cleanse"){
+    spawnParticles(ev.x, ev.y, "#5eead4", 22, 240, 0.6, 4.6, "glow",
+                   0, Math.PI*2, {maxDist:76});
+    spawnParticles(ev.x, ev.y - 12, "#ffffff", 12, 150, 0.55, 4, "glow");
+    spawnRing(ev.x, ev.y, "rgba(94,234,212,.95)", 76, 0.52, 6);
+    spawnFloater(ev.x, ev.y - 18, "✨ 정화!",
+                 ev.who === myIndex ? "#99f6e4" : "#fca5a5", 25);
   } else if (ev.t === "spellFail"){
     if (ev.who === myIndex)
       spawnFloater(ev.x, ev.y - 16,
         ev.reason === "moveLock" ? "이동기 봉쇄 중에는 점멸 불가!"
           : ev.reason === "root" ? "속박 중에는 점멸 불가!"
+          : ev.reason === "noMob" ? smiteBlockText(ev.reason) + "!"
+          : ev.reason === "noStatus" ? cleanseBlockText(ev.reason) + "!"
           : igniteBlockText(ev.reason) + "!",
         "#fca5a5", 19);
   } else if (ev.t === "bloodAwaken"){
@@ -70028,6 +70500,7 @@ var SWING_KIND_IDX = kindIndexMap(SWING_KINDS);
 var SPELL_IDX = kindIndexMap(SPELL_IDS);
 /* 투사체 종류 코드: 기존 코드는 그대로 두고 얼음 창 21·아이스 볼 22를 뒤에 붙였다 */
 function bulletKindCode(b){
+  if (b.kind === "fishBolt") return 23;
   if (b.kind === "iceSpear") return 21;
   if (b.kind === "iceBall") return 22;
   if (b.kind === "orbCharge") return 3;
@@ -70051,6 +70524,7 @@ function bulletKindCode(b){
 }
 function bulletKindFromCode(code){
   switch (code){
+    case 23: return "fishBolt";
     case 21: return "iceSpear";
     case 22: return "iceBall";
     case 3: return "orbCharge";
@@ -70184,7 +70658,8 @@ function snapshotData(){
                                              Math.round((m.attackCd || 0)*100),
                                              Math.round((m.walkPhase || 0)*100),
                                              m.elite ? 1 : 0, m.skillPhase || 0,
-                                             Math.round((m.skillT || 0)*100)]; }),
+                                             Math.round((m.skillT || 0)*100),
+                                             m.fish ? 1 : 0]; }),
     st: sim.strikes.map(function(st){ return [r1(st.x), r1(st.y), st.owner,
                                                 Math.round(st.t*100)/100,
                                                 st.kind === "meteor" ? 1
@@ -70409,14 +70884,15 @@ function applySnapshot(snap){
              maxHp:m[10] || (isBug ? BUG_HP : (mKind === "tankCat" ? TANK_CAT_HP
                 : (mKind === "spitCat" ? SPIT_CAT_HP
                 : (mKind === "spitBug" ? SPIT_BUG_HP : (mKind === "monster" ? MONSTER_HP : MINION_HP))))), owner:m[4],
-             kind:mKind,
+             kind:mKind, fish:m[23] ? 1 : 0,
              elite:m[20] ? 1 : 0, skillPhase:m[21] || 0,
              skillT:(m[22] || 0)/100,
              r:isBug ? BUG_R : (mKind === "tankCat" ? TANK_CAT_R
                 : (mKind === "spitCat" ? SPIT_CAT_R
                 : (mKind === "spitBug" ? SPIT_BUG_R
                    : (mKind === "monster"
-                      ? (m[20] ? ELITE_R : MONSTER_R) : MINION_R)))),
+                      ? (m[20] ? ELITE_R : (m[23] ? FISH_R : MONSTER_R))
+                      : MINION_R)))),
              life:m[5], flash:m[6] || 0, vx:m[7] || 0, vy:m[8] || 0,
              chargeT:m[12] || 0, stunT:m[13] || 0,
              seed:(m[14] || 0)/1000,
@@ -70588,7 +71064,8 @@ function guestBullets(){
     return { x:gx, y:gy, vx:b[2], vy:b[3], owner:b[4],
              pierce:!!b[5], big:!!b[6], kind:kind,
              element:(b[8] === undefined || b[8] < 0) ? undefined : b[8],
-             r:b[9] ? b[9] : (kind === "spit" ? SPIT_R
+             r:b[9] ? b[9] : (kind === "fishBolt" ? FISH_BOLT_R
+               : (kind === "spit" ? SPIT_R
                : (kind === "towerShot" ? 13
                : (kind === "orbCharge" ? ORB_CHARGE_R
                : (kind === "orbBig" ? ORB_BIG_R : (kind === "orb" ? ORB_R
@@ -70598,7 +71075,7 @@ function guestBullets(){
                : (kind === "bubble" ? BUBBLE_R
                : (kind === "oneShot" ? ONE_SHOT_R
                : (kind === "sniper" ? SNIPER_R
-               : (kind.indexOf("elem") === 0 ? BEACH_BOLT_R : ARROW_R)))))))))))) };
+               : (kind.indexOf("elem") === 0 ? BEACH_BOLT_R : ARROW_R))))))))))))) };
   });
 }
 
@@ -71068,12 +71545,18 @@ var lastSpellToastAt = 0;
 function pressSpell(angle){
   if (!canUseSkillInput()) return;
   var me = sim.players[myIndex];
-  if (me.spell === "ignite" && (me.spellCd || 0) <= 0){
-    var igniteReason = igniteBlockReason(myIndex);
-    if (igniteReason){
+  if ((me.spellCd || 0) <= 0 &&
+      (me.spell === "ignite" || me.spell === "smite" ||
+       me.spell === "cleanse")){
+    var spellReason = me.spell === "ignite" ? igniteBlockReason(myIndex)
+      : (me.spell === "smite" ? smiteBlockReason(myIndex)
+                              : cleanseBlockReason(myIndex));
+    if (spellReason){
       if (nowMs() - lastSpellToastAt > 900){
         lastSpellToastAt = nowMs();
-        toast(igniteBlockText(igniteReason));
+        toast(me.spell === "ignite" ? igniteBlockText(spellReason)
+          : (me.spell === "smite" ? smiteBlockText(spellReason)
+                                  : cleanseBlockText(spellReason)));
       }
       tone(320, 210, 0.1, "square", 0.022);
       return;
@@ -74121,6 +74604,166 @@ function drawLastHitMarker(cx, cy){
 /* 작은 기사: 앞줄은 방패+검, 뒷줄은 석궁을 든다. 진영 색
    깃털·덧옷·방패 테두리가 소속 표시다. 행진할 때는 발걸음에
    맞춰 몸이 살짝 들썩인다. */
+
+/* 물고기 기사: 물고기 몸통에 투구·방패·삼지창을 든 기사. 강물 위에서
+   꼬리를 흔들며 헤엄치고, 공격할 때 삼지창을 앞으로 찌른다 */
+function drawFishKnight(m, pos){
+  var mr = minionRadius(m);
+  var seed = m.seed || 0, phase = seed*6.283;
+  var speedNow = len(m.vx || 0, m.vy || 0);
+  var moving = speedNow > 18;
+  var motionK = reducedMotionFx ? 0.35 : 1;
+  var wag = Math.sin(nowMs()/150 + phase) * (moving ? 0.32 : 0.18) * motionK;
+  var bob = Math.sin(nowMs()/380 + phase) * 2.2 * motionK;
+  var atkProg = (m.atkT || 0) > 0
+    ? clamp(1 - m.atkT/(m.atkDur || 0.44), 0, 1) : -1;
+  var thrust = atkProg >= 0 ? Math.sin(atkProg*Math.PI)*9 : 0;
+  if (!reducedMotionFx && Math.random() < 0.16)
+    spawnParticles(pos.x - Math.cos(m.angle)*26,
+                   pos.y - Math.sin(m.angle)*26 + 6,
+                   "rgba(186,230,253,.75)", 1, 30, 0.5, 3.6, "glow");
+  ctx.save();
+  ctx.translate(pos.x, pos.y);
+  ctx.globalAlpha = (m.alphaMul || 1) *
+                    (m.spawnT > 0 ? 0.5 + 0.5*(1-m.spawnT/0.45) : 1);
+  /* 물결 링 + 그림자 */
+  ctx.strokeStyle = "rgba(125,211,252,.75)"; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.ellipse(0, mr*0.42, mr+11 + Math.sin(nowMs()/300+phase)*2.4,
+              (mr+11)*0.4, 0, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(56,189,248,.4)"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(0, mr*0.42, mr+19, (mr+19)*0.38, 0, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(2,20,36,.4)";
+  ctx.beginPath(); ctx.ellipse(3, mr-2, mr+5, 8, 0, 0, Math.PI*2); ctx.fill();
+  ctx.save();
+  ctx.rotate(m.angle);
+  ctx.translate(0, bob*0.35);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  var spawnScale = m.spawnT > 0 ? 1 - (m.spawnT/0.45)*0.4 : 1;
+  ctx.scale(spawnScale, spawnScale);
+  /* 꼬리지느러미 (흔들린다) */
+  ctx.save(); ctx.translate(-24, 0); ctx.rotate(wag);
+  ctx.fillStyle = "#0ea5b7";
+  ctx.beginPath();
+  ctx.moveTo(2, 0); ctx.lineTo(-22, -17); ctx.lineTo(-15, 0);
+  ctx.lineTo(-22, 17); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#075985"; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.strokeStyle = "rgba(224,242,254,.65)"; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(-2, 0); ctx.lineTo(-17, -11);
+  ctx.moveTo(-2, 0); ctx.lineTo(-17, 11); ctx.stroke();
+  ctx.restore();
+  /* 옆 지느러미 */
+  [-1, 1].forEach(function(side){
+    ctx.save(); ctx.translate(-2, side*15);
+    ctx.rotate(side*(0.65 + wag*0.35));
+    ctx.fillStyle = "rgba(45,212,191,.9)";
+    ctx.beginPath(); ctx.ellipse(-9, 0, 13, 5.6, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.restore();
+  });
+  /* 몸통: 길쭉한 물고기 */
+  var bodyGrad = ctx.createRadialGradient(8, -8, 4, 0, 0, 36);
+  bodyGrad.addColorStop(0, "#a5f3fc");
+  bodyGrad.addColorStop(0.45, "#22b8cf");
+  bodyGrad.addColorStop(1, "#0369a1");
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath(); ctx.ellipse(0, 0, 33, 19.5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#083344"; ctx.lineWidth = 2.6; ctx.stroke();
+  /* 배 */
+  ctx.fillStyle = "rgba(240,249,255,.85)";
+  ctx.beginPath(); ctx.ellipse(5, 0, 24, 11.5, 0, 0, Math.PI*2); ctx.fill();
+  /* 비늘 */
+  ctx.strokeStyle = "rgba(8,51,68,.45)"; ctx.lineWidth = 1.9;
+  [-16, -6, 4].forEach(function(off){
+    ctx.beginPath(); ctx.arc(off, 0, 10.5, -1.15, 1.15); ctx.stroke();
+  });
+  /* 등지느러미 */
+  ctx.fillStyle = "#0e7490";
+  ctx.beginPath();
+  ctx.moveTo(-14, -8); ctx.quadraticCurveTo(-2, -27, 12, -11);
+  ctx.quadraticCurveTo(0, -13, -14, -8); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#083344"; ctx.lineWidth = 1.8; ctx.stroke();
+  /* 아가미 + 입 + 눈 */
+  ctx.strokeStyle = "rgba(8,51,68,.7)"; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.arc(13, 0, 11, -1.2, 1.2); ctx.stroke();
+  ctx.strokeStyle = "#083344"; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(29, 0, 5.5, -0.9, 0.9); ctx.stroke();
+  [-1, 1].forEach(function(side){
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(20, side*9.5, 5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#083344"; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath(); ctx.arc(22, side*9.5, 2.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(22.8, side*8.6, 1, 0, Math.PI*2); ctx.fill();
+  });
+  /* 기사 투구: 은빛 돔 + 물빛 깃털 */
+  var helmGrad = ctx.createRadialGradient(12, -6, 2, 14, 0, 17);
+  helmGrad.addColorStop(0, "#f8fafc");
+  helmGrad.addColorStop(0.55, "#a9bccd");
+  helmGrad.addColorStop(1, "#647890");
+  ctx.fillStyle = helmGrad;
+  ctx.beginPath(); ctx.arc(13, 0, 14.5, Math.PI*0.52, Math.PI*1.48);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.fillStyle = "#2dd4bf";
+  ctx.beginPath(); ctx.ellipse(0, 0, 13, 4, wag*0.25, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 1.6; ctx.stroke();
+  /* 방패 (왼쪽 옆) */
+  ctx.save(); ctx.translate(8, -21); ctx.rotate(-0.2);
+  ctx.fillStyle = "#0e7490";
+  ctx.beginPath();
+  ctx.moveTo(-9, -11); ctx.lineTo(9, -11); ctx.lineTo(9, 3);
+  ctx.quadraticCurveTo(9, 12, 0, 16);
+  ctx.quadraticCurveTo(-9, 12, -9, 3); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#f5d78a"; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.fillStyle = "#a5f3fc";
+  ctx.beginPath(); ctx.arc(0, 0, 4.4, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+  /* 삼지창 (오른쪽 앞, 공격하면 찌른다) */
+  ctx.save(); ctx.translate(14 + thrust, 19); ctx.rotate(0.08);
+  ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(22, 0); ctx.stroke();
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3;
+  [-7, 0, 7].forEach(function(off){
+    ctx.beginPath();
+    ctx.moveTo(20, off*0.45); ctx.lineTo(34, off); ctx.stroke();
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.moveTo(34, off-2.6); ctx.lineTo(41, off); ctx.lineTo(34, off+2.6);
+    ctx.closePath(); ctx.fill();
+  });
+  ctx.restore();
+  ctx.restore();
+  if (m.flash > 0){
+    ctx.globalAlpha = Math.min(0.48, m.flash/0.14);
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(0, 0, mr+7, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  /* 이름 + 체력바 */
+  ctx.save(); ctx.translate(pos.x, pos.y);
+  if (mode === "guest") ctx.rotate(Math.PI);
+  ctx.font = "900 13px system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.9)";
+  ctx.lineJoin = "round";
+  ctx.strokeText("🐟 물고기 기사", 0, -mr-40);
+  ctx.fillStyle = "#a5f3fc";
+  ctx.fillText("🐟 물고기 기사", 0, -mr-40);
+  drawHealthBar(-38, -mr-30, 76, 11, m.hp/(m.maxHp || FISH_HP),
+    ["#fca5a5", "#ef4444", "#991b1b"], "", 0,
+    { maxHp:(m.maxHp || FISH_HP),
+      ghostKey:"fish"+Math.round((m.seed || 0)*1000) });
+  ctx.restore();
+}
 function drawCaterpillar(m, pos){
   var lastHitRisk = allyCanKillKnight(m);
   var isTank = m.kind === "tankCat" || m.kind === "monster";
@@ -74605,6 +75248,7 @@ function drawMinion(m, pos){
   if ((m.stunT || 0) > 0)
     drawStunStars(pos.x, pos.y - minionRadius(m) - 6,
                   m.kind === "bug" ? 20 : 30);
+  if (m.fish){ drawFishKnight(m, pos); return; }
   if (isCaterpillar(m) || m.kind === "monster"){ drawCaterpillar(m, pos); return; }
   /* 군체 돌진 중에는 초록 잔상이 뒤로 길게 남는다 */
   if ((m.chargeT || 0) > 0 && Math.random() < 0.85)
@@ -77913,6 +78557,12 @@ function drawCrownTreasure(){
   ctx.shadowColor = "rgba(250,204,21,.9)"; ctx.shadowBlur = 22;
   ctx.fillText("👑", 0, 0);
   ctx.shadowBlur = 0;
+  ctx.font = "900 19px system-ui, sans-serif";
+  ctx.lineWidth = 4.5; ctx.strokeStyle = "rgba(40,26,2,.9)";
+  ctx.lineJoin = "round";
+  ctx.strokeText("왕관 조각", 0, 46);
+  ctx.fillStyle = "#fde68a";
+  ctx.fillText("왕관 조각", 0, 46);
   if (Math.random() < 0.35)
     spawnParticles(CROWN_X + (Math.random()-0.5)*70,
                    CROWN_Y + (Math.random()-0.5)*70,
@@ -80188,8 +80838,10 @@ function render(dt){
       ctx.restore();
       continue;
     }
-    if (bl.kind === "water" || bl.kind === "bubble"){
-      var watR = bl.r || (bl.kind === "bubble" ? BUBBLE_R : LILY_BASIC_R);
+    if (bl.kind === "water" || bl.kind === "bubble" ||
+        bl.kind === "fishBolt"){
+      var watR = bl.r || (bl.kind === "bubble" ? BUBBLE_R
+        : (bl.kind === "fishBolt" ? FISH_BOLT_R : LILY_BASIC_R));
       if (Math.random() < 0.8)
         spawnParticles(bl.x-Math.cos(blAng)*watR, bl.y-Math.sin(blAng)*watR,
                        bl.kind === "bubble" ? "#bae6fd" : "#38bdf8",
@@ -81097,6 +81749,8 @@ var SKILL_ICON_ART = {
   zenonSkill2:'<path d="M8 34h22l-6-6M30 34l-6 6" fill="none" stroke="#facc15" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 4l14 5v12c0 9-6 15-14 18C16 36 10 30 10 21V9z" fill="#94a3b8" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/><path d="M31 12l10-8-1 9L30 22z" fill="#f8fafc" stroke="#334155" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="21" r="5" fill="#f5c542" stroke="#854d0e" stroke-width="2.2"/>',
   voidWave:'<circle cx="24" cy="24" r="8" fill="#7c3aed" stroke="#2e1065" stroke-width="2.8"/><circle cx="24" cy="24" r="3.4" fill="#f5d0fe"/><path d="M24 6a18 18 0 0 1 16 12M24 42a18 18 0 0 1-16-12" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/><path d="M8 18a18 18 0 0 1 6-9M40 30a18 18 0 0 1-6 9" fill="none" stroke="#e879f9" stroke-width="4.4" stroke-linecap="round"/>',
   flash:'<path d="M27 3L10 28h11l-4 17L36 18H24z" fill="#fde047" stroke="#a16207" stroke-width="2.8" stroke-linejoin="round"/><circle cx="24" cy="24" r="20" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/>',
+  smite:'<path d="M14 6h20v13H14z" fill="#f5c542" stroke="#7c4a03" stroke-width="2.8" stroke-linejoin="round"/><path d="M14 12.5h20" stroke="#b45309" stroke-width="3"/><path d="M21 19h6l-1.5 23h-3z" fill="#92400e" stroke="#451a03" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 28l-4 8M40 28l4 8M24 44v-6" stroke="#fde047" stroke-width="3.6" stroke-linecap="round"/>',
+  cleanse:'<path d="M24 3c2 9 5 12 14 14-9 2-12 5-14 14-2-9-5-12-14-14 9-2 12-5 14-14z" fill="#5eead4" stroke="#0f766e" stroke-width="2.6" stroke-linejoin="round"/><path d="M38 30c1 4 2.5 5.5 7 7-4.5 1.5-6 3-7 7-1-4-2.5-5.5-7-7 4.5-1.5 6-3 7-7z" fill="#99f6e4" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/><circle cx="13" cy="37" r="3.4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>',
   ignite:'<path d="M24 3c4 10 14 15 14 27a14 14 0 0 1-28 0c0-8 5-13 8-19 1 5 4 8 7 9-1-7-1-12-1-17z" fill="#f97316" stroke="#7c2d12" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 22c3 5 7 8 7 13a7 7 0 0 1-14 0c0-5 4-8 7-13z" fill="#fde047"/>',
   cancel:'<circle cx="24" cy="24" r="19" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/><path d="M16 16l16 16M32 16L16 32" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
   lilyBasic:'<path d="M24 4c7 11 13 17 13 26a13 13 0 0 1-26 0C11 21 17 15 24 4z" fill="#38bdf8" stroke="#075985" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 30a7 7 0 0 0 6 7" fill="none" stroke="#e0f2fe" stroke-width="3.6" stroke-linecap="round"/><circle cx="20" cy="24" r="3" fill="#e0f2fe"/>',
@@ -81395,10 +82049,21 @@ function updateSpellButton(){
   var igniteReason = (def.id === "ignite" && cdLeft <= 0 &&
                       sim.phase === "playing" && me.alive)
     ? igniteBlockReason(myIndex) : "";
+  var smiteReason = (def.id === "smite" && cdLeft <= 0 &&
+                     sim.phase === "playing" && me.alive)
+    ? smiteBlockReason(myIndex) : "";
+  var cleanseReason = (def.id === "cleanse" && cdLeft <= 0 &&
+                       sim.phase === "playing" && me.alive)
+    ? cleanseBlockReason(myIndex) : "";
+  var blockReason = igniteReason || smiteReason || cleanseReason;
   var cls = (cdLeft > 0 ? "cooldown"
-             : (igniteReason ? "blocked" : "ready")) + " " + def.id;
+             : (blockReason ? "blocked" : "ready")) + " " + def.id;
   if (spellDrag) cls += spellDrag.cancel ? " cancel" : " aiming";
   var num = cdLeft > 0 ? String(Math.ceil(cdLeft))
+    : (def.id === "smite" && sim.phase === "playing"
+        ? (smiteReason ? "몹 없음" : "강타 가능")
+    : (def.id === "cleanse" && sim.phase === "playing"
+        ? (cleanseReason ? "정상" : "정화 가능")
     : (def.id === "ignite" && sim.phase === "playing"
         ? (igniteReason === "range" ? "사거리 밖"
            : igniteReason === "wall" ? "벽 막힘"
@@ -81406,13 +82071,16 @@ function updateSpellButton(){
            : igniteReason === "prot" ? "무적"
            : igniteReason === "immune" ? "면역"
            : igniteReason ? "불가" : "점화 가능")
-        : "");
+        : "")));
   var aria = "소환사 스펠 " + def.name + " · " +
     (spellDrag ? (spellDrag.cancel ? "놓으면 취소"
                    : (spellDrag.active ? "놓으면 그 방향으로 점멸"
                                        : "놓으면 보는 방향으로 점멸"))
      : (cdLeft > 0 ? "쿨타임 " + num + "초"
-        : (igniteReason ? igniteBlockText(igniteReason) : "준비 완료")));
+        : (igniteReason ? igniteBlockText(igniteReason)
+           : smiteReason ? smiteBlockText(smiteReason)
+           : cleanseReason ? cleanseBlockText(cleanseReason)
+           : "준비 완료")));
   var key = def.id + "|" + cls + "|" + num + "|" + aria;
   if (key !== spellBtnCache){
     spellBtnCache = key;
@@ -81494,6 +82162,7 @@ function syncCharacterPickers(){
       '<span class="statValue">' + st.defense + '</span></div>' +
     '<div class="stat"><span class="statLabel">이동속도</span>' +
       '<span class="statValue">' + st.speed + '</span></div></div>' +
+    '<div class="charMotive">“' + charLore(c.id).motive + '”</div>' +
     skillRowHtml(c.basic, "basic", c.id) +
     skillRowHtml(c.active, "active", c.id) +
     (c.active2 ? skillRowHtml(c.active2, "active2", c.id) : "") +
@@ -81931,6 +82600,12 @@ function spellInfo(id){
   var sp = SPELLS[id];
   if (id === "flash") return { desc:sp.desc + ".",
     stats:"이동 거리 " + FLASH_DIST + " | 쿨타임 " + sp.cd + "초" };
+  if (id === "smite") return { desc:sp.desc + ".",
+    stats:"몹 피해 " + SMITE_DAMAGE + " | 사정거리 " + SMITE_RANGE +
+      " | 쿨타임 " + sp.cd + "초 | 영웅 사용 불가 · 벽 관통 ✕" };
+  if (id === "cleanse") return { desc:sp.desc + ".",
+    stats:"모든 상태이상 제거 | 쿨타임 " + sp.cd +
+      "초 | 기절·속박 중 사용 가능" };
   return { desc:sp.desc + ".",
     stats:"피해 총 " + (IGNITE_TICK_DAMAGE*(IGNITE_TIME/IGNITE_TICK_INTERVAL)) +
       " | 사정거리 " + IGNITE_RANGE + " | 지속시간 " + IGNITE_TIME +
@@ -82091,6 +82766,37 @@ function selectCharacter(id){
   closeSkillTip();
   setMyCharacter(id);
   applyMySelection();
+}
+/* 랜덤 캐릭터: 지금 캐릭터를 빼고 무작위로 고른다. 짧게 룰렛처럼
+   카드를 넘기다 마지막에 확정해, 눌렀다는 느낌이 확실히 난다 */
+var randomCharTimer = null;
+function pickRandomCharacter(){
+  ensureAudio();
+  var pool = CHARACTERS.filter(function(c){ return c.id !== myCharacter; });
+  var picked = pool[Math.floor(Math.random()*pool.length)];
+  var btn = $("randomCharBtn");
+  if (btn){
+    btn.classList.remove("rolling");
+    void btn.offsetWidth;
+    btn.classList.add("rolling");
+  }
+  if (randomCharTimer) clearInterval(randomCharTimer);
+  if (reducedMotionFx){ selectCharacter(picked.id); return; }
+  var ticks = 0;
+  randomCharTimer = setInterval(function(){
+    ticks++;
+    if (ticks >= 7){
+      clearInterval(randomCharTimer);
+      randomCharTimer = null;
+      selectCharacter(picked.id);
+      tone(880, 1320, 0.14, "triangle", 0.04);
+      return;
+    }
+    var step = pool[Math.floor(Math.random()*pool.length)];
+    setMyCharacter(step.id);
+    syncCharacterPickers();
+    tone(520 + ticks*60, 700 + ticks*60, 0.06, "sine", 0.022);
+  }, 70);
 }
 function selectSpell(id){
   if (!SPELLS[id]) return;
@@ -82379,7 +83085,9 @@ function showEndOverlay(){
     return (ri+1) + "판 " + (w === myIndex ? "승" : "패");
   }).join(" · ");
   var title = iWonRound ? "승!" : "패!";
-  var desc = (iWonRound ? "최종 승리" : "최종 패배") +
+  var winnerChar = characterById(sim.players[sim.winner].char);
+  var desc = "“" + charLore(winnerChar.id).win + "” — " + winnerChar.name +
+    " · " + (iWonRound ? "최종 승리" : "최종 패배") +
     " · 3판 2선승제 · 라운드 점수 " + roundLine +
     (resultLine ? " · " + resultLine : "");
   if (mode !== "bot"){
@@ -83201,6 +83909,7 @@ $("shareRoomBtn").addEventListener("click", function(){
     "1vs1 캐릭터 아레나 방 코드 " + roomCode + " 예요. 링크를 열거나 코드를 입력해 참가해 주세요.");
 });
 $("botBtn").addEventListener("click", startBot);
+$("randomCharBtn").addEventListener("click", pickRandomCharacter);
 if (navigator.share) $("shareRoomBtn").hidden = false;
 $("roomInviteLink").addEventListener("click", function(){ this.select(); });
 $("myName").addEventListener("input", function(){
@@ -83835,6 +84544,11 @@ function frame(){
 /* ---------------- 초기화 ---------------- */
 buildCharacterPickers();
 syncSimCharacters();
+/* 입장 인트로: 두둥 하고 짧게 지나간다 (입력을 막지 않는다) */
+setTimeout(function(){
+  var ti = $("titleIntro");
+  if (ti) ti.classList.add("done");
+}, reducedMotionFx ? 900 : 1650);
 resize();
 refreshChrome();
 initFromRoomParam();
