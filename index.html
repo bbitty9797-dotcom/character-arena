@@ -174,6 +174,22 @@
   @media (hover:hover) and (pointer:fine){
     #stage.playing .joy{ display:none; }
   }
+  /* 공격 게이지: 조준 스틱 바로 아래 칸 막대 (브롤스타즈식).
+     찬 칸은 노랗게, 차오르는 칸은 부분적으로 밝아진다 */
+  #ammoBar{ position:absolute; left:50%; bottom:-21px;
+    transform:translateX(-50%); width:calc(var(--joy) * .94);
+    display:flex; gap:4px; pointer-events:none; z-index:6; }
+  #ammoBar span{ flex:1; height:13px; border-radius:4px; overflow:hidden;
+    background:rgba(5,8,15,.72); border:2px solid rgba(0,0,0,.85);
+    box-shadow:0 2px 6px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.18); }
+  #ammoBar span i{ display:block; height:100%; width:0%;
+    background:linear-gradient(180deg,#fde68a,#f59e0b); }
+  #ammoBar.breath span i{ background:linear-gradient(180deg,#f5d0fe,#9333ea); }
+  #ammoBar.encore span i{ background:linear-gradient(180deg,#fda4af,#e11d48); }
+  #ammoBar.noAmmo span{ border-color:rgba(244,63,94,.95); }
+  #ammoBar.denied{ animation:ammoDenied .18s ease; }
+  @keyframes ammoDenied{ 25%{ transform:translateX(calc(-50% - 4px)); }
+    75%{ transform:translateX(calc(-50% + 4px)); } }
   /* ---------- Skill button ----------
      실제 스킬 사용 버튼에는 아이콘만 남긴다. 이름·피해·범위·쿨타임 숫자
      같은 글자는 넣지 않고, 쿨타임은 어두운 덮개가 위에서 줄어들며 아래부터
@@ -1148,7 +1164,7 @@
           <span class="spellCdNum" id="spellCdNum" aria-hidden="true"></span>
         </button>
       </div>
-      <div class="joy" id="joyR" aria-label="조준 조이스틱"><div class="base"></div><div class="knob"></div><div class="cap">조준 · 발사</div></div>
+      <div class="joy" id="joyR" aria-label="기본 공격: 톡 터치하면 가장 가까운 적에게 자동 조준, 드래그하면 직접 조준"><div class="base"></div><div class="knob"></div><div class="cap">조준 · 발사</div><div id="ammoBar" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span></div></div>
     </div>
 
     <div id="countdown"></div>
@@ -1612,7 +1628,9 @@ var SCRAP_MAX_ON_FLOOR = 16;      /* 한 명 몫 바닥 고철 상한 (오래된
    다른 캐릭터와 같고, 사거리만 길게 유지한다.
    스탯 표시(characterStats)와 스킬 설명(skillInfo)도 이 상수를 쓴다 */
 var SNIPER_INTERVAL = 2.0;                    /* 한 발 쏘고 2초 재장전 */
-var ENCORE_MIN_AIM_TIME = 0.22;               /* 조준 스틱을 이만큼은 누르고 있어야 놓을 때 발사된다 (톡 눌러 바로 나가지 않게) */
+var ENCORE_MIN_AIM_TIME = 0.22;               /* 봇·마우스 홀드 저격의 최소 조준 시간 (터치 톡/드래그는 아래 기본 공격 규칙을 따른다) */
+var BASIC_BUF_TIME = 0.38;                    /* 톡/드래그 해제 기본 공격 입력 버퍼: 쿨타임·후딜 직전에 눌러도 이어진다 */
+var BREATH_TAP_TIME = 0.45;                   /* 아타칸 톡 터치 자동 조준 브레스 지속 시간 */
 var SNIPER_SPEED = 2600, SNIPER_R = 6, SNIPER_RANGE = 1700;
 var SNIPER_DAMAGE_FRAC = 1/4;                 /* 상대 최대 체력의 1/4: 누구든 4발이면 죽는다 */
 var SNIPER_MINION_DAMAGE = 50;                /* 소환수·몬스터에게 주는 피해 */
@@ -1833,8 +1851,8 @@ var CROWN_X = ARENA_CX, CROWN_Y = ARENA_CY;
    최대 체력 +20(그만큼 회복), 공격력 +7%, 이동 속도 +4%,
    공격 속도 +5%, 피해 감소 +2%p. 한 마리만 잡아도 차이가
    확실히 나고, 최대 단계에서 또 잡으면 체력만 30 회복한다.
-   판이 바뀌면 쌓인 단계는 초기화된다. 기사는 사냥하기
-   어렵지 않게 약하게 잡아, 강화 파밍이 흐름을 막지 않는다. 양쪽 원형 둥지의
+   판이 바뀌면 쌓인 단계는 초기화된다. 기사는 제법 세서
+   체력이 빠진 채로 붙으면 위험하고, 강화 파밍에도 시간이 든다. 양쪽 원형 둥지의
    엘리트 미니 기사는 잡으면 강화 3단계를 한 번에 준다 */
 var MONSTER_BUFF_MAX_STACKS = 5;
 var MONSTER_BUFF_HP = 20, MONSTER_BUFF_ATK = 0.07;
@@ -1844,12 +1862,14 @@ var MONSTER_KILL_HEAL = 10; /* 처치 시 추가 회복 (엘리트는 3배) */
 /* 액티브1·2는 처음부터 사용할 수 있다. 미니 기사 처치 수는
    강화 단계(최대 5)와 별개로 세어 머리 위에 표시한다(엘리트는 3).
    판이 바뀌면 초기화된다 */
-/* 몹은 조금 더 단단하고 아프게, 대신 인식·사정거리는 조금 짧게,
-   집에서 너무 멀리까지 따라오지 않게(끈 길이 축소) 잡았다 */
-var MONSTER_HP = 142, MONSTER_DAMAGE = 12, MONSTER_R = 25;
-var MONSTER_WANDER_SPEED = 70, MONSTER_CHASE_SPEED = 132;
+/* 몹은 단단하고 아프게, 대신 인식·사정거리는 조금 짧게,
+   집에서 너무 멀리까지 따라오지 않게(끈 길이 축소) 잡았다.
+   미니 기사는 체력 175·피해 15로 한층 세졌고, 강타(120) 한 방으로는
+   풀피에서 죽지 않아 기본 공격·스킬로 마무리해야 한다 */
+var MONSTER_HP = 175, MONSTER_DAMAGE = 15, MONSTER_R = 25;
+var MONSTER_WANDER_SPEED = 70, MONSTER_CHASE_SPEED = 138;
 var MONSTER_AGGRO_RANGE = 205, MONSTER_LEASH_RANGE = 330;
-var MONSTER_ATTACK_RANGE = 64, MONSTER_ATTACK_CD = 1.25;
+var MONSTER_ATTACK_RANGE = 64, MONSTER_ATTACK_CD = 1.15;
 var MONSTER_RESPAWN = 32, MONSTER_WANDER_RADIUS = 165;
 /* 엘리트 미니 기사: 동·서 양쪽 가장자리를 원형으로 뚫은 둥지에
    한 마리씩 산다(180도 대칭). 일반 기사보다 훨씬 크고 단단하며,
@@ -1857,19 +1877,19 @@ var MONSTER_RESPAWN = 32, MONSTER_WANDER_RADIUS = 165;
    크게 베는 회전 참격으로, 예고 중에 기절시키면 끊긴다 */
 var ELITE_PITS = [ {x:ARENA_CX+1015, y:ARENA_CY+600, r:145},
                    {x:ARENA_CX-1015, y:ARENA_CY-600, r:145} ];
-var ELITE_HP = 360, ELITE_DAMAGE = 19, ELITE_R = 34;
-var ELITE_WANDER_SPEED = 55, ELITE_CHASE_SPEED = 140;
+var ELITE_HP = 440, ELITE_DAMAGE = 23, ELITE_R = 34;
+var ELITE_WANDER_SPEED = 55, ELITE_CHASE_SPEED = 146;
 var ELITE_AGGRO_RANGE = 240, ELITE_LEASH_RANGE = 270;
-var ELITE_ATTACK_RANGE = 76, ELITE_ATTACK_CD = 1.3;
+var ELITE_ATTACK_RANGE = 76, ELITE_ATTACK_CD = 1.2;
 var ELITE_RESPAWN = 55, ELITE_WANDER_RADIUS = 92;
 var ELITE_BUFF_STACKS = 3;
 var ELITE_SKILL_CD = 6.5, ELITE_SKILL_FIRST_CD = 3.2;
 var ELITE_SKILL_WINDUP = 0.75, ELITE_SKILL_RADIUS = 150;
-var ELITE_SKILL_TRIGGER = 198, ELITE_SKILL_DAMAGE = 20;
+var ELITE_SKILL_TRIGGER = 198, ELITE_SKILL_DAMAGE = 24;
 /* 물고기 기사: 강물 속을 오가는 원거리 몹 3마리. 느린 물탄을
    천천히 쏘고, 강 밖으로는 나오지 않아 둑·다리에서 노릴 수 있다.
    잡으면 미니 기사와 같은 강화 1단계를 준다 */
-var FISH_HP = 175, FISH_DAMAGE = 13, FISH_R = 26;
+var FISH_HP = 215, FISH_DAMAGE = 16, FISH_R = 26;
 var FISH_WANDER_SPEED = 62, FISH_CHASE_SPEED = 108;
 var FISH_AGGRO_RANGE = 285, FISH_LEASH_X = 380;
 var FISH_ATTACK_RANGE = 330, FISH_ATTACK_CD = 2.4;
@@ -1961,13 +1981,15 @@ var TOWER_POS = [ {x:ARENA_CX, y:ARENA_CY+960}, {x:ARENA_CX, y:ARENA_CY-960} ];
    없고 쿨타임이 40초로 길다. 점화는 사거리 안 상대에게 불을 붙여
    4초간 0.5초마다 3.5(총 28) 지속 피해를 주는 마무리용으로 쿨타임 35초다.
    강타는 영웅에게는 쓸 수 없고 미니·엘리트·물고기 기사와 그 외 몹에게만
-   큰 피해를 줘 빠르게 먹게 한다. 정화는 걸린 모든 상태이상을 지우며
+   큰 피해를 줘 빠르게 먹게 한다. 다만 피해 120이라 풀피 미니 기사
+   (체력 175)도 한 방에 죽지 않고, 마무리 공격이 따로 필요하다.
+   정화는 걸린 모든 상태이상을 지우며
    기절·속박 중에도 쓸 수 있다. 쿨타임은 판이 바뀌면 초기화된다.
    타이탄은 상태이상 면역이라 점화가 걸리지 않는다(쿨타임도 소모 안 함). */
 var FLASH_DIST = 182, FLASH_CD = 40; /* 미리보기 착지 위치와 실제 이동이 이 값을 공유한다 */
 var IGNITE_RANGE = 430, IGNITE_TIME = 4, IGNITE_TICK_INTERVAL = 0.5;
 var IGNITE_TICK_DAMAGE = 3.5, IGNITE_CD = 35; /* 총 28 피해 */
-var SMITE_DAMAGE = 170, SMITE_RANGE = 480, SMITE_CD = 30;
+var SMITE_DAMAGE = 120, SMITE_RANGE = 480, SMITE_CD = 30;
 var CLEANSE_CD = 26;
 var SPELLS = {
   flash:{ id:"flash", name:"점멸", icon:"⚡", cd:FLASH_CD,
@@ -1977,7 +1999,7 @@ var SPELLS = {
            (IGNITE_TICK_DAMAGE*(IGNITE_TIME/IGNITE_TICK_INTERVAL)) + "의 피해를 입혀요" },
   smite:{ id:"smite", name:"강타", icon:"🔨", cd:SMITE_CD,
           desc:"사거리 안 몹에게만 " + SMITE_DAMAGE +
-          "의 피해를 입혀요. 미니·엘리트 기사를 우선 노리고, 영웅에게는 쓸 수 없어요" },
+          "의 피해를 입혀요. 미니·엘리트 기사를 우선 노리고, 영웅에게는 쓸 수 없어요. 풀피 기사는 한 방에 죽지 않아요" },
   cleanse:{ id:"cleanse", name:"정화", icon:"✨", cd:CLEANSE_CD,
             desc:"걸린 모든 상태이상(기절·속박·둔화·독·화상·점화·실명·이동기 봉쇄·스킬 봉인·사슬)을 지워요. 기절·속박 중에도 쓸 수 있어요" }
 };
@@ -2463,7 +2485,7 @@ function bubbleMaxFor(p){
   return lilyInRiver(p) ? BUBBLE_RIVER_COUNT : BUBBLE_COUNT;
 }
 /* 캐릭터 선택 화면 기본 스탯: 실제 게임 상수와 같은 값을 보여준다.
-   공격력은 기본 공격 한 방 피해, 공격 속도는 한 번 공격하는 간격이다 */
+   공격력은 기본 공격 한 방 피해, 공격 게이지는 개수와 한 칸 재충전 시간이다 */
 function characterStats(c){
   var atk, interval;
   switch (c.id){
@@ -2500,10 +2522,20 @@ function characterStats(c){
                        interval = BLACKBEARD_BASIC_INTERVAL; break;
     default: atk = "-"; interval = "-";
   }
+  var gauge;
+  if (c.id === "atakan") gauge = "숨결 게이지";
+  else if (c.id === "encore")
+    gauge = "1개 · " + SNIPER_INTERVAL.toFixed(1) + "초";
+  else {
+    var baseIv = c.id === "khan"
+      ? (KHAN_SLASH_INTERVAL*4 + KHAN_THRUST_INTERVAL)/5
+      : c.id === "zenon" ? ZENON_BASH_INTERVAL : interval;
+    gauge = "3개 · " + (baseIv*AMMO_RELOAD_FACTOR).toFixed(2)
+      .replace(/0$/, "") + "초";
+  }
   return { hp:c.maxHp, atk:String(atk),
            speed:Math.round(SPEED * (c.speed || 1)),
-           interval:(typeof interval === "number"
-             ? interval.toFixed(interval >= 1 ? 1 : 2) : interval) + "초",
+           interval:gauge,
            defense:Math.round((c.defense || 0)*100) + "%" };
 }
 /* 액티브 자동 조준 거리 범위/상대가 없을 때의 기본 거리 (캐릭터마다 다르다) */
@@ -2998,14 +3030,14 @@ function makePlayer(i){
   var lo = cleanLoadout(loadouts[i]);
   var c = characterById(lo.c);
   return { x:SPAWNS[i].x, y:SPAWNS[i].y, vx:0, vy:0, angle:SPAWN_ANGLES[i],
-           hp:c.maxHp, alive:true, score:0, fireCd:0, respawn:0, prot:0, flash:0,
+           hp:c.maxHp, alive:true, score:0, fireCd:0, ammo:(c.id === "encore" ? 1 : 3), respawn:0, prot:0, flash:0,
            char:c.id, basic:c.basic, active:c.active, active2:c.active2 || "",
            passive:c.passive, skill2Cd:0, skill2Prev:false, skill2BufT:0,
            skill2Charges:0, skill2ChargeT:0,
            blindT:0, castIs2:false,
            spell:lo.s, spellCd:0, spellPrev:false,
            igniteT:0, igniteTickT:0, igniteBy:-1,
-           skillCd:0, skillBufT:0, spellBufT:0, poisonT:0, poisonTickT:0, poisonBy:-1, attackCount:0, lastHurtAt:-99, regen:false, skillPrev:false, aimHoldPrev:false, aimHoldT:0, aimHoldAngle:SPAWN_ANGLES[i],
+           skillCd:0, skillBufT:0, spellBufT:0, poisonT:0, poisonTickT:0, poisonBy:-1, attackCount:0, lastHurtAt:-99, regen:false, skillPrev:false, aimHoldPrev:false, aimHoldT:0, aimHoldAngle:SPAWN_ANGLES[i], fireTapPrev:false, fireHeldPrev:false, basicBufT:0, basicBufAuto:false, basicBufAngle:0, breathTapT:0, breathTapAuto:false,
            divineShield:0, divineShieldT:0, divineShieldCdT:0, divineSpeedT:0, bloodT:0, leechAcc:0, charging:false, chargeT:0, chargeAngle:0, chargeAuto:false, atkSlowT:0,
            axeStage:0, axeWindowT:0, axeDoubleT:0, axeDoubleAngle:SPAWN_ANGLES[i], beastT:0, wolfAggroT:0, wolfForm:false,
            zenonShield:(c.id === "zenon" ? ZENON_SHIELD_MAX : 0),
@@ -3045,7 +3077,7 @@ function makePlayer(i){
    기절·독·화상·속박 같은 상태이상도 모두 지운다. 호스트 시뮬레이션이
    이 값을 스냅샷으로 보내므로 봇전과 온라인 양쪽에 같은 규칙이 적용된다. */
 function resetSkillState(p){
-  p.fireCd = 0; p.skillCd = 0; p.skillBufT = 0; p.spellBufT = 0; p.skillPrev = false; p.aimHoldPrev = false; p.aimHoldT = 0; p.aimHoldAngle = p.angle;
+  p.fireCd = 0; p.ammo = p.char === "encore" ? 1 : 3; p.skillCd = 0; p.skillBufT = 0; p.spellBufT = 0; p.skillPrev = false; p.aimHoldPrev = false; p.aimHoldT = 0; p.aimHoldAngle = p.angle; p.fireTapPrev = false; p.fireHeldPrev = false; p.basicBufT = 0; p.basicBufAuto = false; p.breathTapT = 0; p.breathTapAuto = false;
   p.skill2Cd = 0; p.skill2Prev = false; p.skill2BufT = 0; p.blindT = 0; p.castIs2 = false;
   p.skill2Charges = 0; p.skill2ChargeT = 0;
   p.poisonT = 0; p.poisonTickT = 0; p.poisonBy = -1;
@@ -3142,6 +3174,7 @@ function syncSimCharacters(){
     sim.players[i].active2 = c.active2 || "";
     sim.players[i].passive = c.passive;
     sim.players[i].spell = lo.s;
+    sim.players[i].ammo = c.id === "encore" ? 1 : 3;
   }
 }
 function spawnBug(owner, angle, dist){
@@ -3320,7 +3353,7 @@ function movePlayer(p, input, dt){
   if (p.castT > 0) spd *= (CAST[p.castKind] || {slow:0.6}).slow; /* 시전 중 둔화 */
   if (p.atkT > 0) spd *= (p.atkMoveSlow || 0.10); /* 기본 공격 준비·후딜: 거의 멈춘다 */
   if (p.charging) spd *= 0.45;                   /* 흑마법 폭발 충전 중 둔화 */
-  if (p.char === "encore" && input.fire) spd *= 0.64; /* 조준 자세에서는 느리게 움직인다 */
+  if (p.char === "encore" && (input.fire || input.aimHold)) spd *= 0.64; /* 조준 자세에서는 느리게 움직인다 */
   if (p.atkSlowT > 0) spd *= 0.52;                /* 묵직한 공격의 후딜 */
   if ((p.slowT || 0) > 0) spd *= (p.slowMult || ZENON_BASH_SLOW_MULT); /* 둔화 */
   if ((p.flurryT || 0) > 0) spd *= 1.08; /* 그림자 난무 중에도 움직일 수 있다 */
@@ -5269,9 +5302,10 @@ function stepStaffFlurryHold(i, input, dt){
   }
   /* 조준 방향을 매 프레임 갱신한다 */
   if (input.skillAuto){
-    if (foe.alive && foe.stealthT <= 0 &&
-        len(foe.x-p.x, foe.y-p.y) > 8) /* 타구 봉법으로 겹친 직후엔 찌른 방향 유지 */
-      p.staffFlurryAngle = Math.atan2(foe.y-p.y, foe.x-p.x);
+    var flurryTgt = autoTargetFor(i, STAFF_FLURRY_RANGE + 90,
+                                  p.staffFlurryAngle);
+    if (flurryTgt.found && flurryTgt.dist > 8)
+      p.staffFlurryAngle = flurryTgt.angle;
   } else if (input.skillAimActive && isFinite(input.skillAim)){
     p.staffFlurryAngle = input.skillAim;
   } else if (input.aimActive && isFinite(input.aim)){
@@ -5602,25 +5636,121 @@ function landAir(i){
   }
   return false;
 }
-/* 액티브 자동 조준: 상대 현재 위치를 기준으로 방향·거리를 정한다.
-   미니·재히·레이는 상대 방향으로, 타이탄·칸·밀러는 상대 위치를
-   각 스킬 사거리 안으로 잘라서 발동한다. 상대가 죽었으면 현재 조준 방향. */
-function autoSkillAim(i, fallbackAngle){
+/* 기본 공격 자동 조준: 톡 터치하면 상대 영웅과 몹(미니·엘리트 기사,
+   상대 소환수) 중 몸통까지 가장 가까운 적을 향해 나간다. 몹은 기본
+   공격 사거리 근처(사거리+몸통+90) 안에 있을 때만 후보라, 멀리 있는
+   몹이 상대와의 싸움에서 조준을 빼앗지 않는다. 벽에 막힌 적은
+   점수에 벌점을 줘 보이는 적을 먼저 노린다. 은신·부쉬 상대는
+   찾아내지 못하고, 실명 중에는 가까운 적만 노린다. 후보가 없으면
+   마지막 조준 방향으로 쏜다. 호스트 시뮬레이션이 계산하므로
+   게스트 톡 터치도 온라인에서 같은 방향으로 동기화되고, 내 화면
+   미리보기(localAutoBasicAngle)도 같은 함수를 공유한다. */
+function nearestAutoTarget(px, py, foeX, foeY, foeVisible, foeR,
+                           minions, clones, ownerIdx, blind, mobRange,
+                           fallback){
+  var best = null, bestScore = Infinity;
+  function consider(x, y, r, maxDist, isFoe){
+    var dx = x-px, dy = y-py, d = len(dx, dy);
+    if (d <= 0.001) return;
+    if (blind && d > BLIND_VISION) return;
+    if (maxDist && d > maxDist + (r || 0)) return;
+    var score = d - (r || 0) + (hasLOS(px, py, x, y) ? 0 : 160);
+    if (score < bestScore){
+      bestScore = score;
+      best = { x:x, y:y, dist:d, angle:Math.atan2(dy, dx), foe:!!isFoe };
+    }
+  }
+  if (foeVisible) consider(foeX, foeY, foeR, 0, true);
+  var list = minions || [];
+  for (var mi = 0; mi < list.length; mi++){
+    var m = list[mi];
+    if (!m || m.owner === ownerIdx || m.hp <= 0) continue;
+    if ((m.spawnT || 0) > 0.25) continue; /* 막 소환돼 아직 안 나온 몹 제외 */
+    consider(m.x, m.y, minionRadius(m), mobRange, false);
+  }
+  var cl = clones || [];
+  for (var ci = 0; ci < cl.length; ci++){
+    var c = cl[ci];
+    if (!c || c.owner === ownerIdx || (c.life !== undefined && c.life <= 0))
+      continue;
+    consider(c.x, c.y, 28, mobRange, false);
+  }
+  if (!best)
+    return { x:px + Math.cos(fallback)*120, y:py + Math.sin(fallback)*120,
+             dist:120, angle:fallback, foe:false, found:false };
+  best.found = true;
+  return best;
+}
+function nearestAutoBasicAngle(px, py, foeX, foeY, foeVisible, foeR,
+                               minions, ownerIdx, blind, mobRange,
+                               fallback){
+  return nearestAutoTarget(px, py, foeX, foeY, foeVisible, foeR,
+                           minions, null, ownerIdx, blind, mobRange,
+                           fallback).angle;
+}
+function foeAutoVisible(foe){
+  return !!foe && foe.alive && !(foe.stealthT > 0) &&
+    !((foe.voidStealthT || 0) > 0) && !foe.bushHidden;
+}
+function autoTargetFor(i, mobRange, fallbackAngle){
   var p = sim.players[i], foe = sim.players[1-i];
-  var range = skillDistRange(p.char);
   var fallback = isFinite(fallbackAngle) ? fallbackAngle : p.angle;
-  if (!foe || !foe.alive) return { angle:fallback, dist:range[2] };
-  /* 자동 조준은 은신한 상대를 찾아내지 못한다 (조준 방향으로 쏜다).
-     부쉬에 숨은 상대도 마찬가지다 */
-  if (foe.stealthT > 0)
-    return { angle:fallback, dist:range[2] };
-  var dx = foe.x-p.x, dy = foe.y-p.y, d = len(dx,dy);
-  /* 폴을 그냥 톡 누르면 상대 바로 뒤로 순간이동한다 */
-  if (p.char === "paul")
-    return { angle:d > 0.001 ? Math.atan2(dy,dx) : fallback,
-             dist:clamp(d + 58, range[0], range[1]) };
-  return { angle:d > 0.001 ? Math.atan2(dy,dx) : fallback,
-           dist:clamp(d, range[0], range[1]) };
+  return nearestAutoTarget(
+    p.x, p.y, foe ? foe.x : p.x, foe ? foe.y : p.y, foeAutoVisible(foe),
+    foe ? playerRadius(foe) : PLAYER_R, sim.minions, sim.clones, i,
+    (p.blindT || 0) > 0, mobRange, fallback);
+}
+function autoBasicAngle(i, fallbackAngle){
+  var p = sim.players[i];
+  return autoTargetFor(i, basicRangeFor(p.char) + 90, fallbackAngle).angle;
+}
+/* 스킬 자동 조준 후보 범위: 스킬이 실제로 닿는 거리 기준이라
+   사거리 안에서는 기본 공격과 같은 규칙(가장 가까운 적)으로 고른다 */
+function skillAutoRange(kind, p){
+  switch (kind){
+    case "bigswing": return BIG_SWING_RANGE;
+    case "concussion": return CONCUSSION_MAX_DIST + CONCUSSION_RADIUS;
+    case "triple": return TRIPLE_RANGE;
+    case "arrowStorm": return ARROW_RANGE;
+    case "chargeOrb": return ORB_CHARGE_RANGE;
+    case "darkVeil": return VEIL_MAX_DIST;
+    case "slam": return SLAM_MAX_DIST + SLAM_RADIUS;
+    case "rockCharge": return 620;
+    case "divine": return DIVINE_MAX_DIST;
+    case "divineGrace": return DIVINE_GRACE_RANGE;
+    case "bigBugSummon": case "rangedBugSummon": return SUMMON_MAX_DIST + 80;
+    case "paulBlink": return PAUL_BLINK_MAX_DIST + 60;
+    case "shadowFlurry": return FLURRY_RADIUS + 60;
+    case "scrapBoom": return SCRAP_BOOM_RADIUS + 60;
+    case "scrapMagnet": return SCRAP_MAGNET_RADIUS;
+    case "oneShot": return ONE_SHOT_RANGE;
+    case "axeStrike": return AXE_DASH_RANGE + 60;
+    case "axeDoubleSwing": return AXE_DOUBLE_RANGE + 60;
+    case "zenonSkill2": return Math.max(ZENON_SLASH_RANGE, 340);
+    case "voidChain": return VOID_CHAIN_RANGE;
+    case "voidWave": return VOID_WAVE_RADIUS + 60;
+    case "wave": return WAVE_RANGE + 60;
+    case "staffFlurry": return STAFF_FLURRY_RANGE + 55;
+    case "staffPush": return STAFF_THRUST_RANGE;
+    default: return basicRangeFor(p.char) + 90;
+  }
+}
+/* 액티브 자동 조준: 기본 공격과 같은 규칙으로 가장 가까운 적
+   (상대 영웅·미니 기사·엘리트 기사 등 몹 전부)을 고르고,
+   방향·거리를 그 적 기준으로 정한다. 은신·부쉬 상대는 찾지 못한다. */
+function autoSkillAim(i, fallbackAngle){
+  var p = sim.players[i];
+  var range = skillDistRange(p.char);
+  var tgt = autoTargetFor(i, skillAutoRange(p.active, p) + 90, fallbackAngle);
+  return { angle:tgt.angle,
+           dist:clamp(tgt.dist + (p.char === "paul" ? 58 : 0),
+                      range[0], range[1]) };
+}
+function autoSkill2Aim(i, fallbackAngle){
+  var p = sim.players[i];
+  var range = skill2DistRange(p.char);
+  var tgt = autoTargetFor(i, skillAutoRange(p.active2, p) + 90, fallbackAngle);
+  return { angle:tgt.angle, dist:clamp(tgt.dist, range[0], range[1]) };
 }
 /* 스킬 모션이 진행 중인지: 시전(준비+후딜)·충전·점프·모션 잠금이
    남아 있으면 다른 스킬은 나가지 않는다. 화면 표시는 따로 하지 않는다. */
@@ -5659,9 +5789,9 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
   if (p.active === "paulBlink" && p.skillCharges <= 0) return false;
   /* 준봉 봉 난타는 쿨타임 대신 충전 횟수를 쓴다 */
   if (p.active === "staffFlurry" && (p.staffCharges || 0) <= 0) return false;
-  /* 레이 흑마법 폭발은 자동 조준하지 않는다: 드래그 방향,
-     드래그하지 않았으면 현재 조준 방향으로만 쏜다 */
-  if (autoAim && p.active !== "chargeOrb"){
+  /* 톡 터치 자동 조준: 레이 충전도 포함해 전부 가장 가까운 적을 노린다.
+     드래그하면 수동 조준으로 바뀐다 */
+  if (autoAim){
     var auto = autoSkillAim(i, aimAngle);
     aimAngle = auto.angle; skillDist = auto.dist;
   }
@@ -5671,10 +5801,10 @@ function tryUseSkill(i, aimAngle, skillDist, autoAim){
     /* 레이 홀드 충전 시작: 버튼을 누르고 있는 동안 커지고, 놓으면 발사된다.
        쿨타임은 발사할 때(또는 기절로 끊길 때)부터 돈다 */
     p.charging = true; p.chargeT = 0; p.skill2BufT = 0;
-    p.chargeAngle = aimAngle; p.chargeAuto = false;
+    p.chargeAngle = aimAngle; p.chargeAuto = !!autoAim;
     p.angle = aimAngle;
     pushEvent({t:"orbCharge", x:p.x, y:p.y, who:i, angle:aimAngle,
-               auto:0});
+               auto:autoAim ? 1 : 0});
     return true;
   }
   var cast = CAST[p.active] || { windup:0.2, recovery:0.2, slow:0.6 };
@@ -5967,7 +6097,6 @@ function executeSkill2(i){
     /* 피를 빠르게 돌려 이동·공격 속도를 올린다. 이미 돌고 있는
        기본 공격 간격도 같은 비율로 줄여 바로 체감되게 한다 */
     p.gearT = GEAR_SECOND_TIME;
-    if (p.fireCd > 0) p.fireCd /= GEAR_SECOND_AS_MULT;
     pushEvent({t:"opFx", kind:"gearSecond", x:p.x, y:p.y, who:i,
                dur:GEAR_SECOND_TIME});
   } else if (p.active2 === "sanzenSekai"){
@@ -6181,7 +6310,6 @@ function executeSkill(i){
     /* 피의 진노: 일정 시간 공격 속도가 빨라지고 창끝 추가 피해가 열린다.
        이미 돌고 있는 기본 공격 간격도 같은 비율로 줄여 바로 체감되게 한다 */
     p.bloodT = LEJIN_BLOOD_TIME;
-    if (p.fireCd > 0) p.fireCd /= (1 + LEJIN_BLOOD_AS);
     pushEvent({t:"bloodAwaken", x:p.x, y:p.y, who:i, dur:LEJIN_BLOOD_TIME});
   } else if (p.active === "axeStrike"){
     if ((p.axeStage || 0) === 0){
@@ -7306,11 +7434,50 @@ function basicAttackPlan(p){
         ((p.arrowStormT || 0) > 0 ? ARROW_STORM_AS_MULT : 1) };
   }
 }
-function tryStartBasic(i, angle){
+/* ---- 공격 게이지 (브롤스타즈식) ----
+   공격 속도 개념은 삭제했다. 기본 공격은 게이지 1칸을 소모하고,
+   게이지는 한 칸씩 천천히 다시 찬다. 전부 3칸, 앵콜만 1칸,
+   아타칸은 기존 숨결 게이지 그대로다. 한 칸 재충전 시간은
+   기존 공격 간격에 비례한다(빠른 캐릭터일수록 빨리 찬다). */
+var AMMO_RELOAD_FACTOR = 1.35;
+function ammoMaxFor(p){
+  if (!p) return 3;
+  if (p.char === "atakan") return 0;
+  return p.char === "encore" ? 1 : 3;
+}
+function ammoOf(p){
+  var max = ammoMaxFor(p);
+  if (!max) return 0;
+  return clamp(p.ammo === undefined ? max : p.ammo, 0, max);
+}
+function ammoReloadTime(p){
+  if (!p || p.char === "atakan") return 0;
+  if (p.char === "encore")
+    return SNIPER_INTERVAL * atkIntervalMultFor(p);
+  var iv = p.char === "khan"
+    ? (KHAN_SLASH_INTERVAL*4 + KHAN_THRUST_INTERVAL)/5
+    : basicAttackPlan(p).interval;
+  /* 피의 진노·화살폭풍·기어 세컨드·왕관·몬스터 버프의
+     공격 속도 증가는 게이지 재충전 속도 증가로 이어진다 */
+  return iv * AMMO_RELOAD_FACTOR * atkIntervalMultFor(p);
+}
+function hasAmmo(p){ return ammoMaxFor(p) > 0 && ammoOf(p) >= 1 - 1e-6; }
+function stepAmmo(p, dt){
+  var max = ammoMaxFor(p);
+  if (!max || !p.alive) return;
+  var cur = ammoOf(p), rt = Math.max(0.05, ammoReloadTime(p));
+  if (cur < max) p.ammo = Math.min(max, cur + dt/rt);
+  else p.ammo = max;
+  /* fireCd는 다음 칸까지 남은 시간으로만 유지한다 (옛 표시 호환) */
+  p.fireCd = p.ammo >= 1 ? 0 : Math.max(0, (1 - p.ammo) * rt);
+}
+function tryStartBasic(i, angle, auto){
   var p = sim.players[i];
+  if (!hasAmmo(p)) return false;
+  p.ammo = Math.max(0, ammoOf(p) - 1); /* 게이지 1칸 소모 */
+  stepAmmo(p, 0);
   var plan = basicAttackPlan(p);
   var motion = BASIC_MOTION[plan.kind] || { windup:0.1, recovery:0.16, slow:0.65 };
-  p.fireCd = plan.interval * atkIntervalMultFor(p); /* 태초의 신발: 공격속도 +10%씩 */
   p.atkKind = plan.kind;
   p.atkAngle = isFinite(angle) ? angle : p.angle;
   p.angle = p.atkAngle;
@@ -7319,7 +7486,7 @@ function tryStartBasic(i, angle){
   p.atkT = p.atkDur;
   p.atkFireT = motion.windup;
   p.atkFired = false;
-  p.atkAuto = false;
+  p.atkAuto = !!auto; /* 톡 터치 자동 조준은 준비 동작 동안 상대를 따라간다 */
   p.atkMoveSlow = motion.slow;
   revealFromBush(p); /* 부쉬에서 공격하면 드러난다 */
   if (p.char === "paul" || p.char === "beach") p.stealthT = 0; /* 공격 준비부터 은신 해제 */
@@ -7571,7 +7738,9 @@ function stepSim(dt){
       p.skillPrev = !!inputs[i].skill;
       p.skill2Prev = !!inputs[i].skill2;
       p.spellPrev = !!inputs[i].spell;
-      p.aimHoldPrev = !!inputs[i].fire; p.aimHoldT = 0; }
+      p.aimHoldPrev = !!inputs[i].fire; p.aimHoldT = 0;
+      p.fireTapPrev = !!inputs[i].fireTap; p.fireHeldPrev = !!inputs[i].fire;
+      p.basicBufT = 0; p.breathTapT = 0; }
     if (sim.roundEndT <= 0){
       series.round = Math.min(MAX_ROUNDS, series.round + 1);
       resetMatch(NEXT_ROUND_COUNTDOWN);
@@ -7590,6 +7759,8 @@ function stepSim(dt){
       p.skill2Prev=!!inputs[i].skill2; p.blindT=0;
       p.spellPrev=!!inputs[i].spell;
       p.aimHoldPrev=!!inputs[i].fire; p.aimHoldT=0;
+      p.fireTapPrev=!!inputs[i].fireTap; p.fireHeldPrev=!!inputs[i].fire;
+      p.basicBufT=0; p.breathTapT=0;
       p.poisonT=0; p.poisonTickT=0; p.poisonBy=-1;
       p.igniteT=0; p.igniteTickT=0; p.igniteBy=-1;
       p.burnT=0; p.rootT=0; p.stunT=0; p.stealthT=0; p.grassRevealT=0; }
@@ -7603,7 +7774,7 @@ function stepSim(dt){
     p = sim.players[i];
     p.flash = Math.max(0, p.flash-dt);
     p.prot = Math.max(0, p.prot-dt);
-    p.fireCd -= dt;
+    stepAmmo(p, dt); /* 공격 게이지 재충전 */
     p.skillCd = Math.max(0, p.skillCd-dt);
     p.skill2Cd = Math.max(0, (p.skill2Cd || 0)-dt);
     p.skillLockT = Math.max(0, (p.skillLockT || 0)-dt);
@@ -7794,7 +7965,8 @@ function stepSim(dt){
       /* 기본 공격 준비·후딜 진행. 준비 중에는 조준 방향을 조금씩 고칠 수
          있고, 준비가 끝나면 발동한다 */
       if (!p.atkFired){
-        if (inputs[i].aimActive && isFinite(inputs[i].aim)){
+        if (p.atkAuto) p.atkAngle = autoBasicAngle(i, p.atkAngle);
+        else if (inputs[i].aimActive && isFinite(inputs[i].aim)){
           p.atkAngle = inputs[i].aim;
         }
         p.angle = p.atkAngle;
@@ -7815,14 +7987,11 @@ function stepSim(dt){
       var castFoe = sim.players[1-i];
       /* 즉시 사격은 자동 조준이어도 누른 순간 상대 위치로 방향이 고정돼,
          준비 동작 동안 움직이면 빗나간다 */
-      if (!p.castFired && p.castAuto && castFoe.alive &&
-          castFoe.stealthT <= 0 && p.castKind !== "oneShot"){
-        p.castAngle = Math.atan2(castFoe.y-p.y, castFoe.x-p.x);
-        var castRange = p.castIs2 ? skill2DistRange(p.char)
-                                  : skillDistRange(p.char);
-        p.castDist = clamp(len(castFoe.x-p.x, castFoe.y-p.y) +
-                           (p.char === "paul" ? 58 : 0),
-                           castRange[0], castRange[1]); /* 폴은 상대 뒤까지 */
+      if (!p.castFired && p.castAuto && p.castKind !== "oneShot"){
+        var castAim = p.castIs2 ? autoSkill2Aim(i, p.castAngle)
+                                : autoSkillAim(i, p.castAngle);
+        p.castAngle = castAim.angle;
+        p.castDist = castAim.dist;
       }
       p.angle = p.castAngle;
       p.castT = Math.max(0, p.castT - dt);
@@ -7838,10 +8007,16 @@ function stepSim(dt){
     }
     if (p.charging && p.alive){
       /* 홀드 충전: 누르고 있으면 커지고, 놓는 순간 바로 발사된다.
-         자동 조준은 없다. 드래그 방향이 있으면 그쪽으로, 없으면
-         현재 조준 방향(입력으로 실려 온 방향)으로만 쏜다 */
-      if (inputs[i].skillAimActive && isFinite(inputs[i].skillAim))
+         톡/홀드(드래그 없음)는 가장 가까운 적을 계속 자동 조준하고,
+         드래그하면 그 방향으로 수동 조준으로 바뀐다 */
+      if (inputs[i].skill && inputs[i].skillAuto){
+        p.chargeAuto = true;
+        p.chargeAngle = autoTargetFor(i, ORB_CHARGE_RANGE + 90,
+                                      p.chargeAngle).angle;
+      } else if (inputs[i].skillAimActive && isFinite(inputs[i].skillAim)){
+        if (inputs[i].skill) p.chargeAuto = false;
         p.chargeAngle = inputs[i].skillAim;
+      }
       p.angle = p.chargeAngle;
       if (inputs[i].skill){
         p.chargeT = Math.min(ORB_CHARGE_MAX_TIME, p.chargeT + dt);
@@ -7952,6 +8127,8 @@ function stepSim(dt){
       p.skill2Prev = !!inputs[i].skill2;
       p.spellPrev = !!inputs[i].spell;
       p.aimHoldPrev = !!inputs[i].fire; p.aimHoldT = 0;
+      p.fireTapPrev = !!inputs[i].fireTap; p.fireHeldPrev = !!inputs[i].fire;
+      p.basicBufT = 0; p.breathTapT = 0;
       if (p.airT <= 0 && landAir(i)) return; /* 내려 찍기로 판이 끝난 경우 */
       continue;
     }
@@ -8010,19 +8187,47 @@ function stepSim(dt){
     }
     p.spellPrev = spellPressed;
     var rawFire = !!inputs[i].fire;
-    /* 아타칸 브레스: 소화기처럼 누르고 있으면 계속 발사되고 게이지가
-       줄어든다. 손을 떼면 잠깐 뒤 게이지가 다시 차고, 다 떨어지면
+    /* 기본 공격 톡/드래그 해제 입력: 눌림 가장자리에서 한 번만 버퍼에
+       넣어, 게스트 패킷이 반복 도착해도 한 번만 나가고 쿨타임·후딜
+       직전에 눌러도 버퍼 시간 안에 이어진다. fireAuto면 호스트가
+       상대 현재 위치로 자동 조준하고, 아니면 드래그한 방향 그대로다. */
+    var tapFire = !!inputs[i].fireTap;
+    if (tapFire && !p.fireTapPrev){
+      p.basicBufT = BASIC_BUF_TIME;
+      p.basicBufAuto = !!inputs[i].fireAuto;
+      p.basicBufAngle = isFinite(inputs[i].aim) ? inputs[i].aim : p.angle;
+    } else {
+      p.basicBufT = Math.max(0, (p.basicBufT || 0) - dt);
+    }
+    p.fireTapPrev = tapFire;
+    /* 아타칸 브레스: 소화기처럼 드래그해 누르고 있으면 계속 발사되고
+       게이지가 줄어든다. 톡 터치하면 상대 쪽으로 자동 조준해 짧게
+       뿜는다. 손을 떼면 잠깐 뒤 게이지가 다시 차고, 다 떨어지면
        손을 떼기 전에는 다시 쏠 수 없다. 발사 중에는 느려지고
        환술 은신이 풀린다. */
     if (p.char === "atakan"){
-      if (inputs[i].aimActive && isFinite(inputs[i].aim))
-        p.breathAngle = inputs[i].aim;
+      p.breathTapT = Math.max(0, (p.breathTapT || 0) - dt);
       var breathBlocked = (p.stunT || 0) > 0 || p.atkT > 0 ||
                           p.castT > 0 || p.charging || (p.guardT || 0) > 0;
+      if ((p.basicBufT || 0) > 0 && !breathBlocked &&
+          ((p.breathGauge || 0) > BREATH_MIN_GAUGE || p.breathFiring)){
+        p.breathTapT = BREATH_TAP_TIME;
+        p.breathTapAuto = !!p.basicBufAuto;
+        p.breathAngle = p.breathTapAuto
+          ? autoBasicAngle(i, p.basicBufAngle) : p.basicBufAngle;
+        p.basicBufT = 0;
+      }
+      var breathFire = rawFire || (p.breathTapT || 0) > 0;
+      if ((p.breathTapT || 0) > 0 && p.breathTapAuto)
+        p.breathAngle = autoBasicAngle(i, p.breathAngle);
+      else if (inputs[i].aimActive && isFinite(inputs[i].aim) &&
+               (rawFire || !breathFire))
+        p.breathAngle = inputs[i].aim;
       if (p.breathFiring){
         p.angle = p.breathAngle;
-        if (!rawFire || breathBlocked){
+        if (!breathFire || breathBlocked){
           p.breathFiring = false;
+          p.breathTapT = 0;
           p.breathRegenDelayT = BREATH_RECHARGE_DELAY;
         } else {
           p.breathGauge = Math.max(0, (p.breathGauge || 0) -
@@ -8038,13 +8243,14 @@ function stepSim(dt){
             p.breathGauge = 0;
             p.breathFiring = false;
             p.breathEmpty = true;
+            p.breathTapT = 0;
             p.breathRegenDelayT = BREATH_RECHARGE_DELAY;
             pushEvent({t:"breathEmpty", x:p.x, y:p.y, who:i,
                        angle:p.breathAngle});
           }
         }
       } else {
-        if (!rawFire){
+        if (!breathFire){
           p.breathEmpty = false;
           p.breathRegenDelayT = Math.max(0,
             (p.breathRegenDelayT || 0) - dt);
@@ -8067,23 +8273,32 @@ function stepSim(dt){
         }
       }
     }
-    /* 앵콜 저격 탄환: 조준 스틱을 누르고 있는 동안 조준하고, 놓는 순간 발사한다.
-       최소 조준 시간(ENCORE_MIN_AIM_TIME)을 채우기 전에 놓으면 발사되지
-       않으니 톡 눌러 바로 쏠 수 없고, 재장전이 끝나기 전에 놓아도 마찬가지다.
-       폴은 사거리 안 자동공격이 없어 조준 발사만으로 찌른다. */
+    /* 앵콜 저격 탄환: 톡 터치하면 상대에게 자동 조준해 쏘고, 드래그해
+       조준하다 손을 떼면 그 방향으로 쏜다. 봇·마우스 홀드도 기존처럼
+       최소 조준 시간을 채우고 놓으면 발사된다. */
     var wantFire = (p.char === "encore" || p.char === "atakan")
       ? false : rawFire;
+    var wantAuto = false, wantAngle = null;
     if (p.char === "encore"){
-      if (rawFire) p.aimHoldT = (p.aimHoldT || 0) + dt;
-      wantFire = !rawFire && p.aimHoldPrev &&
+      if (rawFire || inputs[i].aimHold)
+        p.aimHoldT = (p.aimHoldT || 0) + dt;
+      wantFire = !rawFire && p.fireHeldPrev &&
                  (p.aimHoldT || 0) >= ENCORE_MIN_AIM_TIME;
-      if (!rawFire) p.aimHoldT = 0;
+      if (!rawFire && !inputs[i].aimHold) p.aimHoldT = 0;
     }
-    p.aimHoldPrev = rawFire;
-    /* 앵콜은 놓는 순간 이동 방향이 아니라 놓기 직전 조준 방향을 본다 */
-    if (p.char === "encore" && wantFire && isFinite(p.aimHoldAngle))
-      p.angle = p.aimHoldAngle;
-    if (wantFire && p.fireCd <= 0 && p.atkT <= 0 && p.stunT <= 0 && !p.charging &&
+    if (p.char !== "atakan" && (p.basicBufT || 0) > 0){
+      wantFire = true;
+      wantAuto = !!p.basicBufAuto;
+      wantAngle = wantAuto ? autoBasicAngle(i, p.basicBufAngle)
+                           : p.basicBufAngle;
+    }
+    p.fireHeldPrev = rawFire;
+    p.aimHoldPrev = rawFire || !!inputs[i].aimHold;
+    /* 앵콜은 놓는 순간 이동 방향이 아니라 조준했던 방향을 본다 */
+    if (p.char === "encore" && wantFire)
+      p.angle = wantAngle !== null ? wantAngle
+        : (isFinite(p.aimHoldAngle) ? p.aimHoldAngle : p.angle);
+    if (wantFire && hasAmmo(p) && p.atkT <= 0 && p.stunT <= 0 && !p.charging &&
         (p.staffFlurryLeft || 0) <= 0 && /* 봉 난타 중에는 기본 공격 불가 */
         (p.batT || 0) <= 0 && /* 박쥐인 동안 기본 공격 불가 */
         (p.guardT || 0) <= 0 &&
@@ -8091,11 +8306,13 @@ function stepSim(dt){
       /* 기본 공격은 바로 나가지 않고 짧은 준비 동작을 거친다.
          앵콜만 조준 홀드가 준비 동작이라 놓는 순간 바로 발사되고,
          발사 반동 후딜이 남는다 */
-      var fireAngle = p.char === "encore"
+      var fireAngle = wantAngle !== null ? wantAngle
+            : (p.char === "encore"
             ? (isFinite(p.aimHoldAngle) ? p.aimHoldAngle : p.angle)
             : (inputs[i].aimActive && isFinite(inputs[i].aim)
-                ? inputs[i].aim : p.angle);
-      tryStartBasic(i, fireAngle);
+                ? inputs[i].aim : p.angle));
+      p.basicBufT = 0;
+      tryStartBasic(i, fireAngle, wantAuto);
       if (sim.phase !== "playing") return;
     }
   }
@@ -8591,6 +8808,7 @@ function botInput(dt){
   var me = sim.players[1], foe = sim.players[0];
   var inp = inputs[1];
   inp.mx = 0; inp.my = 0; inp.fire = false; inp.skill = false; inp.spell = false;
+  inp.fireTap = false; inp.fireAuto = false; inp.aimHold = false;
   inp.skill2 = false; inp.skill2AimActive = false; inp.skill2Auto = false;
   inp.skill2Aim = inp.aim; inp.skill2Dist = tapSkill2Dist(me.char);
   inp.aimActive = true;
@@ -9603,7 +9821,7 @@ function botInput(dt){
       inp.aim = Math.atan2(aimTy+aimVy*leadHoldS-me.y,
                            aimTx+aimVx*leadHoldS-me.x) + bot.aimErr*0.55;
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
-    } else if (me.fireCd <= 0 && aimDist < 950 &&
+    } else if (hasAmmo(me) && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
         (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
@@ -10076,7 +10294,8 @@ function botInput(dt){
     }
   }
   /* 봇 소환사 스펠: 점멸은 도주·마무리 진입, 점화는 처치각일 때,
-     강타는 몹을 한 방에 먹을 수 있을 때, 정화는 상태이상이 걸렸을 때 쓴다 */
+     강타는 몹을 막타로 먹을 수 있을 때(풀피 즉사는 안 된다),
+     정화는 상태이상이 걸렸을 때 쓴다 */
   bot.spellTimer = Math.max(0, (bot.spellTimer || 0) - dt);
   if ((me.spellCd || 0) <= 0 && bot.spellTimer <= 0 && me.airT <= 0){
     if (me.spell === "cleanse" && hasStatusEffect(me) &&
@@ -18100,7 +18319,7 @@ function drawSkillPreview(positions){
       inp.aim = Math.atan2(aimTy+aimVy*leadHoldS-me.y,
                            aimTx+aimVx*leadHoldS-me.x) + bot.aimErr*0.55;
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
-    } else if (me.fireCd <= 0 && aimDist < 950 &&
+    } else if (hasAmmo(me) && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
         (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
@@ -26410,7 +26629,7 @@ function drawSkillPreview(positions){
       inp.aim = Math.atan2(aimTy+aimVy*leadHoldS-me.y,
                            aimTx+aimVx*leadHoldS-me.x) + bot.aimErr*0.55;
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
-    } else if (me.fireCd <= 0 && aimDist < 950 &&
+    } else if (hasAmmo(me) && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
         (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
@@ -34633,7 +34852,7 @@ function drawSkillPreview(positions){
       inp.aim = Math.atan2(aimTy+aimVy*leadHoldS-me.y,
                            aimTx+aimVx*leadHoldS-me.x) + bot.aimErr*0.55;
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
-    } else if (me.fireCd <= 0 && aimDist < 950 &&
+    } else if (hasAmmo(me) && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
         (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
@@ -42910,7 +43129,7 @@ function drawSkillPreview(positions){
       inp.aim = Math.atan2(aimTy+aimVy*leadHoldS-me.y,
                            aimTx+aimVx*leadHoldS-me.x) + bot.aimErr*0.55;
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
-    } else if (me.fireCd <= 0 && aimDist < 950 &&
+    } else if (hasAmmo(me) && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
         (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
@@ -51133,7 +51352,7 @@ function drawSkillPreview(positions){
       inp.aim = Math.atan2(aimTy+aimVy*leadHoldS-me.y,
                            aimTx+aimVx*leadHoldS-me.x) + bot.aimErr*0.55;
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
-    } else if (me.fireCd <= 0 && aimDist < 950 &&
+    } else if (hasAmmo(me) && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
         (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
@@ -59443,7 +59662,7 @@ function drawSkillPreview(positions){
       inp.aim = Math.atan2(aimTy+aimVy*leadHoldS-me.y,
                            aimTx+aimVx*leadHoldS-me.x) + bot.aimErr*0.55;
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
-    } else if (me.fireCd <= 0 && aimDist < 950 &&
+    } else if (hasAmmo(me) && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
         (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
@@ -67666,7 +67885,7 @@ function drawSkillPreview(positions){
       inp.aim = Math.atan2(aimTy+aimVy*leadHoldS-me.y,
                            aimTx+aimVx*leadHoldS-me.x) + bot.aimErr*0.55;
       inp.fire = bot.sniperHoldT > 0; /* 시간이 다 되면 놓아서 발사 */
-    } else if (me.fireCd <= 0 && aimDist < 950 &&
+    } else if (hasAmmo(me) && aimDist < 950 &&
         hasLOS(me.x, me.y, aimTx, aimTy) &&
         (aimDist >= 240 || foe.hp <= Math.ceil(maxHpForPlayer(foe)*SNIPER_DAMAGE_FRAC) ||
          (!targetMinion && false))){
@@ -70662,7 +70881,8 @@ function snapshotData(){
               Math.round((p.darkSealCdT || 0)*100)/100,
               Math.round((p.skillLockT || 0)*100)/100,
               Math.round((p.arrowStormT || 0)*100)/100,
-              Math.round((p.moveLockT || 0)*100)/100];
+              Math.round((p.moveLockT || 0)*100)/100,
+              Math.round(ammoOf(p)*1000)/1000];
     }),
     b: sim.bullets.map(function(b){ return [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.owner, b.pierce?1:0, b.big?1:0,
                                              bulletKindCode(b),
@@ -70840,6 +71060,8 @@ function applySnapshot(snap){
     p.gearT = a[115] || 0; p.darkSealCdT = a[116] || 0;
     p.skillLockT = a[117] || 0;
     p.arrowStormT = a[118] || 0; p.moveLockT = a[119] || 0;
+    p.ammo = a[120] === undefined
+      ? ((CHARACTERS[a[12]] || {}).id === "encore" ? 1 : 3) : a[120];
     p.monsterBuff = a[69] | 0; /* 몬스터 버프 단계 동기화 */
     p.knightKills = a[70] | 0; /* 기사 처치 수(머리 위 표시) 동기화 */
     p.burnT = a[44] || 0; p.rootT = a[45] || 0; p.castDist = a[46] || 0;
@@ -71147,10 +71369,14 @@ function cancelCharging(p, idx){
    보내 호스트도 같은 상태가 되게 한다(패킷 유실 대비). */
 function cancelAimHold(){
   encoreAimLatch = null;
+  basicPress = null;
+  basicFirePending = null;
   if (mode === "guest"){
     inputCancelMask |= 1; inputCancelUntil = nowMs() + 200;
   } else if (sim && sim.players[myIndex]){
     sim.players[myIndex].aimHoldPrev = false;
+    sim.players[myIndex].basicBufT = 0;
+    sim.players[myIndex].breathTapT = 0;
   }
 }
 function cancelSkillHold(){
@@ -71209,10 +71435,14 @@ function resetAllInputs(){
 function releaseJoystick(state, id, cancelled){
   if (state.id === null || state.id !== id) return false;
   if (cancelled) markDeadPointer(id);
+  /* 기본 공격 스틱을 정상적으로 떼면 톡(자동 조준)/드래그(직접 조준)를
+     여기서 확정한다. 취소되면 발사 없이 홀드만 끊는다. */
+  if (state === joyState.R && basicPress && basicPress.id === id){
+    if (cancelled) basicPress = null;
+    else finishBasicPress(state);
+  }
   state.id = null; state.type = null; state.x = 0; state.y = 0;
   if (state.knob) state.knob.style.transform = "";
-  /* 조준 터치가 취소되면 앵콜 저격이 멋대로 나가지 않게 홀드만 취소한다.
-     정상적으로 떼면 localInput의 래치가 마지막 조준 방향으로 발사한다. */
   if (cancelled && state === joyState.R) cancelAimHold();
   return true;
 }
@@ -71259,6 +71489,13 @@ function setupJoystick(el, state){
     state.max = Math.max(10, rect.width/2 - 6 - knob.offsetWidth/2);
     try { el.setPointerCapture(e.pointerId); } catch(err){}
     update(e);
+    if (state === joyState.R){
+      /* 기본 공격 누름 시작: 짧게 톡 떼면 자동 조준, 드래그하거나
+         길게 누르면 직접 조준으로 넘어간다 (finishBasicPress) */
+      basicPress = { id:e.pointerId, startX:e.clientX, startY:e.clientY,
+                     downAt:nowMs(), dragged:false, manual:false,
+                     cancel:false, angle:lastAim };
+    }
   });
   el.addEventListener("pointermove", function(e){
     if (state.id !== e.pointerId) return;
@@ -71518,6 +71755,8 @@ var encoreAimLatch = null; /* 앵콜 조준 홀드: 짧게 눌러도 시작 신�
    가장자리에서 한 번만 발동하며 자동 조준도 호스트가 계산한다),
    호스트/봇은 다음 프레임에 바로 소비한다. */
 var skillFirePending = null;
+var basicFirePending = null; /* 기본 공격 톡/드래그 해제 발동 예약 {auto,angle,sentAt} */
+var basicPress = null; /* 기본 공격 스틱 누름 상태 {id,startX,startY,downAt,dragged,manual,cancel,angle} */
 var skillDrag = null; /* {id,cx,cy,active,cancel,angle,dist} 월드 각도/거리 */
 var spellDrag = null; /* 점멸 드래그 {id,cx,cy,active,cancel,angle} 월드 각도 */
 /* 레이 홀드 충전 입력: 누르는 동안 skill=true를 계속 보내고 놓으면 false.
@@ -71525,6 +71764,69 @@ var spellDrag = null; /* 점멸 드래그 {id,cx,cy,active,cancel,angle} 월드 
 var skillHoldState = null; /* {angle,auto,released,startSent} */
 function canUseSkillInput(){
   return inGame() && sim.phase === "playing" && sim.players[myIndex].alive;
+}
+/* 내 화면 기준 자동 조준 방향 (미리보기·몸 방향용). 실제 발동 각도는
+   호스트 시뮬레이션이 autoBasicAngle로 다시 계산해 동기화한다.
+   상대 영웅뿐 아니라 가까운 몹(미니 기사 등)도 같은 규칙으로 노리며,
+   게스트는 스냅샷으로 받은 몹 목록(guestMinions)을 쓴다.
+   은신·부쉬 상대는 찾아내지 못하고, 실명 중에는 가까운 적만 노린다. */
+function localAutoBasicAngle(){
+  var foe = sim.players[1-myIndex], me = sim.players[myIndex];
+  if (!me) return lastAim;
+  var positions = mode === "guest" ? guestRenderPositions()
+    : sim.players.map(function(pl){ return {x:pl.x, y:pl.y}; });
+  var mePos = positions[myIndex], foePos = positions[1-myIndex];
+  var foeVisible = !!foe && foe.alive && !(foe.stealthT > 0) &&
+    !((foe.voidStealthT || 0) > 0) && !foe.bushHidden;
+  return nearestAutoTarget(
+    mePos.x, mePos.y, foePos.x, foePos.y, foeVisible,
+    foe ? playerRadius(foe) : PLAYER_R,
+    mode === "guest" ? guestMinions : sim.minions,
+    mode === "guest" ? guestClones : sim.clones, myIndex,
+    (me.blindT || 0) > 0, basicRangeFor(me.char || myCharacter) + 90,
+    lastAim).angle;
+}
+function pressBasic(auto, angle){
+  if (!canUseSkillInput()) return;
+  var meBasic = sim.players[myIndex];
+  if (meBasic.char !== "atakan" && !hasAmmo(meBasic)){
+    /* 게이지가 없으면 공격이 나가지 않는다: 낮은 소리 + 게이지 흔들림 */
+    tone(240, 160, 0.09, "square", 0.025);
+    var ammoEl = $("ammoBar");
+    if (ammoEl){
+      ammoEl.classList.remove("denied");
+      void ammoEl.offsetWidth;
+      ammoEl.classList.add("denied");
+    }
+    return;
+  }
+  lastAim = angle;
+  basicFirePending = { auto:!!auto, angle:angle, sentAt:0 };
+}
+/* 기본 공격 스틱을 뗀 순간 확정한다.
+   - 짧게 톡(260ms 안, 거의 안 움직임): 가장 가까운 적(상대·미니 기사 등 몹)에게 자동 조준해 발사
+   - 드래그했거나 길게 눌러 방향을 잡음: 그 방향으로 발사
+   - 방향을 잡았다가 가운데로 되돌림: 취소
+   아타칸은 드래그해 누르는 동안 브레스가 나가므로 떼면 멈추고,
+   톡 터치일 때만 자동 조준 브레스를 짧게 뿜는다. */
+function finishBasicPress(state){
+  var press = basicPress;
+  basicPress = null;
+  if (!press || !canUseSkillInput()) return;
+  var rm = len(state.x, state.y);
+  var moved = len(state.lastX-press.startX, state.lastY-press.startY);
+  var heldMs = nowMs() - press.downAt;
+  if (!press.dragged && moved <= 18 && heldMs <= 260){
+    pressBasic(true, localAutoBasicAngle());
+    return;
+  }
+  if (rm > 0.28){
+    if (myCharacter === "atakan") return; /* 드래그 브레스는 떼면 종료 */
+    var ang = Math.atan2(state.y, state.x) + (mode === "guest" ? Math.PI : 0);
+    pressBasic(false, ang);
+  } else {
+    tone(320, 200, 0.09, "sine", 0.03); /* 취소 구역 */
+  }
 }
 function startSkillHold(angle, auto){
   if (skillHoldState || !canUseSkillInput()) return;
@@ -71540,11 +71842,8 @@ function pressSkill(){
      비치·제티는 방향과 무관하게 발동하므로 몸을 돌리지 않는다.
      앵콜 즉시 사격은 톡 누르면 상대 현재 위치로 자동 조준한다.
      드래그하면 원하는 위치로 이동하는 방식은 그대로다 */
-  if (myCharacter === "beach" || myCharacter === "jetty" ||
-      myCharacter === "lejin"){
-    pressSkillManual(lastAim, tapSkillDist(myCharacter));
-    return;
-  }
+  /* 모든 스킬 톡 터치는 자동 조준이다 (자기 버프·자폭·원소 전환도
+     가장 가까운 적 쪽을 보며 발동한다). 드래그는 수동 조준 그대로다 */
   var fallback = lastAim;
   /* 내 화면에서도 바로 상대 쪽을 바라보게 한다 (실제 발동 계산은 호스트) */
   var foe = sim.players[1-myIndex];
@@ -71639,7 +71938,8 @@ function localInput(myPos){
      screenToWorld로 카메라 기준 월드 좌표로 변환한다. */
   var flip = mode === "guest";
   var inp = { mx:0, my:0, aim:lastAim, aimActive:false, fire:false, skill:false,
-              skillAuto:false, spell:false };
+              skillAuto:false, spell:false, fireTap:false, fireAuto:false,
+              aimHold:false };
   if (nowMs() < inputCancelUntil) inp.cancel = inputCancelMask;
   else inputCancelMask = 0;
   var lm = len(joyState.L.x, joyState.L.y);
@@ -71649,13 +71949,32 @@ function localInput(myPos){
     inp.mx = joyState.L.x * lScale; inp.my = joyState.L.y * lScale;
   }
   var rm = len(joyState.R.x, joyState.R.y);
-  if (rm > 0.28){
-    inp.aim = Math.atan2(joyState.R.y, joyState.R.x) + (flip ? Math.PI : 0);
-    inp.aimActive = true;
-    /* 앵콜은 스틱을 누르고 있는 동안 조준하고 놓으면 발사하므로,
-       조준이 잡히는 순간부터 홀드 상태로 본다 */
-    inp.fire = (myCharacter === "encore" || myCharacter === "atakan")
-      ? true : rm > 0.5;
+  var press = (basicPress && basicPress.id === joyState.R.id)
+    ? basicPress : null;
+  if (press){
+    /* 기본 공격: 톡 터치하면 자동 조준, 드래그/길게 누르면 직접 조준.
+       누르는 동안에는 발사하지 않고 조준선만 보여주며(아타칸 브레스만
+       드래그하는 동안 발사), 손을 떼는 순간 finishBasicPress가 확정한다. */
+    if (len(joyState.R.lastX-press.startX,
+            joyState.R.lastY-press.startY) > 18)
+      press.dragged = true;
+    var heldMs = nowMs() - press.downAt;
+    var manualAim = press.dragged || heldMs > 260;
+    press.manual = manualAim && rm > 0.28;
+    press.cancel = manualAim && rm <= 0.28;
+    if (press.manual){
+      inp.aim = Math.atan2(joyState.R.y, joyState.R.x) +
+                (flip ? Math.PI : 0);
+      inp.aimActive = true;
+      press.angle = inp.aim;
+      if (myCharacter === "atakan") inp.fire = true;
+      if (myCharacter === "encore") inp.aimHold = true;
+    } else if (!press.cancel){
+      /* 톡 후보: 가장 가까운 적(상대·몹) 쪽 자동 조준 미리보기 */
+      inp.aim = localAutoBasicAngle();
+      inp.aimActive = true;
+      if (myCharacter === "encore") inp.aimHold = true;
+    }
   }
   var kx = (keys["d"]||keys["arrowright"]?1:0) - (keys["a"]||keys["arrowleft"]?1:0);
   var ky = (keys["s"]||keys["arrowdown"]?1:0) - (keys["w"]||keys["arrowup"]?1:0);
@@ -71668,6 +71987,12 @@ function localInput(myPos){
     inp.aim = Math.atan2(mw.y-myPos.y, mw.x-myPos.x);
     inp.aimActive = true;
     if (mouse.down) inp.fire = true;
+  }
+  if (basicFirePending){
+    inp.fireTap = true;
+    inp.fireAuto = !!basicFirePending.auto;
+    inp.aim = basicFirePending.angle;
+    inp.aimActive = true;
   }
   if (skillFirePending){
     inp.skill = true;
@@ -71698,8 +72023,7 @@ function localInput(myPos){
        따라간다(자동 조준). 놓는 프레임에도 마지막 방향을 그대로 싣는다 */
     inp.skillAim = skillHoldState.dragged ? skillHoldState.angle : inp.aim;
     inp.skillAimActive = true;
-    inp.skillAuto = myCharacter === "junbong" &&
-                    !skillHoldState.dragged && !inp.aimActive;
+    inp.skillAuto = !skillHoldState.dragged;
     inp.skillDist = tapSkillDist(myCharacter);
     if (skillHoldState.released && skillHoldState.startSent >= 2){
       inp.skill = false; /* 놓는 순간 발사 */
@@ -71741,10 +72065,10 @@ function localInput(myPos){
       sim.phase === "roundEnd" || sim.phase === "paused" ||
       sim.phase === "idle"){
     inp.mx = 0; inp.my = 0; inp.fire = false; inp.skill = false; inp.spell = false;
-    inp.skill2 = false;
+    inp.skill2 = false; inp.fireTap = false; inp.aimHold = false;
   } else if (sim.phase === "countdown"){
     inp.mx = 0; inp.my = 0; inp.skill = false; inp.spell = false;
-    inp.skill2 = false;
+    inp.skill2 = false; inp.fireTap = false;
   }
   if (inp.aimActive) lastAim = inp.aim;
   return inp;
@@ -76503,18 +76827,18 @@ function drawPlayer(i, pos, isMe, clone){
   }
   if (p.char === "encore" && mode !== "lobby"){
     /* 재장전 링: 차오를수록 붉게, 완료되면 금빛으로 맥동한다 (양쪽 화면 모두) */
-    var reloadFrac = p.fireCd <= 0 ? 1 : clamp(1 - p.fireCd/SNIPER_INTERVAL, 0, 1);
-    var readyPulse = p.fireCd <= 0 ? 0.5 + 0.5*Math.sin(nowMs()/110) : 0;
+    var reloadFrac = clamp(ammoOf(p), 0, 1);
+    var readyPulse = hasAmmo(p) ? 0.5 + 0.5*Math.sin(nowMs()/110) : 0;
     ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.arc(0,0,pr+8,0,Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = p.fireCd <= 0
+    ctx.strokeStyle = hasAmmo(p)
       ? "rgba(253,224,71,"+(0.75+0.25*readyPulse)+")"
       : "rgba(244,63,94,.92)";
-    ctx.lineWidth = p.fireCd <= 0 ? 5 : 4.5; ctx.lineCap = "round";
+    ctx.lineWidth = hasAmmo(p) ? 5 : 4.5; ctx.lineCap = "round";
     ctx.beginPath();
     ctx.arc(0,0,pr+8,-Math.PI/2,-Math.PI/2 + Math.PI*2*reloadFrac);
     ctx.stroke();
-    if (p.fireCd <= 0){
+    if (hasAmmo(p)){
       /* 장전 완료: 조준 십자 표시 */
       ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3;
       var cxOff = pr+8;
@@ -76538,7 +76862,9 @@ function drawPlayer(i, pos, isMe, clone){
   ctx.save(); ctx.translate(pos.x, pos.y + upSign*airH);
   if (mode === "guest") ctx.rotate(Math.PI);
   var hasShield = p.divineShield > 0 && p.divineShieldT > 0;
-  var bw = pr > 27 ? 100 : 90, barH = 14, barY = -pr-26;
+  var bw = pr > 27 ? 100 : 90, barH = 14;
+  var ammoMaxDraw = mode === "lobby" ? 0 : ammoMaxFor(p);
+  var barY = -pr-26 - (ammoMaxDraw ? 15 : 0);
   var maxHp = maxHpForPlayer(p); /* 태초의 방패 포함 */
   var hpFrac = clamp(p.hp/maxHp, 0, 1);
   if (renderRewindProg >= 0) /* 되돌리기 중 체력바도 풀피로 차오른다 */
@@ -76565,6 +76891,38 @@ function drawPlayer(i, pos, isMe, clone){
         : (p.poisonT > 0 ? "rgba(163,230,53,.95)"
         : (p.char === "beach" ? elementOf(p).color
         : (lowHp ? "rgba(255,255,255,"+(0.55+0.45*lowPulse)+")" : null))) });
+  /* 공격 게이지: 체력바 바로 아래 칸 막대 (양쪽 다 보인다).
+     아타칸은 아래 숨결 게이지 막대가 그 역할을 한다 */
+  if (ammoMaxDraw){
+    var ammoNow = ammoOf(p);
+    var ammoY = barY + barH + 4, ammoH = 9;
+    var segGap = 3, segW = (bw - segGap*(ammoMaxDraw-1)) / ammoMaxDraw;
+    for (var ami=0; ami<ammoMaxDraw; ami++){
+      var segX = -bw/2 + ami*(segW+segGap);
+      var segFill = clamp(ammoNow - ami, 0, 1);
+      ctx.fillStyle = "rgba(5,8,15,.85)";
+      roundRect(segX-1.5, ammoY-1.5, segW+3, ammoH+3, 4); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.16)";
+      roundRect(segX, ammoY, segW, ammoH, 3); ctx.fill();
+      if (segFill > 0){
+        var ammoGrad = ctx.createLinearGradient(0, ammoY, 0, ammoY+ammoH);
+        if (p.char === "encore"){
+          ammoGrad.addColorStop(0, "#fda4af");
+          ammoGrad.addColorStop(1, "#e11d48");
+        } else {
+          ammoGrad.addColorStop(0, "#fde68a");
+          ammoGrad.addColorStop(1, "#f59e0b");
+        }
+        ctx.fillStyle = ammoGrad;
+        ctx.save();
+        roundRect(segX, ammoY, segW, ammoH, 3); ctx.clip();
+        var fillW = segW*segFill;
+        if (mode === "guest") ctx.fillRect(segX+segW-fillW, ammoY, fillW, ammoH);
+        else ctx.fillRect(segX, ammoY, fillW, ammoH);
+        ctx.restore();
+      }
+    }
+  }
   /* 스택 행: 체력바 바로 아래에 점·칸·아이콘으로만 따로 표시한다 */
   var stackY = barY + barH + 10;
   function stackBacking(count, spacing){
@@ -80127,7 +80485,8 @@ function render(dt){
      드러내지 않는다. 칸 5번째 찌르기·제논 대검 형태는 그
      사정거리를 쓴다. */
   if (mode !== "lobby" && me.alive && sim.phase === "playing" &&
-      (len(joyState.R.x,joyState.R.y) > 0.32 ||
+      ((basicPress && !basicPress.cancel) ||
+       len(joyState.R.x,joyState.R.y) > 0.32 ||
        ((me.char === "encore" || me.char === "atakan")
           ? mouse.down : mouse.active))){
     var mp = positions[myIndex];
@@ -80161,7 +80520,8 @@ function render(dt){
     ctx.globalAlpha = 1;
     /* 앵콜 발사 준비 완료: 몸 둘레 링으로만 알린다 */
     if (me.char === "encore" && me.fireCd <= 0 &&
-        (me.aimHoldT || 0) >= ENCORE_MIN_AIM_TIME){
+        ((me.aimHoldT || 0) >= ENCORE_MIN_AIM_TIME ||
+         (basicPress && basicPress.manual))){
       ctx.strokeStyle = "rgba(244,63,94,"+(0.65+0.35*aimPulse)+")";
       ctx.lineWidth = 3.5;
       ctx.beginPath();
@@ -81668,6 +82028,31 @@ function updateRoundBanner(){
   el.className = "show" + (lose ? " lose" : "");
 }
 var hudScoreKey = "", hudCountdownHidden = false;
+var ammoHudCache = "";
+function updateAmmoHud(){
+  var bar = $("ammoBar");
+  if (!bar) return;
+  var me = sim.players[myIndex];
+  var isBreath = me.char === "atakan";
+  var max = isBreath ? 1 : ammoMaxFor(me);
+  var cur = isBreath
+    ? clamp(me.breathGauge === undefined ? 1 : me.breathGauge, 0, 1)
+    : ammoOf(me);
+  var key = me.char + "|" + Math.round(cur*200) + "|" + max;
+  if (key === ammoHudCache) return;
+  ammoHudCache = key;
+  bar.className = isBreath ? "breath"
+    : me.char === "encore" ? "encore" : "";
+  if (!isBreath && cur < 1) bar.classList.add("noAmmo");
+  var segs = bar.children;
+  for (var si=0; si<segs.length; si++){
+    segs[si].style.display = si < max ? "" : "none";
+    var fill = clamp(cur - si, 0, 1);
+    segs[si].firstChild.style.width = (fill*100).toFixed(1) + "%";
+  }
+  bar.setAttribute("aria-label", isBreath ? "숨결 게이지"
+    : "공격 게이지 " + Math.floor(cur) + "/" + max);
+}
 function updateHud(){
   /* 라운드 점수는 오른쪽 위 판 번호와 작은 점으로 보여준다
      (초록=나, 빨강=상대, 두 개를 채우면 최종 승리).
@@ -81691,6 +82076,7 @@ function updateHud(){
   updateRespawnMsg();
   updateZonePill();
   updateRoundBanner();
+  updateAmmoHud();
   updateSkillButton();
   updateSkill2Button();
   updateSpellButton();
@@ -81871,7 +82257,7 @@ function updateSkillButton(){
     elColor = "#e11d48";
     cdCover = (1 - clamp(me.bloodT/LEJIN_BLOOD_TIME, 0, 1)) * 100;
     ariaState = "피의 진노 중 " + me.bloodT.toFixed(1) +
-      "초 · 공격 속도 증가, 창끝 추가 피해";
+      "초 · 게이지 재충전 증가, 창끝 추가 피해";
     if (me.skillCd > 0) cdLeft = me.skillCd;
   } else if (me.char === "junbong"){
     /* 폴처럼 점으로만 충전 개수를 보여준다 (숫자 배지 없음) */
@@ -82180,7 +82566,7 @@ function syncCharacterPickers(){
       '<span class="statValue">' + st.hp + '</span></div>' +
     '<div class="stat"><span class="statLabel">공격력</span>' +
       '<span class="statValue">' + st.atk + '</span></div>' +
-    '<div class="stat"><span class="statLabel">공격 속도</span>' +
+    '<div class="stat"><span class="statLabel">공격 게이지</span>' +
       '<span class="statValue">' + st.interval + '</span></div>' +
     '<div class="stat"><span class="statLabel">방어력</span>' +
       '<span class="statValue">' + st.defense + '</span></div>' +
@@ -82218,7 +82604,7 @@ function skillInfo(key){
     case "miniBasic": return {
       desc:"조준 방향으로 검을 일자로 찔러 " + MINI_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + MINI_BASIC_DAMAGE + " | 사정거리 " + MINI_BASIC_RANGE +
-        " | 공격 간격 " + MINI_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (MINI_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "bigswing": return {
       desc:"검을 크게 휘둘러 앞쪽 적에게 " + BIG_SWING_DAMAGE + "의 피해를 입히고, 강타가 준비됐을 때 맞히면 적을 " + MINI_STUN_TIME + "초 동안 기절시켜요.",
       stats:"공격력 " + BIG_SWING_DAMAGE + " | 사정거리 " + BIG_SWING_RANGE +
@@ -82229,7 +82615,7 @@ function skillInfo(key){
     case "jaehiBasic": return {
       desc:"푸른빛 영혼 화살을 쏘아 " + ARROW_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ARROW_DAMAGE + " | 사정거리 " + ARROW_RANGE +
-        " | 공격 간격 " + ARROW_INTERVAL + "초 | 투사체 속도 " + ARROW_SPEED + " | 벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (ARROW_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 투사체 속도 " + ARROW_SPEED + " | 벽 관통 ✕" };
     case "triple": return {
       desc:"화살 3발을 한 번에 쏘아 발당 " + TRIPLE_DAMAGE + "의 피해를 입히고 독을 걸어요. 맞은 상대는 " + TRIPLE_MOVE_LOCK_TIME + "초 동안 이동기(점멸·돌진·순간이동)를 쓸 수 없어요. 버튼을 누른 채 드래그하면 화살 궤적을 보며 방향을 조준할 수 있어요.",
       stats:"공격력 " + TRIPLE_DAMAGE + "×3발 | 사정거리 " + TRIPLE_RANGE +
@@ -82246,7 +82632,7 @@ function skillInfo(key){
     case "rayBasic": return {
       desc:"흑마법을 날려 " + ORB_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ORB_DAMAGE + " | 사정거리 " + ORB_RANGE +
-        " | 공격 간격 " + ORB_INTERVAL + "초 | 투사체 속도 " + ORB_SPEED +
+        " | 게이지 3개 · 재충전 " + (ORB_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 투사체 속도 " + ORB_SPEED +
         " · 크기 반경 " + ORB_R + " | 벽 관통 ✕" };
     case "chargeOrb": return {
       desc:"누르고 있는 동안 커지고, 놓으면 벽을 관통해 날아가 폭발해 " + ORB_CHARGE_MIN_DAMAGE + "~" + ORB_CHARGE_MAX_DAMAGE + "의 피해를 입혀요.",
@@ -82262,7 +82648,7 @@ function skillInfo(key){
     case "titanBasic": return {
       desc:"돌주먹을 조준 방향으로 일자로 내질러 " + TITAN_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + TITAN_BASIC_DAMAGE + " | 사정거리 " + TITAN_BASIC_RANGE +
-        " | 공격 간격 " + TITAN_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (TITAN_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "slam": return {
       desc:"높이 뛰어올라 착지한 자리를 내려찍어 주변 적에게 " + SLAM_DAMAGE + "의 피해를 입히고 멀리 밀쳐내요.",
       stats:"공격력 " + SLAM_DAMAGE + " | 이동 거리 " + SLAM_MIN_DIST + "~" + SLAM_MAX_DIST +
@@ -82274,7 +82660,7 @@ function skillInfo(key){
       desc:"조준 방향으로 빠르게 4번 찔러 한 번에 " + KHAN_SLASH_DAMAGE + "의 피해를 입힌 뒤, 5번째에는 빛이 길게 뻗어 " + KHAN_THRUST_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + KHAN_SLASH_DAMAGE + "×4 → " + KHAN_THRUST_DAMAGE +
         " | 사정거리 " + KHAN_SLASH_RANGE + " → " + KHAN_THRUST_RANGE +
-        " | 공격 간격 " + KHAN_SLASH_INTERVAL + " → " + KHAN_THRUST_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (((KHAN_SLASH_INTERVAL*4+KHAN_THRUST_INTERVAL)/5)*AMMO_RELOAD_FACTOR).toFixed(2) + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "divine": return {
       desc:"표시된 X자 자리에 빛을 떨어뜨려 그 안의 적에게 " + DIVINE_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + DIVINE_DAMAGE + " | 시전 거리 " + DIVINE_MIN_DIST + "~" + DIVINE_MAX_DIST +
@@ -82287,7 +82673,7 @@ function skillInfo(key){
     case "millerBasic": return {
       desc:"산성 침을 뱉어 " + MILLER_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + MILLER_BASIC_DAMAGE + " | 사정거리 " + MILLER_BASIC_RANGE +
-        " | 공격 간격 " + MILLER_BASIC_INTERVAL + "초 | 기사·벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (MILLER_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 기사·벽 관통 ✕" };
     case "bigBugSummon": return {
       desc:"큰 군체 곤충을 불러 " + MINION_DURATION + "초 동안 적을 쫓으며 한 번에 " + MINION_DAMAGE + "의 피해를 입히게 해요.",
       stats:"소환수 공격력 " + MINION_DAMAGE + " | 체력 " + MINION_HP +
@@ -82302,7 +82688,7 @@ function skillInfo(key){
     case "paulBasic": return {
       desc:"단검을 빠르게 찔러 " + PAUL_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + PAUL_BASIC_DAMAGE + " | 사정거리 " + PAUL_BASIC_RANGE +
-        " | 공격 간격 " + PAUL_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (PAUL_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "paulBlink": return {
       desc:"톡 누르면 상대 바로 뒤로, 드래그하면 원하는 곳으로 순간이동한 뒤 " + PAUL_STEALTH_TIME + "초 동안 숨어요.",
       stats:"이동 거리 " + PAUL_BLINK_MIN_DIST + "~" + PAUL_BLINK_MAX_DIST +
@@ -82315,7 +82701,7 @@ function skillInfo(key){
     case "beachBasic": return {
       desc:"지금 원소(불 또는 풀)의 탄환을 쏘아 " + BEACH_BASIC_DAMAGE + "의 피해를 입히고, 불은 화상을, 풀은 속박을 걸어요.",
       stats:"공격력 " + BEACH_BASIC_DAMAGE + " | 사정거리 " + BEACH_BOLT_RANGE +
-        " | 공격 간격 " + BEACH_BASIC_INTERVAL + "초 | 화상 총 " +
+        " | 게이지 3개 · 재충전 " + (BEACH_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 화상 총 " +
         (FIRE_BURN_TICK_DAMAGE*(FIRE_BURN_TIME/FIRE_BURN_TICK_INTERVAL)) +
         " · 속박 " + GRASS_ROOT_TIME + "초 | 벽 관통 ✕" };
     case "elementSwitch": return {
@@ -82329,16 +82715,16 @@ function skillInfo(key){
     case "jettyBasic": return {
       desc:"고철 주먹을 조준 방향으로 일자로 내질러 " + JETTY_BASIC_DAMAGE + "의 피해를 입히고 바닥에 고철 " + SCRAP_DROP_ON_HIT + "개를 떨어뜨려요.",
       stats:"공격력 " + JETTY_BASIC_DAMAGE + " | 사정거리 " + JETTY_BASIC_RANGE +
-        " | 공격 간격 " + JETTY_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕ | 고철 " + SCRAP_DROP_ON_HIT + "개" };
+        " | 게이지 3개 · 재충전 " + (JETTY_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 기사 관통 ○ · 벽 관통 ✕ | 고철 " + SCRAP_DROP_ON_HIT + "개" };
     case "scrapBoom": return {
       desc:"자폭해 주변 적에게 " + SCRAP_BOOM_DAMAGE + "의 피해를 입히고 밀쳐내며 고철 " + SCRAP_COUNT + "개를 남기고, 자신도 " + SCRAP_BOOM_SELF_DAMAGE + "의 피해를 입지만 죽지는 않아요.",
       stats:"공격력 " + SCRAP_BOOM_DAMAGE + " | 범위 " + SCRAP_BOOM_RADIUS +
         " | 쿨타임 " + SKILLS.scrapBoom.cd + "초 | 고철 " + SCRAP_COUNT +
         "개 | 자해 " + SCRAP_BOOM_SELF_DAMAGE + " | 벽 관통 ✕" };
     case "encoreBasic": return {
-      desc:"조준하다 손을 놓으면 저격탄을 쏘아 상대 최대 체력의 1/4 피해를 입혀요. 누구든 4발 맞으면 죽어요.",
+      desc:"톡 터치하면 상대에게 자동 조준해 쏘고, 드래그해 조준하다 손을 놓으면 그 방향으로 저격탄을 쏘아 상대 최대 체력의 1/4 피해를 입혀요. 누구든 4발 맞으면 죽어요.",
       stats:"공격력 최대 체력의 1/4" +
-        " | 사정거리 " + SNIPER_RANGE + " | 재장전 " + SNIPER_INTERVAL + "초 | 벽 관통 ✕" };
+        " | 사정거리 " + SNIPER_RANGE + " | 게이지 1개 · 재충전 " + SNIPER_INTERVAL + "초 | 벽 관통 ✕" };
     case "oneShot": return {
       desc:"벽을 관통하는 강한 탄환 한 발을 쏘아 " + ONE_SHOT_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ONE_SHOT_DAMAGE + " | 사정거리 " + ONE_SHOT_RANGE +
@@ -82347,9 +82733,9 @@ function skillInfo(key){
       desc:"시야가 대폭 넓어져요.",
       stats:"시야 대폭 증가" };
     case "taikanBasic": return {
-      desc:"도끼를 베어 " + TAIKAN_BASIC_DAMAGE + "의 피해를 입혀요. 푸른 갈퀴 변신 중에는 할퀴기(공격력 " + TAIKAN_CLAW_DAMAGE + ", " + TAIKAN_CLAW_INTERVAL + "초 간격, 흡혈 " + Math.round(TAIKAN_CLAW_LEECH_FRAC*100) + "%)로 바뀌어요.",
+      desc:"도끼를 베어 " + TAIKAN_BASIC_DAMAGE + "의 피해를 입혀요. 푸른 갈퀴 변신 중에는 할퀴기(공격력 " + TAIKAN_CLAW_DAMAGE + ", 게이지 재충전 " + (TAIKAN_CLAW_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2) + "초, 흡혈 " + Math.round(TAIKAN_CLAW_LEECH_FRAC*100) + "%)로 바뀌어요.",
       stats:"공격력 " + TAIKAN_BASIC_DAMAGE + " | 사정거리 " + TAIKAN_BASIC_RANGE +
-        " | 공격 간격 " + TAIKAN_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (TAIKAN_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "axeStrike": return {
       desc:"한 번 쓰면 " + AXE_RECAST_WINDOW + "초 안에 2타까지 쓸 수 있어요. 1타는 주변을 돌려 베어 중심 " + AXE_SPIN_DAMAGE + ", 가장자리에서 맞히면 " + AXE_SPIN_EDGE_DAMAGE + "의 피해와 함께 준 피해의 " + Math.round(AXE_SPIN_LEECH_FRAC*100) + "%를 흡혈하고, 2타는 짧게 돌진하며 베어 " + AXE_DASH_DAMAGE + "의 피해를 입혀요.",
       stats:"1타 공격력 " + AXE_SPIN_DAMAGE + "·가장자리 " + AXE_SPIN_EDGE_DAMAGE +
@@ -82359,14 +82745,14 @@ function skillInfo(key){
       desc:"체력이 " + Math.round(TAIKAN_CLAW_HP_FRAC*100) + "% 이하가 되면 푸른 늑대 수인으로 변신해 그 판 동안 유지돼요. 변신 중에는 액티브 스킬이 모두 봉인되는 대신 이동 속도가 " + Math.round((TAIKAN_CLAW_SPEED_MULT-1)*100) + "% 빨라지고, 기본 공격이 빠른 할퀴기로 바뀌어 입힌 피해의 " + Math.round(TAIKAN_CLAW_LEECH_FRAC*100) + "%를 흡혈해요.",
       stats:"발동 체력 " + Math.round(TAIKAN_CLAW_HP_FRAC*100) + "% 이하 | 할퀴기 공격력 " +
         TAIKAN_CLAW_DAMAGE + " | 사정거리 " + TAIKAN_CLAW_RANGE +
-        " | 공격 간격 " + TAIKAN_CLAW_INTERVAL + "초 | 흡혈 " +
+        " | 게이지 3개 · 재충전 " + (TAIKAN_CLAW_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 흡혈 " +
         Math.round(TAIKAN_CLAW_LEECH_FRAC*100) + "% | 이동 속도 +" +
         Math.round((TAIKAN_CLAW_SPEED_MULT-1)*100) + "% | 액티브 스킬 봉인" };
     case "zenonBasic": return {
       desc:"방패로 밀쳐 " + ZENON_BASH_DAMAGE + "의 피해와 " + ZENON_BASH_SLOW_TIME + "초 둔화(이동 속도 " + Math.round((1-ZENON_BASH_SLOW_MULT)*100) + "% 감소)를 줘요. 대검 형태에서는 " + ZENON_SWORD_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ZENON_BASH_DAMAGE + "·대검 " + ZENON_SWORD_DAMAGE +
         " | 사정거리 " + ZENON_BASH_RANGE + "·대검 " + ZENON_SWORD_RANGE +
-        " | 공격 간격 " + ZENON_BASH_INTERVAL + "·" + ZENON_SWORD_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (ZENON_BASH_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2) + "·대검 " + (ZENON_SWORD_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2) + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "guardStance": return {
       desc:"방패 상태에서는 " + ZENON_GUARD_TIME + "초 동안 무적이 돼요. 검 상태에서는 " + ZENON_PARRY_TIME + "초 동안 한 번 패링해, 근접 공격은 막고 원거리 투사체는 공격자에게 반사해요.",
       stats:"방패 무적 " + ZENON_GUARD_TIME + "초·쿨타임 " + SKILLS.guardStance.cd +
@@ -82400,10 +82786,10 @@ function skillInfo(key){
     case "lejinBasic": return {
       desc:"긴 창을 조준 방향으로 일자로 찔러 미니 기사를 관통해 " + LEJIN_BASIC_DAMAGE + "의 피해를 입혀요. 창끝 구간(거리 " + LEJIN_TIP_FROM + "~" + LEJIN_BASIC_RANGE + ")에서 맞히면 " + LEJIN_TIP_BONUS_BASE + "의 추가 피해를 입혀요.",
       stats:"공격력 " + LEJIN_BASIC_DAMAGE + " (창끝 +" + LEJIN_TIP_BONUS_BASE + ") | 사정거리 " + LEJIN_BASIC_RANGE +
-        " | 공격 간격 " + LEJIN_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (LEJIN_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "bloodAwaken": return {
-      desc:"" + LEJIN_BLOOD_TIME + "초 동안 공격 속도가 " + Math.round(LEJIN_BLOOD_AS*100) + "% 빨라지고, 창끝 구간(거리 " + LEJIN_TIP_FROM + "~" + LEJIN_BASIC_RANGE + ") 추가 피해가 " + LEJIN_TIP_BONUS_BASE + "에서 " + LEJIN_TIP_BONUS + "로 커져요.",
-      stats:"지속시간 " + LEJIN_BLOOD_TIME + "초 | 공격 속도 +" +
+      desc:"" + LEJIN_BLOOD_TIME + "초 동안 게이지 재충전이 " + Math.round(LEJIN_BLOOD_AS*100) + "% 빨라지고, 창끝 구간(거리 " + LEJIN_TIP_FROM + "~" + LEJIN_BASIC_RANGE + ") 추가 피해가 " + LEJIN_TIP_BONUS_BASE + "에서 " + LEJIN_TIP_BONUS + "로 커져요.",
+      stats:"지속시간 " + LEJIN_BLOOD_TIME + "초 | 게이지 재충전 +" +
         Math.round(LEJIN_BLOOD_AS*100) + "% | 창끝 추가 피해 +" +
         LEJIN_TIP_BONUS + " | 쿨타임 " + SKILLS.bloodAwaken.cd + "초" };
     case "lifesteal": return {
@@ -82422,8 +82808,8 @@ function skillInfo(key){
         " | 명중 범위 착지점 " + CONCUSSION_RADIUS + " + 상대 몸 반경 | 기절 " + CONCUSSION_STUN +
         "초 | 쿨타임 " + SKILLS.concussion.cd + "초 | 벽 관통 ✕" };
     case "arrowStorm": return {
-      desc:"" + ARROW_STORM_TIME + "초 동안 기본 공격이 매우 빨라지고, 한 번 쏠 때마다 화살 " + ARROW_STORM_ARROWS + "발을 부채꼴로 쏴요. 화살폭풍 중에는 발당 피해가 " + ARROW_STORM_DAMAGE + "으로 낮아져요. 버튼을 누른 채 드래그하면 바라볼 방향을 정할 수 있어요.",
-      stats:"지속시간 " + ARROW_STORM_TIME + "초 | 공격 속도 ×" + ARROW_STORM_AS_MULT +
+      desc:"" + ARROW_STORM_TIME + "초 동안 게이지가 매우 빨리 차고, 한 번 쏠 때마다 화살 " + ARROW_STORM_ARROWS + "발을 부채꼴로 쏴요. 화살폭풍 중에는 발당 피해가 " + ARROW_STORM_DAMAGE + "으로 낮아져요. 버튼을 누른 채 드래그하면 바라볼 방향을 정할 수 있어요.",
+      stats:"지속시간 " + ARROW_STORM_TIME + "초 | 게이지 재충전 ×" + ARROW_STORM_AS_MULT +
         " | 화살 " + ARROW_STORM_ARROWS + "발 | 발당 피해 " + ARROW_STORM_DAMAGE +
         " | 쿨타임 " + SKILLS.arrowStorm.cd + "초" };
     case "darkVeil": return {
@@ -82490,7 +82876,7 @@ function skillInfo(key){
     case "lilyBasic": return {
       desc:"물 마법을 날려 " + LILY_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + LILY_BASIC_DAMAGE + " | 사정거리 " + LILY_BASIC_RANGE +
-        " | 공격 간격 " + LILY_BASIC_INTERVAL + "초 | 벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (LILY_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 벽 관통 ✕" };
     case "wave": return {
       desc:"넓고 짧은 파도를 일으켜 " + WAVE_DAMAGE + "의 피해를 입히고 상대를 파도 끝까지 밀어내요. 벽에 부딪히면 " + WAVE_WALL_DAMAGE + "의 추가 피해를 입혀요. 강 안에서는 피해 " + WAVE_RIVER_DAMAGE + ", 벽 충돌 " + WAVE_RIVER_WALL_DAMAGE + "으로 강해지고 범위도 넓어져요.",
       stats:"공격력 " + WAVE_DAMAGE + " (강 안 " + WAVE_RIVER_DAMAGE + ") | 벽 충돌 " +
@@ -82511,7 +82897,7 @@ function skillInfo(key){
     case "junbongBasic": return {
       desc:"긴 봉을 휘둘러 " + JUNBONG_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + JUNBONG_BASIC_DAMAGE + " | 사정거리 " + JUNBONG_BASIC_RANGE +
-        " | 공격 간격 " + JUNBONG_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (JUNBONG_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "staffFlurry": return {
       desc:"최대 " + STAFF_FLURRY_MAX + "회까지 충전돼요. 버튼을 누르고 있는 동안 " + STAFF_FLURRY_INTERVAL + "초 간격으로 타격하며 한 타마다 충전 1개를 써서 회당 " + STAFF_FLURRY_DAMAGE + "의 피해를 입혀요. 누른 채 드래그하거나 조준 스틱으로 방향을 바꿀 수 있고, 손을 떼면 멈추며 남은 충전은 유지돼요.",
       stats:"공격력 " + STAFF_FLURRY_DAMAGE + "×최대 " + STAFF_FLURRY_MAX +
@@ -82528,15 +82914,15 @@ function skillInfo(key){
     case "gomuPistol": return {
       desc:"팔을 길게 뻗어 주먹으로 " + LUFFY_BASIC_DAMAGE + "의 피해를 입히고 강하게 밀어내요.",
       stats:"공격력 " + LUFFY_BASIC_DAMAGE + " | 사정거리 " + LUFFY_BASIC_RANGE +
-        " | 공격 간격 " + LUFFY_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (LUFFY_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "bazooka": return {
       desc:"양손을 길게 뻗어 넓은 범위에 " + BAZOOKA_DAMAGE + "의 피해를 입히고 아주 강하게 밀어내요.",
       stats:"공격력 " + BAZOOKA_DAMAGE + " | 사정거리 " + BAZOOKA_RANGE +
         " | 폭 " + (BAZOOKA_LINE_HALF_W*2) +
         " | 쿨타임 " + SKILLS.bazooka.cd + "초 | 강한 넉백" };
     case "gearSecond": return {
-      desc:GEAR_SECOND_TIME + "초 동안 이동 속도와 공격 속도가 " + Math.round((GEAR_SECOND_SPEED_MULT-1)*100) + "% 빨라져요.",
-      stats:"지속시간 " + GEAR_SECOND_TIME + "초 | 이동·공격 속도 +" +
+      desc:GEAR_SECOND_TIME + "초 동안 이동 속도와 게이지 재충전이 " + Math.round((GEAR_SECOND_SPEED_MULT-1)*100) + "% 빨라져요.",
+      stats:"지속시간 " + GEAR_SECOND_TIME + "초 | 이동·게이지 재충전 +" +
         Math.round((GEAR_SECOND_SPEED_MULT-1)*100) +
         "% | 쿨타임 " + SKILLS.gearSecond.cd + "초" };
     case "elasticity": return {
@@ -82545,7 +82931,7 @@ function skillInfo(key){
     case "santoryu": return {
       desc:"검 세 자루로 베어 " + ZORO_BASIC_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + ZORO_BASIC_DAMAGE + " | 사정거리 " + ZORO_BASIC_RANGE +
-        " | 공격 간격 " + ZORO_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
+        " | 게이지 3개 · 재충전 " + (ZORO_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "shishiSonson": return {
       desc:"빠르게 돌진하며 경로를 베어 " + SHISHI_DAMAGE + "의 피해를 입혀요.",
       stats:"공격력 " + SHISHI_DAMAGE + " | 돌진 거리 " + SHISHI_DASH_DIST +
@@ -82562,7 +82948,7 @@ function skillInfo(key){
     case "naginata": return {
       desc:"나기나타를 크게 휘둘러 " + WHITEBEARD_BASIC_DAMAGE + "의 묵직한 피해를 입혀요.",
       stats:"공격력 " + WHITEBEARD_BASIC_DAMAGE + " | 사정거리 " +
-        WHITEBEARD_BASIC_RANGE + " | 공격 간격 " +
+        WHITEBEARD_BASIC_RANGE + " | 게이지 3개 · 재충전 " + (WHITEBEARD_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2) + "초 | " +
         WHITEBEARD_BASIC_INTERVAL + "초 | 기사 관통 ○ · 벽 관통 ✕" };
     case "quakeWave": return {
       desc:"둘레에 지진을 일으켜 " + QUAKE_DAMAGE + "의 피해를 입히고 " + QUAKE_SLOW_TIME + "초 동안 이동 속도를 " + Math.round((1-QUAKE_SLOW_MULT)*100) + "% 늦춰요.",
@@ -82580,7 +82966,7 @@ function skillInfo(key){
     case "iceSpear": return {
       desc:"얼음 창을 던져 " + ICE_SPEAR_DAMAGE + "의 피해를 입히고 " + ICE_SPEAR_SLOW_TIME + "초 동안 이동 속도를 " + Math.round((1-ICE_SPEAR_SLOW_MULT)*100) + "% 늦춰요.",
       stats:"공격력 " + ICE_SPEAR_DAMAGE + " | 사정거리 " + ICE_SPEAR_RANGE +
-        " | 공격 간격 " + ICE_SPEAR_INTERVAL + "초 | 둔화 " +
+        " | 게이지 3개 · 재충전 " + (ICE_SPEAR_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2).replace(/0$/,"") + "초 | 둔화 " +
         Math.round((1-ICE_SPEAR_SLOW_MULT)*100) + "%·" +
         ICE_SPEAR_SLOW_TIME + "초 | 벽 관통 ✕" };
     case "iceAge": return {
@@ -82602,7 +82988,7 @@ function skillInfo(key){
     case "darkFist": return {
       desc:"어둠을 두른 주먹으로 " + BLACKBEARD_BASIC_DAMAGE + "의 피해를 입히고 상대를 자기 쪽으로 끌어당겨요.",
       stats:"공격력 " + BLACKBEARD_BASIC_DAMAGE + " | 사정거리 " +
-        BLACKBEARD_BASIC_RANGE + " | 공격 간격 " +
+        BLACKBEARD_BASIC_RANGE + " | 게이지 3개 · 재충전 " + (BLACKBEARD_BASIC_INTERVAL*AMMO_RELOAD_FACTOR).toFixed(2) + "초 | " +
         BLACKBEARD_BASIC_INTERVAL + "초 | 명중 시 끌어당김" };
     case "blackHole": return {
       desc:"지정한 곳에 " + BLACK_HOLE_DURATION + "초 동안 블랙홀을 열어요. 범위 안의 적은 중심으로 끌려가며 " + BLACK_HOLE_TICK + "초마다 " + BLACK_HOLE_TICK_DAMAGE + "의 피해를 받아요.",
@@ -83312,6 +83698,7 @@ function handleHostData(c, msg){
     lastGuestInputAt = nowMs();
     inputs[1] = { mx:clamp(+msg.mx||0,-1,1), my:clamp(+msg.my||0,-1,1),
                   aim:+msg.aim||0, aimActive:!!msg.aa, fire:!!msg.f, skill:!!msg.sk,
+                  fireTap:!!msg.ft, fireAuto:!!msg.fauto, aimHold:!!msg.ah,
                   skillAim:+msg.ska||0, skillAimActive:!!msg.skaa,
                   skillAuto:!!msg.skauto, spell:!!msg.sp,
                   spellAngle:typeof msg.spa === "number" ? msg.spa : undefined,
@@ -83325,7 +83712,9 @@ function handleHostData(c, msg){
       var guestP = sim.players[1];
       if (msg.cx & 1){
         inputs[1].fire = false; inputs[1].aimActive = false;
+        inputs[1].fireTap = false; inputs[1].aimHold = false;
         guestP.aimHoldPrev = false;
+        guestP.basicBufT = 0; guestP.breathTapT = 0;
       }
       if (msg.cx & 2){
         inputs[1].skill = false; inputs[1].skillAimActive = false;
@@ -84347,6 +84736,9 @@ function frame(){
       /* 게스트 입력이 끊기면 마지막 방향·조준·홀드가 남지 않게 전부 지운다 */
       inputs[1].mx = 0; inputs[1].my = 0;
       inputs[1].fire = false; inputs[1].skill = false; inputs[1].spell = false;
+      inputs[1].fireTap = false; inputs[1].fireAuto = false;
+      inputs[1].aimHold = false;
+      sim.players[1].basicBufT = 0; sim.players[1].breathTapT = 0;
       inputs[1].skill2 = false; inputs[1].skill2AimActive = false;
       inputs[1].aimActive = false; inputs[1].skillAimActive = false;
       inputs[1].skillAuto = false;
@@ -84361,7 +84753,8 @@ function frame(){
       stepSim(simDt);
       drainLocalEvents();
     }
-    skillFirePending = null; /* 호스트/봇은 발동 예약을 그 프레임에 소비한다 */
+    basicFirePending = null; /* 호스트/봇은 발동 예약을 그 프레임에 소비한다 */
+    skillFirePending = null;
     skill2FirePending = null;
     spellFirePending = null;
     if (mode === "host" && conn && conn.open &&
@@ -84383,7 +84776,7 @@ function frame(){
       var gtp = sim.players[gti];
       if (gtp.charging)
         gtp.chargeT = Math.min(ORB_CHARGE_MAX_TIME, gtp.chargeT + dt);
-      gtp.fireCd = Math.max(0, gtp.fireCd - dt);
+      stepAmmo(gtp, dt); /* 게스트도 스냅샷 사이 게이지를 채운다 */
       gtp.atkT = Math.max(0, (gtp.atkT || 0) - dt);
       if (gtp.atkT <= 0) gtp.atkKind = "";
       gtp.hitT = Math.max(0, (gtp.hitT || 0) - dt);
@@ -84475,9 +84868,10 @@ function frame(){
        발동 예약·홀드가 걸린 동안은 유실 대비로 계속 보낸다 */
     var inputKey = inp.mx.toFixed(2) + "|" + inp.my.toFixed(2) + "|" +
       inp.aim.toFixed(3) + "|" + (inp.aimActive?1:0) + (inp.fire?1:0) +
-      (inp.skill?1:0) + (inp.spell?1:0) + (inp.skill2?1:0);
-    var inputForced = !!(skillFirePending || spellFirePending ||
-                         skill2FirePending ||
+      (inp.skill?1:0) + (inp.spell?1:0) + (inp.skill2?1:0) +
+      (inp.fireTap?1:0) + (inp.fireAuto?1:0) + (inp.aimHold?1:0);
+    var inputForced = !!(basicFirePending || skillFirePending ||
+                         spellFirePending || skill2FirePending ||
                          skillHoldState || encoreAimLatch);
     if (conn && conn.open && t - lastInputSent >= 33 &&
         (inputForced || inputKey !== lastInputKey ||
@@ -84487,6 +84881,8 @@ function frame(){
       conn.send({ k:"in", q:++guestInputSeq, cx:inp.cancel || 0,
                   mx:r1(inp.mx*100)/100, my:r1(inp.my*100)/100,
                   aim:r1(inp.aim*1000)/1000, aa:inp.aimActive?1:0, f:inp.fire?1:0,
+                  ft:inp.fireTap?1:0, fauto:inp.fireAuto?1:0,
+                  ah:inp.aimHold?1:0,
                   sk:inp.skill?1:0,
                   ska:inp.skillAimActive ? r1(inp.skillAim*1000)/1000 : 0,
                   skaa:inp.skillAimActive?1:0, skauto:inp.skillAuto?1:0,
@@ -84500,6 +84896,10 @@ function frame(){
                   sk2d:inp.skill2AimActive ? Math.round(inp.skill2Dist||tapSkill2Dist(myCharacter)) : 0 });
       if (skillHoldState && inp.skill) skillHoldState.startSent++;
       if (encoreAimLatch && inp.fire) encoreAimLatch.startSent++;
+      if (basicFirePending){
+        if (!basicFirePending.sentAt) basicFirePending.sentAt = t;
+        else if (t - basicFirePending.sentAt > 220) basicFirePending = null;
+      }
       if (skillFirePending){
         if (!skillFirePending.sentAt) skillFirePending.sentAt = t;
         else if (t - skillFirePending.sentAt > 220) skillFirePending = null;
