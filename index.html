@@ -943,10 +943,33 @@
     .charCard .cTitle{ display:none; }
     .charCard canvas{ width:28px; height:28px; }
   }
-  .charMotive{ font-size:12.5px; line-height:1.45; font-weight:700;
-    color:#cbd5e1; text-align:center; padding:2px 6px 0;
-    word-break:keep-all; }
-  .charMotive b{ color:#f5d78a; }
+  /* 동기 한 줄: 스킬 목록 위 전용 인용 칸. 금테두리·따뜻한 바탕에
+     양옆 마름모 장식을 얹어 왕관 조각 세계관 분위기를 낸다 */
+  .charMotive{ position:relative; font-size:13px; line-height:1.5;
+    font-weight:700; color:#f3e5c3; text-align:center;
+    padding:8px 24px; word-break:keep-all; border-radius:12px;
+    background:linear-gradient(180deg,rgba(232,196,118,.16),
+      rgba(232,196,118,.05));
+    border:1px solid rgba(232,196,118,.5);
+    box-shadow:inset 0 0 0 1px rgba(16,24,39,.65),
+      inset 0 1px 0 rgba(255,243,214,.18), 0 4px 14px rgba(0,0,0,.28); }
+  .charMotive::before,.charMotive::after{ content:""; position:absolute;
+    top:50%; width:7px; height:7px; transform:translateY(-50%) rotate(45deg);
+    background:#e8c476; box-shadow:0 0 8px rgba(232,196,118,.7); }
+  .charMotive::before{ left:10px; }
+  .charMotive::after{ right:10px; }
+  .charMotive .mq{ color:#e8c476; font-size:16px; font-weight:900;
+    padding:0 1px; }
+  /* 선택창 아래 짧은 안내: 세계관 한 줄 + 핵심 규칙만 */
+  .panel .loreLine{ margin:12px 0 8px; font-size:13.5px; line-height:1.55; }
+  .panel .loreLine b{ color:#f5d78a; }
+  .guideList{ margin:0; padding:0; list-style:none;
+    display:flex; flex-direction:column; gap:5px; }
+  .guideList li{ font-size:13px; line-height:1.5; color:var(--muted);
+    word-break:keep-all; padding-left:14px; position:relative; }
+  .guideList li::before{ content:""; position:absolute; left:2px; top:8px;
+    width:5px; height:5px; transform:rotate(45deg); background:#8a744a; }
+  .guideList b{ color:var(--ink); }
 
   /* 선택칸 전체(격자·스탯·동기·스킬·스펠)가 한 화면에 보이게:
      높이가 낮은 화면에서는 카드·줄을 더 압축하고 스펠은 4칸 한 줄로 */
@@ -966,7 +989,7 @@
     .charStats .stat{ padding:3px 1px 4px; }
     .charStats .statLabel{ font-size:9px; }
     .charStats .statValue{ font-size:12.5px; }
-    .charMotive{ font-size:12px; padding:1px 4px 0; }
+    .charMotive{ font-size:12.5px; padding:6px 22px; }
     .skillCard{ padding:4px 9px; gap:8px; }
     .skillCard .sIcon{ width:30px; height:30px; }
     .skillCard .sIcon svg{ width:23px; height:23px; }
@@ -1186,9 +1209,13 @@
           <button class="primary" id="joinRoomBtn">코드로 참가</button>
         </div>
         <div class="note" id="roomInviteNote" hidden></div>
-        <p style="margin:10px 0 0">방을 만들면 <b>6자리 방 코드</b>와 초대 링크가 나와요. 상대는 코드를 입력하거나 초대 링크를 열어 바로 참가해요.</p>
-        <p style="margin:10px 0 0">넓은 <b>원형 아레나</b> 반대편에서 시작해요 · 가운데 <b>강</b>에는 들어갈 수 없어 <b>다리 3곳</b>으로만 건널 수 있으니, 다리를 건너는 상대를 노리세요 · <b>집</b>은 ㄴ자·ㄱ자·ㅁ자 모양에 문이 3곳씩 뚫려 있고, 안에 들어가면 상대에게 보이지 않지만 공격하면 드러나요 · 대칭으로 놓인 <b>성벽·폐허·나무·바위·상자·울타리·부쉬</b>가 투사체를 막아줘요 · 중앙에는 깨진 왕관의 <b>👑 왕관 조각</b>이 나타나고, 양옆 다리 위 <b>✚ 체력 키트</b>는 +16, 집 안 작은 키트는 +11 회복해요 · <b>미니 기사</b>를 잡을 때마다 체력+20·공격력+7%·이동 속도+4%·공격 속도+5%·방어력+2%p씩 쌓여요(최대 5단계, 머리 위 기사 머리 표시 옆 숫자가 늘어나고, 체력도 조금 회복해요) · 동·서 양쪽 원형 둥지의 <b>👑 엘리트 미니 기사</b>는 회전 참격을 쓰지만 잡으면 강화 3단계를 한 번에 줘요 · 강물 속 <b>🐟 물고기 기사</b> 3마리는 강을 오가며 느린 물탄을 쏘고, 잡으면 미니 기사와 같은 강화를 줘요 · 소환사 스펠 <b>강타</b>는 몹에게만 큰 피해를 줘 빠르게 잡게 해주고, <b>정화</b>는 모든 상태이상을 지워줘요 · <b>폭발 통</b>은 건드리거나 맞히면 터져 피해 없이 크게 밀쳐내요 · <b>벽 관통</b>은 앵콜 즉시 사격과 레이 흑마법 폭발만 가능하고 나머지 공격은 벽에 막혀요 · 시간이 지나면 <b>구역이 좁아져요</b></p>
-        <p style="margin:10px 0 0"><b>3판 2선승제</b>예요 · 한 판에서 한 명이 죽으면 그 판이 끝나고 <b>둘 다 시작 위치·풀피·스킬 초기화</b>로 다시 시작해요 · 구역·폭발 통·회복 오브도 판마다 새로 시작해요 · 먼저 <b>2판</b>을 이기면 최종 승리해요.</p>
+        <p class="loreLine"><b>깨진 왕관의 섬</b> — 무너진 왕국의 왕관 조각이 섬 곳곳에 흩어졌어요. 전사들은 조각을 차지하려 1대1 결투를 벌여요.</p>
+        <ul class="guideList">
+          <li><b>참가</b> 방을 만들면 6자리 코드와 초대 링크가 나와요.</li>
+          <li><b>맵</b> 강은 다리 3곳으로만 건너고, 집·부쉬에 숨을 수 있어요. 벽·나무 등은 투사체를 막아요.</li>
+          <li><b>성장</b> 중앙 왕관 조각, 미니·엘리트 기사 처치, 회복 키트로 강해져요.</li>
+          <li><b>승리</b> 3판 2선승제 · 시간이 지나면 구역이 좁아져요.</li>
+        </ul>
         <div class="err" id="lobbyErr"></div>
         <div class="divider">연습</div>
         <button class="big" id="botBtn">봇과 연습하기</button>
@@ -1854,10 +1881,7 @@ var MONSTER_HOMES = [ {x:ARENA_CX, y:ARENA_CY},
                       {x:ARENA_CX+780, y:ARENA_CY-360},
                       {x:ARENA_CX-780, y:ARENA_CY+360},
                       {x:ELITE_PITS[0].x, y:ELITE_PITS[0].y, elite:1},
-                      {x:ELITE_PITS[1].x, y:ELITE_PITS[1].y, elite:1},
-                      {x:ARENA_CX-460, y:ARENA_CY, fish:1},
-                      {x:ARENA_CX, y:ARENA_CY, fish:1},
-                      {x:ARENA_CX+460, y:ARENA_CY, fish:1} ];
+                      {x:ELITE_PITS[1].x, y:ELITE_PITS[1].y, elite:1} ];
 /* 양옆 작은 다리 위 작은 회복 키트: 회복량은 적게 잡아
    미니 기사 사냥으로 버티는 쪽이 더 이득이게 한다. 다리 위라
    건너는 길목에서 챙길 수 있지만 그만큼 노출된다. */
@@ -1953,7 +1977,7 @@ var SPELLS = {
            (IGNITE_TICK_DAMAGE*(IGNITE_TIME/IGNITE_TICK_INTERVAL)) + "의 피해를 입혀요" },
   smite:{ id:"smite", name:"강타", icon:"🔨", cd:SMITE_CD,
           desc:"사거리 안 몹에게만 " + SMITE_DAMAGE +
-          "의 피해를 입혀요. 미니·엘리트·물고기 기사를 우선 노리고, 영웅에게는 쓸 수 없어요" },
+          "의 피해를 입혀요. 미니·엘리트 기사를 우선 노리고, 영웅에게는 쓸 수 없어요" },
   cleanse:{ id:"cleanse", name:"정화", icon:"✨", cd:CLEANSE_CD,
             desc:"걸린 모든 상태이상(기절·속박·둔화·독·화상·점화·실명·이동기 봉쇄·스킬 봉인·사슬)을 지워요. 기절·속박 중에도 쓸 수 있어요" }
 };
@@ -82162,7 +82186,8 @@ function syncCharacterPickers(){
       '<span class="statValue">' + st.defense + '</span></div>' +
     '<div class="stat"><span class="statLabel">이동속도</span>' +
       '<span class="statValue">' + st.speed + '</span></div></div>' +
-    '<div class="charMotive">“' + charLore(c.id).motive + '”</div>' +
+    '<div class="charMotive"><span class="mq">“</span>' +
+      charLore(c.id).motive + '<span class="mq">”</span></div>' +
     skillRowHtml(c.basic, "basic", c.id) +
     skillRowHtml(c.active, "active", c.id) +
     (c.active2 ? skillRowHtml(c.active2, "active2", c.id) : "") +
